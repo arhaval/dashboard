@@ -12,6 +12,7 @@
  * NO server imports.
  */
 
+import { FRESHNESS_THRESHOLDS } from '@/constants/data-freshness';
 import type { ContentPlatform } from '../icerik-plani/content-queue.constants';
 
 /** Sağlık kaydı tutulan kaynaklar — bir platformun iki ucu ayrı bozulabilir. */
@@ -57,16 +58,22 @@ export const HEALTH_SEVERITY: Record<HealthStatus, number> = {
 };
 
 /**
- * Uyarı eşikleri — TEK YERDE. Cron 6 saatte bir çalıştığı için 12 saat iki
- * çalıştırma demektir; 24 saat dört.
+ * Uyarı eşikleri.
+ *
+ * Bayatlık eşikleri BURADA TANIMLI DEĞİL: `FRESHNESS_THRESHOLDS` içinden
+ * geliyor, çünkü aynı gerçeğe (cron günde bir çalışıyor) iki ayrı yerde cevap
+ * vermek tam olarak buradaki hatanın sebebiydi — eski yorum "cron 6 saatte bir
+ * çalışır" diyordu, oysa `integration_health`'i yazan `youtube-sync` günde bir
+ * çalışıyor. 12/24 saatlik eşikler bu yüzden HER GÜN sahte "senkronizasyon yok"
+ * uyarısı üretiyordu.
  */
 export const HEALTH_THRESHOLDS = {
   /** Bu kadar ardışık başarısızlıkta DEGRADED. Tek hata yalnızca loglanır. */
   degradedAfterFailures: 2,
   /** Bu süredir başarılı sync yoksa bayat sayılır. */
-  staleAfterHours: 12,
+  staleAfterHours: FRESHNESS_THRESHOLDS.autoWarnHours,
   /** Bu süredir başarılı sync yoksa kritik. */
-  criticalAfterHours: 24,
+  criticalAfterHours: FRESHNESS_THRESHOLDS.autoAlertHours,
 };
 
 export interface IntegrationHealth {

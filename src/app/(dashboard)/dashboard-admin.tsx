@@ -7,6 +7,8 @@
 
 import { ChevronDown, LayoutGrid } from 'lucide-react';
 import { PageShell } from '@/components/layout/page-shell';
+import { DataFreshnessStrip } from '@/components/dashboard/data-freshness-strip';
+import type { DataFreshnessReport } from '@/services/data-freshness.service';
 import { formatCurrency, getWorkTypeLabel } from '@/lib/utils';
 import type { WorkItem, User, WeeklyGoalProgress, ContentPlan } from '@/types';
 import type { DaySchedule } from '@/services/weekly-schedule.utils';
@@ -47,6 +49,8 @@ export interface DashboardAdminProps {
   /** "Bugün" panosu — today-board-data.ts'te hazırlanır. */
   board: TodayBoardProps;
   growth: GrowthGoalsView;
+  /** Hangi platformdan ne kadar süredir veri geliyor. */
+  freshness: DataFreshnessReport;
 }
 
 const STATUS = {
@@ -118,6 +122,9 @@ export function DashboardAdmin(props: DashboardAdminProps) {
       <div className="space-y-6">
         <TodayBoard {...props.board}
           growth={<GrowthGoals {...props.growth} monthName={TR_MONTHS[Number(props.growth.month.slice(5, 7)) - 1]} />} />
+
+        {/* Aşağıdaki her sayının geçerlilik şartı: veri hâlâ akıyor mu. */}
+        <DataFreshnessStrip platforms={props.freshness.platforms} summary={props.freshness.summary} />
 
         <WorkloadStrip title="İçerik hattı" openLabel={`${v.active.length} aktif içerik`} items={v.pipeline} />
 

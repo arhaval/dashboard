@@ -18,6 +18,7 @@ import { sortTasks } from '@/constants/tasks';
 import { dailyReportService } from '@/services/daily-report.service';
 import { financeOverviewService } from '@/services/finance-overview.service';
 import { growthGoalService } from '@/services/growth-goal.service';
+import { dataFreshnessService } from '@/services/data-freshness.service';
 import { todayTR } from '@/lib/utils/dates';
 import { buildTodayBoard } from './today-board-data';
 import { JOURNAL_LIMITS } from '@/lib/day-journal';
@@ -47,6 +48,7 @@ export default async function DashboardPage() {
       weeklySchedule,
       contentQueue,
       streamPlans,
+      freshness,
     ] = await Promise.all([
       workItemService.getDashboardData(currentMonth, 6),
       userService.getAll(),
@@ -58,6 +60,9 @@ export default async function DashboardPage() {
       // yayına hazır bekleyen.
       contentQueueService.getAll(),
       contentPlanService.getUpcoming(),
+      // Ekrandaki her sayının geçerliliği buna bağlı: hangi platformdan ne
+      // kadar süredir veri geliyor. Sessiz çürümeyi görünür kılar.
+      dataFreshnessService.getReport(),
     ]);
     // "Bugün" panosu: görevler, gün özetleri, para şeridi, bugünün defter kayıtları
     const [taskBoard, recentReports, writtenDates, pnl, payables, receivables, todayTransactions, growth] = await Promise.all([
@@ -109,6 +114,7 @@ export default async function DashboardPage() {
         currentMonth={currentMonth}
         board={board}
         growth={growth}
+        freshness={freshness}
       />
     );
   }
