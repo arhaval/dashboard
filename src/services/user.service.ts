@@ -8,6 +8,16 @@ import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import type { User, UserRole } from '@/types';
 
+/** Avatar depolama kovası — migration: 20261122_user_avatars.sql */
+const AVATAR_BUCKET = 'avatars';
+
+/** Kabul edilen görsel türleri. Kova da aynı listeyi zorluyor. */
+export const AVATAR_MIME_EXTENSIONS: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+
 /**
  * Request-scoped memoized current user. React cache() dedupes this across the
  * layout, the page, and any server action within a single request — turning
@@ -34,6 +44,8 @@ export interface UpdateUserInput {
   full_name?: string;
   role?: UserRole;
   is_active?: boolean;
+  /** Supabase Storage'daki public URL. null = avatarı kaldır. */
+  avatar_url?: string | null;
   // Contact & Payment fields
   phone?: string | null;
   iban?: string | null;
@@ -220,6 +232,62 @@ export const userService = {
         .eq('id', id);
     }
     return {};
+  },
+
+  /**
+   * Tarayıcının doğrudan dosya yükleyebileceği kısa ömürlü imzalı adres.
+   *
+   * Dosya sunucu aksiyonundan geçmez: Vercel'in serverless gövde sınırına
+   * takılmasın diye sponsor dosyalarında da aynı yol kullanılıyor. Kovada
+   * yazma politikası tanımlı olmadığından bu imzayı yalnızca service role
+   * üretebilir — yani yalnızca admin aksiyonu.
+   */
+  async createAvatarUploadUrl(
+    userId: string,
+    contentType: string
+  ): Promise<{ path?: string; token?: string; error?: string }> {
+    const extension = AVATAR_MIME_EXTENSIONS[contentType];
+    if (!extension) {
+      return { error: 'Yalnızca JPG, PNG veya WebP yüklenebilir' };
+    }
+
+    const admin = createAdminClient();
+    // Zaman damgası dosya adında: tarayıcı ve CDN eski avatarı önbellekten
+    // servis etmesin. Aynı yola yazsaydık değişiklik saatlerce görünmezdi.
+    const path = `${userId}/${Date.now()}.${extension}`;
+    const { data, error } = await admin.storage.from(AVATAR_BUCKET).createSignedUploadUrl(path);
+    if (error || !data) {
+      return { error: error?.message ?? 'Yükleme adresi alınamadı' };
+    }
+    return { path: data.path, token: data.token };
+  },
+
+  /** Yüklenen dosyanın kalıcı public adresi. */
+  avatarPublicUrl(path: string): string {
+    const admin = createAdminClient();
+    return admin.storage.from(AVATAR_BUCKET).getPublicUrl(path).data.publicUrl;
+  },
+
+  /**
+   * Kullanıcının bu dosya dışındaki eski avatarlarını siler.
+   *
+   * Her yükleme yeni bir yola yazdığı için temizlenmezse kova sonsuza kadar
+   * büyür. Silme başarısız olursa işlem düşmez: kalan dosya zararsız, ama
+   * avatarın kaydedilememesi kullanıcı için gerçek bir hata olurdu.
+   */
+  async pruneAvatars(userId: string, keepPath?: string): Promise<void> {
+    try {
+      const admin = createAdminClient();
+      const { data: files } = await admin.storage.from(AVATAR_BUCKET).list(userId);
+      const stale = (files ?? [])
+        .map((f) => `${userId}/${f.name}`)
+        .filter((p) => p !== keepPath);
+      if (stale.length > 0) {
+        await admin.storage.from(AVATAR_BUCKET).remove(stale);
+      }
+    } catch {
+      console.error(`[user.service] ${userId} eski avatarları temizlenemedi`);
+    }
   },
 
   /**

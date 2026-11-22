@@ -12,6 +12,7 @@ import { Select } from '@/components/ui/select';
 import { X, Phone, CreditCard, FileText, Shield, KeyRound } from 'lucide-react';
 import { tr } from '@/lib/i18n';
 import { updateTeamMember, updateTeamMemberCredentials } from './actions';
+import { IdentityEditor } from './identity-editor';
 import type { User, UserRole } from '@/types';
 
 interface EditMemberModalProps {
@@ -174,6 +175,13 @@ export function EditMemberModal({ isOpen, onClose, user, isSelf = false }: EditM
             {tr.team.updateSuccess}
           </div>
         )}
+
+        {/* Profil: avatar + görünen ad. Formun DIŞINDA, çünkü kendi
+            kaydetme akışı var ve avatar seçilir seçilmez yükleniyor. */}
+        <div className="mb-6 border-b border-[var(--color-border)] pb-6">
+          {/* key: başka bir üye açıldığında ad alanı öncekinden kalmasın. */}
+          <IdentityEditor key={user.id} user={user} />
+        </div>
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-6">

@@ -179,6 +179,7 @@ All UI elements MUST use components from `src/components/ui/`:
 | Stat boxes | `StatCard` | `ui/stat-card.tsx` | ✅ |
 | Pagination | `Pager` | `ui/pager.tsx` | ✅ |
 | Confirm prompts | `ConfirmDialog` | `ui/confirm-dialog.tsx` | ✅ |
+| Avatars | `Avatar`, `initials` | `ui/avatar.tsx` | ✅ |
 | Tables | `DataTable` | `ui/data-table.tsx` | ⚠️ exists, used nowhere — 21 tables are hand-written |
 | Modals | `Dialog` | `ui/dialog.tsx` | ✅ controlled; bottom sheet on phone, centered card on wide screens |
 | Page / link tabs | `Tabs`, `SegmentedControl`, `LinkTabs` | `ui/tabs.tsx`, `ui/link-tabs.tsx` | ✅ navigation between URLs |

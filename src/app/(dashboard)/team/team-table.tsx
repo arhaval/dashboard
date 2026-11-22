@@ -16,6 +16,7 @@ import { EditMemberModal } from './edit-member-modal';
 import { AddMemberButton } from './add-member-button';
 import { deleteTeamMember } from './actions';
 import { Button } from '@/components/ui/button';
+import { Avatar } from '@/components/ui/avatar';
 import type { User } from '@/types';
 
 function roleAccent(role: string): string {
@@ -38,10 +39,6 @@ function roleBadgeClass(role: string): string {
     case 'GRAFIKER':  return 'bg-orange-500/15 text-orange-500';
     default:          return 'bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]';
   }
-}
-
-function initials(name: string): string {
-  return name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
 }
 
 function formatDate(dateString: string) {
@@ -151,12 +148,7 @@ function MemberCard({ user, isCurrentUser, isAdmin, onEdit, onDelete }: MemberCa
       <div className="flex flex-1 flex-col p-4">
         {/* Header */}
         <div className="flex items-start gap-3">
-          <div
-            className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full text-base font-semibold"
-            style={{ backgroundColor: 'var(--color-bg-tertiary)', color: accent, border: `1.5px solid ${accent}` }}
-          >
-            {initials(user.full_name)}
-          </div>
+          <Avatar src={user.avatar_url} name={user.full_name} size="lg" ringColor={accent} />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <p className="truncate font-semibold text-[var(--color-text-primary)]">{user.full_name}</p>
