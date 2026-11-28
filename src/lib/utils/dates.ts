@@ -32,3 +32,35 @@ export function daysAgoTR(days: number, now: Date = new Date()): string {
   const dt = new Date(Date.UTC(y, m - 1, d - days));
   return dt.toISOString().slice(0, 10);
 }
+
+/** YYYY-MM-DD gününe `days` gün ekler (takvim hesabı, saat dilimi yok). */
+export function addDaysISO(day: string, days: number): string {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+/** Türkiye'de sabit UTC+3 (2016'dan beri yaz saati yok). */
+const TR_OFFSET_HOURS = 3;
+
+/**
+ * Bir Türkiye gününün UTC aralığı: [start, end). `created_at` gibi
+ * timestamptz alanlarını "o gün" diye süzmek için.
+ */
+export function trDayRangeUTC(day: string): { start: string; end: string } {
+  const [y, m, d] = day.split('-').map(Number);
+  const start = new Date(Date.UTC(y, m - 1, d, -TR_OFFSET_HOURS));
+  const end = new Date(Date.UTC(y, m - 1, d + 1, -TR_OFFSET_HOURS));
+  return { start: start.toISOString(), end: end.toISOString() };
+}
+
+/** Bir timestamptz değerinin Türkiye günü (YYYY-MM-DD). */
+export function trDayOf(timestamp: string): string {
+  return todayTR(new Date(timestamp));
+}
+
+/** Günün içinde bulunduğu haftanın pazartesisi (YYYY-MM-DD). */
+export function weekStartOf(day: string): string {
+  const [y, m, d] = day.split('-').map(Number);
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 = pazar
+  return addDaysISO(day, -((dow + 6) % 7));
+}

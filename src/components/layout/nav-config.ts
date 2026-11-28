@@ -8,8 +8,7 @@ import {
   LayoutDashboard, Users, FileText, CreditCard, PiggyBank, BarChart3,
   FileOutput, CalendarDays, ClipboardList, Tv2, PlayCircle, Handshake,
   Lightbulb, ShieldCheck, Sparkles, Swords, NotebookPen, Wallet,
-  Building2, Coins, Palette, type LucideIcon,
-} from 'lucide-react';
+  Building2, Coins, Palette, type LucideIcon, ListChecks } from 'lucide-react';
 import { tr } from '@/lib/i18n';
 import type { PageKey } from '@/constants/permissions';
 
@@ -47,6 +46,7 @@ export const NAV_SECTIONS: NavSection[] = [
     icon: LayoutDashboard,
     items: [
       { label: tr.nav.dashboard, href: '/', icon: LayoutDashboard, perm: 'dashboard' },
+      { label: 'Görevler', href: '/gorevler', icon: ListChecks, adminOnly: true },
       { label: 'Günlük', href: '/gunluk', icon: NotebookPen, perm: 'journal' },
     ],
   },

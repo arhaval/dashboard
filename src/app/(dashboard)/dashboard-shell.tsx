@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { Sidebar, Header } from '@/components/layout';
+import { MobileTabBar } from '@/components/layout/mobile-tab-bar';
 import { createClient } from '@/lib/supabase/client';
 import type { User } from '@/types';
 
@@ -16,7 +17,8 @@ interface DashboardShellProps {
  * Tessera tarzı uygulama çerçevesi:
  *   koyu zemin → yuvarlak çerçeve → [sidebar | (üst bar + kayan içerik)]
  * Navigasyon tek yerde: sidebar (ikon şeridi tekrar ettiği için kaldırıldı).
- * Mobilde çerçeve kalkar, sidebar soldan kayan çekmece olur.
+ * Mobilde çerçeve kalkar: altta sekme çubuğu (uygulama gibi), tüm menü
+ * "Menü" sekmesinden soldan kayan çekmece olarak açılır.
  */
 export function DashboardShell({ user, allowedPages, children }: DashboardShellProps) {
   const router = useRouter();
@@ -62,9 +64,14 @@ export function DashboardShell({ user, allowedPages, children }: DashboardShellP
             user={user}
             allowedPages={allowedPages}
             onSignOut={handleSignOut}
-            onMenuToggle={() => setSidebarOpen((prev) => !prev)}
           />
-          <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
+          <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</main>
+          <MobileTabBar
+            role={user.role}
+            allowedPages={allowedPages}
+            menuOpen={sidebarOpen}
+            onMenu={() => setSidebarOpen((prev) => !prev)}
+          />
         </div>
       </div>
     </div>

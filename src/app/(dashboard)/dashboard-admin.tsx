@@ -1,22 +1,20 @@
 /**
- * Admin Dashboard — Tessera dili.
- * Genel bakış · içerik hattı (halkalar) · aylık bütçe + ekip performansı ·
- * ekip aktivitesi · sağda profil paneli. Yayıncı dashboard'u ile aynı parçalar.
+ * Admin Dashboard — günlük çalışma ekranı.
+ * Planlama önce: Bugün (plan · görev · yapmalıyız / yapabiliriz / yaptık) ·
+ * Bu hafta (7 gün) · günün notu · ritim · para · içerik hattı.
+ * İşler ve maliyet en altta, kapalı bölümde (kendi sayfaları var).
  */
 
-import {
-  LayoutGrid, Wallet,
-  Clapperboard, Scale,
-} from 'lucide-react';
+import { ChevronDown, LayoutGrid } from 'lucide-react';
 import { PageShell } from '@/components/layout/page-shell';
 import { formatCurrency, getWorkTypeLabel } from '@/lib/utils';
 import type { WorkItem, User, WeeklyGoalProgress, ContentPlan } from '@/types';
 import type { DaySchedule } from '@/services/weekly-schedule.utils';
 import { deriveStage, STAGE_LABELS_MAP, type ContentQueueItem, type ContentStage } from './icerik-plani/content-queue.constants';
-import { OverviewCard, WorkloadStrip, CapacityCard, BarsChart, SectionHead, shortTL } from '@/components/dashboard/widgets';
+import { WorkloadStrip, BarsChart } from '@/components/dashboard/widgets';
 import { ActivityFeed, type ActivityEvent } from './activity-feed';
-import { ProfilePanel } from './profile-panel';
-import { TR_MONTHS, todayStr, relPast, relFuture, daysLeftInMonth, diffText, initialsOf } from '@/components/dashboard/utils';
+import { TodayBoard, type TodayBoardProps } from '@/components/daily/today-board';
+import { TR_MONTHS, todayStr, relPast, initialsOf } from '@/components/dashboard/utils';
 
 interface MonthlyFinanceStats { totalIncome: number; totalExpenses: number; netBalance: number; transactionCount: number }
 interface PaymentStats { total: number; pending: number; paid: number; cancelled: number; totalAmount: number }
@@ -44,6 +42,8 @@ export interface DashboardAdminProps {
   /** Açık planlı yayınlar (yaklaşan + tarihi geçip girilmeyen). */
   streamPlans: ContentPlan[];
   currentMonth: string;
+  /** "Bugün" panosu — today-board-data.ts'te hazırlanır. */
+  board: TodayBoardProps;
 }
 
 const STATUS = {
@@ -68,9 +68,6 @@ function buildAdminView(p: DashboardAdminProps) {
   const users = new Map(p.allUsers.map((u) => [u.id, u]));
   const nameOf = (id: string | null) => (id ? users.get(id)?.full_name ?? null : null);
 
-  const members = p.allUsers.filter((u) => u.is_active && u.role !== 'ADMIN');
-  const draft = p.allWorkItems.filter((i) => i.status === 'DRAFT');
-  const approved = p.allWorkItems.filter((i) => i.status === 'APPROVED' && i.cost);
 
   const active = p.contentQueue.filter((c) => c.status !== 'YAYINLANDI');
   const pipeline = STAGES.map(({ stage, color }) => {
@@ -99,85 +96,36 @@ function buildAdminView(p: DashboardAdminProps) {
       };
     });
 
-  // Yaklaşanlar: planlı yayınlar + içerik planı, tarihe göre tek liste.
-  const unpriced = draft.filter((i) => i.cost == null);
-  const overduePlans = p.streamPlans.filter((s) => s.planned_date < today);
-  const upcoming = [
-    ...p.streamPlans
-      .filter((s) => s.planned_date >= today)
-      .map((s) => ({
-        id: s.id, date: s.planned_date, href: '/work-items/planla',
-        title: `${s.title}${s.assignee?.full_name ? ` · ${s.assignee.full_name.split(' ')[0]}` : ''}`,
-      })),
-    ...p.contentQueue
-      .filter((c) => c.status !== 'YAYINLANDI' && c.planned_date && c.planned_date >= today)
-      .map((c) => ({ id: c.id, date: c.planned_date!, title: c.title, href: '/icerik-plani' })),
-  ]
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .slice(0, 4)
-    .map(({ date, ...rest }) => ({ ...rest, when: relFuture(date, today) }));
-
-  const goals = p.weeklyGoalProgress;
-  const bestMonth = Math.max(...p.contentTrend.map((t) => t.total), 1);
-  const progress = goals.length
-    ? { label: 'Haftalık içerik hedefi', pct: goals.reduce((s, g) => s + g.pct, 0) / goals.length }
-    : { label: `${TR_MONTHS[cm - 1]} üretimi`, pct: (p.contentStats.thisMonth.total / bestMonth) * 100 };
-
-  const { totalIncome, totalExpenses, netBalance } = p.monthlyFinanceStats;
   return {
-    today, monthName: TR_MONTHS[cm - 1], members, draft, approved, pipeline, active, events, upcoming, progress,
-    unpriced, overduePlans,
-    income: totalIncome, expenses: totalExpenses, net: netBalance,
-    remaining: Math.max(totalIncome - totalExpenses - p.unpaidTotal, 0),
+    today, monthName: TR_MONTHS[cm - 1], pipeline, active, events,
     team: p.teamContentStats.slice(0, 6).map((t) => ({ label: t.name.split(' ')[0], value: t.total })),
   };
 }
 
 export function DashboardAdmin(props: DashboardAdminProps) {
   const v = buildAdminView(props);
-  const content = diffText(props.contentStats.thisMonth.total - props.contentStats.lastMonth.total);
-  const viewerInitials = initialsOf(props.viewer.full_name);
 
   return (
     <PageShell
       title="Genel bakış"
       icon={LayoutGrid}
-      className="p-0 sm:p-0"
     >
-      <div className="grid xl:grid-cols-[1fr_320px]">
-        <div className="min-w-0 space-y-6 p-4 sm:p-6">
-          <section>
-            <SectionHead title="Bu ay" chip={v.monthName} />
-            <div className="grid gap-3 md:grid-cols-3">
-              <OverviewCard label="Üretilen içerik" hint="Bu ay üretilen seslendirme + kurgu sayısı"
-                value={String(props.contentStats.thisMonth.total)} trend={content.trend} trendText={content.text}
-                icon={Clapperboard} iconColor="var(--color-accent)" />
-              <OverviewCard label="Net bakiye" hint="Bu ayın geliri eksi gideri" value={formatCurrency(v.net)}
-                trend={v.net > 0 ? 'up' : v.net < 0 ? 'down' : 'neutral'}
-                trendText={`Gelir ${shortTL(v.income)} · Gider ${shortTL(v.expenses)}`}
-                icon={Scale} iconColor="var(--color-error)" />
-              <OverviewCard label="Ödenmemiş" hint="Onaylanmış ama henüz ödenmemiş işlerin toplamı"
-                value={formatCurrency(props.unpaidTotal)} trend={v.approved.length > 0 ? 'up' : 'neutral'}
-                trendText={v.approved.length > 0 ? `${v.approved.length} iş ödeme bekliyor` : 'Bekleyen yok'}
-                icon={Wallet} iconColor="var(--color-purple)" />
-            </div>
-          </section>
+      <div className="space-y-6">
+        <TodayBoard {...props.board} />
 
-          <WorkloadStrip title="İçerik hattı" openLabel={`${v.active.length} aktif içerik`} items={v.pipeline} />
+        <WorkloadStrip title="İçerik hattı" openLabel={`${v.active.length} aktif içerik`} items={v.pipeline} />
 
-          <div className="grid gap-3 lg:grid-cols-2">
-            <CapacityCard
-              title="Aylık bütçe"
-              subtitle={`${v.monthName} · ${daysLeftInMonth(props.currentMonth, v.today)} gün kaldı`}
-              chip="Bu ay"
-              total={v.income}
-              totalLabel="gelir"
-              segments={[
-                { label: 'Harcanan', amount: v.expenses, color: 'var(--color-accent)' },
-                { label: 'Ödenecek', amount: props.unpaidTotal, color: 'var(--color-warning)' },
-                { label: 'Kalan', amount: v.remaining, color: 'var(--color-text-secondary)', hatched: true },
-              ]}
-            />
+        {/* İşler ve maliyet: kendi sayfaları var (İş Takibi, Finans). Ana sayfa
+            planlamaya ayrıldı; bunlar istenince açılır. */}
+        <details className="group rounded-[var(--radius-lg)] border border-[var(--color-border)]">
+          <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold text-[var(--color-text-primary)]">
+            İşler ve ekip
+            <span className="text-xs font-normal text-[var(--color-text-muted)]">
+              {v.events.filter((e) => e.kind === 'DRAFT').length} onay bekleyen · {v.monthName} ekip performansı
+              <ChevronDown className="ml-1 inline h-3.5 w-3.5 transition-transform group-open:rotate-180" />
+            </span>
+          </summary>
+          <div className="space-y-3 border-t border-[var(--color-border)] p-3">
             <BarsChart
               title="Ekip performansı"
               subtitle="Bu ay kişi başı içerik · ortalamaya göre"
@@ -187,37 +135,14 @@ export function DashboardAdmin(props: DashboardAdminProps) {
               callout="Lider"
               emptyText="Bu ay henüz içerik yok"
             />
+            <ActivityFeed
+              title="Ekip aktivitesi"
+              events={v.events}
+              viewAllHref="/work-items"
+              filters={[{ key: 'all', label: 'Tümü' }, { key: 'DRAFT', label: 'Onay bekleyen' }, { key: 'APPROVED', label: 'Ödenecek' }]}
+            />
           </div>
-
-          <ActivityFeed
-            title="Ekip aktivitesi"
-            events={v.events}
-            viewAllHref="/work-items"
-            filters={[{ key: 'all', label: 'Tümü' }, { key: 'DRAFT', label: 'Onay bekleyen' }, { key: 'APPROVED', label: 'Ödenecek' }]}
-          />
-        </div>
-
-        <ProfilePanel
-          userId={props.viewer.id}
-          fullName={props.viewer.full_name}
-          handle={props.viewer.email.split('@')[0]}
-          avatarUrl={props.viewer.avatar_url}
-          initials={viewerInitials}
-          tiles={[
-            { label: 'Katıldı', value: new Date(props.viewer.created_at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }) },
-            { label: 'Aktif üye', value: `${v.members.length} kişi` },
-          ]}
-          progress={v.progress}
-          upcoming={v.upcoming}
-          summary={{
-            title: 'Ayın özeti',
-            text:
-              `Bu ay ${props.contentStats.thisMonth.total} içerik üretildi; ${formatCurrency(props.unpaidTotal)} ödeme ve ${v.draft.length} iş onay bekliyor.` +
-              (v.unpriced.length ? ` ${v.unpriced.length} işin ücreti tanımlı değil.` : '') +
-              (v.overduePlans.length ? ` ${v.overduePlans.length} planlı yayın henüz girilmedi.` : ''),
-            primary: { href: '/payments', label: 'Ödemeler' },
-          }}
-        />
+        </details>
       </div>
     </PageShell>
   );

@@ -5,11 +5,14 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0A0A0A",
-  "theme_color": "#FF4D00",
+  "background_color": "#0E0E11",
+  "theme_color": "#0E0E11",
   "orientation": "portrait-primary",
   "lang": "tr",
-  "categories": ["productivity", "business"],
+  "categories": [
+    "productivity",
+    "business"
+  ],
   "icons": [
     {
       "src": "/icons/icon-192.png",
@@ -33,14 +36,24 @@
   "screenshots": [],
   "shortcuts": [
     {
-      "name": "Dashboard",
-      "url": "/",
-      "description": "Ana sayfa"
+      "name": "Günün notu",
+      "short_name": "Günlük",
+      "url": "/gunluk",
+      "description": "Bugün ne yaptık, yarın ne yapacağız"
     },
     {
-      "name": "İş Kalemleri",
-      "url": "/work",
-      "description": "İş kalemleri listesi"
+      "name": "Yeni iş",
+      "url": "/work-items/new",
+      "description": "Yayın, seslendirme ya da kurgu gir"
+    },
+    {
+      "name": "Görevler",
+      "url": "/gorevler",
+      "description": "Açık görevler"
     }
+  ],
+  "id": "/",
+  "display_override": [
+    "standalone"
   ]
 }

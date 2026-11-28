@@ -14,6 +14,8 @@ const TR_MONTHS = [
   'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık',
 ];
 const TR_DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+/** Kısaltmalar elle: ilk üç harf Pazar/Pazartesi ve Cuma/Cumartesi'de çakışıyor. */
+const TR_DAYS_SHORT = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
 
 /** Yerel saatte bugünün YYYY-MM-DD karşılığı. */
 export function todayKey(now: Date = new Date()): string {
@@ -32,6 +34,13 @@ export function formatDayLabel(key: string): string {
   if (!y || !m || !d) return key;
   const dayName = TR_DAYS[new Date(y, m - 1, d).getDay()];
   return `${d} ${TR_MONTHS[m - 1]} ${y}, ${dayName}`;
+}
+
+/** Başlık parçaları: "Cumartesi", "28 Kasım", 28, "Cmt". */
+export function dayParts(key: string): { weekday: string; dayMonth: string; day: number; weekdayShort: string } {
+  const [y, m, d] = key.split('-').map(Number);
+  const dow = new Date(y, m - 1, d).getDay();
+  return { weekday: TR_DAYS[dow], dayMonth: `${d} ${TR_MONTHS[m - 1]}`, day: d, weekdayShort: TR_DAYS_SHORT[dow] };
 }
 
 /** Bugün / dün için kısa etiket; ötesi tam tarih. */

@@ -12,6 +12,8 @@ import { PeriodStatCard, WorkloadStrip, CapacityCard, BarsChart, SectionHead } f
 import { ActivityFeed, type ActivityEvent } from './activity-feed';
 import { ProfilePanel } from './profile-panel';
 import { QuickEntry } from './quick-entry';
+import { TaskList } from '@/components/tasks/task-list';
+import type { Task } from '@/constants/tasks';
 import {
   TR_MONTHS, todayStr, shortDate, relPast, prevMonthOf, daysLeftInMonth, diffText, initialsOf,
 } from '@/components/dashboard/utils';
@@ -31,6 +33,8 @@ export interface DashboardPersonalProps {
   userId: string;
   email: string;
   allowedPages: string[];
+  /** Yöneticinin verdiği görevler (açık + son 3 günde biten). */
+  myTasks: Task[];
 }
 
 const STATUS = MEMBER_STATUS;
@@ -129,6 +133,19 @@ export function DashboardPersonal(props: DashboardPersonalProps) {
         <div className="min-w-0 space-y-6 p-4 sm:p-6">
           {/* 1. En sık yapılan iş: giriş + girilmesi beklenen planlar */}
           <QuickEntry isStream={v.isStream} plans={v.open} today={v.today} unpricedCount={v.unpricedCount} />
+
+          {/* Yöneticinin verdiği görevler — varsa her şeyden önce görünsün */}
+          {props.myTasks.length > 0 && (
+            <section className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)]">
+              <div className="flex items-center justify-between border-b border-[var(--color-border)] px-4 py-3">
+                <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">Görevlerim</h2>
+                <span className="text-xs text-[var(--color-text-muted)]">
+                  {props.myTasks.filter((t) => t.status === 'OPEN').length} açık
+                </span>
+              </div>
+              <TaskList tasks={props.myTasks} today={v.today} mode="member" />
+            </section>
+          )}
 
           {/* 2. Bu ay + toplam — telefonda 2×2 */}
           <section>

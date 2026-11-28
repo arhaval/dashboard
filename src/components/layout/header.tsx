@@ -7,7 +7,9 @@
 'use client';
 
 import * as React from 'react';
-import { LogOut, User as UserIcon, ChevronDown, Menu } from 'lucide-react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { LogOut, User as UserIcon, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CommandPalette } from '@/components/layout/command-palette';
 import { NotificationButton } from '@/components/notifications/notification-button';
@@ -19,10 +21,9 @@ interface HeaderProps {
   user: User;
   allowedPages: string[];
   onSignOut?: () => void;
-  onMenuToggle?: () => void;
 }
 
-export function Header({ user, allowedPages, onSignOut, onMenuToggle }: HeaderProps) {
+export function Header({ user, allowedPages, onSignOut }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
   const menuRef = React.useRef<HTMLDivElement>(null);
 
@@ -42,16 +43,12 @@ export function Header({ user, allowedPages, onSignOut, onMenuToggle }: HeaderPr
       style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
     >
       <div className="flex h-14 items-center gap-4 px-4 lg:px-5">
-        {/* Sol: menü (mobil). Sayfa adı başlık satırında — burada tekrar yok. */}
+        {/* Sol: mobilde logo (menü alt çubukta). Sayfa adı başlık satırında. */}
         <div className="flex min-w-0 flex-1 items-center gap-2">
-          <button
-            onClick={onMenuToggle}
-            className="flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-muted)] hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text-primary)] lg:hidden"
-            aria-label="Menüyü aç"
-            title="Menüyü aç"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
+          <Link href="/" className="flex items-center gap-2 lg:hidden" aria-label="Ana sayfa">
+            <Image src="/logo.png" alt="" width={22} height={22} className="h-[22px] w-[22px]" />
+            <span className="text-[15px] font-semibold tracking-tight text-[var(--color-text-primary)]">Arhaval</span>
+          </Link>
         </div>
 
         {/* Orta: arama */}

@@ -280,3 +280,10 @@ input, select, textarea {
 .animate-slide-in-right {
   animation: slide-in-from-right 0.2s ease-out;
 }
+
+/* Uygulama hissi (PWA + mobil): dokunuşta mavi parlama yok, sayfa
+   kenarından "lastik" kaydırma yok — içerik kendi alanında kayar. */
+html {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
