@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatCard } from '@/components/ui/stat-card';
 import { paymentService, userService, financeService, workItemService } from '@/services';
-import { cn, formatDate, formatCurrency, getPaymentStatusBadgeClass } from '@/lib/utils';
+import { cn, formatDate, formatCurrency } from '@/lib/utils';
 import { tr } from '@/lib/i18n';
 import { Plus, Clock, CheckCircle2, DollarSign, TrendingUp } from 'lucide-react';
 import { PaymentFilters } from './filters';

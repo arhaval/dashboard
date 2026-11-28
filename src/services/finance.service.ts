@@ -4,7 +4,7 @@
  */
 
 import { createClient } from '@/lib/supabase/server';
-import type { Transaction, TransactionFilters, TransactionType, CreateTransactionInput } from '@/types';
+import type { Transaction, TransactionFilters, CreateTransactionInput } from '@/types';
 import { currentMonthTR } from '@/lib/utils/dates';
 
 /** Get current month in YYYY-MM format */

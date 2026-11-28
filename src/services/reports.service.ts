@@ -5,7 +5,7 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { tr } from '@/lib/i18n';
-import type { MetricsPlatform, SocialMonthlyMetrics, TransactionType } from '@/types';
+import type { MetricsPlatform, SocialMonthlyMetrics } from '@/types';
 
 // Helper to get previous month in YYYY-MM format
 function getPreviousMonth(month: string): string {

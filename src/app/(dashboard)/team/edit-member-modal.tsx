@@ -5,11 +5,11 @@
  * Admin-only form to edit team member details (contact, IBAN, etc.)
  */
 
-import { useState, useTransition, useEffect } from 'react';
+import { useState, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
-import { X, Phone, CreditCard, MapPin, FileText, Shield, KeyRound } from 'lucide-react';
+import { X, Phone, CreditCard, FileText, Shield, KeyRound } from 'lucide-react';
 import { tr } from '@/lib/i18n';
 import { updateTeamMember, updateTeamMemberCredentials } from './actions';
 import type { User, UserRole } from '@/types';
@@ -52,8 +52,12 @@ export function EditMemberModal({ isOpen, onClose, user, isSelf = false }: EditM
   const [credError, setCredError] = useState<string | null>(null);
   const [credSuccess, setCredSuccess] = useState<string | null>(null);
 
-  // Update form when user changes
-  useEffect(() => {
+  // Başka kişi seçilince formu o kişiyle doldur (efekt değil, render sırasında
+  // ayarlama — React önerisi; ara bir yanlış kişi karesi çizilmez).
+  // null başlar: ilk açılışta da form dolsun.
+  const [shownUser, setShownUser] = useState<typeof user | null>(null);
+  if (user !== shownUser) {
+    setShownUser(user);
     if (user) {
       setRole(user.role as UserRole);
       setCredEmail(user.email || '');
@@ -68,7 +72,7 @@ export function EditMemberModal({ isOpen, onClose, user, isSelf = false }: EditM
         notes: user.notes || '',
       });
     }
-  }, [user]);
+  }
 
   if (!isOpen || !user) return null;
 

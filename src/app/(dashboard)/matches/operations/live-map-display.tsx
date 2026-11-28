@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { pollDatHostMap } from '../match-actions';
 import { DATHOST_POLL_INTERVAL_MS } from '@/constants';
-import type { DatHostLiveScore } from '@/types';
 
 interface LiveMapDisplayProps {
   mapId: string;
@@ -27,8 +26,7 @@ export function LiveMapDisplay({
   const [score, setScore] = useState(initialScore);
   const [status, setStatus] = useState(dathostStatus);
 
-  const poll = useCallback(async () => {
-    const result = await pollDatHostMap(mapId);
+  const apply = useCallback((result: Awaited<ReturnType<typeof pollDatHostMap>>) => {
     if (result.data) {
       setScore({
         team1: result.data.team1_score,
@@ -42,14 +40,20 @@ export function LiveMapDisplay({
         setStatus('LIVE');
       }
     }
-  }, [mapId, router]);
+  }, [router]);
 
+  // Dış sistemi (DatHost) yokla; durum yalnızca yanıt gelince (.then) güncellenir,
+  // bileşen kapandıysa geç gelen yanıt yok sayılır.
   useEffect(() => {
     if (status === 'FINISHED' || status === 'CANCELLED') return;
-    const interval = setInterval(poll, DATHOST_POLL_INTERVAL_MS);
-    poll(); // initial poll
-    return () => clearInterval(interval);
-  }, [poll, status]);
+    let active = true;
+    const tick = () => {
+      void pollDatHostMap(mapId).then((r) => { if (active) apply(r); });
+    };
+    tick();
+    const interval = setInterval(tick, DATHOST_POLL_INTERVAL_MS);
+    return () => { active = false; clearInterval(interval); };
+  }, [mapId, apply, status]);
 
   const isLive = status === 'LIVE';
   const isWaiting = status === 'CREATED' || status === 'WAITING_PLAYERS';

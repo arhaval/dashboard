@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { IdleServerForm } from './idle-server-form';
 import { LiveMapDisplay } from './live-map-display';
 import { FinishedMapAccordion } from './finished-map-accordion';
-import type { DatHostServer, CS2Team, CS2MatchMap } from '@/types';
+import type { DatHostServer, CS2Team } from '@/types';
 
 interface ServerCardProps {
   server: DatHostServer;

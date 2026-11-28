@@ -32,7 +32,7 @@ export default async function WeeklySchedulePage() {
             </CardTitle>
           </div>
           <p className="text-xs text-[var(--color-text-muted)]">
-            Her hafta tekrar eden sabit program. Takvim'deki spesifik planlardan farklı — bu genel ritminiz.
+            Her hafta tekrar eden sabit program. Takvim’deki spesifik planlardan farklı — bu genel ritminiz.
           </p>
         </CardHeader>
         <CardContent className="pt-4">

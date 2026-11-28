@@ -7,8 +7,6 @@
 import { createClient } from '@/lib/supabase/server';
 import type {
   ContentGoal,
-  ContentPlatform,
-  ContentSubtype,
   WeeklyGoalProgress,
 } from '@/types';
 

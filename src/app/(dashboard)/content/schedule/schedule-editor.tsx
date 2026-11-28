@@ -62,7 +62,7 @@ function DayRow({
   const [activities, setActivities] = useState<WeekActivity[]>(day.activities);
   const [notes, setNotes] = useState(day.notes ?? '');
   const [showPicker, setShowPicker] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
   const [saved, setSaved] = useState(false);
 
   const save = (newActivities: WeekActivity[], newNotes?: string) => {

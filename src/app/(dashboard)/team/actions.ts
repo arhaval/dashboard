@@ -7,7 +7,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { userService, type CreateUserInput, type UpdateUserInput } from '@/services';
+import { userService, type UpdateUserInput } from '@/services';
 import { USER_ROLES } from '@/constants';
 import type { UserRole } from '@/types';
 

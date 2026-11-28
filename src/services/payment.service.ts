@@ -4,7 +4,7 @@
  */
 
 import { createClient } from '@/lib/supabase/server';
-import type { Payment, PaymentFilters, PaymentStatus, WorkItem } from '@/types';
+import type { Payment, PaymentFilters } from '@/types';
 
 export const paymentService = {
   /**

@@ -205,7 +205,7 @@ async function main() {
 
   const sortedPlayers = Object.entries(playerStats).sort((a, b) => b[1].kills - a[1].kills);
   console.log('Name'.padEnd(25) + 'Team'.padEnd(18) + 'Maps  K    D    A    DMG    HS   Rounds  ADR');
-  for (const [sid, p] of sortedPlayers) {
+  for (const [, p] of sortedPlayers) {
     const adr = p.rounds > 0 ? (p.damage / p.rounds).toFixed(1) : '0';
     console.log(p.name.padEnd(25) + p.team.padEnd(18) + p.maps + '     ' + p.kills + '    ' + p.deaths + '    ' + p.assists + '    ' + p.damage + '    ' + p.headshots + '    ' + p.rounds + '    ' + adr);
   }

@@ -89,7 +89,7 @@ export function SponsorsGrid({ sponsors }: { sponsors: SponsorWithLogo[] }) {
 
       {sponsors.length === 0 ? (
         <div className="rounded-[var(--radius-md)] p-10 text-center" style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px dashed var(--color-border)' }}>
-          <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Henüz sponsor yok. "Yeni Sponsor" ile ekle.</p>
+          <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Henüz sponsor yok. “Yeni Sponsor” ile ekle.</p>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

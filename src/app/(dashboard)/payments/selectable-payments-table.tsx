@@ -7,10 +7,9 @@
 'use client';
 
 import * as React from 'react';
-import { useRouter } from 'next/navigation';
 import { cn, formatDate, formatCurrency, getPaymentStatusBadgeClass } from '@/lib/utils';
 import { tr } from '@/lib/i18n';
-import { bulkMarkPaymentsAsPaid, markPaymentAsPaid, cancelPayment } from './actions';
+import { bulkMarkPaymentsAsPaid } from './actions';
 import { PaymentActions } from './payment-actions';
 import { PaymentDeleteButton } from './delete-button';
 import type { Payment } from '@/types';
@@ -34,7 +33,6 @@ interface SelectablePaymentsTableProps {
 }
 
 export function SelectablePaymentsTable({ payments }: SelectablePaymentsTableProps) {
-  const router = useRouter();
   const [selectedIds, setSelectedIds] = React.useState<Set<string>>(new Set());
   const [isBulkPaying, setIsBulkPaying] = React.useState(false);
   const [bulkResult, setBulkResult] = React.useState<{ paidCount: number; failedCount: number } | null>(null);

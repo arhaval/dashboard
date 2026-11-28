@@ -10,7 +10,6 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
-import { cn } from '@/lib/utils';
 import { tr } from '@/lib/i18n';
 import { Plus, X } from 'lucide-react';
 import { createRealizedTransaction } from './realized-actions';

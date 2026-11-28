@@ -18,12 +18,6 @@ interface StatusControlProps {
   isOwnItem: boolean;
 }
 
-const statusOptions: { value: WorkStatus; label: string }[] = [
-  { value: 'DRAFT', label: 'Draft' },
-  { value: 'APPROVED', label: 'Approved' },
-  { value: 'PAID', label: 'Paid' },
-];
-
 function getStatusStyles(status: WorkStatus) {
   switch (status) {
     case 'DRAFT':

@@ -12,7 +12,6 @@ import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { CS2_MATCH_STATUS_COLORS } from '@/constants';
 import type { CS2MatchStatus, CS2Match } from '@/types';
-import { MatchFilters } from './match-filters';
 
 interface PageProps {
   searchParams: Promise<{ status?: string; week?: string }>;

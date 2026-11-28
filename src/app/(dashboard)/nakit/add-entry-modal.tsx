@@ -58,7 +58,12 @@ export function AddEntryModal({ open, onClose }: { open: boolean; onClose: () =>
     return () => document.removeEventListener('keydown', esc);
   }, [onClose]);
 
-  useEffect(() => { if (open) { setError(null); setDone(false); } }, [open]);
+  // Her açılışta temiz başla (efekt değil, render sırasında ayarlama — React önerisi).
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) { setError(null); setDone(false); }
+  }
 
   if (!open) return null;
 

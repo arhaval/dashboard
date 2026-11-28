@@ -60,7 +60,7 @@ export function InstallButton({ fullLabel = false }: InstallButtonProps = {}) {
                 Ana Ekrana Ekle
               </h3>
               <p className="mb-4 text-sm text-[var(--color-text-secondary)]">
-                Safari'de uygulamayı ana ekrana eklemek için:
+                Safari’de uygulamayı ana ekrana eklemek için:
               </p>
 
               <ol className="space-y-3">
@@ -75,13 +75,13 @@ export function InstallButton({ fullLabel = false }: InstallButtonProps = {}) {
                 <li className="flex items-start gap-3">
                   <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[var(--color-accent)] text-xs font-bold text-white">2</span>
                   <span className="text-sm text-[var(--color-text-secondary)]">
-                    <strong className="text-[var(--color-text-primary)]">Ana Ekrana Ekle</strong>'ye dokun
+                    <strong className="text-[var(--color-text-primary)]">Ana Ekrana Ekle</strong>’ye dokun
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[var(--color-accent)] text-xs font-bold text-white">3</span>
                   <span className="text-sm text-[var(--color-text-secondary)]">
-                    <strong className="text-[var(--color-text-primary)]">Ekle</strong>'ye dokun
+                    <strong className="text-[var(--color-text-primary)]">Ekle</strong>’ye dokun
                   </span>
                 </li>
               </ol>

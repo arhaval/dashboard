@@ -8,7 +8,6 @@ import { createClient } from '@/lib/supabase/server';
 import { contentPlanService } from './content-plan.service';
 import { contentGoalService } from './content-goal.service';
 import { socialMetricsService } from './social-metrics.service';
-import { financeService } from './finance.service';
 
 // ─── Hafta yardımcıları ───────────────────────────────
 
@@ -271,7 +270,6 @@ export const intelligenceReportService = {
     const contentPrevTotal = prevDone.length;
 
     // Sosyal metrikler
-    const platforms = ['YOUTUBE', 'INSTAGRAM', 'TWITCH'] as const;
     const [ytCur, igCur, twCur, ytPrev, igPrev, twPrev] = await Promise.all([
       socialMetricsService.getByMonthAndPlatform(m, 'YOUTUBE'),
       socialMetricsService.getByMonthAndPlatform(m, 'INSTAGRAM'),
@@ -297,8 +295,8 @@ export const intelligenceReportService = {
         .lte('transaction_date', getMonthEnd(prev)),
     ]);
 
-    const sumByType = (txns: any[], type: string) =>
-      (txns ?? []).filter((t: any) => t.type === type).reduce((s: number, t: any) => s + Number(t.amount), 0);
+    const sumByType = (txns: { type: string; amount: number | string }[], type: string) =>
+      txns.filter((t) => t.type === type).reduce((s, t) => s + Number(t.amount), 0);
 
     const income = sumByType(curTxns.data ?? [], 'INCOME');
     const expense = sumByType(curTxns.data ?? [], 'EXPENSE');

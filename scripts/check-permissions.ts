@@ -67,9 +67,14 @@ for (const def of PAGE_DEFS) {
 // Menü sırası tek başına yetmiyor: Ödemeler ve İş Takibi, İçerik Takip'ten
 // önce geliyor. İçerik rolleri günlük işine açılmalı, ödeme ekranına değil.
 
-eq('yayıncı içerik tarafına açılır',
+// Yayıncı kendi ana sayfasına açılır (f8c69db: yayıncı paneli). Ana sayfa
+// yetkisi kapalıysa eriştiği ilk sayfaya — Yayınlarım — düşer.
+eq('yayıncı kendi ana sayfasına açılır',
+  landingPathFor(['dashboard', 'content-plan', 'work-items', 'payments', 'idea-pool'], 'PUBLISHER'),
+  '/');
+eq('ana sayfası kapalı yayıncı yayınlarına açılır',
   landingPathFor(['content-plan', 'work-items', 'payments', 'idea-pool'], 'PUBLISHER'),
-  '/icerik-plani');
+  '/work-items');
 eq('youtuber içerik tarafına açılır',
   landingPathFor(['content-plan', 'work-items', 'payments', 'social'], 'YOUTUBER'),
   '/icerik-plani');

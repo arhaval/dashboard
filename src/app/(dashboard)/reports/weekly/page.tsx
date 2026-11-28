@@ -10,19 +10,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { intelligenceReportService, getPrevWeekRange } from '@/services/intelligence-report.service';
 import { userService } from '@/services';
 import {
-  CheckCircle2, XCircle, AlertCircle, TrendingUp,
-  TrendingDown, Minus, Printer, ChevronLeft,
+  CheckCircle2, XCircle, AlertCircle,
+  Printer, ChevronLeft,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 
 // ─── Helpers ──────────────────────────────────────────
-
-function fmt(n: number) {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
-  return n.toLocaleString('tr-TR');
-}
 
 function fmtCurrency(n: number) {
   return `₺${Math.abs(n).toLocaleString('tr-TR', { minimumFractionDigits: 0 })}`;

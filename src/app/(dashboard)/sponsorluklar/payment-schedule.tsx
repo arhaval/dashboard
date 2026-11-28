@@ -130,7 +130,7 @@ export function PaymentSchedule({ sponsor, payments }: Props) {
 
       {payments.length === 0 ? (
         <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
-          Henüz ödeme kaydı yok. {sponsor.payment_type === 'MONTHLY' ? '"Plan Oluştur" ile aylık taksitleri üretin veya' : ''} "Ödeme Ekle" ile manuel ekleyin.
+          Henüz ödeme kaydı yok. {sponsor.payment_type === 'MONTHLY' ? '“Plan Oluştur” ile aylık taksitleri üretin veya' : ''} “Ödeme Ekle” ile manuel ekleyin.
         </p>
       ) : (
         <>

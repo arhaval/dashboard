@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { pollDatHostMap } from '../match-actions';
 import { tr } from '@/lib/i18n';
 import { DATHOST_MAP_STATUS_COLORS, DATHOST_POLL_INTERVAL_MS } from '@/constants';
-import type { CS2Match, CS2MatchMap, DatHostLiveScore } from '@/types';
+import type { CS2Match, DatHostLiveScore } from '@/types';
 
 interface LiveMatchCardProps {
   match: CS2Match;
@@ -35,18 +35,19 @@ export function LiveMatchCard({ match }: LiveMatchCardProps) {
 
   const [liveScore, setLiveScore] = useState<DatHostLiveScore | null>(null);
 
-  const poll = useCallback(async () => {
-    if (!activeMap) return;
-    const result = await pollDatHostMap(activeMap.id);
-    if (result.data) setLiveScore(result.data);
-  }, [activeMap]);
+  const activeMapId = activeMap?.id;
 
+  // Dış sistemi (DatHost) yokla; skor yalnızca yanıt gelince (.then) güncellenir.
   useEffect(() => {
-    if (!activeMap) return;
-    poll();
-    const interval = setInterval(poll, DATHOST_POLL_INTERVAL_MS);
-    return () => clearInterval(interval);
-  }, [activeMap, poll]);
+    if (!activeMapId) return;
+    let active = true;
+    const tick = () => {
+      void pollDatHostMap(activeMapId).then((r) => { if (active && r.data) setLiveScore(r.data); });
+    };
+    tick();
+    const interval = setInterval(tick, DATHOST_POLL_INTERVAL_MS);
+    return () => { active = false; clearInterval(interval); };
+  }, [activeMapId]);
 
   const mapScore1 = liveScore?.team1_score ?? activeMap?.team1_score ?? 0;
   const mapScore2 = liveScore?.team2_score ?? activeMap?.team2_score ?? 0;
