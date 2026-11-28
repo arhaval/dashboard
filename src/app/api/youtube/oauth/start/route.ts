@@ -21,7 +21,7 @@ export async function GET(request: Request) {
 
   const origin = new URL(request.url).origin;
   const redirectUri = `${origin}/api/youtube/oauth/callback`;
-  const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  const state = crypto.randomUUID();
 
   const res = NextResponse.redirect(youtubeAnalyticsService.authUrl(redirectUri, state));
   res.cookies.set('yt_oauth_state', state, {

@@ -7,7 +7,7 @@
 import {
   LayoutDashboard, Users, FileText, CreditCard, PiggyBank, BarChart3,
   FileOutput, CalendarDays, ClipboardList, Tv2, PlayCircle, Handshake,
-  Lightbulb, ShieldCheck, Sparkles, Swords, NotebookPen, Wallet,
+  Lightbulb, ShieldCheck, Sparkles, NotebookPen, Wallet,
   Building2, Coins, Palette, type LucideIcon, ListChecks } from 'lucide-react';
 import { tr } from '@/lib/i18n';
 import type { PageKey } from '@/constants/permissions';
@@ -101,8 +101,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: 'Sponsorluklar', href: '/sponsorluklar', icon: Handshake, perm: 'sponsors' },
       { label: 'Haftalık Program', href: '/content/schedule', icon: CalendarDays, perm: 'schedule' },
       { label: 'OBS Overlay', href: '/obs', icon: Tv2, perm: 'obs' },
-      // Yetki matrisinde karşılığı yok; yöneticiye açık.
-      { label: 'Maçlar', href: '/matches', icon: Swords, adminOnly: true },
+      // Maçlar modülü kaldırıldı (matches/layout.tsx her şeyi ana sayfaya yönlendirir).
       { label: 'Nakit Akışı', href: '/nakit', icon: Wallet, adminOnly: true },
     ],
   },

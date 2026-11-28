@@ -6,10 +6,18 @@
 
 import { NextResponse } from 'next/server';
 import { youtubeAnalyticsService } from '@/services/youtube-analytics.service';
+import { userService } from '@/services';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
+  // Şirketin hesap bağlantısını yalnızca yönetici değiştirebilir — state
+  // çerezi istemciden geldiği için tek başına yetki kanıtı değildir.
+  const user = await userService.getCurrentUser();
+  if (!user || user.role !== 'ADMIN') {
+    return NextResponse.redirect(new URL('/', request.url));
+  }
+
   const url = new URL(request.url);
   const code = url.searchParams.get('code');
   const state = url.searchParams.get('state');

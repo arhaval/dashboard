@@ -1,6 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback, useSyncExternalStore } from 'react';
+
+/** Adres çubuğu değişmez; useSyncExternalStore'a abone olunacak bir şey yok. */
+const noopSubscribe = () => () => {};
 import { createClient } from '@supabase/supabase-js';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -238,16 +241,15 @@ export default function OBSPage() {
 
   // ── Copy OBS URL ──────────────────────────────────────────────────────────
   const copyUrl = () => {
-    const url = typeof window !== 'undefined' ? `${window.location.origin}/obs-overlay/index.html` : '';
-    navigator.clipboard.writeText(url).then(() => {
+    navigator.clipboard.writeText(obsUrl).then(() => {
       setUrlCopied(true);
       setTimeout(() => setUrlCopied(false), 2000);
     });
   };
 
-  const obsUrl = typeof window !== 'undefined'
-    ? `${window.location.origin}/obs-overlay/index.html`
-    : 'https://yonetim.arhaval.com/obs-overlay/index.html';
+  // Sunucuda canlı alan adı, tarayıcıda gerçek adres — hydration uyuşmazlığı olmadan.
+  const origin = useSyncExternalStore(noopSubscribe, () => window.location.origin, () => 'https://yonetim.arhaval.com');
+  const obsUrl = `${origin}/obs-overlay/index.html`;
 
   // ─────────────────────────────────────────────────────────────────────────
   return (
