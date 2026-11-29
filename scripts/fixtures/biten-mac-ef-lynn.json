@@ -1,0 +1,16 @@
+{"id":"test-ef-lynn","hltvMacId":"2400603","baslangic":"2026-11-29T07:00:00.000Z","bitis":"2026-11-29T08:40:00.000Z",
+ "turnuva":"PGL Major Singapore 2026 Stage 2","asama":"3. Tur","asamaHam":"Round 3","bo":3,"skor":[2,0],"kazananBiz":true,
+ "haritalar":[{"ad":"Ancient","skor":[13,3],"kazananBiz":true},{"ad":"Dust2","skor":[13,2],"kazananBiz":true}],
+ "takimlar":[{"ad":"Eternal Fire","slug":"eternal-fire","oyuncular":[
+  {"nick":"Kvem","ulke":"UA","k":30,"d":17,"adr":115.0,"kast":87.1,"swing":7.66,"rating":1.83},
+  {"nick":"jottAAA","ulke":"TR","k":27,"d":9,"adr":82.1,"kast":93.5,"swing":7.12,"rating":1.70},
+  {"nick":"MisteM","ulke":"ZA","k":27,"d":14,"adr":86.6,"kast":80.6,"swing":1.88,"rating":1.37},
+  {"nick":"regali","ulke":"RO","k":19,"d":8,"adr":66.8,"kast":87.1,"swing":4.30,"rating":1.31},
+  {"nick":"soulfly","ulke":"TR","k":23,"d":14,"adr":70.6,"kast":87.1,"swing":3.34,"rating":1.31}]},
+ {"ad":"Lynn Vision","logoUrl":"https://x.supabase.co/lynn.png","oyuncular":[
+  {"nick":"Starry","ulke":"CN","k":16,"d":23,"adr":60.7,"kast":54.8,"swing":-0.66,"rating":0.88},
+  {"nick":"z4KR","ulke":"CN","k":15,"d":24,"adr":63.9,"kast":58.1,"swing":-2.53,"rating":0.75},
+  {"nick":"Westmelon","ulke":"CN","k":13,"d":28,"adr":52.4,"kast":54.8,"swing":-8.28,"rating":0.57},
+  {"nick":"C4LLM3SU3","ulke":"CN","k":11,"d":26,"adr":45.1,"kast":54.8,"swing":-5.03,"rating":0.48},
+  {"nick":"EmiliaQAQ","ulke":"CN","k":7,"d":25,"adr":32.6,"kast":48.4,"swing":-7.80,"rating":0.35}]}],
+ "hazir":true,"eksikler":[]}

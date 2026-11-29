@@ -3,7 +3,7 @@
 /**
  * Görsel Stüdyosu: yaklaşan maçlardan paylaşılacak olanı SEÇ → form kendiliğinden dolar →
  * önizlemede kontrol et → indir. Form elle de doldurulabilir.
- * Şimdilik tek şablon (maç günü). Yeni şablon: gorsel/BENIOKU.md.
+ * Altta maç sonucu + istatistik carousel'ı (biten maçlardan). Yeni şablon: gorsel/BENIOKU.md.
  */
 
 import { useCallback, useMemo, useRef, useState } from 'react';
@@ -16,6 +16,7 @@ import { useGorselIndir } from '@/hooks/use-gorsel-indir';
 import { useYaklasanMaclar } from '@/hooks/use-yaklasan-maclar';
 import { MacGunuFormu } from './mac-gunu-formu';
 import { SablonOnizleme } from './sablon-onizleme';
+import { MacSonucuStudyosu } from './mac-sonucu-studyosu';
 import { YaklasanMaclar } from './yaklasan-maclar';
 
 const SABLON = 'mac-gunu';
@@ -111,6 +112,8 @@ export function GorselStudyosu() {
           <Liste baslik="Hata" maddeler={hata ? [hata] : []} ton="hata" />
         </div>
       </div>
+
+      <MacSonucuStudyosu />
     </div>
   );
 }

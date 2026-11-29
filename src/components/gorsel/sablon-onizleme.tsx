@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { GORSEL_MESAJ, GORSEL_SABLONLAR, type GorselFormat, type GorselSablon } from '@/constants/gorsel';
-import type { MacGunuVeri } from '@/lib/validations/gorsel';
+import type { GorselRenderIstek } from '@/lib/validations/gorsel';
 
 const GECIKME_MS = 200;
 
@@ -28,7 +28,7 @@ const BOYUT: Record<GorselFormat, { kutu: string; cerceve: string }> = {
 interface SablonOnizlemeProps {
   sablon: GorselSablon;
   format: GorselFormat;
-  veri: MacGunuVeri | null;
+  veri: GorselRenderIstek['veri'] | null;
   onDenetim: (uyarilar: string[], notlar: string[]) => void;
 }
 

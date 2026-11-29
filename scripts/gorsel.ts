@@ -6,6 +6,8 @@
  *   pnpm gorsel --liste
  *   pnpm gorsel mac-gunu --takim bbl --rakip sinners --turnuva "RUSH BRNO 2026 · YARI FİNAL" --saat 19.00
  *   pnpm gorsel mac-gunu --takim bbl --rakip-ad "TEAM X" --rakip-logo logo.png --turnuva "..." --saat 21.30 --yayin yok
+ *   pnpm gorsel mac-sonucu --mac biten.json --foto kapak.jpg --rakip-logo rakip.png [--odak 0,0.35]
+ *     (biten.json: arhaval.com /api/gorsel/biten-maclar yanıtı ya da tek maç; birden çok maç varsa --id)
  *
  * Seçenekler: --cikti post,post-hd,hikaye (varsayılan: post,hikaye)  --klasor gorsel-cikti
  * Şablon denetimi uyarı verirse dosya yazılmaz ve çıkış kodu 1 olur.
@@ -16,10 +18,12 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { GORSEL_CIKTILAR, GORSEL_RAKIPLER, GORSEL_TAKIMLAR, type GorselCikti } from '../src/constants/gorsel';
 import { MAC_GUNU_BOS_FORM, RAKIP_YUKLE, macGunuVerisi } from '../src/lib/gorsel/mac-gunu';
+import { bitenMacListesiSchema, bitenMacSchema, bitenMacOzeti, macSonucuVerisi } from '../src/lib/gorsel/mac-sonucu';
 import { gorselRenderIstekSchema } from '../src/lib/validations/gorsel';
 import { gorselRenderService } from '../src/services/gorsel-render.service';
 
 const LOGO_TURU: Record<string, string> = { '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
+const FOTO_TURU: Record<string, string> = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
 
 const yaz = (s: string) => process.stdout.write(s + '\n');
 const hata = (s: string): never => { process.stderr.write(s + '\n'); process.exit(1); };
@@ -46,10 +50,12 @@ async function main() {
       'rakip-ad': { type: 'string' }, 'rakip-logo': { type: 'string' }, turnuva: { type: 'string' },
       saat: { type: 'string' }, yayin: { type: 'string', default: 'var' },
       cikti: { type: 'string', default: 'post,hikaye' }, klasor: { type: 'string', default: 'gorsel-cikti' },
+      mac: { type: 'string' }, id: { type: 'string' }, foto: { type: 'string' }, odak: { type: 'string', default: '0.5,0.5' },
     },
   });
   if (a.liste) return liste();
-  if ((positionals[0] ?? 'mac-gunu') !== 'mac-gunu') return hata('Şimdilik tek şablon var: mac-gunu');
+  if (positionals[0] === 'mac-sonucu') return macSonucu(a);
+  if ((positionals[0] ?? 'mac-gunu') !== 'mac-gunu') return hata('Şablonlar: mac-gunu, mac-sonucu');
   if (a.yayin !== 'var' && a.yayin !== 'yok') return hata('--yayin var ya da yok olmalı.');
 
   const ciktilar = a.cikti.split(',').map((c) => c.trim()) as GorselCikti[];
@@ -85,6 +91,41 @@ async function main() {
       process.stderr.write(`${cikti}: teslim edilmedi\n- ${sonuc.uyarilar.join('\n- ')}\n`);
       continue;
     }
+    const yol = path.resolve(a.klasor, sonuc.dosyaAdi);
+    await fs.writeFile(yol, sonuc.png);
+    yaz(`${yol}  (${Date.now() - t0} ms)`);
+  }
+  process.exit(basarisiz ? 1 : 0);
+}
+
+async function dataUrl(dosya: string, turler: Record<string, string>, ne: string): Promise<string> {
+  const tur = turler[path.extname(dosya).toLowerCase()];
+  if (!tur) return hata(`${ne} uzantısı desteklenmiyor: ${dosya}`);
+  return `data:${tur};base64,${(await fs.readFile(dosya)).toString('base64')}`;
+}
+
+/** Maç sonucu + istatistik carousel'ı: 2 dosya (1-Sonuc, 2-Istatistik), sunucu hizasıyla. */
+async function macSonucu(a: { mac?: string; id?: string; foto?: string; odak: string; 'rakip-logo'?: string; klasor: string }) {
+  const [ox, oy] = a.odak.split(',').map(Number);
+  if (![ox, oy].every((v) => v >= 0 && v <= 1)) return hata('--odak x,y 0 ile 1 arasında olmalı (ör. 0,0.35)');
+  if (!a.mac || !a.foto || !a['rakip-logo']) return hata('Gerekli: --mac biten.json --foto kapak.jpg --rakip-logo rakip.png');
+  const ham: unknown = JSON.parse(await fs.readFile(a.mac, 'utf8'));
+  const liste = bitenMacListesiSchema.safeParse(ham);
+  const maclar = liste.success ? liste.data.maclar : [bitenMacSchema.parse(ham)];
+  const mac = a.id ? maclar.find((m) => m.id === a.id || m.hltvMacId === a.id) : maclar.length === 1 ? maclar[0] : undefined;
+  if (!mac) return hata(`Maç seçilemedi (${maclar.length} maç var; --id ver): ${maclar.map((m) => `${m.id} ${bitenMacOzeti(m).baslik}`).join(' | ')}`);
+  const ozet = bitenMacOzeti(mac);
+  if (ozet.engeller.length) return hata(`Post hazırlanamaz:\n- ${ozet.engeller.join('\n- ')}`);
+  const foto = await dataUrl(a.foto, FOTO_TURU, 'Fotoğraf');
+  const rakipLogo = await dataUrl(a['rakip-logo'], LOGO_TURU, 'Rakip logosu');
+  await fs.mkdir(a.klasor, { recursive: true });
+  let basarisiz = false;
+  for (const sayfa of ['sonuc', 'tablo'] as const) {
+    const donusum = macSonucuVerisi(mac, foto, rakipLogo, sayfa, { x: ox, y: oy });
+    if (!donusum.ok) return hata(`Eksik ya da hatalı bilgi:\n- ${donusum.hatalar.join('\n- ')}`);
+    const t0 = Date.now();
+    const sonuc = await gorselRenderService.render(gorselRenderIstekSchema.parse({ sablon: 'mac-sonucu', cikti: 'post', veri: donusum.veri }));
+    if (!sonuc.ok) { basarisiz = true; process.stderr.write(`${sayfa}: teslim edilmedi\n- ${sonuc.uyarilar.join('\n- ')}\n`); continue; }
     const yol = path.resolve(a.klasor, sonuc.dosyaAdi);
     await fs.writeFile(yol, sonuc.png);
     yaz(`${yol}  (${Date.now() - t0} ms)`);

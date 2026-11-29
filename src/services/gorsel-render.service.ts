@@ -20,6 +20,7 @@ import {
 } from '@/constants/gorsel';
 import type { GorselRenderIstek } from '@/lib/validations/gorsel';
 import { birlestir } from '@/lib/gorsel/birlestir';
+import { HIZA_AZAMI_TUR, HIZA_TOLERANS, hizaBirlestir, hizaHatasi, type HizaDuzeltmesi, type Olcum } from '@/lib/gorsel/hiza';
 import { gorselVarlikService } from './gorsel-varlik.service';
 
 const SANAL_KOK = 'https://gorsel.arhaval.local/';
@@ -76,8 +77,16 @@ async function tarayici(): Promise<Tarayici> {
 function dosyaAdi(istek: GorselRenderIstek): string {
   const parca = (s: string) => s.normalize('NFKD').replace(/[^\w-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
   const t = GORSEL_CIKTILAR[istek.cikti];
-  return `${parca(istek.veri.takim.ad)}-${parca(istek.veri.rakip.ad)}-Mac-Gunu-${t.genislik}x${t.yukseklik}.png`;
+  const boyut = `${t.genislik}x${t.yukseklik}`;
+  if (istek.sablon === 'mac-sonucu') {
+    const [a, b] = istek.veri.takimlar;
+    const sayfa = istek.veri.sayfa === 'sonuc' ? '1-Sonuc' : '2-Istatistik';
+    return `${parca(a.ad)}-${parca(b.ad)}-${sayfa}-${boyut}.png`;
+  }
+  return `${parca(istek.veri.takim.ad)}-${parca(istek.veri.rakip.ad)}-Mac-Gunu-${boyut}.png`;
 }
+
+interface SayfaCizimi { katman: Buffer; denetim: { uyarilar?: string[] } & Partial<Olcum> }
 
 /** Tarayıcı çizim sırasında düşerse (sıcak fonksiyonda nadiren) bir kez yeni tarayıcıyla denenir. */
 function tarayiciDustu(e: unknown): boolean {
@@ -97,15 +106,41 @@ export const gorselRenderService = {
 
   async ciz(istek: GorselRenderIstek): Promise<GorselRenderSonucu> {
     const tanim = GORSEL_CIKTILAR[istek.cikti];
+    const sablon = GORSEL_SABLONLAR[istek.sablon];
     // olcek: teslim boyutu / sayfa genişliği. Şablon "kaynağından büyük" denetimini buna göre yapar.
-    const veri = { ...istek.veri, format: tanim.format, olcek: tanim.genislik / GORSEL_SAYFA_GENISLIGI };
-    const [zemin, { baglam }] = await Promise.all([gorselVarlikService.oku(tanim.zemin), tarayici()]);
-    if (!zemin) throw new Error(`Zemin bulunamadı: ${tanim.zemin}`);
+    const veri: Record<string, unknown> = { ...istek.veri, format: tanim.format, olcek: tanim.genislik / GORSEL_SAYFA_GENISLIGI };
+    const zeminYolu = sablon.zemin?.[istek.cikti] ?? tanim.zemin;
+    const zemin = await gorselVarlikService.oku(zeminYolu);
+    if (!zemin) throw new Error(`Zemin bulunamadı: ${zeminYolu}`);
 
-    let katman: Buffer;
+    let cizim = await this.sayfaCiz(sablon.dosya, tanim.format, veri);
+    if (cizim.denetim.uyarilar?.length) return { ok: false, uyarilar: cizim.denetim.uyarilar };
+
+    if (sablon.hiza) {
+      // Ölç → düzelt → yeniden çiz; hata tolerans altına inene dek (lib/gorsel/hiza).
+      const kural = `${istek.sablon}/${String((istek.veri as { sayfa?: string }).sayfa ?? '')}`;
+      let hiza: HizaDuzeltmesi = {};
+      for (let tur = 1; ; tur++) {
+        const { default: sharp } = await import('sharp');
+        const { data, info } = await sharp(cizim.katman).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+        const { duzeltme, enBuyuk } = hizaHatasi(kural, { veri: data, genislik: info.width, yukseklik: info.height, olcek: GORSEL_CIZIM_OLCEGI },
+          { R: cizim.denetim.R ?? {}, IMG: cizim.denetim.IMG ?? [] });
+        if (enBuyuk <= HIZA_TOLERANS) break;
+        if (tur >= HIZA_AZAMI_TUR) return { ok: false, uyarilar: [`hiza ${HIZA_AZAMI_TUR} turda oturmadı (kalan ${enBuyuk.toFixed(2)} px)`] };
+        hiza = hizaBirlestir(hiza, duzeltme);
+        cizim = await this.sayfaCiz(sablon.dosya, tanim.format, { ...veri, hiza });
+        if (cizim.denetim.uyarilar?.length) return { ok: false, uyarilar: cizim.denetim.uyarilar };
+      }
+    }
+    const png = await birlestir(cizim.katman, zemin.veri, tanim.genislik, tanim.yukseklik);
+    return { ok: true, png, dosyaAdi: dosyaAdi(istek) };
+  },
+
+  async sayfaCiz(dosya: string, format: keyof typeof GORSEL_FORMAT_YUKSEKLIK, veri: Record<string, unknown>): Promise<SayfaCizimi> {
+    const { baglam } = await tarayici();
     const sayfa = await baglam.newPage();
     try {
-      await sayfa.setViewportSize({ width: GORSEL_SAYFA_GENISLIGI, height: GORSEL_FORMAT_YUKSEKLIK[tanim.format] });
+      await sayfa.setViewportSize({ width: GORSEL_SAYFA_GENISLIGI, height: GORSEL_FORMAT_YUKSEKLIK[format] });
       await sayfa.route('**/*', async (route) => {
         const url = route.request().url();
         if (!url.startsWith(SANAL_KOK)) return route.abort();
@@ -113,18 +148,15 @@ export const gorselRenderService = {
         return v ? route.fulfill({ body: v.veri, contentType: v.icerikTuru }) : route.fulfill({ status: 404 });
       });
       await sayfa.addInitScript((d) => { (window as unknown as { GORSEL_VERI: unknown }).GORSEL_VERI = d; }, veri);
-      await sayfa.goto(SANAL_KOK + GORSEL_SABLONLAR[istek.sablon].dosya);
+      await sayfa.goto(SANAL_KOK + dosya);
       await sayfa.waitForFunction(() => document.title === 'ready', undefined, { timeout: CIZIM_SURESI_MS });
-      const denetim = (await sayfa.evaluate(() => (window as unknown as { CHECK?: { uyarilar?: string[] } }).CHECK)) ?? {};
-      const uyarilar = denetim.uyarilar ?? ['şablon denetimi okunamadı'];
-      if (uyarilar.length > 0) return { ok: false, uyarilar };
-
-      katman = await sayfa.screenshot({ omitBackground: true, type: 'png' });
+      const denetim = (await sayfa.evaluate(() => (window as unknown as { CHECK?: SayfaCizimi['denetim'] }).CHECK)) ?? { uyarilar: ['şablon denetimi okunamadı'] };
+      if (!denetim.uyarilar) denetim.uyarilar = ['şablon denetimi okunamadı'];
+      const katman = denetim.uyarilar.length ? Buffer.alloc(0) : await sayfa.screenshot({ omitBackground: true, type: 'png' });
+      return { katman, denetim };
     } finally {
       // Birleştirmeden önce kapat: sayfanın belleği Chromium'da boşa dursun istemiyoruz.
       await sayfa.close();
     }
-    const png = await birlestir(katman, zemin.veri, tanim.genislik, tanim.yukseklik);
-    return { ok: true, png, dosyaAdi: dosyaAdi(istek) };
   },
 };

@@ -58,6 +58,9 @@ function eslesen<T extends { eslesme?: string[]; ad: string }>(liste: Record<str
   return null;
 }
 
+/** arhaval.com'daki takım adı/slug → GORSEL_TAKIMLAR anahtarı. */
+export const eslesenTakim = (ad: string, slug?: string | null) => eslesen(GORSEL_TAKIMLAR, ad, slug);
+
 /** Listede gösterilen gün: "Bugün", "Yarın" ya da "24 Kas Pzt" (Türkiye saatiyle). */
 export function gunEtiketi(iso: string, simdi: Date = new Date()): string {
   const gun = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(d);

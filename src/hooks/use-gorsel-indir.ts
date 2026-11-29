@@ -7,7 +7,7 @@
 
 import { useCallback, useState } from 'react';
 import type { GorselCikti, GorselSablon } from '@/constants/gorsel';
-import type { MacGunuVeri } from '@/lib/validations/gorsel';
+import type { GorselRenderIstek } from '@/lib/validations/gorsel';
 
 interface IndirDurumu {
   calisan: GorselCikti | null;
@@ -48,7 +48,7 @@ function indirt(blob: Blob, ad: string) {
 export function useGorselIndir(sablon: GorselSablon) {
   const [durum, setDurum] = useState<IndirDurumu>({ calisan: null, hata: null, uyarilar: [] });
 
-  const indir = useCallback(async (cikti: GorselCikti, veri: MacGunuVeri) => {
+  const indir = useCallback(async (cikti: GorselCikti, veri: GorselRenderIstek['veri']): Promise<boolean> => {
     setDurum({ calisan: cikti, hata: null, uyarilar: [] });
     try {
       const yanit = await fetch('/api/gorsel/render', {
@@ -59,16 +59,18 @@ export function useGorselIndir(sablon: GorselSablon) {
       if (yanit.status === 422) {
         const { uyarilar } = (await yanit.json()) as { uyarilar: string[] };
         setDurum({ calisan: null, hata: null, uyarilar });
-        return;
+        return false;
       }
       if (!yanit.ok) {
         setDurum({ calisan: null, hata: await hataMesaji(yanit), uyarilar: [] });
-        return;
+        return false;
       }
       indirt(await yanit.blob(), dosyaAdiniOku(yanit.headers.get('Content-Disposition'), `${sablon}-${cikti}.png`));
       setDurum({ calisan: null, hata: null, uyarilar: [] });
+      return true;
     } catch {
       setDurum({ calisan: null, hata: 'Sunucuya ulaşılamadı, bağlantını kontrol et.', uyarilar: [] });
+      return false;
     }
   }, [sablon]);
 

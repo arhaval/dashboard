@@ -44,10 +44,24 @@ pnpm gorsel mac-gunu --rakip-ad "TAKIM" --rakip-logo logo.svg --turnuva "..." --
 - **Yayın satırı kuralı:** "ARHAVAL YOUTUBE VE KICK'TE CANLI" satırı yalnızca maçı Arhaval yayınlıyorsa konur ve isimlerin hemen altında durur. Yayın yoksa satır hiç konmaz, başka hiçbir şey yer değiştirmez.
 - Postlarda "Veri:" ya da kaynak satırı olmaz. Açıklanmamış sponsor adı geçmez.
 
+## Maç sonucu + istatistik (onaylı, 30 Kasım 2026)
+
+İki sayfalı carousel: **1. sayfa** maç fotoğrafı + skor paneli (logo · seri skoru · logo), turnuva şeridi, harita kutuları; **2. sayfa** iki takımın istatistik tablosu (K-D, ADR, KAST, SWING, RATING). Şablon `sablonlar/mac-sonucu.html`, veri `veri.sayfa` ile seçilir.
+
+- **Veri elle girilmez.** Panelin "Maç Sonucu + İstatistik" bölümü arhaval.com'un biten maç listesini okur (`/api/gorsel/biten-maclar`, tahmin reposu; son 48 saat, tarayıcıdan). Skor, oynanan haritalar ve 10 oyuncunun istatistiği HLTV maç sayfasından gelir (scrape-match-details). Ekip yalnız kapak fotoğrafını yükler ve odağı ayarlar.
+- **Engel (post hazırlanmaz):** istatistik ya da swing eksik, harita sayısı seri skoruyla tutmuyor, takımın renkli logosu (`logoRenk`) ya da rakip logosu yok.
+- **Renkler:** kum zemin + A deseni (`ortak/zemin/kum-post*.png`), beyaz logo/harita kutuları ve tablo satırları, dolu petrol skor kutusu, gece petrolü şeritler. Logolar takımların kendi RENKLİ logosudur (beyaz kutuda). Rating 1.05 üstü yeşil, 0.95 altı kırmızı; swing artı yeşil, eksi kırmızı.
+- **Yazım:** takım ve turnuva adları İngilizce büyük harf (noktasız I, `turnuvaAdi`), aşama Türkçe büyük harf + `· BO3`. Sayılar HLTV yazımıyla (ADR `115.0`, KAST `87.1%`, swing `+7.66%`, rating `1.83`). Oyuncular rating'e göre çoktan aza. Bayraklar `ortak/bayraklar/` (flag-icons, MIT).
+- **Hiza ölçülerek yapılır.** Sunucu sayfayı çizer, her öğenin gerçek mürekkep sınırını ekran görüntüsünde ölçer, kurala göre düzeltir ve yeniden çizer; hata 0,25 px altına inene dek (`src/lib/gorsel/hiza.ts`). Kurallar: A logosu ve TitanSeat içerik kenarıyla (60 px) aynı çizgide; seri skorunda tire iki rakama eşit uzaklıkta, grup kutunun ortasında; sayı sütunlarında değerler ortak sağ çizgide ve blok sütunun ortasında (iki tabloda aynı çizgi); K-D'de tire her satırda aynı noktada; takım adları aynı x'ten; yarım piksel kenar yok. Panel önizlemesi hizadan önceki hâldir, inen dosya hizalıdır.
+- **Fotoğraf** kaynağından büyük gösterilmez (en az 1080×858); HLTV filigranı kadrajda kalır (odak ayarı).
+
+Komut satırından: `pnpm gorsel mac-sonucu --mac biten.json --foto kapak.jpg --rakip-logo rakip.png --odak 0,0.35`. Dönüşüm testi: `pnpm check:gorsel-sonuc`.
+
 ## Yeni takım eklemek
 
 1. Takımın resmi fotoğrafları önce Arhaval fotoğraf havuzuna girer: kimlik doğrulanır, kadraj üretilir.
-2. 1,4 kat kadrajlar (`sablon_foto.py 2.8`, 1120×1168) `takimlar/<takim>/oyuncular/` altına konur. Beyaz logo `takimlar/<takim>/logo.png` olarak eklenir. Yalnız HLTV fotoğrafı varsa (800×834, 2x) post ve hikâye çıkar ama HD çıkmaz; takımda `hdFoto: false` yazılır, panel HD düğmesini kapatır.
+2. Maç sonucu carousel'ı için takımın renkli logosu `takimlar/<takim>/logo-renk.png` olarak eklenir ve `logoRenk` alanına yazılır.
+3. 1,4 kat kadrajlar (`sablon_foto.py 2.8`, 1120×1168) `takimlar/<takim>/oyuncular/` altına konur. Beyaz logo `takimlar/<takim>/logo.png` olarak eklenir. Yalnız HLTV fotoğrafı varsa (800×834, 2x) post ve hikâye çıkar ama HD çıkmaz; takımda `hdFoto: false` yazılır, panel HD düğmesini kapatır.
 3. Takım `src/constants/gorsel.ts` içindeki `GORSEL_TAKIMLAR` listesine eklenir. `eslesme` alanına arhaval.com'daki adı yazılır (küçük harf, yalnız harf ve rakam: "Aurora Gaming" → `auroragaming`); maç listesi takımı bununla tanır. Oyuncular soldan sağa yazılır, ortadaki (3.) en önde durur. Yalnız logosu olan rakipler `GORSEL_RAKIPLER` listesine girer. Listede olmayan rakibin logosu arhaval.com'dan indirilir ya da formdan yüklenir.
 4. Kadro değişince fotoğraflar ve liste birlikte güncellenir. Maç listesi HLTV kadrosu ile buradakini karşılaştırır, uyuşmazlığı not olarak gösterir.
 

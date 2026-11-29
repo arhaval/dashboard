@@ -10,7 +10,7 @@
 /** Varlık köküne göre yol: "takimlar/bbl/logo.png" gibi. */
 export type GorselVarlikYolu = string;
 
-export type GorselSablon = 'mac-gunu';
+export type GorselSablon = 'mac-gunu' | 'mac-sonucu';
 export type GorselCikti = 'post' | 'post-hd' | 'hikaye';
 export type GorselFormat = 'post' | 'hikaye';
 
@@ -41,9 +41,30 @@ export const GORSEL_CIKTILAR: Record<GorselCikti, GorselCiktiTanimi> = {
 
 export const GORSEL_FORMAT_YUKSEKLIK: Record<GorselFormat, number> = { post: 1440, hikaye: 1920 };
 
-export const GORSEL_SABLONLAR: Record<GorselSablon, { ad: string; dosya: GorselVarlikYolu; ciktilar: GorselCikti[] }> = {
+export interface GorselSablonTanimi {
+  ad: string;
+  dosya: GorselVarlikYolu;
+  ciktilar: GorselCikti[];
+  /** Çıktının varsayılan zemini yerine bu şablonun zemini (ör. maç sonucu kum zemin). */
+  zemin?: Partial<Record<GorselCikti, GorselVarlikYolu>>;
+  /** Sunucu her öğenin mürekkebini ölçüp hizalar (lib/gorsel/hiza). Çizim 2-3 tur sürer. */
+  hiza?: boolean;
+}
+
+export const GORSEL_SABLONLAR: Record<GorselSablon, GorselSablonTanimi> = {
   'mac-gunu': { ad: 'Maç Günü', dosya: 'sablonlar/mac-gunu.html', ciktilar: ['post', 'post-hd', 'hikaye'] },
+  // İki sayfalı carousel: veri.sayfa 'sonuc' | 'tablo'. Kum zemin + A deseni, petrol ve beyaz bloklar (30 Kas 2026).
+  'mac-sonucu': {
+    ad: 'Maç Sonucu + İstatistik',
+    dosya: 'sablonlar/mac-sonucu.html',
+    ciktilar: ['post'],
+    zemin: { post: 'ortak/zemin/kum-post.png', 'post-hd': 'ortak/zemin/kum-post-hd.png' },
+    hiza: true,
+  },
 };
+
+/** arhaval.com'un biten maç listesi: son kaç saat (uç: tahmin reposu, api/gorsel/biten-maclar). */
+export const GORSEL_BITEN_MAC_SAAT = 48;
 
 export interface GorselOyuncu {
   nick: string;
@@ -60,6 +81,8 @@ export interface GorselTakim {
   eslesme?: string[];
   /** Beyaz tek renk ya da şeffaf logo; şablon beyaza çevirir ve ölçer. */
   logo: GorselVarlikYolu;
+  /** Takımın kendi renkli logosu (maç sonucu carousel'ı beyaz kutularda renkli logo kullanır). */
+  logoRenk?: GorselVarlikYolu;
   /** Oyuncuları şablonda soldan sağa bu sırayla; ortadaki (3.) en önde durur. */
   oyuncular?: GorselOyuncu[];
   /** Fotoğraflar HD çıktı için yeterli değilse false (ör. yalnız 800 px HLTV fotoğrafı varsa). */
@@ -90,6 +113,8 @@ export const GORSEL_TAKIMLAR: Record<string, GorselTakim> = {
     ad: 'Eternal Fire',
     eslesme: ['eternalfire', 'ef'],
     logo: 'takimlar/ef/logo.png',
+    // Beyaz siluet, EF'in resmi logosundan örneklenen altın tonlarıyla boyandı (30 Kas 2026).
+    logoRenk: 'takimlar/ef/logo-renk.png',
     hdFoto: false,
     oyuncular: [
       { nick: 'Kvem',    foto: 'takimlar/ef/oyuncular/kvem.png' },
