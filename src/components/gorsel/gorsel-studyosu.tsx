@@ -3,7 +3,7 @@
 /**
  * Görsel Stüdyosu: yaklaşan maçlardan paylaşılacak olanı SEÇ → form kendiliğinden dolar →
  * önizlemede kontrol et → indir. Form elle de doldurulabilir.
- * Altta maç sonucu + istatistik carousel'ı (biten maçlardan). Yeni şablon: gorsel/BENIOKU.md.
+ * En üstte maç sonucu + istatistik carousel'ı (biten maçlardan). Yeni şablon: gorsel/BENIOKU.md.
  */
 
 import { useCallback, useMemo, useRef, useState } from 'react';
@@ -36,7 +36,7 @@ function Liste({ baslik, maddeler, ton }: { baslik: string; maddeler: string[]; 
         <Ikon className="h-4 w-4" />
         {baslik}
       </p>
-      <ul className="list-disc space-y-1 pl-5 text-sm text-[var(--color-text-secondary)]">
+      <ul className="list-disc space-y-1 pl-5 text-sm text-[var(--color-text-secondary)] [overflow-wrap:anywhere]">
         {maddeler.map((m) => <li key={m}>{m}</li>)}
       </ul>
     </div>
@@ -68,6 +68,8 @@ export function GorselStudyosu() {
 
   return (
     <div className="flex flex-col gap-6">
+      <MacSonucuStudyosu />
+
       <Card>
         <CardHeader>
           <CardTitle>Yaklaşan maçlar</CardTitle>
@@ -87,7 +89,7 @@ export function GorselStudyosu() {
           </CardContent>
         </Card>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4 xl:w-[405px]">
           <SablonOnizleme sablon={SABLON} format={form.format} veri={veri} onDenetim={onDenetim} />
           <div className="flex flex-wrap gap-2">
             {GORSEL_SABLONLAR[SABLON].ciktilar.map((c, i) => (
@@ -112,8 +114,6 @@ export function GorselStudyosu() {
           <Liste baslik="Hata" maddeler={hata ? [hata] : []} ton="hata" />
         </div>
       </div>
-
-      <MacSonucuStudyosu />
     </div>
   );
 }

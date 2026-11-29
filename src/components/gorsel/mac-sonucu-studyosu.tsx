@@ -29,7 +29,7 @@ function Uyari({ baslik, maddeler }: { baslik: string; maddeler: string[] }) {
   return (
     <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)] p-4">
       <p className="mb-2 flex items-center gap-2 text-sm font-medium text-[var(--color-warning)]"><AlertTriangle className="h-4 w-4" />{baslik}</p>
-      <ul className="list-disc space-y-1 pl-5 text-sm text-[var(--color-text-secondary)]">{maddeler.map((m) => <li key={m}>{m}</li>)}</ul>
+      <ul className="list-disc space-y-1 pl-5 text-sm text-[var(--color-text-secondary)] [overflow-wrap:anywhere]">{maddeler.map((m) => <li key={m}>{m}</li>)}</ul>
     </div>
   );
 }
@@ -81,7 +81,7 @@ export function MacSonucuStudyosu() {
         <BitenMaclar ozetler={biten.ozetler} yukleniyor={biten.yukleniyor} hata={biten.hata} seciliId={seciliId} onSec={sec} />
         {mac && (
           <div className="grid gap-6 xl:grid-cols-[320px_minmax(0,1fr)]">
-            <div className="flex flex-col gap-4">
+            <div className="flex min-w-0 flex-col gap-4">
               <div className="flex flex-col gap-2">
                 <Label htmlFor="ms-foto" required>Kapak fotoğrafı</Label>
                 <Input id="ms-foto" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => fotoSec(e.target.files?.[0])} />
