@@ -16,6 +16,7 @@
 <style>
 @font-face{font-family:ARV;font-weight:100 900;font-stretch:62% 125%;src:url(../ortak/fontlar/archivo-latin-wdth-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F}
 @font-face{font-family:ARV;font-weight:100 900;font-stretch:62% 125%;src:url(../ortak/fontlar/archivo-latin-ext-wdth-normal.woff2) format('woff2');unicode-range:U+0100-02AF}
+@font-face{font-family:ANT;src:url(../ortak/fontlar/anton-400.woff2) format('woff2')}
 @font-face{font-family:AS;font-weight:700;font-style:italic;src:url(../ortak/fontlar/ArhavalSans-BoldItalic.ttf)}
 :root{
   --p:#0B6E7B; --gece:#05262D; --beyaz:#F6F4F0; --satir2:#EFE9E3;
@@ -38,13 +39,13 @@ body[data-sayfa=tablo] #A,body[data-sayfa=tablo] #T{filter:brightness(0);opacity
 .tk{background:var(--beyaz);display:flex;flex-direction:column;align-items:center;padding-top:34px}
 .tk .lk{height:132px;width:100%;display:flex;align-items:center;justify-content:center}
 .tk img{display:block}
-.tk>span{margin-top:18px;font:italic 800 30px/1 ARV;font-stretch:70%;letter-spacing:.06em;color:var(--gece);border-top:2px solid color-mix(in srgb,var(--gece) 22%,transparent);padding-top:16px;width:200px;text-align:center;white-space:nowrap}
+.tk>span{margin-top:18px;font:400 34px/1 ANT;letter-spacing:.03em;color:var(--gece);border-top:2px solid color-mix(in srgb,var(--gece) 22%,transparent);padding-top:16px;width:200px;text-align:center;white-space:nowrap}
 #skor{background:var(--p);display:flex;align-items:center;justify-content:center;font:italic 700 210px/1 AS;color:#fff;letter-spacing:.01em}
 #skg{display:flex;align-items:center;white-space:nowrap}
 #skg>*{display:block;margin:0}
 #skor i{font-style:normal;opacity:.85}
-#serit{left:60px;top:1142px;width:960px;height:58px;background:var(--gece);display:flex;align-items:center;justify-content:space-between;padding:0 26px;font:700 24px/1 ARV;letter-spacing:.06em;color:#fff;white-space:nowrap}
-#serit b{font-weight:800}
+#serit{left:60px;top:1142px;width:960px;height:58px;background:var(--gece);display:flex;align-items:center;justify-content:space-between;padding:0 26px;font:400 27px/1 ANT;letter-spacing:.05em;color:#fff;white-space:nowrap}
+#serit b{font-weight:400}
 #haritalar{left:60px;top:1216px;width:960px;display:grid;gap:16px}
 .hr{height:128px;background:var(--beyaz);box-shadow:inset 0 4px 0 var(--p);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .hr b{font:italic 700 62px/1 AS;color:var(--gece);letter-spacing:.01em}
@@ -52,10 +53,10 @@ body[data-sayfa=tablo] #A,body[data-sayfa=tablo] #T{filter:brightness(0);opacity
 
 /* ── 2. sayfa: istatistik ── */
 #bas{left:60px;top:170px;width:960px;height:84px;display:flex}
-#bas>b{flex:none;background:#fff;color:var(--gece);font:italic 800 48px/84px ARV;font-stretch:66%;padding:0 26px;letter-spacing:.01em}
-#bas>span{flex:1;background:var(--p);color:#fff;font:italic 800 34px/84px ARV;font-stretch:70%;padding:0 24px;white-space:nowrap;letter-spacing:.02em}
+#bas>b{flex:none;background:#fff;color:var(--gece);font:400 52px/84px ANT;padding:0 26px;letter-spacing:.02em}
+#bas>span{flex:1;background:var(--p);color:#fff;font:400 38px/84px ANT;padding:0 24px;white-space:nowrap;letter-spacing:.03em}
 .tak{left:60px;width:960px}
-.tbas{height:78px;background:var(--gece);display:flex;align-items:center;padding:0 22px 0 24px;gap:18px;font:italic 800 42px/1 ARV;font-stretch:70%;color:#fff;white-space:nowrap}
+.tbas{height:78px;background:var(--gece);display:flex;align-items:center;padding:0 22px 0 24px;gap:18px;font:400 44px/1 ANT;letter-spacing:.02em;color:#fff;white-space:nowrap}
 .tbas .ls{flex:none;width:96px;height:100%;display:flex;align-items:center;justify-content:center}
 .tbas img{display:block}
 .tbas .s{margin-left:auto;font:italic 700 52px/1 AS}
@@ -171,8 +172,8 @@ async function ciz(v) {
 
   const metin = JSON.stringify(v) + 'İSTATİSTİK OYUNCU K-D ADR KAST SWING RATING';
   await Promise.all([
-    document.fonts.load('italic 800 48px ARV', metin), document.fonts.load('500 30px ARV', metin),
-    document.fonts.load('700 24px ARV', metin), document.fonts.load('italic 700 210px AS', '0123456789:-'),
+    document.fonts.load('700 22px ARV', metin), document.fonts.load('500 30px ARV', metin),
+    document.fonts.load('700 24px ARV', metin), document.fonts.load('400 44px ANT', metin), document.fonts.load('italic 700 210px AS', '0123456789:-'),
   ]);
   await Promise.all([...document.images].map((i) => (i.complete ? 1 : new Promise((r) => { i.onload = r; i.onerror = r; }))));
   await document.fonts.ready;
