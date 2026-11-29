@@ -24,7 +24,8 @@
     "check:today-panel": "tsx scripts/check-today-panel.ts",
     "check:gorsel-mac": "tsx scripts/check-gorsel-mac.ts",
     "check:daily-ops": "tsx scripts/check-daily-ops.ts",
-    "test": "npm run check:content-handoff && npm run check:gorsel-mac && npm run check:content-impact && npm run check:daily-ops && npm run check:engine-prompt && npm run check:idea-fields && npm run check:journal && npm run check:paginate && npm run check:permissions && npm run check:publication-metrics && npm run check:social-monthly && npm run check:srt-clean && npm run check:today-panel"
+    "check:gorsel-sonuc": "tsx scripts/check-gorsel-sonuc.ts",
+    "test": "npm run check:content-handoff && npm run check:gorsel-mac && npm run check:gorsel-sonuc && npm run check:content-impact && npm run check:daily-ops && npm run check:engine-prompt && npm run check:idea-fields && npm run check:journal && npm run check:paginate && npm run check:permissions && npm run check:publication-metrics && npm run check:social-monthly && npm run check:srt-clean && npm run check:today-panel"
   },
   "dependencies": {
     "@ducanh2912/next-pwa": "^10.2.9",

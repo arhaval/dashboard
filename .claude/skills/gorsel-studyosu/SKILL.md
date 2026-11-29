@@ -1,6 +1,6 @@
 ---
 name: gorsel-studyosu
-description: Arhaval sosyal medya postu üretir (şimdilik maç günü postu). Panel /gorsel-studyosu ile aynı şablon ve aynı kalite hattı kullanılır. "maç günü postu", "BBL postu yap", "post hazırla", "görsel üret", "şablonu değiştir" gibi isteklerde kullan.
+description: Arhaval sosyal medya postu üretir (maç günü postu; maç sonucu + istatistik carousel'ı). Panel /gorsel-studyosu ile aynı şablon ve aynı kalite hattı kullanılır. "maç günü postu", "maç sonucu postu", "istatistik postu", "BBL postu yap", "post hazırla", "görsel üret", "şablonu değiştir" gibi isteklerde kullan.
 ---
 
 # Görsel Stüdyosu (Claude Code)
@@ -34,6 +34,19 @@ pnpm gorsel:tarayici      # Windows/macOS: Chromium'u indirir. Linux'ta gerekmez
    - Üretilen PNG'yi aç ve gözle kontrol et.
    - Şablon denetimi uyarı verirse dosya yazılmaz. Uyarıyı düzelt (genelde turnuva satırını kısaltmak), denetimi atlatmaya çalışma.
    - Windows'ta dosyaları kullanıcının İndirilenler klasörüne kopyala.
+
+## Maç sonucu + istatistik carousel'ı
+
+Veri elle yazılmaz: arhaval.com'un biten maç listesi (`/api/gorsel/biten-maclar`) skoru, haritaları ve iki takımın istatistiğini HLTV'den getirir.
+
+1. Listeyi kullanıcının tarayıcısından ya da kullanıcının verdiği JSON'dan al (sunucudan istek Vercel Firewall'a takılır). `eksikler` boş değilse DUR, kullanıcıya söyle.
+2. Kapak fotoğrafı kullanıcıdan gelir (en az 1080×858). HLTV filigranı kadrajda kalmalı; gerekirse `--odak x,y`.
+3. Rakip logosu RENKLİ olmalı (beyaz kutuya konur).
+4. Çiz:
+   ```bash
+   pnpm gorsel mac-sonucu --mac biten.json --id <maç id> --foto kapak.jpg --rakip-logo rakip.png --odak 0,0.35
+   ```
+   İki dosya çıkar (`1-Sonuc`, `2-Istatistik`). Hiza sunucuda ölçülerek yapılır; oturmazsa dosya yazılmaz.
 
 ## Kurallar (değişmez)
 

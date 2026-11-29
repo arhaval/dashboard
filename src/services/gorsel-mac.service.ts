@@ -13,6 +13,7 @@
 
 import {
   GORSEL_ARHAVAL_COM_URL,
+  GORSEL_BITEN_MAC_SAAT,
   GORSEL_LOGO_AZAMI_BAYT,
   GORSEL_LOGO_AZAMI_URL,
   GORSEL_LOGO_KAYNAKLARI,
@@ -20,9 +21,14 @@ import {
 } from '@/constants/gorsel';
 import { arhavalMacListesiSchema, macFormu, macOzeti, type ArhavalMac } from '@/lib/gorsel/arhaval-mac';
 import type { MacGunuForm } from '@/lib/gorsel/mac-gunu';
+import { bitenMacListesiSchema, type BitenMac } from '@/lib/gorsel/mac-sonucu';
 
 const ZAMAN_ASIMI_MS = 10_000;
 const DOGRUDAN_TUR = ['image/png', 'image/svg+xml', 'image/webp'];
+const FOTO_TURLERI = ['image/jpeg', 'image/png', 'image/webp'];
+const FOTO_DOGRUDAN_BAYT = 3 * 1024 * 1024;
+const FOTO_UZUN_KENAR = 2160;
+const FOTO_AZAMI_URL = 4_200_000;
 
 export type GorselMacFormSonucu =
   | { ok: true; form: MacGunuForm; notlar: string[] }
@@ -83,6 +89,40 @@ export const gorselMacService = {
     if (!yanit.ok) throw new Error(`arhaval.com maç listesi alınamadı (HTTP ${yanit.status})`);
     return arhavalMacListesiSchema.parse(await yanit.json()).maclar;
   },
+
+  /** Son saatlerde biten Türk takımı maçları: skor, haritalar, iki takımın istatistikleri (arhaval.com). */
+  async bitenler(): Promise<BitenMac[]> {
+    const yanit = await fetch(`${GORSEL_ARHAVAL_COM_URL}/api/gorsel/biten-maclar?saat=${GORSEL_BITEN_MAC_SAAT}`, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(ZAMAN_ASIMI_MS),
+    });
+    if (!yanit.ok) throw new Error(`arhaval.com biten maç listesi alınamadı (HTTP ${yanit.status})`);
+    return bitenMacListesiSchema.parse(await yanit.json()).maclar;
+  },
+
+  /**
+   * Kapak fotoğrafı → data URL. 3 MB'ı geçen dosya (istek gövdesi sınırı) uzun kenarı 2160 px'e
+   * küçültülüp JPEG %92 yapılır; 1080'lik çıktı için kaynak yine 2 kat büyük kalır. Asla büyütülmez.
+   */
+  async fotoHazirla(dosya: File): Promise<{ ok: true; foto: string } | { ok: false; hata: string }> {
+    if (!FOTO_TURLERI.includes(dosya.type)) return { ok: false, hata: 'Fotoğraf JPEG, PNG ya da WebP olmalı.' };
+    if (dosya.size <= FOTO_DOGRUDAN_BAYT) return { ok: true, foto: await dataUrlOku(dosya) };
+    const resim = await createImageBitmap(dosya);
+    const k = Math.min(1, FOTO_UZUN_KENAR / Math.max(resim.width, resim.height));
+    const tuval = document.createElement('canvas');
+    tuval.width = Math.round(resim.width * k);
+    tuval.height = Math.round(resim.height * k);
+    const c = tuval.getContext('2d');
+    if (!c) return { ok: false, hata: 'Fotoğraf işlenemedi.' };
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(resim, 0, 0, tuval.width, tuval.height);
+    resim.close();
+    const foto = tuval.toDataURL('image/jpeg', 0.92);
+    return foto.length <= FOTO_AZAMI_URL ? { ok: true, foto } : { ok: false, hata: 'Fotoğraf küçültüldükten sonra da çok büyük.' };
+  },
+
+  /** Rakip logosunu (arhaval.com aynası) şablonun kabul ettiği data URL olarak indirir. */
+  rakipLogosu: (adres: string) => logoIndir(adres),
 
   /** Seçilen maçın formu: her şey dolu gelir, kişi önizlemede kontrol edip indirir. */
   async form(mac: ArhavalMac): Promise<GorselMacFormSonucu> {
