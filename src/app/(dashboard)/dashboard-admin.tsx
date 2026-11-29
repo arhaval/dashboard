@@ -98,6 +98,8 @@ function buildAdminView(p: DashboardAdminProps) {
 
   return {
     today, monthName: TR_MONTHS[cm - 1], pipeline, active, events,
+    // Akış son 40 işi gösterir; sayı tüm taslaklardan gelmeli (Bugün panosuyla aynı).
+    draftCount: p.allWorkItems.filter((i) => i.status === 'DRAFT').length,
     team: p.teamContentStats.slice(0, 6).map((t) => ({ label: t.name.split(' ')[0], value: t.total })),
   };
 }
@@ -121,7 +123,7 @@ export function DashboardAdmin(props: DashboardAdminProps) {
           <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold text-[var(--color-text-primary)]">
             İşler ve ekip
             <span className="text-xs font-normal text-[var(--color-text-muted)]">
-              {v.events.filter((e) => e.kind === 'DRAFT').length} onay bekleyen · {v.monthName} ekip performansı
+              {v.draftCount} onay bekleyen · {v.monthName} ekip performansı
               <ChevronDown className="ml-1 inline h-3.5 w-3.5 transition-transform group-open:rotate-180" />
             </span>
           </summary>
