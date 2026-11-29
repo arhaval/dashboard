@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
       './gorsel/**/*',
       './node_modules/@sparticuz/chromium/bin/**/*',
       './node_modules/.pnpm/playwright-core@*/node_modules/playwright-core/browsers.json',
+      // sharp'ın yerel kütüphanesi (libvips-cpp.so) .node dosyasından dlopen ile yüklenir; nft
+      // onu da göremiyor ("libvips-cpp.so.8.18.7: cannot open shared object file", 30 Kas 2026).
+      './node_modules/.pnpm/@img+sharp-libvips-linux-x64@*/node_modules/@img/sharp-libvips-linux-x64/lib/**/*',
     ],
     '/api/gorsel/varlik/[...yol]': ['./gorsel/**/*'],
   },
