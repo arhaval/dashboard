@@ -7,7 +7,13 @@ const nextConfig: NextConfig = {
   // `gorsel/` (şablon, font, zemin, logo, oyuncu fotoğrafı) public/ değil; yalnızca
   // bu iki route'un deploy paketine girer. Chromium'un sıkıştırılmış dosyaları da öyle.
   outputFileTracingIncludes: {
-    '/api/gorsel/render': ['./gorsel/**/*', './node_modules/@sparticuz/chromium/bin/**/*'],
+    // playwright-core browsers.json'u yükleme anında dinamik yolla okur; izleyici (nft) bunu
+    // göremiyor ve dosya pakete girmiyordu ("Cannot find module .../browsers.json", 30 Kas 2026).
+    '/api/gorsel/render': [
+      './gorsel/**/*',
+      './node_modules/@sparticuz/chromium/bin/**/*',
+      './node_modules/.pnpm/playwright-core@*/node_modules/playwright-core/browsers.json',
+    ],
     '/api/gorsel/varlik/[...yol]': ['./gorsel/**/*'],
   },
   experimental: {
