@@ -27,7 +27,8 @@ const ZAMAN_ASIMI_MS = 10_000;
 const DOGRUDAN_TUR = ['image/png', 'image/svg+xml', 'image/webp'];
 const FOTO_TURLERI = ['image/jpeg', 'image/png', 'image/webp'];
 const FOTO_DOGRUDAN_BAYT = 3 * 1024 * 1024;
-const FOTO_UZUN_KENAR = 2160;
+/** HD maç sonucu fotoğraf alanı (1080×858, 2 kat): küçültme bunun altına inmez. */
+const FOTO_EN_AZ = { w: 2160, h: 1716 };
 const FOTO_AZAMI_URL = 4_200_000;
 
 export type GorselMacFormSonucu =
@@ -101,14 +102,14 @@ export const gorselMacService = {
   },
 
   /**
-   * Kapak fotoğrafı → data URL. 3 MB'ı geçen dosya (istek gövdesi sınırı) uzun kenarı 2160 px'e
-   * küçültülüp JPEG %92 yapılır; 1080'lik çıktı için kaynak yine 2 kat büyük kalır. Asla büyütülmez.
+   * Kapak fotoğrafı → data URL. 3 MB'ı geçen dosya (istek gövdesi sınırı) HD fotoğraf alanını
+   * (2160×1716) tam karşılayacak boyuta küçültülüp JPEG %92 yapılır. Asla büyütülmez.
    */
   async fotoHazirla(dosya: File): Promise<{ ok: true; foto: string } | { ok: false; hata: string }> {
     if (!FOTO_TURLERI.includes(dosya.type)) return { ok: false, hata: 'Fotoğraf JPEG, PNG ya da WebP olmalı.' };
     if (dosya.size <= FOTO_DOGRUDAN_BAYT) return { ok: true, foto: await dataUrlOku(dosya) };
     const resim = await createImageBitmap(dosya);
-    const k = Math.min(1, FOTO_UZUN_KENAR / Math.max(resim.width, resim.height));
+    const k = Math.min(1, Math.max(FOTO_EN_AZ.w / resim.width, FOTO_EN_AZ.h / resim.height));
     const tuval = document.createElement('canvas');
     tuval.width = Math.round(resim.width * k);
     tuval.height = Math.round(resim.height * k);

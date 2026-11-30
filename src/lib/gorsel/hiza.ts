@@ -154,10 +154,9 @@ function macSonucuSonuc(m: Olcer): HizaDuzeltmesi {
 function macSonucuTablo(m: Olcer): HizaDuzeltmesi {
   const d: HizaDuzeltmesi = {};
   ustLogolar(m, d);
+  // Üst satır: yalnız turnuva adı, kutusuz, sayfanın tam ortasında.
   const bb = m.ink('bb', 'basb', 12), basb = m.rect('basb');
   d.bb = [cx(basb) - cx(bb), cy(basb) - cy(bb)];
-  const bs = m.ink('bs', 'bass', 12), bass = m.rect('bass');
-  d.bs = [bass[0] + 24 - bs[0], cy(bass) - cy(bs)];
 
   const satirlar = (j: number) => { const s: (string | number)[] = ['h']; for (let r = 0; m.var(`row${j}_${r}`); r++) s.push(r); return s; };
   // Sayı sütunları: değerler ortak sağ çizgide (ondalık hizası), değer bloğu sütunun ortasında; iki tabloda aynı çizgi.

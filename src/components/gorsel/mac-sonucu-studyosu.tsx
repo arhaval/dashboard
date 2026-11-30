@@ -71,7 +71,7 @@ export function MacSonucuStudyosu() {
   const hazir = veriler && 'sonuc' in veriler && veriler.sonuc && veriler.tablo ? veriler : null;
   const ikisiniIndir = async () => {
     if (!hazir?.sonuc || !hazir.tablo) return;
-    if (await indir('post', hazir.sonuc)) await indir('post', hazir.tablo);
+    if (await indir('post-hd', hazir.sonuc)) await indir('post-hd', hazir.tablo);
   };
 
   return (
@@ -85,7 +85,7 @@ export function MacSonucuStudyosu() {
               <div className="flex flex-col gap-2">
                 <Label htmlFor="ms-foto" required>Kapak fotoğrafı</Label>
                 <Input id="ms-foto" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => fotoSec(e.target.files?.[0])} />
-                <p className="text-xs text-[var(--color-text-muted)]">En az 1080×858. HLTV filigranı kadrajda kalmalı.</p>
+                <p className="text-xs text-[var(--color-text-muted)]">HD (2160×2880) iner: fotoğraf en az 2160×1716 olmalı. HLTV filigranı kadrajda kalmalı.</p>
               </div>
               {(['x', 'y'] as const).map((e) => (
                 <div key={e} className="flex flex-col gap-2">

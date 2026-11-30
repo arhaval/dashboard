@@ -26,7 +26,7 @@ export interface GorselCiktiTanimi {
 
 /**
  * Sayfa 1080 px genişlikte, 2x ölçekte (2160 px) çizilir. 1080'lik çıktılar bu
- * çizimden Lanczos ile küçültülür; HD çıktı çizimin kendisidir (fotoğraflar HD
+ * çizimden mitchell ile, keskinleştirmesiz küçültülür; HD çıktı çizimin kendisidir (fotoğraflar HD
  * için birebir üretildiğinden yeniden örnekleme olmaz). 4x çizim sunucu
  * fonksiyonunun belleğini (1 GB) aşıyordu.
  */
@@ -57,7 +57,7 @@ export const GORSEL_SABLONLAR: Record<GorselSablon, GorselSablonTanimi> = {
   'mac-sonucu': {
     ad: 'Maç Sonucu + İstatistik',
     dosya: 'sablonlar/mac-sonucu.html',
-    ciktilar: ['post'],
+    ciktilar: ['post-hd', 'post'],
     zemin: { post: 'ortak/zemin/kum-post.png', 'post-hd': 'ortak/zemin/kum-post-hd.png' },
     hiza: true,
   },

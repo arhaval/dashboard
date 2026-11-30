@@ -105,7 +105,7 @@ async function dataUrl(dosya: string, turler: Record<string, string>, ne: string
 }
 
 /** Maç sonucu + istatistik carousel'ı: 2 dosya (1-Sonuc, 2-Istatistik), sunucu hizasıyla. */
-async function macSonucu(a: { mac?: string; id?: string; foto?: string; odak: string; 'rakip-logo'?: string; klasor: string }) {
+async function macSonucu(a: { mac?: string; id?: string; foto?: string; odak: string; 'rakip-logo'?: string; klasor: string; cikti: string }) {
   const [ox, oy] = a.odak.split(',').map(Number);
   if (![ox, oy].every((v) => v >= 0 && v <= 1)) return hata('--odak x,y 0 ile 1 arasında olmalı (ör. 0,0.35)');
   if (!a.mac || !a.foto || !a['rakip-logo']) return hata('Gerekli: --mac biten.json --foto kapak.jpg --rakip-logo rakip.png');
@@ -120,11 +120,12 @@ async function macSonucu(a: { mac?: string; id?: string; foto?: string; odak: st
   const rakipLogo = await dataUrl(a['rakip-logo'], LOGO_TURU, 'Rakip logosu');
   await fs.mkdir(a.klasor, { recursive: true });
   let basarisiz = false;
-  for (const sayfa of ['sonuc', 'tablo'] as const) {
+  const ciktilar = a.cikti === 'post,hikaye' ? ['post-hd'] : a.cikti.split(',').map((c) => c.trim());
+  for (const cikti of ciktilar) for (const sayfa of ['sonuc', 'tablo'] as const) {
     const donusum = macSonucuVerisi(mac, foto, rakipLogo, sayfa, { x: ox, y: oy });
     if (!donusum.ok) return hata(`Eksik ya da hatalı bilgi:\n- ${donusum.hatalar.join('\n- ')}`);
     const t0 = Date.now();
-    const sonuc = await gorselRenderService.render(gorselRenderIstekSchema.parse({ sablon: 'mac-sonucu', cikti: 'post', veri: donusum.veri }));
+    const sonuc = await gorselRenderService.render(gorselRenderIstekSchema.parse({ sablon: 'mac-sonucu', cikti, veri: donusum.veri }));
     if (!sonuc.ok) { basarisiz = true; process.stderr.write(`${sayfa}: teslim edilmedi\n- ${sonuc.uyarilar.join('\n- ')}\n`); continue; }
     const yol = path.resolve(a.klasor, sonuc.dosyaAdi);
     await fs.writeFile(yol, sonuc.png);
