@@ -150,6 +150,16 @@ export const GORSEL_TAKIMLAR: Record<string, GorselTakim> = {
       { nick: 'kyxsan',   foto: 'takimlar/aurora/oyuncular/kyxsan.png' },
     ],
   },
+  // Yalnız logo, kadro fotoğrafı yok: maç sonucu carousel'ında kullanılır, maç günü postu çıkmaz
+  // (maç listesi "kadro fotoğrafları yok" engeli verir, formun takım listesinde görünmez).
+  // Beyaz siluet 420×792 (2 Ara 2026). arhaval.com'daki primaryColor (#808080) varsayılan değer,
+  // FUT'un rengi değil; renkli sürüm kullanıcı kararıyla gece petrolü #05262D (scripts/gorsel-logo-renk.ts).
+  fut: {
+    ad: 'FUT',
+    eslesme: ['fut', 'futesports', 'fut2'],
+    logo: 'takimlar/fut/logo.png',
+    logoRenk: 'takimlar/fut/logo-renk.png',
+  },
 };
 
 /** Logosu hazır rakipler. Listede olmayan rakibin logosu formdan yüklenir. */
