@@ -19,7 +19,9 @@ const SAYFA_ADI: Record<MacSonucuSayfa, string> = { sonuc: '1. sayfa · Sonuç',
 interface MacSonucuIndirProps {
   veriler: MacSonucuSayfaVerisi | null;
   bosMetin: string;
-  onDenetim: Record<MacSonucuSayfa, (u: string[]) => void>;
+  onDenetim: Record<MacSonucuSayfa, (uyarilar: string[], notlar: string[]) => void>;
+  /** Şablonun bilgi notları (ör. logo kontrastı düşük); indirmeyi durdurmaz. */
+  notlar: string[];
   /** Sade Türkçe eksikler (ör. logo yok). */
   eksikler: string[];
   /** Ham: dönüşüm hataları + şablon denetimi + sunucu uyarıları/hatası. */
@@ -60,6 +62,8 @@ export function MacSonucuIndir(p: MacSonucuIndirProps) {
       ) : (
         <UyariListesi baslik="İndirmeden önce" cumleler={p.eksikler} maddeler={p.sorunlar} ton={p.sunucuHatasi ? 'hata' : 'uyari'} />
       )}
+
+      <UyariListesi baslik="Paylaşmadan önce bak" maddeler={p.veriler ? p.notlar : []} ton="bilgi" />
 
       <Button size="lg" className="w-full sm:w-auto sm:self-start" disabled={kapali} isLoading={p.ilerleme !== null} onClick={p.onIndir}>
         {p.ilerleme === null && <Download className="mr-2 h-4 w-4" />}

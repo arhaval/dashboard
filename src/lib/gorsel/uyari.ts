@@ -20,6 +20,8 @@ const CEVIRILER: Ceviri[] = [
   // Maç sonucu şablonu
   [/fotoğraf kaynağından büyük gösteriliyor \(en az (\d+)×(\d+)/, (m) => `Kapak fotoğrafı küçük, en az ${m[1]}×${m[2]} olmalı.`],
   [/^logo kaynağı küçük: ?(.*)$/, (m) => `${m[1].trim() || 'Bir'} logosu küçük; daha büyük bir logo dosyası gerekli.`],
+  [/^logo zeminde seçilmiyor: (.+?) \(([\d.]+):1/, (m) => `${m[1]} logosu zeminde görünmüyor (${m[2]}:1). Zemine uygun bir logo yükle.`],
+  [/^logo kontrastı düşük: (.+?) \(([\d.]+):1\)/, (m) => `${m[1]} logosunun zeminle kontrastı düşük (${m[2]}:1); gözle kontrol et.`],
   [/^(.+): logo açılamadı$/, (m) => `${m[1]} logosu açılamadı.`],
   [/^(fotoğraf|görsel) açılamadı$/, () => 'Fotoğraf açılamadı; başka bir dosya dene.'],
   [/^görsel açılamadı: (.+)$/, (m) => `${m[1]} görseli açılamadı.`],
@@ -72,21 +74,24 @@ export function uyariCumleleri(hamlar: string[]): GorselUyari[] {
   return [...harita].map(([cumle, a]) => ({ cumle, ayrinti: [...new Set(a)].join('\n') }));
 }
 
+export type LogoSorunu = 'kucuk' | 'kontrast';
+
 /**
- * Şablonun "logo kaynağı küçük" uyarılarından HD için yetersiz logoları bulur: 0 = takım, 1 = rakip.
- * Uyarıda ad yoksa (ör. tablo şeridi) hangisi olduğu bilinmez, ikisi de döner. Logo hiçbir zaman
- * sessizce büyütülmez; panel bu logoların "yükle" alanını öne çıkarır.
+ * Şablon uyarılarından sorunlu logoları bulur: 0 = takım, 1 = rakip. 'kucuk' = HD için kaynak küçük,
+ * 'kontrast' = zeminde görünmüyor. Uyarıda ad yoksa (ör. tablo şeridi) ikisi de döner. Logo hiçbir
+ * zaman sessizce büyütülmez ya da değiştirilmez; panel bu logoların "yükle" alanını öne çıkarır.
  */
-export function kucukLogolar(hamlar: string[], adlar: [string, string]): (0 | 1)[] {
-  const sonuc = new Set<0 | 1>();
+export function sorunluLogolar(hamlar: string[], adlar: [string, string]): Partial<Record<0 | 1, LogoSorunu>> {
+  const sonuc: Partial<Record<0 | 1, LogoSorunu>> = {};
   for (const h of hamlar) {
-    const m = h.match(/^logo kaynağı küçük:\s*(.*)$/);
+    const m = h.match(/^logo kaynağı küçük:\s*(.*)$/) ?? h.match(/^logo zeminde seçilmiyor:\s*(.+?) \(/);
     if (!m) continue;
+    const sorun: LogoSorunu = h.startsWith('logo kaynağı') ? 'kucuk' : 'kontrast';
     const ad = m[1].trim().toLocaleUpperCase('en-US');
     const i = ([0, 1] as const).filter((k) => ad && adlar[k].toLocaleUpperCase('en-US').startsWith(ad.slice(0, 20)));
-    (i.length ? i : ([0, 1] as const)).forEach((k) => sonuc.add(k));
+    for (const k of i.length ? i : ([0, 1] as const)) sonuc[k] ??= sorun;
   }
-  return [...sonuc].sort();
+  return sonuc;
 }
 
 /** "12 dk önce", "3 saat önce", "2 gün önce". */

@@ -128,6 +128,40 @@ export const gorselMacService = {
    */
   rakipLogosu: (adres: string) => logoIndir(adres),
 
+  /**
+   * Takıma kalıcı kaydedilmiş logolar (panelin kendi kaydı, /api/gorsel/takim-logo). Anahtar:
+   * takimAnahtari(ad). Kayıt okunamazsa boş döner; akış arhaval.com logosuyla sürer.
+   */
+  async kayitliLogolar(adlar: string[]): Promise<Record<string, string>> {
+    try {
+      const q = new URLSearchParams(adlar.map((a) => ['ad', a]));
+      const yanit = await fetch(`/api/gorsel/takim-logo?${q}`, { signal: AbortSignal.timeout(ZAMAN_ASIMI_MS) });
+      if (!yanit.ok) return {};
+      const { logolar } = (await yanit.json()) as { logolar: Record<string, { logo: string }> };
+      return Object.fromEntries(Object.entries(logolar).map(([k, v]) => [k, v.logo]));
+    } catch {
+      return {};
+    }
+  },
+
+  /** Logoyu takıma kalıcı kaydeder; sonraki maçlarda kendiliğinden gelir. */
+  async logoKaydet(ad: string, logo: string): Promise<{ ok: true } | { ok: false; hata: string }> {
+    try {
+      const yanit = await fetch('/api/gorsel/takim-logo', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ad, logo }) });
+      if (yanit.ok) return { ok: true };
+      const govde = (await yanit.json().catch(() => ({}))) as { error?: unknown };
+      return { ok: false, hata: typeof govde.error === 'string' ? govde.error : `HTTP ${yanit.status}` };
+    } catch {
+      return { ok: false, hata: 'Sunucuya ulaşılamadı' };
+    }
+  },
+
+  /** Takımın kalıcı logo kaydını siler. */
+  async logoKaydiSil(ad: string): Promise<boolean> {
+    const yanit = await fetch(`/api/gorsel/takim-logo?${new URLSearchParams({ ad })}`, { method: 'DELETE' }).catch(() => null);
+    return Boolean(yanit?.ok);
+  },
+
   /** Seçilen maçın formu: her şey dolu gelir, kişi önizlemede kontrol edip indirir. */
   async form(mac: ArhavalMac): Promise<GorselMacFormSonucu> {
     const ozet = macOzeti(mac);

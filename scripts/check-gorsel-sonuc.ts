@@ -11,8 +11,8 @@
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { bicim, bitenMacOzeti, bitenMacSchema, kilitCumlesi, macSonucuVerisi, takimLogoKaynagi } from '../src/lib/gorsel/mac-sonucu';
-import { gecenSure, kucukLogolar, uyariCumlesi, uyariCumleleri } from '../src/lib/gorsel/uyari';
+import { beyazLogo, bicim, bitenMacOzeti, bitenMacSchema, kilitCumlesi, macSonucuVerisi, takimLogoKaynagi } from '../src/lib/gorsel/mac-sonucu';
+import { gecenSure, sorunluLogolar, uyariCumlesi, uyariCumleleri } from '../src/lib/gorsel/uyari';
 import { gorselRenderIstekSchema } from '../src/lib/validations/gorsel';
 
 let passed = 0;
@@ -87,15 +87,24 @@ eq('hiza', uyariCumlesi('hiza 3 turda oturmadı (kalan 0.60 px)').cumle, 'Hizala
 eq('şema yolu', uyariCumlesi('takimlar.1.logo: Invalid input').cumle, 'Rakip logosu kullanılamıyor.');
 eq('bilinmeyen uyarı ayrıntıda', uyariCumlesi('yeni bir şey'), { cumle: 'Şablon bir sorun buldu.', ayrinti: 'yeni bir şey' });
 eq('aynı cümle tek satır', uyariCumleleri(['bayrak yok: cn.svg', 'bayrak yok: cn.svg']).length, 1);
+// Zemine göre logo: şablona renkli + (varsa) depodaki beyaz sürüm gider; seçimi şablon ölçerek yapar
+eq('EF beyaz sürümü depodan', beyazLogo(fikstur), { takim: 'takimlar/ef/logo.png', rakip: undefined });
+const futSin = { ...fikstur, takimlar: [{ ...fikstur.takimlar[0], ad: 'FUT', slug: 'fut-2' }, { ...fikstur.takimlar[1], ad: 'SINNERS' }] as typeof fikstur.takimlar };
+eq('FUT ve SINNERS beyaz sürümü', beyazLogo(futSin), { takim: 'takimlar/fut/logo.png', rakip: 'takimlar/sinners/logo.png' });
+const futVeri = macSonucuVerisi(futSin, FOTO, { takim: 'takimlar/fut/logo-renk.png', rakip: LOGO }, 'tablo');
+eq('beyaz sürüm şablon verisinde', futVeri.ok && futVeri.veri.takimlar.map((t) => t.logoBeyaz), ['takimlar/fut/logo.png', 'takimlar/sinners/logo.png']);
+eq('kontrast uyarısı ekibin diliyle', uyariCumlesi('logo zeminde seçilmiyor: 1WIN (1.5:1, beyaz sürümü yok)').cumle, '1WIN logosu zeminde görünmüyor (1.5:1). Zemine uygun bir logo yükle.');
+
 // Kapanış: carousel'ın 3. sayfası, veri yok (adlar yalnız dosya adı için)
 eq('kapanış isteği geçer', gorselRenderIstekSchema.safeParse({ sablon: 'kapanis', cikti: 'post-hd', veri: { takimlar: ['ETERNAL FIRE', 'FLYQUEST'] } }).success, true);
 eq('kapanış adsız da geçer', gorselRenderIstekSchema.safeParse({ sablon: 'kapanis', cikti: 'post', veri: {} }).success, true);
 eq('kapanış hikâye çıkmaz', gorselRenderIstekSchema.safeParse({ sablon: 'kapanis', cikti: 'hikaye', veri: {} }).success, false);
 eq('kapanış görsel uyarısı', uyariCumlesi('görsel açılamadı: TitanSeat').cumle, 'TitanSeat görseli açılamadı.');
 // HD için küçük logo: hangi takımınki olduğu bulunur; ad yoksa ikisi de öne çıkar
-eq('küçük rakip logosu', kucukLogolar(['logo kaynağı küçük: FLYQUEST'], ['ETERNAL FIRE', 'FLYQUEST']), [1]);
-eq('adsız küçük logo', kucukLogolar(['logo kaynağı küçük: '], ['ETERNAL FIRE', 'FLYQUEST']), [0, 1]);
-eq('başka uyarı logo değil', kucukLogolar(['harita kutuları taşıyor'], ['A', 'B']), []);
+eq('küçük rakip logosu', sorunluLogolar(['logo kaynağı küçük: FLYQUEST'], ['ETERNAL FIRE', 'FLYQUEST']), { 1: 'kucuk' });
+eq('adsız küçük logo', sorunluLogolar(['logo kaynağı küçük: '], ['ETERNAL FIRE', 'FLYQUEST']), { 0: 'kucuk', 1: 'kucuk' });
+eq('başka uyarı logo değil', sorunluLogolar(['harita kutuları taşıyor'], ['A', 'B']), {});
+eq('zeminde görünmeyen logo', sorunluLogolar(['logo zeminde seçilmiyor: 1WIN (1.5:1, beyaz sürümü yok)'], ['FUT', '1WIN']), { 1: 'kontrast' });
 eq('geçen süre', gecenSure('2026-11-29T08:40:00.000Z', Date.parse('2026-11-29T11:45:00.000Z')), '3 saat önce');
 eq('geçen süre dk', gecenSure('2026-11-29T08:40:00.000Z', Date.parse('2026-11-29T08:52:00.000Z')), '12 dk önce');
 

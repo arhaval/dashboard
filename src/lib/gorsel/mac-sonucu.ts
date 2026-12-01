@@ -7,9 +7,9 @@
  */
 
 import { z } from 'zod';
-import { GORSEL_TAKIMLAR } from '@/constants/gorsel';
+import { GORSEL_RAKIPLER, GORSEL_TAKIMLAR } from '@/constants/gorsel';
 import { macSonucuVeriSchema, type MacSonucuVeri } from '@/lib/validations/gorsel';
-import { eslesenTakim, turnuvaAdi, turnuvaSatiri } from './arhaval-mac';
+import { eslesenRakip, eslesenTakim, turnuvaAdi, turnuvaSatiri } from './arhaval-mac';
 
 const oyuncuSchema = z.object({
   nick: z.string(),
@@ -124,6 +124,15 @@ export function bitenMacOzeti(mac: BitenMac): BitenMacOzeti {
   };
 }
 
+/**
+ * İki takımın depodaki beyaz tek renk logosu (varsa). Şablon zemine göre renkli ile beyaz arasında
+ * kontrastı ölçerek seçer (gorsel/sablonlar/mac-sonucu.html, logoSec); takım bazında elle ayar yok.
+ */
+export function beyazLogo(mac: BitenMac): { takim?: string; rakip?: string } {
+  const t = eslesenTakim(mac.takimlar[0].ad, mac.takimlar[0].slug), r = eslesenRakip(mac.takimlar[1].ad);
+  return { takim: t ? GORSEL_TAKIMLAR[t].logo : undefined, rakip: r ? GORSEL_RAKIPLER[r].logo : undefined };
+}
+
 export type MacSonucuDonusum = { ok: true; veri: MacSonucuVeri } | { ok: false; hatalar: string[] };
 
 /** Şablona giden iki logo: depodaki yol ya da tarayıcıda indirilmiş data URL. */
@@ -182,8 +191,8 @@ export function macSonucuVerisi(
     foto,
     odak,
     takimlar: [
-      { ad: metin.adlar[0], logo: logolar.takim, oyuncular: oyuncular(mac.takimlar[0].oyuncular) },
-      { ad: metin.adlar[1], logo: logolar.rakip, oyuncular: oyuncular(mac.takimlar[1].oyuncular) },
+      { ad: metin.adlar[0], logo: logolar.takim, logoBeyaz: beyazLogo(mac).takim, oyuncular: oyuncular(mac.takimlar[0].oyuncular) },
+      { ad: metin.adlar[1], logo: logolar.rakip, logoBeyaz: beyazLogo(mac).rakip, oyuncular: oyuncular(mac.takimlar[1].oyuncular) },
     ],
   });
   if (sonuc.success) return { ok: true, veri: sonuc.data };

@@ -11,12 +11,12 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { GORSEL_MAC_SONUCU_CIKTI, type GorselSablon } from '@/constants/gorsel';
-import {
-  macSonucuMetinleri, macSonucuVerisi, rakipLogoKaynagi, takimLogoKaynagi,
-  type BitenMac, type LogoKaynagi, type MacSonucuDuzeltme,
-} from '@/lib/gorsel/mac-sonucu';
+import { macSonucuMetinleri, macSonucuVerisi, type BitenMac, type MacSonucuDuzeltme } from '@/lib/gorsel/mac-sonucu';
 import type { GorselRenderIstek } from '@/lib/validations/gorsel';
 import { useGorselIndir } from '@/hooks/use-gorsel-indir';
+import { useTakimLogolari } from '@/hooks/use-takim-logolari';
+
+export type { LogoYeri } from '@/hooks/use-takim-logolari';
 import { gorselMacService } from '@/services/gorsel-mac.service';
 
 /** Carousel sırası: 1 sonuç, 2 istatistik, 3 kapanış (sabit marka sayfası, ayrı şablon). */
@@ -24,17 +24,8 @@ export const MAC_SONUCU_SAYFALARI = ['sonuc', 'tablo', 'kapanis'] as const;
 export type MacSonucuSayfa = (typeof MAC_SONUCU_SAYFALARI)[number];
 export const MAC_SONUCU_SABLONU: Record<MacSonucuSayfa, GorselSablon> = { sonuc: 'mac-sonucu', tablo: 'mac-sonucu', kapanis: 'kapanis' };
 export type MacSonucuSayfaVerisi = Record<MacSonucuSayfa, GorselRenderIstek['veri']>;
-export type LogoYeri = 'takim' | 'rakip';
 
 export interface KapakFoto { veri: string; ad: string; genislik: number; yukseklik: number }
-type Logolar = Record<LogoYeri, string | null>;
-const BOS: Logolar = { takim: null, rakip: null };
-
-/** Depodaki yol olduğu gibi gider; arhaval.com adresi tarayıcıda indirilir. */
-async function logoHazirla(kaynak: LogoKaynagi): Promise<string | null> {
-  if (!kaynak) return null;
-  return kaynak.tur === 'varlik' ? kaynak.yol : gorselMacService.rakipLogosu(kaynak.adres);
-}
 
 function boyutOku(veri: string): Promise<{ genislik: number; yukseklik: number }> {
   return new Promise((coz) => {
@@ -45,34 +36,31 @@ function boyutOku(veri: string): Promise<{ genislik: number; yukseklik: number }
   });
 }
 
+/** Sayfa başına şablon denetimi: uyarılar (dosya inmez) ve notlar (bilgi, indirme durmaz). */
+type Denetim = { uyarilar: string[]; notlar: string[] };
+const BOS_DENETIM: Denetim = { uyarilar: [], notlar: [] };
+
 export function useMacSonucu(maclar: BitenMac[]) {
   const [seciliId, setSeciliId] = useState<string | null>(null);
-  const [indirilen, setIndirilen] = useState<Logolar>(BOS);
-  const [logoYukleniyor, setLogoYukleniyor] = useState(false);
-  const [elleLogo, setElleLogo] = useState<Logolar>(BOS);
   const [duzeltme, setDuzeltme] = useState<MacSonucuDuzeltme>({});
   const [foto, setFoto] = useState<KapakFoto | null>(null);
   const [fotoHatasi, setFotoHatasi] = useState<string | null>(null);
   const [odak, setOdak] = useState({ x: 0.5, y: 0.5 });
-  const [denetim, setDenetim] = useState<Record<MacSonucuSayfa, string[]>>({ sonuc: [], tablo: [], kapanis: [] });
+  const [denetim, setDenetim] = useState<Record<MacSonucuSayfa, Denetim>>({ sonuc: BOS_DENETIM, tablo: BOS_DENETIM, kapanis: BOS_DENETIM });
   const [ilerleme, setIlerleme] = useState<number | null>(null);
   const indirme = useGorselIndir('mac-sonucu');
 
   const mac = maclar.find((m) => m.id === seciliId) ?? null;
-  const logolar = useMemo<Logolar>(() => ({ takim: elleLogo.takim ?? indirilen.takim, rakip: elleLogo.rakip ?? indirilen.rakip }), [elleLogo, indirilen]);
+  const logo = useTakimLogolari(mac);
+  const { logolar, yukleniyor: logoYukleniyor, hazirla: logolariHazirla } = logo;
 
   const sec = useCallback(async (id: string) => {
     const m = maclar.find((x) => x.id === id);
     if (!m) return;
     setSeciliId(id);
-    setElleLogo(BOS);
     setDuzeltme({});
-    setIndirilen(BOS);
-    setLogoYukleniyor(true);
-    const [takim, rakip] = await Promise.all([logoHazirla(takimLogoKaynagi(m)), logoHazirla(rakipLogoKaynagi(m))]);
-    setIndirilen({ takim, rakip });
-    setLogoYukleniyor(false);
-  }, [maclar]);
+    await logolariHazirla(m);
+  }, [maclar, logolariHazirla]);
 
   const fotoSec = useCallback(async (dosya: File) => {
     setFotoHatasi(null);
@@ -82,7 +70,6 @@ export function useMacSonucu(maclar: BitenMac[]) {
     setOdak({ x: 0.5, y: 0.5 });
   }, []);
 
-  const logoYukle = useCallback((yer: LogoYeri, veri: string | null) => setElleLogo((l) => ({ ...l, [yer]: veri })), []);
 
   /** Logosu olmayan takımlar (o post için panelden yüklenir). */
   const logoEksik = mac && !logoYukleniyor
@@ -101,9 +88,9 @@ export function useMacSonucu(maclar: BitenMac[]) {
   const hazir = veriler && 'sonuc' in veriler ? veriler : null;
 
   const onDenetim = useMemo(() => ({
-    sonuc: (u: string[]) => setDenetim((d) => ({ ...d, sonuc: u })),
-    tablo: (u: string[]) => setDenetim((d) => ({ ...d, tablo: u })),
-    kapanis: (u: string[]) => setDenetim((d) => ({ ...d, kapanis: u })),
+    sonuc: (uyarilar: string[], notlar: string[]) => setDenetim((d) => ({ ...d, sonuc: { uyarilar, notlar } })),
+    tablo: (uyarilar: string[], notlar: string[]) => setDenetim((d) => ({ ...d, tablo: { uyarilar, notlar } })),
+    kapanis: (uyarilar: string[], notlar: string[]) => setDenetim((d) => ({ ...d, kapanis: { uyarilar, notlar } })),
   }), []);
 
   const { indir } = indirme;
@@ -117,11 +104,12 @@ export function useMacSonucu(maclar: BitenMac[]) {
   }, [hazir, indir]);
 
   return {
-    mac, seciliId, sec, logoYukleniyor, logolar, elleLogo, logoYukle,
+    mac, seciliId, sec, logoYukleniyor, logolar, logo,
     metinler: mac ? macSonucuMetinleri(mac) : null, duzeltme, setDuzeltme,
     foto, fotoHatasi, fotoSec, odak, setOdak,
     hazir, logoEksik, donusumHatalari: veriler && 'hatalar' in veriler ? veriler.hatalar : [],
-    denetim: hazir ? [...denetim.sonuc, ...denetim.tablo, ...denetim.kapanis] : [], onDenetim,
+    denetim: hazir ? MAC_SONUCU_SAYFALARI.flatMap((s) => denetim[s].uyarilar) : [],
+    notlar: hazir ? [...new Set(MAC_SONUCU_SAYFALARI.flatMap((s) => denetim[s].notlar))] : [], onDenetim,
     ilerleme, sunucuUyarilari: indirme.uyarilar, sunucuHatasi: indirme.hata, hepsiniIndir,
   };
 }

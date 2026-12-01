@@ -10,8 +10,9 @@
 
 import { useRef } from 'react';
 import type { BitenMac, BitenMacOzeti } from '@/lib/gorsel/mac-sonucu';
-import { MAC_SONUCU_SAYFALARI, useMacSonucu, type LogoYeri } from '@/hooks/use-mac-sonucu';
-import { kucukLogolar } from '@/lib/gorsel/uyari';
+import { MAC_SONUCU_SAYFALARI, useMacSonucu } from '@/hooks/use-mac-sonucu';
+import type { LogoYeri } from '@/hooks/use-takim-logolari';
+import { sorunluLogolar, type LogoSorunu } from '@/lib/gorsel/uyari';
 import { Adim, type AdimDurumu } from './adim';
 import { BitenMacKartlari } from './biten-mac-kartlari';
 import { FotoAlani } from './foto-alani';
@@ -34,12 +35,14 @@ export function MacSonucuStudyosu({ maclar, ozetler, yukleniyor, hata }: MacSonu
   };
   const ozet = ozetler.find((o) => o.id === s.seciliId) ?? null;
   const sayfa = MAC_SONUCU_SAYFALARI.length;
-  // Eksik ya da HD için küçük logolar: "Düzelt" açılır, bu logoların yükleme alanı en üste çıkar.
+  // Eksik, HD için küçük ya da zeminde görünmeyen logolar: "Düzelt" açılır, yükleme alanı sebebiyle en üste çıkar.
   const yerler = ['takim', 'rakip'] as const;
-  const vurgula: LogoYeri[] = s.metinler ? [...new Set([
-    ...yerler.filter((y) => !s.logoYukleniyor && !s.logolar[y]),
-    ...kucukLogolar(s.denetim, s.metinler.adlar).map((i) => yerler[i]),
-  ])] : [];
+  const sorunlu = s.metinler ? sorunluLogolar(s.denetim, s.metinler.adlar) : {};
+  const vurgula: Partial<Record<LogoYeri, LogoSorunu | 'yok'>> = {};
+  yerler.forEach((y, i) => {
+    if (s.metinler && !s.logoYukleniyor && !s.logolar[y]) vurgula[y] = 'yok';
+    else if (sorunlu[i as 0 | 1]) vurgula[y] = sorunlu[i as 0 | 1];
+  });
 
   const adim1: AdimDurumu = ozet && !s.logoYukleniyor ? 'tamam' : 'aktif';
   const adim2: AdimDurumu = !ozet ? 'bekliyor' : s.foto ? 'tamam' : 'aktif';
@@ -81,6 +84,7 @@ export function MacSonucuStudyosu({ maclar, ozetler, yukleniyor, hata }: MacSonu
             veriler={s.hazir}
             bosMetin={bosMetin}
             onDenetim={s.onDenetim}
+            notlar={s.notlar}
             eksikler={[
               ...s.logoEksik.map((ad) => `${ad} logosu arhaval.com'da yok ya da inmedi; aşağıdaki "Düzelt"ten yükle.`),
               ...(s.foto ? [] : ['Kapak fotoğrafı yüklenmedi.']),
@@ -89,15 +93,17 @@ export function MacSonucuStudyosu({ maclar, ozetler, yukleniyor, hata }: MacSonu
             sunucuHatasi={Boolean(s.sunucuHatasi) || s.sunucuUyarilari.length > 0}
             ilerleme={s.ilerleme}
             onIndir={s.hepsiniIndir}
-            duzeltAcik={vurgula.length > 0}
+            duzeltAcik={Object.keys(vurgula).length > 0}
             duzelt={(
               <MacSonucuDuzelt
                 metinler={s.metinler}
                 duzeltme={s.duzeltme}
                 onDuzeltme={s.setDuzeltme}
                 logolar={s.logolar}
-                elleLogo={s.elleLogo}
-                onLogo={s.logoYukle}
+                koken={s.logo.koken}
+                onLogo={s.logo.yukle}
+                onKaydiSil={s.logo.kaydiSil}
+                kayitHatasi={s.logo.kayitHatasi}
                 vurgula={vurgula}
               />
             )}

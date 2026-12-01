@@ -63,7 +63,13 @@ const istatistikOyuncuSchema = z.object({
 
 const istatistikTakimSchema = z.object({
   ad: z.string().trim().min(1).max(24),
+  /** Renkli logo (beyaz kutuda). */
   logo: gorselLogoSchema,
+  /**
+   * Aynı takımın beyaz tek renk logosu, varsa. Şablon her yerleşimde zeminle kontrastı ölçer:
+   * renkli 3:1 altındaysa ve beyaz daha iyiyse beyaz kullanılır (ör. FUT koyu şeritte).
+   */
+  logoBeyaz: gorselLogoSchema.optional(),
   /** Rating'e göre çoktan aza. */
   oyuncular: z.array(istatistikOyuncuSchema).length(5, 'Her takımda 5 oyuncu olmalı'),
 });
@@ -94,6 +100,13 @@ export const macSonucuVeriSchema = z.object({
 export const kapanisVeriSchema = z.object({
   takimlar: z.tuple([z.string().trim().min(1).max(24), z.string().trim().min(1).max(24)]).optional(),
 });
+
+/** Takıma kalıcı logo kaydı (/api/gorsel/takim-logo). Logo formdan yüklenenle aynı kurallar. */
+export const takimLogoKayitSchema = z.object({
+  ad: z.string().trim().min(1, 'Takım adı boş olamaz').max(40),
+  logo: gorselYuklenenLogoSchema,
+});
+export const takimLogoAdlariSchema = z.array(z.string().trim().min(1).max(40)).min(1).max(2);
 
 export const gorselRenderIstekSchema = z.discriminatedUnion('sablon', [
   z.object({ sablon: z.literal('mac-gunu'), cikti: z.enum(['post', 'post-hd', 'hikaye']), veri: macGunuVeriSchema }),

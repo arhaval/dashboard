@@ -52,7 +52,9 @@ export interface GorselMacOzeti {
   notlar: string[];
 }
 
-const anahtar = (s: string | null | undefined) => (s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+/** Takım adının eşleştirme anahtarı: küçük harf, yalnız harf-rakam ("Team Liquid" → "teamliquid"). */
+export const takimAnahtari = (s: string | null | undefined) => (s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const anahtar = takimAnahtari;
 
 function eslesen<T extends { eslesme?: string[]; ad: string }>(liste: Record<string, T>, ad: string, slug?: string | null): string | null {
   const adlar = [anahtar(ad), anahtar(slug)].filter(Boolean);
@@ -65,6 +67,7 @@ function eslesen<T extends { eslesme?: string[]; ad: string }>(liste: Record<str
 
 /** arhaval.com'daki takım adı/slug → GORSEL_TAKIMLAR anahtarı. */
 export const eslesenTakim = (ad: string, slug?: string | null) => eslesen(GORSEL_TAKIMLAR, ad, slug);
+export const eslesenRakip = (ad: string) => eslesen(GORSEL_RAKIPLER, ad);
 
 /** Listede gösterilen gün: "Bugün", "Yarın" ya da "24 Kas Pzt" (Türkiye saatiyle). */
 export function gunEtiketi(iso: string, simdi: Date = new Date()): string {
