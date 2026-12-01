@@ -87,11 +87,21 @@ export const macSonucuVeriSchema = z.object({
   hiza: z.record(z.string().max(24), z.tuple([z.number(), z.number()])).optional(),
 });
 
+/**
+ * Kapanış sayfası: şablon veri okumaz. Takım adları yalnız dosya adında kullanılır (carousel'ın
+ * diğer sayfalarıyla aynı adla insin diye); verilmezse dosya "Kapanis" adıyla iner.
+ */
+export const kapanisVeriSchema = z.object({
+  takimlar: z.tuple([z.string().trim().min(1).max(24), z.string().trim().min(1).max(24)]).optional(),
+});
+
 export const gorselRenderIstekSchema = z.discriminatedUnion('sablon', [
   z.object({ sablon: z.literal('mac-gunu'), cikti: z.enum(['post', 'post-hd', 'hikaye']), veri: macGunuVeriSchema }),
   z.object({ sablon: z.literal('mac-sonucu'), cikti: z.enum(['post', 'post-hd']), veri: macSonucuVeriSchema }),
+  z.object({ sablon: z.literal('kapanis'), cikti: z.enum(['post', 'post-hd']), veri: kapanisVeriSchema }),
 ]);
 
 export type MacGunuVeri = z.infer<typeof macGunuVeriSchema>;
 export type MacSonucuVeri = z.infer<typeof macSonucuVeriSchema>;
+export type KapanisVeri = z.infer<typeof kapanisVeriSchema>;
 export type GorselRenderIstek = z.infer<typeof gorselRenderIstekSchema>;

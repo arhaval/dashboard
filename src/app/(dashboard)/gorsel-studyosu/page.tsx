@@ -10,7 +10,7 @@ export default function GorselStudyosuPage() {
   return (
     <PageShell
       title="Görsel Stüdyosu"
-      description="Paylaşacağın maçı seç, post kendiliğinden dolsun; önizlemede kontrol et, indir"
+      description="Maç sonucu carousel'ı ya da maç günü postu: maçı seç, kontrol et, indir"
     >
       <GorselStudyosu />
     </PageShell>

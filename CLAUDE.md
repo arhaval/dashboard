@@ -179,7 +179,8 @@ All UI elements MUST use components from `src/components/ui/`:
 | Confirm prompts | `ConfirmDialog` | `ui/confirm-dialog.tsx` | ✅ |
 | Tables | `DataTable` | `ui/data-table.tsx` | ⚠️ exists, used nowhere — 21 tables are hand-written |
 | Modals | `Dialog` | — | ❌ never written; modals are hand-rolled per page |
-| Tabs | `Tabs` | — | ❌ never written; tab bars are hand-rolled per page |
+| Page / link tabs | `Tabs`, `SegmentedControl`, `LinkTabs` | `ui/tabs.tsx`, `ui/link-tabs.tsx` | ✅ navigation between URLs |
+| In-page tabs | `PanelTabs`, `TabPanel` | `ui/panel-tabs.tsx` | ✅ WAI-ARIA tabs, arrow/Home/End keys; same look as `Tabs` |
 | Dropdowns | `DropdownMenu` | — | ❌ never written |
 
 The ❌ rows are the main reason the panel reads as homemade: a primitive listed
@@ -792,6 +793,7 @@ Player B: 2 maps, 90K/60D → KDA per map = 0.75 (better per-map performance)
 - Şablonlar ve varlıklar `gorsel/` klasöründedir (public değil). Önizleme `/api/gorsel/varlik`, indirme `/api/gorsel/render` üzerinden yapılır. İkisi de `visual-studio` sayfa yetkisini ister.
 - Önizleme ve sunucu çizimi AYNI HTML'i kullanır. Tasarım değişikliği yalnızca şablonda yapılır; panel bileşenleri tasarım bilmez.
 - Şablonun denetim listesi (`window.CHECK.uyarilar`) boş değilse dosya teslim edilmez. Bu kural gevşetilmez.
+- Maç sonucu carousel'ı 3 sayfadır: sonuç + istatistik (`mac-sonucu.html`) + kapanış (`kapanis.html`, sabit marka sayfası). Panelde "Düzelt" yazıyı ve logoyu yalnız o post için değiştirir; arhaval.com'a yazılmaz, takım rengi şablona girmez.
 - Yaklaşan maçlar arhaval.com'dan gelir (`/api/gorsel/yaklasan-maclar`, tahmin reposu) ve TARAYICIDAN okunur (arhaval.com'un Vercel Firewall'u sunucu isteğini 429 ile kesiyor). Ekip paylaşacağı maçı seçer, form kendiliğinden dolar. Eşleştirme, saat, turnuva yazımı ve kontrol notları `src/lib/gorsel/arhaval-mac.ts` içinde (testi: `scripts/check-gorsel-mac.ts`).
 - **Maç sonucu + istatistik** carousel'ı biten maçlardan (`/api/gorsel/biten-maclar`, tahmin reposu) kendiliğinden dolar; ekip yalnız kapak fotoğrafını yükler. Sunucu hizayı ölçerek yapar (`src/lib/gorsel/hiza.ts`, hata ≤ 0,25 px). Testi: `scripts/check-gorsel-sonuc.ts`.
 - Claude Code'dan üretim: `pnpm gorsel ...` (skill: `.claude/skills/gorsel-studyosu`). Panelle aynı şablon ve aynı çizim hattı.

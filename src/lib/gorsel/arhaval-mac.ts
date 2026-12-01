@@ -20,6 +20,8 @@ export const arhavalMacSchema = z.object({
   takim: z.object({
     ad: z.string(),
     slug: z.string().nullable(),
+    /** Renkli logo, arhaval.com'un depolamasından (kartta gösterilir; postta depodaki beyaz logo kullanılır). */
+    logoUrl: z.string().nullable().optional(),
     oyuncular: z.array(z.object({ nick: z.string() })),
   }),
   rakip: z.object({ ad: z.string(), logoUrl: z.string().nullable() }),
@@ -38,6 +40,9 @@ export interface GorselMacOzeti {
   id: string;
   takimAd: string;
   rakipAd: string;
+  /** Kartta gösterilen renkli logolar (arhaval.com). */
+  takimLogoUrl: string | null;
+  rakipLogoUrl: string | null;
   baslangic: string | null;
   saat: string | null;
   turnuvaSatiri: string;
@@ -132,6 +137,8 @@ export function macOzeti(mac: ArhavalMac): GorselMacOzeti {
     id: mac.id,
     takimAd: mac.takim.ad,
     rakipAd: mac.rakip.ad,
+    takimLogoUrl: mac.takim.logoUrl ?? null,
+    rakipLogoUrl: mac.rakip.logoUrl,
     baslangic: mac.baslangic,
     saat: mac.baslangic ? turkiyeSaati(mac.baslangic) : null,
     turnuvaSatiri: turnuvaSatiri(mac.turnuva, mac.asama),

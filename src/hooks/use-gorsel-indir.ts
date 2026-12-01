@@ -48,13 +48,15 @@ function indirt(blob: Blob, ad: string) {
 export function useGorselIndir(sablon: GorselSablon) {
   const [durum, setDurum] = useState<IndirDurumu>({ calisan: null, hata: null, uyarilar: [] });
 
-  const indir = useCallback(async (cikti: GorselCikti, veri: GorselRenderIstek['veri']): Promise<boolean> => {
+  /** `digerSablon`: carousel'da aynı düğmeyle başka şablonun sayfası da iner (ör. kapanış). */
+  const indir = useCallback(async (cikti: GorselCikti, veri: GorselRenderIstek['veri'], digerSablon?: GorselSablon): Promise<boolean> => {
+    const sablonu = digerSablon ?? sablon;
     setDurum({ calisan: cikti, hata: null, uyarilar: [] });
     try {
       const yanit = await fetch('/api/gorsel/render', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sablon, cikti, veri }),
+        body: JSON.stringify({ sablon: sablonu, cikti, veri }),
       });
       if (yanit.status === 422) {
         const { uyarilar } = (await yanit.json()) as { uyarilar: string[] };
@@ -65,7 +67,7 @@ export function useGorselIndir(sablon: GorselSablon) {
         setDurum({ calisan: null, hata: await hataMesaji(yanit), uyarilar: [] });
         return false;
       }
-      indirt(await yanit.blob(), dosyaAdiniOku(yanit.headers.get('Content-Disposition'), `${sablon}-${cikti}.png`));
+      indirt(await yanit.blob(), dosyaAdiniOku(yanit.headers.get('Content-Disposition'), `${sablonu}-${cikti}.png`));
       setDurum({ calisan: null, hata: null, uyarilar: [] });
       return true;
     } catch {

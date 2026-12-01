@@ -11,7 +11,9 @@
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { bicim, bitenMacOzeti, bitenMacSchema, macSonucuVerisi } from '../src/lib/gorsel/mac-sonucu';
+import { bicim, bitenMacOzeti, bitenMacSchema, kilitCumlesi, macSonucuVerisi, takimLogoKaynagi } from '../src/lib/gorsel/mac-sonucu';
+import { gecenSure, kucukLogolar, uyariCumlesi, uyariCumleleri } from '../src/lib/gorsel/uyari';
+import { gorselRenderIstekSchema } from '../src/lib/validations/gorsel';
 
 let passed = 0;
 const failures: string[] = [];
@@ -22,6 +24,7 @@ function eq(name: string, actual: unknown, expected: unknown) {
 
 const fikstur = bitenMacSchema.parse(JSON.parse(readFileSync(path.join(__dirname, 'fixtures/biten-mac-ef-lynn.json'), 'utf8')));
 const FOTO = 'data:image/jpeg;base64,AAAA', LOGO = 'data:image/png;base64,AAAA';
+const LOGOLAR = { takim: 'takimlar/ef/logo-renk.png', rakip: LOGO };
 
 // HLTV yazımı
 eq('adr bir ondalık', bicim.adr(115), '115.0');
@@ -31,7 +34,7 @@ eq('swing eksi', bicim.swing(-0.66), '-0.66%');
 eq('swing sıfır', bicim.swing(0.001), '0.00%');
 eq('rating iki ondalık', bicim.rating(1.7), '1.70');
 
-const d = macSonucuVerisi(fikstur, FOTO, LOGO, 'tablo', { x: 0, y: 0.35 });
+const d = macSonucuVerisi(fikstur, FOTO, LOGOLAR, 'tablo', { x: 0, y: 0.35 });
 eq('dönüşüm geçer', d.ok, true);
 if (d.ok) {
   const [ef, lv] = d.veri.takimlar;
@@ -50,9 +53,51 @@ if (d.ok) {
 const eksik = { ...fikstur, eksikler: ['swing eksik'], hazir: false };
 eq('eksik veri engeli', bitenMacOzeti(eksik).engeller.includes('swing eksik'), true);
 const bozuk = { ...fikstur, takimlar: [{ ...fikstur.takimlar[0], oyuncular: fikstur.takimlar[0].oyuncular.slice(0, 4) }, fikstur.takimlar[1]] as typeof fikstur.takimlar };
-eq('4 oyuncu reddedilir', macSonucuVerisi(bozuk, FOTO, LOGO, 'tablo').ok, false);
-const yabanci = { ...fikstur, takimlar: [{ ...fikstur.takimlar[0], ad: 'Sangal', slug: 'sangal' }, fikstur.takimlar[1]] as typeof fikstur.takimlar };
-eq('renkli logosu olmayan takım engellenir', bitenMacOzeti(yabanci).engeller.some((e) => e.includes('renkli logosu')), true);
+eq('4 oyuncu reddedilir', macSonucuVerisi(bozuk, FOTO, LOGOLAR, 'tablo').ok, false);
+
+// Logolar arhaval.com'dan: depoda renkli logo varsa o öncelikli (EF), yoksa maçtaki logoUrl.
+eq('EF depodaki renkli logoyu kullanır', takimLogoKaynagi(fikstur), { tur: 'varlik', yol: 'takimlar/ef/logo-renk.png' });
+eq('logolar şablona gider', d.ok && d.veri.takimlar.map((t) => t.logo), ['takimlar/ef/logo-renk.png', LOGO]);
+eq('indirilen takım logosu da geçer', macSonucuVerisi(fikstur, FOTO, { takim: LOGO, rakip: LOGO }, 'sonuc').ok, true);
+const yabanci = { ...fikstur, takimlar: [{ ...fikstur.takimlar[0], ad: 'Sangal', slug: 'sangal', logoUrl: 'https://x.supabase.co/sangal.png' }, fikstur.takimlar[1]] as typeof fikstur.takimlar };
+eq('depoda logosu olmayan takım arhaval.com logosuyla açılır', bitenMacOzeti(yabanci).kilit, null);
+eq('arhaval.com logo adresi', takimLogoKaynagi(yabanci), { tur: 'url', adres: 'https://x.supabase.co/sangal.png' });
+const logosuz = { ...fikstur, takimlar: [{ ...yabanci.takimlar[0], logoUrl: null }, { ...fikstur.takimlar[1], logoUrl: null }] as typeof fikstur.takimlar };
+eq('logo yoksa maç kilitlenmez (panelde yüklenir)', bitenMacOzeti(logosuz).kilit, null);
+eq('logo yoksa kaynak yok', takimLogoKaynagi(logosuz), null);
+
+// Elle düzeltme yalnız bu postu etkiler; yazım kuralı düzeltmeye de uygulanır
+const duz = macSonucuVerisi(fikstur, FOTO, LOGOLAR, 'sonuc', undefined, { turnuva: 'PGL Major Singapore 2026', asama: 'swiss 4. tur', adlar: ['eternal fire', ''] });
+eq('düzeltme geçer', duz.ok, true);
+if (duz.ok) {
+  eq('turnuva düzeltmesi Arhaval yazımıyla', duz.veri.turnuva, 'SINGAPUR MAJOR');
+  eq('aşama düzeltmesi Türkçe büyük harf, Swiss noktasız', duz.veri.asama, 'SWISS 4. TUR');
+  eq('takım adı düzeltmesi İngilizce büyük harf', duz.veri.takimlar[0].ad, 'ETERNAL FIRE');
+  eq('boş düzeltme veriden gelir', duz.veri.takimlar[1].ad, 'LYNN VISION');
+}
+eq('düzeltme veriyi değiştirmez', fikstur.takimlar[0].ad, 'Eternal Fire');
+eq('kilit: istatistik', kilitCumlesi(['swing eksik (tablo swing sütunsuz çıkar ya da beklenir)']), "İstatistikler HLTV'den henüz tam gelmedi; birazdan açılır.");
+eq('kilit: skor önce', kilitCumlesi(['bazı oyuncuların bayrağı yok', 'harita skorları yok']), 'Skor bilgisi eksik; HLTV güncelleyince açılır.');
+eq('açık maçta kilit yok', bitenMacOzeti(fikstur).kilit, null);
+
+// Uyarılar ekibin diliyle; ham metin ayrıntıda kalır
+eq('foto küçük', uyariCumlesi('fotoğraf kaynağından büyük gösteriliyor (en az 1080×858 gerekli)'), { cumle: 'Kapak fotoğrafı küçük, en az 1080×858 olmalı.', ayrinti: 'fotoğraf kaynağından büyük gösteriliyor (en az 1080×858 gerekli)' });
+eq('logo küçük', uyariCumlesi('logo kaynağı küçük: LYNN VISION').cumle, 'LYNN VISION logosu küçük; daha büyük bir logo dosyası gerekli.');
+eq('hiza', uyariCumlesi('hiza 3 turda oturmadı (kalan 0.60 px)').cumle, 'Hizalama tamamlanamadı; bir kez daha dene.');
+eq('şema yolu', uyariCumlesi('takimlar.1.logo: Invalid input').cumle, 'Rakip logosu kullanılamıyor.');
+eq('bilinmeyen uyarı ayrıntıda', uyariCumlesi('yeni bir şey'), { cumle: 'Şablon bir sorun buldu.', ayrinti: 'yeni bir şey' });
+eq('aynı cümle tek satır', uyariCumleleri(['bayrak yok: cn.svg', 'bayrak yok: cn.svg']).length, 1);
+// Kapanış: carousel'ın 3. sayfası, veri yok (adlar yalnız dosya adı için)
+eq('kapanış isteği geçer', gorselRenderIstekSchema.safeParse({ sablon: 'kapanis', cikti: 'post-hd', veri: { takimlar: ['ETERNAL FIRE', 'FLYQUEST'] } }).success, true);
+eq('kapanış adsız da geçer', gorselRenderIstekSchema.safeParse({ sablon: 'kapanis', cikti: 'post', veri: {} }).success, true);
+eq('kapanış hikâye çıkmaz', gorselRenderIstekSchema.safeParse({ sablon: 'kapanis', cikti: 'hikaye', veri: {} }).success, false);
+eq('kapanış görsel uyarısı', uyariCumlesi('görsel açılamadı: TitanSeat').cumle, 'TitanSeat görseli açılamadı.');
+// HD için küçük logo: hangi takımınki olduğu bulunur; ad yoksa ikisi de öne çıkar
+eq('küçük rakip logosu', kucukLogolar(['logo kaynağı küçük: FLYQUEST'], ['ETERNAL FIRE', 'FLYQUEST']), [1]);
+eq('adsız küçük logo', kucukLogolar(['logo kaynağı küçük: '], ['ETERNAL FIRE', 'FLYQUEST']), [0, 1]);
+eq('başka uyarı logo değil', kucukLogolar(['harita kutuları taşıyor'], ['A', 'B']), []);
+eq('geçen süre', gecenSure('2026-11-29T08:40:00.000Z', Date.parse('2026-11-29T11:45:00.000Z')), '3 saat önce');
+eq('geçen süre dk', gecenSure('2026-11-29T08:40:00.000Z', Date.parse('2026-11-29T08:52:00.000Z')), '12 dk önce');
 
 if (failures.length) { console.error(`✗ ${failures.length} hata, ${passed} geçti\n- ${failures.join('\n- ')}`); process.exit(1); }
 console.log(`✓ ${passed} kontrol geçti`);

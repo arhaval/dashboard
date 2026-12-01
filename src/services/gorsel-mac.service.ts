@@ -122,7 +122,10 @@ export const gorselMacService = {
     return foto.length <= FOTO_AZAMI_URL ? { ok: true, foto } : { ok: false, hata: 'Fotoğraf küçültüldükten sonra da çok büyük.' };
   },
 
-  /** Rakip logosunu (arhaval.com aynası) şablonun kabul ettiği data URL olarak indirir. */
+  /**
+   * arhaval.com'un bir takım logosunu (Supabase aynası; maç sonucunda iki takımınki de) şablonun
+   * kabul ettiği data URL olarak indirir. Kaynak izinli değilse ya da inmezse null.
+   */
   rakipLogosu: (adres: string) => logoIndir(adres),
 
   /** Seçilen maçın formu: her şey dolu gelir, kişi önizlemede kontrol edip indirir. */

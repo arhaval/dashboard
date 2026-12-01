@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>yukleniyor</title>
+<!--
+  KAPANIŞ SAYFASI (carousel'ların son sayfası, 30 Kasım 2026 taslağı). Yalnız carousel'larda kullanılır,
+  tek görsellik postlarda değil. Veri gerekmez; sabit marka sayfasıdır. Platformlar yalnız aktif kullanılanlar:
+  YouTube, Kick, X, Instagram (TikTok ve Twitch aktif değil). İkonlar Simple Icons (CC0).
+  Denetim: window.CHECK.uyarilar boş değilse dosya teslim edilmez.
+
+  Panel bağlantısı (1 Ara 2026; tasarım aynen, yalnız betik): maç sonucu carousel'ının 3. sayfası.
+    - Sunucu (Playwright): window.GORSEL_VERI sayfa açılmadan önce yazılır (olcek = teslim / 1080).
+    - Panel önizlemesi (iframe, ?onizleme=1): 'gorsel-hazir' gönderir, 'gorsel-veri' gelince denetler,
+      sonucu 'gorsel-denetim' ile geri yollar. Veri yalnız olcek için okunur; sayfada yazı değişmez.
+    - Denetim: yazı sığması + raster görsel (TitanSeat) kaynağından büyük gösterilmez (HD dahil).
+-->
+<style>
+@font-face{font-family:ARV;font-weight:100 900;font-stretch:62% 125%;src:url(../ortak/fontlar/archivo-latin-wdth-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+@font-face{font-family:ARV;font-weight:100 900;font-stretch:62% 125%;src:url(../ortak/fontlar/archivo-latin-ext-wdth-normal.woff2) format('woff2');unicode-range:U+0100-02AF}
+@font-face{font-family:ANT;src:url(../ortak/fontlar/anton-400.woff2) format('woff2')}
+:root{--p:#0B6E7B;--gece:#05262D;--beyaz:#F6F4F0}
+html,body{margin:0;width:1080px;height:1440px;overflow:hidden;background:transparent}
+body{background-size:1080px 1440px}
+*{box-sizing:border-box}
+.k{position:absolute}
+#icerik{left:0;top:0;width:1080px;height:1440px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#logo{width:320px;color:#fff}
+#logo svg{width:100%;height:auto;display:block}
+#kutu{margin-top:64px;font:600 26px/1 ARV;letter-spacing:.34em;color:rgba(255,255,255,.82);white-space:nowrap;padding-left:.34em}
+#takip{margin-top:88px;font:400 54px/1 ANT;letter-spacing:.05em;color:#fff;white-space:nowrap}
+#ikonlar{margin-top:40px;display:flex;justify-content:center;gap:64px}
+#ikonlar svg{display:block;width:72px;height:72px;color:#fff}
+#site{margin-top:64px;width:560px;height:100px;border-radius:50px;background:#fff;display:flex;align-items:center;justify-content:center;gap:22px;font:400 50px/1 ANT;letter-spacing:.05em;color:var(--gece)}
+#site svg{width:54px;height:54px;display:block;color:var(--p);margin-top:8px}
+#sponsor{margin-top:96px;display:flex;align-items:center;justify-content:center;gap:22px;font:600 18px/1 ARV;letter-spacing:.16em;color:rgba(255,255,255,.7)}
+#sponsor img{height:46px;display:block;opacity:.9}
+</style>
+</head>
+<body>
+<div class="k" id="icerik">
+<div id="logo"><svg class="a" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="265 331 550 426">
+<path fill-rule="nonzero" fill="currentColor" fill-opacity="1" d="M 540.1875 556.117188 L 631.066406 600.453125 L 540.777344 432.289062 L 451.585938 599.105469 Z M 656.582031 698.066406 L 540.125 640.980469 L 424.371094 697.609375 C 400.152344 711.046875 368.011719 755.984375 368.011719 755.984375 L 265.402344 756.035156 L 487.417969 354.859375 C 495.492188 341.824219 507.949219 331.964844 523.457031 331.984375 L 557.609375 332.023438 C 572.046875 332.039062 583.253906 340.921875 591.773438 352.402344 L 814.597656 754.984375 L 714.347656 754.984375 C 714.347656 754.984375 681.53125 711.066406 656.582031 698.066406 "/>
+</svg></div>
+<div id="kutu">HABER · CANLI YAYIN · HİKAYE</div>
+<div id="takip">TAKİP ETMEYİ UNUTMAYIN!</div>
+<div id="ikonlar">
+  <svg class="ik" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M23.498 6.186a3.02 3.02 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.02 3.02 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.02 3.02 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.02 3.02 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814M9.545 15.568V8.432L15.818 12z"/></svg>
+  <svg class="ik" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/></svg>
+  <svg class="ik" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg>
+  <svg class="ik" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7.03.084c-1.277.06-2.149.264-2.91.563a5.9 5.9 0 0 0-2.124 1.388 5.9 5.9 0 0 0-1.38 2.127C.321 4.926.12 5.8.064 7.076s-.069 1.688-.063 4.947.021 3.667.083 4.947c.061 1.277.264 2.149.563 2.911.308.789.72 1.457 1.388 2.123a5.9 5.9 0 0 0 2.129 1.38c.763.295 1.636.496 2.913.552 1.278.056 1.689.069 4.947.063s3.668-.021 4.947-.082c1.28-.06 2.147-.265 2.91-.563a5.9 5.9 0 0 0 2.123-1.388 5.9 5.9 0 0 0 1.38-2.129c.295-.763.496-1.636.551-2.912.056-1.28.07-1.69.063-4.948-.006-3.258-.02-3.667-.081-4.947-.06-1.28-.264-2.148-.564-2.911a5.9 5.9 0 0 0-1.387-2.123 5.86 5.86 0 0 0-2.128-1.38C19.074.322 18.202.12 16.924.066 15.647.009 15.236-.006 11.977 0S8.31.021 7.03.084m.14 21.693c-1.17-.05-1.805-.245-2.228-.408a3.7 3.7 0 0 1-1.382-.895 3.7 3.7 0 0 1-.9-1.378c-.165-.423-.363-1.058-.417-2.228-.06-1.264-.072-1.644-.08-4.848-.006-3.204.006-3.583.061-4.848.05-1.169.246-1.805.408-2.228.216-.561.477-.96.895-1.382a3.7 3.7 0 0 1 1.379-.9c.423-.165 1.057-.361 2.227-.417 1.265-.06 1.644-.072 4.848-.08 3.203-.006 3.583.006 4.85.062 1.168.05 1.804.244 2.227.408.56.216.96.475 1.382.895s.681.817.9 1.378c.165.422.362 1.056.417 2.227.06 1.265.074 1.645.08 4.848.005 3.203-.006 3.583-.061 4.848-.051 1.17-.245 1.805-.408 2.23-.216.56-.477.96-.896 1.38a3.7 3.7 0 0 1-1.378.9c-.422.165-1.058.362-2.226.418-1.266.06-1.645.072-4.85.079s-3.582-.006-4.848-.06m9.783-16.192a1.44 1.44 0 1 0 1.437-1.442 1.44 1.44 0 0 0-1.437 1.442M5.839 12.012a6.161 6.161 0 1 0 12.323-.024 6.162 6.162 0 0 0-12.323.024M8 12.008A4 4 0 1 1 12.008 16 4 4 0 0 1 8 12.008"/></svg>
+</div>
+<div id="site"><span>ARHAVAL.COM</span><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M15 13 L15 45 L23 37.5 L28.5 48 L34 45.5 L28.8 35.2 L40 34.5 Z" fill="currentColor" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M13 6V1M5.5 9.5 2 6M4 16H0M20.5 9.5 24 6" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></div>
+<div id="sponsor"><img src="../ortak/logolar/titanseat.png" alt="TitanSeat"></div>
+</div>
+<script>
+'use strict';
+const ONIZLEME = new URLSearchParams(location.search).get('onizleme') === '1';
+if (ONIZLEME) document.body.style.backgroundImage = `url(${new URL('../ortak/zemin/post.png', location.href).href})`;
+
+const hazirlik = Promise.all([document.fonts.load('400 50px ANT', 'ARHAVAL.COM TAKİP ETMEYİ UNUTMAYIN!'), document.fonts.load('600 26px ARV', 'HABER · CANLI YAYIN · HİKAYE SPONSOR')])
+  .then(() => Promise.all([...document.images].map((i) => (i.complete ? 1 : new Promise((r) => { i.onload = r; i.onerror = r; })))))
+  .then(() => document.fonts.ready);
+
+function denetle(v) {
+  const C = { uyarilar: [], notlar: [] };
+  const olcek = (v && v.olcek) || 1;
+  for (const id of ['kutu', 'takip', 'site']) { const e = document.getElementById(id); if (e.scrollWidth > e.clientWidth + 1) C.uyarilar.push('sığmayan yazı: ' + e.textContent); }
+  // Raster görsel teslim boyutunda kaynağından büyük gösterilmez (SVG'ler vektör, denetim dışı).
+  for (const i of document.images) {
+    if (!i.naturalWidth) { C.uyarilar.push('görsel açılamadı: ' + (i.alt || 'görsel')); continue; }
+    const r = i.getBoundingClientRect(), s = olcek * Math.max(r.width / i.naturalWidth, r.height / i.naturalHeight);
+    if (s > 1.001) C.uyarilar.push(`görsel kaynağından büyük gösteriliyor (${s.toFixed(2)}x): ${i.alt || 'görsel'}`);
+  }
+  return C;
+}
+
+function bitir(v) {
+  hazirlik.then(() => {
+    const C = denetle(v);
+    window.CHECK = C; document.title = 'ready';
+    if (ONIZLEME && window.parent !== window) window.parent.postMessage({ tip: 'gorsel-denetim', uyarilar: C.uyarilar, notlar: C.notlar }, location.origin);
+  });
+}
+
+if (window.GORSEL_VERI) bitir(window.GORSEL_VERI);
+else if (!ONIZLEME) bitir({});
+window.addEventListener('message', (e) => {
+  if (e.origin !== location.origin || !e.data || e.data.tip !== 'gorsel-veri') return;
+  bitir(e.data.veri);
+});
+if (ONIZLEME && window.parent !== window) window.parent.postMessage({ tip: 'gorsel-hazir' }, location.origin);
+</script>
+</body>
+</html>
