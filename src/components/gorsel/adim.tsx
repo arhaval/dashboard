@@ -27,7 +27,9 @@ interface AdimProps {
 export function Adim({ no, baslik, durum, ozet, sag, children }: AdimProps) {
   const bekliyor = durum === 'bekliyor';
   return (
-    <Card aria-disabled={bekliyor || undefined} className={cn(bekliyor && 'opacity-60')}>
+    // relative: içerideki sr-only öğeler (gizli başlık eki, dosya girişleri) sayfaya göre değil karta göre
+    // konumlansın; yoksa panelin kaydırma alanından taşıp sayfayı aşağı uzatıyordu (altta siyah boşluk).
+    <Card aria-disabled={bekliyor || undefined} className={cn('relative', bekliyor && 'opacity-60')}>
       <div className="flex items-center gap-3 p-5">
         <span
           aria-hidden

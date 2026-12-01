@@ -81,7 +81,7 @@ export function FotoAlani({ foto, hata, odak, onFoto, onOdak }: FotoAlaniProps) 
         onDragLeave={() => setUstunde(false)}
         onDrop={birak}
         className={cn(
-          'flex min-h-32 flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-dashed p-6 text-center transition-colors',
+          'relative flex min-h-32 flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-dashed p-6 text-center transition-colors',
           'focus-within:ring-2 focus-within:ring-[var(--color-accent)]',
           ustunde ? 'border-[var(--color-accent)] bg-[var(--color-accent-muted)]' : 'border-[var(--color-border-hover)] bg-[var(--color-surface-sunken)] hover:border-[var(--color-text-muted)]',
         )}

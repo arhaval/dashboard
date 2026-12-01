@@ -15,10 +15,14 @@ export async function GET(_request: Request, { params }: { params: Promise<{ yol
   const varlik = await gorselVarlikService.oku(yol.join('/'));
   if (!varlik) return Response.json({ error: 'Not found' }, { status: 404 });
 
+  // Şablon (HTML) önbelleğe alınmaz: önizleme her açılışta sunucudaki sürümü kullanmalı, yoksa yeni
+  // yayından sonra 5 dakika eski kural ve tasarımla çizer (2 Ara 2026: kontrast düzeltmesi görünmüyordu).
+  // Font, zemin ve logo gibi değişmeyen varlıklar 5 dakika önbellekte kalabilir.
+  const sablon = varlik.icerikTuru.startsWith('text/html');
   return new Response(new Uint8Array(varlik.veri), {
     headers: {
       'Content-Type': varlik.icerikTuru,
-      'Cache-Control': 'private, max-age=300',
+      'Cache-Control': sablon ? 'private, no-store' : 'private, max-age=300',
       'X-Content-Type-Options': 'nosniff',
     },
   });

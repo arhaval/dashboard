@@ -65,7 +65,7 @@ export function TakimLogoAlani({ yer, ad, logo, koken, sorun, onYukle, onKaydiSi
           {/* eslint-disable-next-line @next/next/no-img-element -- data URL ya da yetkili varlık; carousel'daki beyaz kutunun aynısı */}
           {src ? <img src={src} alt={`${ad} logosu`} className="max-h-11 max-w-11 object-contain" /> : <span className="text-xs text-[var(--color-bg-primary)]">yok</span>}
         </span>
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-3 py-2 text-sm text-[var(--color-text-primary)] hover:border-[var(--color-border-hover)] focus-within:ring-2 focus-within:ring-[var(--color-accent)]">
+        <label className="relative inline-flex cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-3 py-2 text-sm text-[var(--color-text-primary)] hover:border-[var(--color-border-hover)] focus-within:ring-2 focus-within:ring-[var(--color-accent)]">
           <Upload className="h-4 w-4" />{logo ? 'Değiştir' : 'Logo yükle'}
           <input type="file" accept={LOGO_TURLERI.join(',')} className="sr-only" onChange={(e) => { sec(e.target.files?.[0]); e.target.value = ''; }} />
         </label>
