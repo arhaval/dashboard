@@ -33,7 +33,8 @@ export async function PUT(request: Request) {
   if (!yetki.ok) return yetkiYaniti(yetki.status);
   const govde = takimLogoKayitSchema.safeParse(await request.json().catch(() => null));
   if (!govde.success) return Response.json({ error: govde.error.flatten() }, { status: 400 });
-  const sonuc = await gorselTakimLogoService.kaydet(govde.data.ad, govde.data.logo, yetki.kullaniciId);
+  const { ad, logo, genislik, yukseklik } = govde.data;
+  const sonuc = await gorselTakimLogoService.kaydet(ad, logo, yetki.kullaniciId, { genislik, yukseklik });
   return sonuc.ok ? Response.json({ anahtar: sonuc.anahtar }) : Response.json({ error: sonuc.hata }, { status: 400 });
 }
 

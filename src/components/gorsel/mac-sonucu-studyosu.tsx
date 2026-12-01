@@ -82,6 +82,7 @@ export function MacSonucuStudyosu({ maclar, ozetler, yukleniyor, hata }: MacSonu
         {ozet && s.metinler && (
           <MacSonucuIndir
             veriler={s.hazir}
+            kapanis={s.kapanis}
             bosMetin={bosMetin}
             onDenetim={s.onDenetim}
             notlar={s.notlar}

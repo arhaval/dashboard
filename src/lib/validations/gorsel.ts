@@ -105,6 +105,9 @@ export const kapanisVeriSchema = z.object({
 export const takimLogoKayitSchema = z.object({
   ad: z.string().trim().min(1, 'Takım adı boş olamaz').max(40),
   logo: gorselYuklenenLogoSchema,
+  /** Tarayıcının ölçtüğü boyut; yalnız bilgi (sunucu görsel işlemez, sharp bu uca paketlenmiyor). */
+  genislik: z.number().int().min(1).max(20000).optional(),
+  yukseklik: z.number().int().min(1).max(20000).optional(),
 });
 export const takimLogoAdlariSchema = z.array(z.string().trim().min(1).max(40)).min(1).max(2);
 

@@ -18,6 +18,8 @@ const SAYFA_ADI: Record<MacSonucuSayfa, string> = { sonuc: '1. sayfa · Sonuç',
 
 interface MacSonucuIndirProps {
   veriler: MacSonucuSayfaVerisi | null;
+  /** Kapanış sayfasının verisi; logo ve fotoğraf beklemez. */
+  kapanis: MacSonucuSayfaVerisi['kapanis'] | null;
   bosMetin: string;
   onDenetim: Record<MacSonucuSayfa, (uyarilar: string[], notlar: string[]) => void>;
   /** Şablonun bilgi notları (ör. logo kontrastı düşük); indirmeyi durdurmaz. */
@@ -47,7 +49,7 @@ export function MacSonucuIndir(p: MacSonucuIndirProps) {
       <div className="flex flex-col items-center gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-center xl:justify-start">
         {MAC_SONUCU_SAYFALARI.map((s) => (
           <figure key={s} className="flex flex-col gap-2">
-            <SablonOnizleme sablon={MAC_SONUCU_SABLONU[s]} format="post" veri={p.veriler?.[s] ?? null} onDenetim={p.onDenetim[s]} bosMetin={p.bosMetin} baslik={SAYFA_ADI[s]} boy="kucuk" />
+            <SablonOnizleme sablon={MAC_SONUCU_SABLONU[s]} format="post" veri={p.veriler?.[s] ?? (s === 'kapanis' ? p.kapanis : null)} onDenetim={p.onDenetim[s]} bosMetin={p.bosMetin} baslik={SAYFA_ADI[s]} boy="kucuk" />
             <figcaption className="text-xs text-[var(--color-text-muted)]">{SAYFA_ADI[s]}</figcaption>
           </figure>
         ))}

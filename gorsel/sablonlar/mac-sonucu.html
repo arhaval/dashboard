@@ -106,25 +106,39 @@ function parlaklik(r, g, b) {
 /** WCAG kontrast oranı (1–21). */
 function kontrast(l1, l2) { const [a, b] = l1 > l2 ? [l1, l2] : [l2, l1]; return (a + 0.05) / (b + 0.05); }
 
-/** Logonun en/boy oranı, mürekkep kapsaması (dolu piksel oranı) ve mürekkebin ortalama parlaklığı. */
+/** Logonun en/boy oranı, mürekkep kapsaması (dolu piksel oranı) ve mürekkep piksellerinin parlaklıkları. */
 function logoOlc(im) {
   const W = 200, H = Math.max(1, Math.round(200 * im.naturalHeight / im.naturalWidth));
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'); x.drawImage(im, 0, 0, W, H);
-  const a = x.getImageData(0, 0, W, H).data; let dolu = 0, top = 0;
-  for (let i = 3; i < a.length; i += 4) if (a[i] > 128) { dolu++; top += parlaklik(a[i - 3], a[i - 2], a[i - 1]); }
-  return { ar: im.naturalWidth / im.naturalHeight, cov: Math.max(0.05, dolu / (W * H)), lum: dolu ? top / dolu : 0 };
+  const a = x.getImageData(0, 0, W, H).data, lums = [];
+  for (let i = 3; i < a.length; i += 4) if (a[i] > 128) lums.push(parlaklik(a[i - 3], a[i - 2], a[i - 1]));
+  return { ar: im.naturalWidth / im.naturalHeight, cov: Math.max(0.05, lums.length / (W * H)), lums };
+}
+
+/**
+ * Logonun zeminle kontrastı: mürekkebin EN GÜÇLÜ ONDA BİRİNİN ulaştığı kontrast (90. yüzdelik).
+ * Çok renkli logo ortalamaya indirgenmez: koyu at + beyaz kısımlar (Liquid), açık logo + koyu kontur
+ * (Iberian Soul), koyu kırmızı gövde + beyaz boynuz (Sangal) güçlü kısımlarıyla okunur; ortalama ve
+ * 75. yüzdelik bunları "görünmüyor" sayıyordu (2 Ara 2026 ölçümü). Beyaz kutuda beyaz logo ya da koyu
+ * şeritte tek renk koyu logo yine 2:1 altında kalır.
+ */
+const KONTRAST_YUZDELIK = 0.9;
+function logoKontrasti(o, zeminLum) {
+  if (!o || !o.lums.length) return 0;
+  const ks = o.lums.map((l) => kontrast(l, zeminLum)).sort((x, y) => x - y);
+  return ks[Math.floor(KONTRAST_YUZDELIK * (ks.length - 1))];
 }
 
 /**
  * KURAL (2 Ara 2026): logo bulunduğu zemine göre seçilir. 1. sayfada beyaz kutu (--beyaz), 2. sayfada
- * koyu şerit (--gece). Renkli logo zeminle 3:1'in (WCAG, grafik) altında kalıyor ve beyaz sürüm daha
- * iyi kontrast veriyorsa beyaz sürüm kullanılır. Seçilenin kontrastı 2:1'in altındaysa logo görünmez
+ * koyu şerit (--gece). Kontrast logoKontrasti ile ölçülür. Renkli logo zeminle 3:1'in (WCAG, grafik)
+ * altında kalıyor ve beyaz sürüm daha iyi kontrast veriyorsa beyaz sürüm kullanılır. Seçilenin kontrastı 2:1'in altındaysa logo görünmez
  * sayılır, dosya teslim edilmez; 2–3 arası bilgi notu. Takım bazında elle ayar yok.
  */
 const KONTRAST_SECIM = 3, KONTRAST_GORUNUR = 2;
 function logoSec(T, i, renk, beyaz, zeminLum, C) {
-  const k = (o) => (o ? kontrast(o.lum, zeminLum) : 0);
+  const k = (o) => logoKontrasti(o, zeminLum);
   const secilen = k(renk) < KONTRAST_SECIM && beyaz && k(beyaz) > k(renk) ? beyaz : renk;
   const oran = k(secilen);
   if (oran < KONTRAST_GORUNUR) C.uyarilar.push(`logo zeminde seçilmiyor: ${T.ad} (${oran.toFixed(1)}:1${beyaz ? '' : ', beyaz sürümü yok'})`);

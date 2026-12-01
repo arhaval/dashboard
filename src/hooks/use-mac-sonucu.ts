@@ -106,6 +106,8 @@ export function useMacSonucu(maclar: BitenMac[]) {
   return {
     mac, seciliId, sec, logoYukleniyor, logolar, logo,
     metinler: mac ? macSonucuMetinleri(mac) : null, duzeltme, setDuzeltme,
+    // Kapanış logo ve fotoğraf beklemez: maç seçilince önizlemesi hemen görünür.
+    kapanis: mac ? { takimlar: macSonucuMetinleri(mac, duzeltme).adlar } : null,
     foto, fotoHatasi, fotoSec, odak, setOdak,
     hazir, logoEksik, donusumHatalari: veriler && 'hatalar' in veriler ? veriler.hatalar : [],
     denetim: hazir ? MAC_SONUCU_SAYFALARI.flatMap((s) => denetim[s].uyarilar) : [],

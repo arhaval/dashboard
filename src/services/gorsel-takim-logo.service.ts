@@ -7,7 +7,6 @@
  * Erişim denetimi çağıran API'de (/api/gorsel/takim-logo, 'visual-studio' yetkisi).
  */
 
-import sharp from 'sharp';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { takimAnahtari } from '@/lib/gorsel/arhaval-mac';
 
@@ -51,14 +50,16 @@ export const gorselTakimLogoService = {
     return sonuc;
   },
 
-  /** Logoyu takıma kaydeder (aynı takımın eski kaydının yerine geçer). */
-  async kaydet(ad: string, dataUrl: string, kullaniciId: string): Promise<{ ok: true; anahtar: string } | { ok: false; hata: string }> {
+  /**
+   * Logoyu takıma kaydeder (aynı takımın eski kaydının yerine geçer). Görsel sunucuda işlenmez:
+   * sharp yalnız çizim ucuna paketleniyor (Vercel'de bu uçta "libvips" hatası verirdi); boyut
+   * tarayıcının ölçtüğü bilgi. Biçim ve boyut sınırı şemada (gorselYuklenenLogoSchema).
+   */
+  async kaydet(ad: string, dataUrl: string, kullaniciId: string, boyut: { genislik?: number; yukseklik?: number } = {}): Promise<{ ok: true; anahtar: string } | { ok: false; hata: string }> {
     const anahtar = takimAnahtari(ad);
     const cozum = cozumle(dataUrl);
     const bicim = cozum ? BICIM[cozum.tur] : undefined;
-    if (!anahtar || !cozum || !bicim) return { ok: false, hata: 'Logo PNG, SVG ya da WebP olmalı.' };
-    const boyut = await sharp(cozum.bayt).metadata().catch(() => null);
-    if (!boyut?.width) return { ok: false, hata: 'Logo dosyası okunamadı.' };
+    if (!anahtar || !cozum || !bicim || cozum.bayt.length === 0) return { ok: false, hata: 'Logo PNG, SVG ya da WebP olmalı.' };
 
     const admin = createAdminClient();
     const yol = `${anahtar}.${bicim.uzanti}`;
@@ -67,7 +68,7 @@ export const gorselTakimLogoService = {
     if (yukleme) return { ok: false, hata: yukleme.message };
     const { error } = await admin.from(TABLO).upsert({
       anahtar, ad: ad.trim(), dosya_yolu: yol, bicim: bicim.uzanti,
-      genislik: boyut.width ?? null, yukseklik: boyut.height ?? null,
+      genislik: boyut.genislik ?? null, yukseklik: boyut.yukseklik ?? null,
       yukleyen: kullaniciId, updated_at: new Date().toISOString(),
     });
     if (error) return { ok: false, hata: error.message };

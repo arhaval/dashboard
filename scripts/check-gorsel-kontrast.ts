@@ -46,12 +46,11 @@ async function main() {
   eq('FUT 2. sayfa koyu şeritte beyaz', secim(futTablo, 0), 'beyaz');
   eq('FUT 2. sayfada uyarı yok', futTablo.uyarilar?.filter((u) => u.startsWith('logo zeminde')), []);
 
-  // EF altın: koyu şeritte geçer (renkli kalır); beyaz kutuda 2.6:1 → beyaz daha kötü, renkli kalır, not düşer.
+  // EF altın: iki zeminde de renkli kalır (koyu şerit 6.5:1, beyaz kutu 3.1:1; beyaz sürüm orada daha kötü).
   const efSonuc = await ciz('Eternal Fire', 'eternal-fire', 'takimlar/ef/logo-renk.png', 'Lynn Vision', 'takimlar/bbl/logo-renk.png', 'sonuc');
   const efTablo = await ciz('Eternal Fire', 'eternal-fire', 'takimlar/ef/logo-renk.png', 'Lynn Vision', 'takimlar/bbl/logo-renk.png', 'tablo');
   eq('EF 2. sayfa renkli', secim(efTablo, 0), 'renk');
   eq('EF 1. sayfa renkli kalır', secim(efSonuc, 0), 'renk');
-  eq('EF 1. sayfa kontrast notu (indirme durmaz)', efSonuc.notlar?.some((n) => n.startsWith('logo kontrastı düşük: ETERNAL FIRE')), true);
   eq('EF 1. sayfa kontrast uyarısı yok', efSonuc.uyarilar?.some((u) => u.startsWith('logo zeminde')), false);
 
   // Beyaz sürümü olmayan açık renkli rakip (beyaz siluet): beyaz kutuda görünmez → dosya inmez.
@@ -59,6 +58,22 @@ async function main() {
   const acikTablo = await ciz('Eternal Fire', 'eternal-fire', 'takimlar/ef/logo-renk.png', 'Takım X', 'takimlar/aurora/logo.png', 'tablo');
   eq('açık rakip beyaz kutuda uyarı', acikSonuc.uyarilar?.some((u) => /^logo zeminde seçilmiyor: TAKIM X \(.*beyaz sürümü yok\)$/.test(u)), true);
   eq('açık rakip koyu şeritte sorun yok', acikTablo.uyarilar?.some((u) => u.startsWith('logo zeminde')), false);
+
+  // Çok renkli logo ortalamaya indirgenmez: koyu gövde + geniş beyaz halka (Liquid gibi) koyu şeritte
+  // okunur, geçer; koyu gövde + kıl kadar beyaz çizgi okunmaz, durur. (Yapay SVG, 400×400.)
+  const svg = (halka: number) => `data:image/svg+xml;base64,${Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><circle cx="200" cy="200" r="190" fill="#ffffff"/><circle cx="200" cy="200" r="${190 - halka}" fill="#0a1a20"/></svg>`,
+  ).toString('base64')}`;
+  const genis = await ciz('Eternal Fire', 'eternal-fire', 'takimlar/ef/logo-renk.png', 'Takım Y', svg(60), 'tablo');
+  const ince = await ciz('Eternal Fire', 'eternal-fire', 'takimlar/ef/logo-renk.png', 'Takım Y', svg(4), 'tablo');
+  eq('koyu gövde + geniş beyaz halka koyu şeritte geçer', genis.uyarilar?.some((u) => u.startsWith('logo zeminde')), false);
+  eq('koyu gövde + ince çizgi koyu şeritte durur', ince.uyarilar?.some((u) => u.startsWith('logo zeminde seçilmiyor: TAKIM Y')), true);
+
+  // Orta gri tek renk (#5f5f5f) koyu şeritte ~2.5:1: görünür ama zayıf → indirme durmaz, not düşer.
+  const gri = `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><circle cx="200" cy="200" r="190" fill="#5f5f5f"/></svg>').toString('base64')}`;
+  const griTablo = await ciz('Eternal Fire', 'eternal-fire', 'takimlar/ef/logo-renk.png', 'Takım Z', gri, 'tablo');
+  eq('2–3:1 arası uyarı değil', griTablo.uyarilar?.some((u) => u.startsWith('logo zeminde')), false);
+  eq('2–3:1 arası bilgi notu', griTablo.notlar?.some((n) => n.startsWith('logo kontrastı düşük: TAKIM Z')), true);
 
   if (failures.length) { console.error(`✗ ${failures.length} hata, ${passed} geçti\n- ${failures.join('\n- ')}`); process.exit(1); }
   console.log(`✓ ${passed} kontrol geçti`);

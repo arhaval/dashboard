@@ -147,7 +147,12 @@ export const gorselMacService = {
   /** Logoyu takıma kalıcı kaydeder; sonraki maçlarda kendiliğinden gelir. */
   async logoKaydet(ad: string, logo: string): Promise<{ ok: true } | { ok: false; hata: string }> {
     try {
-      const yanit = await fetch('/api/gorsel/takim-logo', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ad, logo }) });
+      // Boyutu tarayıcı ölçer (yalnız bilgi); sunucu görseli işlemez.
+      const im = new Image();
+      im.src = logo;
+      await im.decode().catch(() => undefined);
+      const boyut = im.naturalWidth ? { genislik: im.naturalWidth, yukseklik: im.naturalHeight } : {};
+      const yanit = await fetch('/api/gorsel/takim-logo', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ad, logo, ...boyut }) });
       if (yanit.ok) return { ok: true };
       const govde = (await yanit.json().catch(() => ({}))) as { error?: unknown };
       return { ok: false, hata: typeof govde.error === 'string' ? govde.error : `HTTP ${yanit.status}` };
