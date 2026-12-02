@@ -83,6 +83,10 @@ function dosyaAdi(istek: GorselRenderIstek): string {
     const sayfa = istek.veri.sayfa === 'sonuc' ? '1-Sonuc' : '2-Istatistik';
     return `${parca(a.ad)}-${parca(b.ad)}-${sayfa}-${boyut}.png`;
   }
+  if (istek.sablon === 'kapanis') {
+    const t = istek.veri.takimlar;
+    return t ? `${parca(t[0])}-${parca(t[1])}-3-Kapanis-${boyut}.png` : `Kapanis-${boyut}.png`;
+  }
   return `${parca(istek.veri.takim.ad)}-${parca(istek.veri.rakip.ad)}-Mac-Gunu-${boyut}.png`;
 }
 

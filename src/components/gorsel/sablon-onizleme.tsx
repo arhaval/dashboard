@@ -30,9 +30,18 @@ interface SablonOnizlemeProps {
   format: GorselFormat;
   veri: GorselRenderIstek['veri'] | null;
   onDenetim: (uyarilar: string[], notlar: string[]) => void;
+  /** Veri yokken ortada yazan metin. */
+  bosMetin?: string;
+  /** Ekran okuyucu için önizlemenin adı. */
+  baslik?: string;
+  /** 'kucuk': carousel'da üç sayfa yan yana sığsın diye her ekranda .2667 ölçek (288 px). */
+  boy?: 'normal' | 'kucuk';
 }
 
-export function SablonOnizleme({ sablon, format, veri, onDenetim }: SablonOnizlemeProps) {
+/** Carousel önizlemesi: 1080 → 288 px (yalnız post). */
+const KUCUK = { kutu: 'h-[384px] w-[288px]', cerceve: 'h-[1440px] w-[1080px] scale-[.266667]' };
+
+export function SablonOnizleme({ sablon, format, veri, onDenetim, bosMetin = 'Önizleme için formu doldur', baslik = 'Görsel önizlemesi', boy = 'normal' }: SablonOnizlemeProps) {
   const cerceve = useRef<HTMLIFrameElement>(null);
   const [hazir, setHazir] = useState(false);
 
@@ -57,18 +66,18 @@ export function SablonOnizleme({ sablon, format, veri, onDenetim }: SablonOnizle
     return () => clearTimeout(zamanlayici);
   }, [hazir, veri]);
 
-  const boyut = BOYUT[format];
+  const boyut = boy === 'kucuk' && format === 'post' ? KUCUK : BOYUT[format];
   return (
     <div className={cn('relative overflow-hidden rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)]', boyut.kutu)}>
       <iframe
         ref={cerceve}
-        title="Görsel önizlemesi"
+        title={baslik}
         src={`/api/gorsel/varlik/${GORSEL_SABLONLAR[sablon].dosya}?onizleme=1`}
         className={cn('pointer-events-none origin-top-left border-0', boyut.cerceve)}
       />
       {!veri && (
-        <div className="absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-[var(--color-text-muted)]">
-          Önizleme için formu doldur
+        <div className="absolute inset-0 flex items-center justify-center bg-[var(--color-surface-sunken)] p-6 text-center text-sm text-[var(--color-text-muted)]">
+          {bosMetin}
         </div>
       )}
     </div>

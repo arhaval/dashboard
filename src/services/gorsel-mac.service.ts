@@ -26,10 +26,18 @@ import { bitenMacListesiSchema, type BitenMac } from '@/lib/gorsel/mac-sonucu';
 const ZAMAN_ASIMI_MS = 10_000;
 const DOGRUDAN_TUR = ['image/png', 'image/svg+xml', 'image/webp'];
 const FOTO_TURLERI = ['image/jpeg', 'image/png', 'image/webp'];
-const FOTO_DOGRUDAN_BAYT = 3 * 1024 * 1024;
+/**
+ * İstek gövdesi bütçesi: Vercel fonksiyonu en çok 4.5 MB gövde kabul eder (aşınca 413; yerelde sınır
+ * yok, bu yüzden yalnız önizlemede/canlıda görünüyordu, 2 Ara 2026). Her sayfa isteğinde fotoğraf +
+ * iki logo gider: fotoğraf ≤ 2 MB, logo ≤ ~1 MB (1600 px'e sınırlı) data URL.
+ */
+const FOTO_DOGRUDAN_BAYT = 1_400_000;
 /** HD maç sonucu fotoğraf alanı (1080×858, 2 kat): küçültme bunun altına inmez. */
 const FOTO_EN_AZ = { w: 2160, h: 1716 };
-const FOTO_AZAMI_URL = 4_200_000;
+const FOTO_AZAMI_URL = 2_000_000;
+const FOTO_KALITELER = [0.92, 0.88, 0.84, 0.8];
+/** Yüklenen raster logonun uzun kenarı; HD'nin ihtiyacı en çok ~760 px, pay bol. Büyütülmez. */
+const LOGO_UZUN_KENAR = 1600;
 
 export type GorselMacFormSonucu =
   | { ok: true; form: MacGunuForm; notlar: string[] }
@@ -102,18 +110,15 @@ export const gorselMacService = {
   },
 
   /**
-   * Kapak fotoğrafı → data URL. 3 MB'ı geçen dosya (istek gövdesi sınırı) HD fotoğraf alanını
-   * (2160×1716) tam karşılayacak boyuta küçültülüp JPEG %92 yapılır. Asla büyütülmez.
+   * Kapak fotoğrafı → data URL. HD fotoğraf alanını (2160×1716) tam karşılayacak boyuta küçültülür
+   * ve JPEG yapılır (%92'den başlayıp istek bütçesine sığana dek); bu boyutun üstü çizimde zaten
+   * kullanılmaz. Alandan küçük ve hafif dosya olduğu gibi gider. Asla büyütülmez.
    */
-  async fotoHazirla(dosya: File): Promise<{ ok: true; foto: string; boyut: { w: number; h: number } } | { ok: false; hata: string }> {
+  async fotoHazirla(dosya: File): Promise<{ ok: true; foto: string } | { ok: false; hata: string }> {
     if (!FOTO_TURLERI.includes(dosya.type)) return { ok: false, hata: 'Fotoğraf JPEG, PNG ya da WebP olmalı.' };
     const resim = await createImageBitmap(dosya);
-    if (dosya.size <= FOTO_DOGRUDAN_BAYT) {
-      const boyut = { w: resim.width, h: resim.height };
-      resim.close();
-      return { ok: true, foto: await dataUrlOku(dosya), boyut };
-    }
     const k = Math.min(1, Math.max(FOTO_EN_AZ.w / resim.width, FOTO_EN_AZ.h / resim.height));
+    if (k === 1 && dosya.size <= FOTO_DOGRUDAN_BAYT) { resim.close(); return { ok: true, foto: await dataUrlOku(dosya) }; }
     const tuval = document.createElement('canvas');
     tuval.width = Math.round(resim.width * k);
     tuval.height = Math.round(resim.height * k);
@@ -122,14 +127,80 @@ export const gorselMacService = {
     c.imageSmoothingQuality = 'high';
     c.drawImage(resim, 0, 0, tuval.width, tuval.height);
     resim.close();
-    const foto = tuval.toDataURL('image/jpeg', 0.92);
-    return foto.length <= FOTO_AZAMI_URL
-      ? { ok: true, foto, boyut: { w: tuval.width, h: tuval.height } }
-      : { ok: false, hata: 'Fotoğraf küçültüldükten sonra da çok büyük.' };
+    for (const kalite of FOTO_KALITELER) {
+      const foto = tuval.toDataURL('image/jpeg', kalite);
+      if (foto.length <= FOTO_AZAMI_URL) return { ok: true, foto };
+    }
+    return { ok: false, hata: 'Fotoğraf küçültüldükten sonra da çok büyük; başka bir fotoğraf dene.' };
   },
 
-  /** Rakip logosunu (arhaval.com aynası) şablonun kabul ettiği data URL olarak indirir. */
+  /**
+   * Yüklenen logo → data URL. SVG olduğu gibi; PNG/WebP'nin uzun kenarı 1600 px'i geçiyorsa PNG
+   * olarak 1600'e küçültülür (istek bütçesi). Asla büyütülmez; boyut denetimi şablonda.
+   */
+  async logoHazirla(dosya: File): Promise<{ ok: true; logo: string } | { ok: false; hata: string }> {
+    if (!DOGRUDAN_TUR.includes(dosya.type)) return { ok: false, hata: 'Logo PNG, SVG ya da WebP olmalı.' };
+    if (dosya.size > GORSEL_LOGO_AZAMI_BAYT) return { ok: false, hata: 'Logo en fazla 2 MB olabilir.' };
+    if (dosya.type === 'image/svg+xml') return { ok: true, logo: await dataUrlOku(dosya) };
+    const resim = await createImageBitmap(dosya);
+    const k = Math.min(1, LOGO_UZUN_KENAR / Math.max(resim.width, resim.height));
+    if (k === 1) { resim.close(); return { ok: true, logo: await dataUrlOku(dosya) }; }
+    const tuval = document.createElement('canvas');
+    tuval.width = Math.round(resim.width * k);
+    tuval.height = Math.round(resim.height * k);
+    const c = tuval.getContext('2d');
+    if (!c) return { ok: false, hata: 'Logo işlenemedi.' };
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(resim, 0, 0, tuval.width, tuval.height);
+    resim.close();
+    const logo = tuval.toDataURL('image/png');
+    return logo.length <= GORSEL_LOGO_AZAMI_URL ? { ok: true, logo } : { ok: false, hata: 'Logo dosyası çok büyük; daha sade bir dosya dene.' };
+  },
+
+  /**
+   * arhaval.com'un bir takım logosunu (Supabase aynası; maç sonucunda iki takımınki de) şablonun
+   * kabul ettiği data URL olarak indirir. Kaynak izinli değilse ya da inmezse null.
+   */
   rakipLogosu: (adres: string) => logoIndir(adres),
+
+  /**
+   * Takıma kalıcı kaydedilmiş logolar (panelin kendi kaydı, /api/gorsel/takim-logo). Anahtar:
+   * takimAnahtari(ad). Kayıt okunamazsa boş döner; akış arhaval.com logosuyla sürer.
+   */
+  async kayitliLogolar(adlar: string[]): Promise<Record<string, string>> {
+    try {
+      const q = new URLSearchParams(adlar.map((a) => ['ad', a]));
+      const yanit = await fetch(`/api/gorsel/takim-logo?${q}`, { signal: AbortSignal.timeout(ZAMAN_ASIMI_MS) });
+      if (!yanit.ok) return {};
+      const { logolar } = (await yanit.json()) as { logolar: Record<string, { logo: string }> };
+      return Object.fromEntries(Object.entries(logolar).map(([k, v]) => [k, v.logo]));
+    } catch {
+      return {};
+    }
+  },
+
+  /** Logoyu takıma kalıcı kaydeder; sonraki maçlarda kendiliğinden gelir. */
+  async logoKaydet(ad: string, logo: string): Promise<{ ok: true } | { ok: false; hata: string }> {
+    try {
+      // Boyutu tarayıcı ölçer (yalnız bilgi); sunucu görseli işlemez.
+      const im = new Image();
+      im.src = logo;
+      await im.decode().catch(() => undefined);
+      const boyut = im.naturalWidth ? { genislik: im.naturalWidth, yukseklik: im.naturalHeight } : {};
+      const yanit = await fetch('/api/gorsel/takim-logo', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ad, logo, ...boyut }) });
+      if (yanit.ok) return { ok: true };
+      const govde = (await yanit.json().catch(() => ({}))) as { error?: unknown };
+      return { ok: false, hata: typeof govde.error === 'string' ? govde.error : `HTTP ${yanit.status}` };
+    } catch {
+      return { ok: false, hata: 'Sunucuya ulaşılamadı' };
+    }
+  },
+
+  /** Takımın kalıcı logo kaydını siler. */
+  async logoKaydiSil(ad: string): Promise<boolean> {
+    const yanit = await fetch(`/api/gorsel/takim-logo?${new URLSearchParams({ ad })}`, { method: 'DELETE' }).catch(() => null);
+    return Boolean(yanit?.ok);
+  },
 
   /** Seçilen maçın formu: her şey dolu gelir, kişi önizlemede kontrol edip indirir. */
   async form(mac: ArhavalMac): Promise<GorselMacFormSonucu> {

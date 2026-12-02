@@ -8,6 +8,12 @@
   tek görsellik postlarda değil. Veri gerekmez; sabit marka sayfasıdır. Platformlar yalnız aktif kullanılanlar:
   YouTube, Kick, X, Instagram (TikTok ve Twitch aktif değil). İkonlar Simple Icons (CC0).
   Denetim: window.CHECK.uyarilar boş değilse dosya teslim edilmez.
+
+  Panel bağlantısı (1 Ara 2026; tasarım aynen, yalnız betik): maç sonucu carousel'ının 3. sayfası.
+    - Sunucu (Playwright): window.GORSEL_VERI sayfa açılmadan önce yazılır (olcek = teslim / 1080).
+    - Panel önizlemesi (iframe, ?onizleme=1): 'gorsel-hazir' gönderir, 'gorsel-veri' gelince denetler,
+      sonucu 'gorsel-denetim' ile geri yollar. Veri yalnız olcek için okunur; sayfada yazı değişmez.
+    - Denetim: yazı sığması + raster görsel (TitanSeat) kaynağından büyük gösterilmez (HD dahil).
 -->
 <style>
 @font-face{font-family:ARV;font-weight:100 900;font-stretch:62% 125%;src:url(../ortak/fontlar/archivo-latin-wdth-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F}
@@ -50,15 +56,40 @@ body{background-size:1080px 1440px}
 <script>
 'use strict';
 const ONIZLEME = new URLSearchParams(location.search).get('onizleme') === '1';
-const C = { uyarilar: [], notlar: [] };
 if (ONIZLEME) document.body.style.backgroundImage = `url(${new URL('../ortak/zemin/post.png', location.href).href})`;
-Promise.all([document.fonts.load('400 50px ANT', 'ARHAVAL.COM TAKİP ETMEYİ UNUTMAYIN!'), document.fonts.load('600 26px ARV', 'HABER · CANLI YAYIN · HİKAYE SPONSOR')])
+
+const hazirlik = Promise.all([document.fonts.load('400 50px ANT', 'ARHAVAL.COM TAKİP ETMEYİ UNUTMAYIN!'), document.fonts.load('600 26px ARV', 'HABER · CANLI YAYIN · HİKAYE SPONSOR')])
   .then(() => Promise.all([...document.images].map((i) => (i.complete ? 1 : new Promise((r) => { i.onload = r; i.onerror = r; })))))
-  .then(() => document.fonts.ready)
-  .then(() => {
-    for (const id of ['kutu', 'takip', 'site']) { const e = document.getElementById(id); if (e.scrollWidth > e.clientWidth + 1) C.uyarilar.push('sığmayan yazı: ' + e.textContent); }
+  .then(() => document.fonts.ready);
+
+function denetle(v) {
+  const C = { uyarilar: [], notlar: [] };
+  const olcek = (v && v.olcek) || 1;
+  for (const id of ['kutu', 'takip', 'site']) { const e = document.getElementById(id); if (e.scrollWidth > e.clientWidth + 1) C.uyarilar.push('sığmayan yazı: ' + e.textContent); }
+  // Raster görsel teslim boyutunda kaynağından büyük gösterilmez (SVG'ler vektör, denetim dışı).
+  for (const i of document.images) {
+    if (!i.naturalWidth) { C.uyarilar.push('görsel açılamadı: ' + (i.alt || 'görsel')); continue; }
+    const r = i.getBoundingClientRect(), s = olcek * Math.max(r.width / i.naturalWidth, r.height / i.naturalHeight);
+    if (s > 1.001) C.uyarilar.push(`görsel kaynağından büyük gösteriliyor (${s.toFixed(2)}x): ${i.alt || 'görsel'}`);
+  }
+  return C;
+}
+
+function bitir(v) {
+  hazirlik.then(() => {
+    const C = denetle(v);
     window.CHECK = C; document.title = 'ready';
+    if (ONIZLEME && window.parent !== window) window.parent.postMessage({ tip: 'gorsel-denetim', uyarilar: C.uyarilar, notlar: C.notlar }, location.origin);
   });
+}
+
+if (window.GORSEL_VERI) bitir(window.GORSEL_VERI);
+else if (!ONIZLEME) bitir({});
+window.addEventListener('message', (e) => {
+  if (e.origin !== location.origin || !e.data || e.data.tip !== 'gorsel-veri') return;
+  bitir(e.data.veri);
+});
+if (ONIZLEME && window.parent !== window) window.parent.postMessage({ tip: 'gorsel-hazir' }, location.origin);
 </script>
 </body>
 </html>

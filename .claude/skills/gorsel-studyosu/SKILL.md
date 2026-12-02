@@ -44,9 +44,9 @@ Veri elle yazılmaz: arhaval.com'un biten maç listesi (`/api/gorsel/biten-macla
 3. Rakip logosu RENKLİ olmalı (beyaz kutuya konur).
 4. Çiz:
    ```bash
-   pnpm gorsel mac-sonucu --mac biten.json --id <maç id> --foto kapak.jpg --rakip-logo rakip.png --odak 0,0.35
+   pnpm gorsel mac-sonucu --mac biten.json --id <maç id> --foto kapak.jpg --odak 0,0.35   # logolar arhaval.com'dan; gerekirse --takim-logo / --rakip-logo
    ```
-   İki dosya çıkar (`1-Sonuc`, `2-Istatistik`). Hiza sunucuda ölçülerek yapılır; oturmazsa dosya yazılmaz.
+   Üç dosya çıkar (`1-Sonuc`, `2-Istatistik`, `3-Kapanis`), varsayılan HD. Hiza sunucuda ölçülerek yapılır; oturmazsa dosya yazılmaz.
 
 ## Kurallar (değişmez)
 

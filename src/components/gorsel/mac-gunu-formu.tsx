@@ -48,7 +48,8 @@ export function MacGunuFormu({ form, onChange }: MacGunuFormuProps) {
     <div className="grid gap-4 sm:grid-cols-2">
       <Alan id="takim" etiket="Takım">
         <Select id="takim" value={form.takim} onChange={(e) => onChange({ takim: e.target.value })}>
-          {Object.entries(GORSEL_TAKIMLAR).map(([k, t]) => <option key={k} value={k}>{t.ad}</option>)}
+          {/* Yalnız kadro fotoğrafları olan takımlar: maç günü postu oyuncu fotoğrafı ister. */}
+          {Object.entries(GORSEL_TAKIMLAR).filter(([, t]) => t.oyuncular?.length).map(([k, t]) => <option key={k} value={k}>{t.ad}</option>)}
         </Select>
       </Alan>
       <Alan id="rakip" etiket="Rakip">

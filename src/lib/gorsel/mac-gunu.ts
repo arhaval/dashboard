@@ -32,6 +32,15 @@ export const MAC_GUNU_BOS_FORM: MacGunuForm = {
   format: 'post',
 };
 
+/** Şema hatası → ekibin anlayacağı cümle (zod'un "Invalid input" gibi genel mesajları yerine). */
+function eksikCumlesi(i: { path: PropertyKey[]; message: string }): string {
+  const yol = i.path.join('.');
+  if (yol.startsWith('rakip.logo')) return 'Rakip logosu yüklenmedi';
+  if (yol.startsWith('takim.logo')) return 'Takım logosu yok';
+  if (yol === 'takim') return 'Takım seçilmedi';
+  return i.message;
+}
+
 export type MacGunuDonusum = { ok: true; veri: MacGunuVeri } | { ok: false; hatalar: string[] };
 
 export function macGunuVerisi(form: MacGunuForm): MacGunuDonusum {
@@ -48,5 +57,5 @@ export function macGunuVerisi(form: MacGunuForm): MacGunuDonusum {
       : { ad: form.rakipAd, logo: form.rakipLogo ?? '' },
   });
   if (sonuc.success) return { ok: true, veri: sonuc.data };
-  return { ok: false, hatalar: [...new Set(sonuc.error.issues.map((i) => i.message))] };
+  return { ok: false, hatalar: [...new Set(sonuc.error.issues.map(eksikCumlesi))] };
 }

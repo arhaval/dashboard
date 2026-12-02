@@ -5,10 +5,12 @@
  *                     yazı + beyaz alt çizgi; pasif: soluk.
  *  SegmentedControl → kart içi geçiş (Tümü / Yayınlar …). Aktif: yükseltilmiş
  *                     nötr zemin.
+ *  PanelTabs        → aynı sayfada panel değiştiren GERÇEK sekmeler (WAI-ARIA tabs,
+ *                     klavye); istemci bileşeni olduğu için ayrı dosyada: panel-tabs.tsx.
  *
- * Hook içermez: öğe `href` taşırsa bağlantı, `onClick` taşırsa buton çizer —
- * sunucu sayfaları da istemci bileşenleri de kullanabilir. URL'e göre aktifliği
- * kendisi bulan sürüm için bkz. link-tabs.tsx.
+ * Tabs ve SegmentedControl hook içermez: öğe `href` taşırsa bağlantı, `onClick`
+ * taşırsa buton çizer — sunucu sayfaları da istemci bileşenleri de kullanabilir.
+ * URL'e göre aktifliği kendisi bulan sürüm için bkz. link-tabs.tsx.
  */
 
 import Link from 'next/link';
@@ -25,7 +27,7 @@ export interface TabItem {
   active?: boolean;
 }
 
-function Inner({ item }: { item: TabItem }) {
+export function TabInner({ item }: { item: TabItem }) {
   const Icon = item.icon;
   return (
     <>
@@ -38,27 +40,36 @@ function Inner({ item }: { item: TabItem }) {
   );
 }
 
+export const TAB_SATIRI = 'flex gap-1 overflow-x-auto border-b border-[var(--color-border)]';
+
+export function tabSinifi(active?: boolean) {
+  return cn(
+    'relative flex items-center gap-2 whitespace-nowrap px-2.5 pb-3 pt-2 text-sm transition-colors',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent)] rounded-t-[var(--radius-sm)]',
+    active
+      ? 'font-medium text-[var(--color-text-primary)]'
+      : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'
+  );
+}
+
+export function TabAltCizgi() {
+  return <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-[var(--color-text-primary)]" />;
+}
+
 export function Tabs({ items, className }: { items: TabItem[]; className?: string }) {
   return (
-    <nav className={cn('flex gap-1 overflow-x-auto border-b border-[var(--color-border)]', className)} aria-label="Sekmeler">
+    <nav className={cn(TAB_SATIRI, className)} aria-label="Sekmeler">
       {items.map((item) => {
-        const cls = cn(
-          'relative flex items-center gap-2 whitespace-nowrap px-2.5 pb-3 pt-2 text-sm transition-colors',
-          item.active
-            ? 'font-medium text-[var(--color-text-primary)]'
-            : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'
-        );
-        const underline = item.active && (
-          <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-[var(--color-text-primary)]" />
-        );
+        const cls = tabSinifi(item.active);
+        const underline = item.active && <TabAltCizgi />;
         return item.href ? (
           <Link key={item.key} href={item.href} className={cls} aria-current={item.active ? 'page' : undefined}>
-            <Inner item={item} />
+            <TabInner item={item} />
             {underline}
           </Link>
         ) : (
           <button key={item.key} type="button" onClick={item.onClick} className={cls} aria-pressed={item.active}>
-            <Inner item={item} />
+            <TabInner item={item} />
             {underline}
           </button>
         );

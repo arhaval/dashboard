@@ -10,7 +10,7 @@
 /** Varlık köküne göre yol: "takimlar/bbl/logo.png" gibi. */
 export type GorselVarlikYolu = string;
 
-export type GorselSablon = 'mac-gunu' | 'mac-sonucu';
+export type GorselSablon = 'mac-gunu' | 'mac-sonucu' | 'kapanis';
 export type GorselCikti = 'post' | 'post-hd' | 'hikaye';
 export type GorselFormat = 'post' | 'hikaye';
 
@@ -61,7 +61,17 @@ export const GORSEL_SABLONLAR: Record<GorselSablon, GorselSablonTanimi> = {
     zemin: { post: 'ortak/zemin/kum-post.png', 'post-hd': 'ortak/zemin/kum-post-hd.png' },
     hiza: true,
   },
+  // Carousel'ların son sayfası: sabit marka sayfası, veri yok (yalnız olcek). Petrol zemin (varsayılan).
+  // Tek görsellik postlarda kullanılmaz. Platformlar: YouTube, Kick, X, Instagram (1 Ara 2026).
+  kapanis: { ad: 'Kapanış', dosya: 'sablonlar/kapanis.html', ciktilar: ['post-hd', 'post'] },
 };
+
+/** Maç sonucu 1. sayfadaki fotoğraf alanı (px, 1080 sayfada). Şablondaki FOTO_W/FOTO_H ile aynı. */
+export const GORSEL_KAPAK_ALANI = { genislik: 1080, yukseklik: 858 } as const;
+/** Maç sonucu carousel'ı HD iner (Instagram kendi küçültür); her sayfa bu çıktıyla çizilir. */
+export const GORSEL_MAC_SONUCU_CIKTI: GorselCikti = 'post-hd';
+/** HD'de fotoğraf büyütülmeden alanı doldurmak için gereken en küçük boy (alan × 2). */
+export const GORSEL_KAPAK_EN_AZ = { genislik: GORSEL_KAPAK_ALANI.genislik * 2, yukseklik: GORSEL_KAPAK_ALANI.yukseklik * 2 } as const;
 
 /** arhaval.com'un biten maç listesi: son kaç saat (uç: tahmin reposu, api/gorsel/biten-maclar). */
 export const GORSEL_BITEN_MAC_SAAT = 48;
@@ -99,6 +109,9 @@ export const GORSEL_TAKIMLAR: Record<string, GorselTakim> = {
     ad: 'BBL Esports',
     eslesme: ['bblesports', 'bbl'],
     logo: 'takimlar/bbl/logo.png',
+    // Beyaz siluet (2400×1920), arhaval.com Team.primaryColor #c09010 ile boyandı (2 Ara 2026,
+    // scripts/gorsel-logo-renk.ts).
+    logoRenk: 'takimlar/bbl/logo-renk.png',
     oyuncular: [
       { nick: 'leakz',   foto: 'takimlar/bbl/oyuncular/leakz.png' },
       { nick: 'salazar', foto: 'takimlar/bbl/oyuncular/salazar.png' },
@@ -129,6 +142,8 @@ export const GORSEL_TAKIMLAR: Record<string, GorselTakim> = {
     ad: 'Aurora',
     eslesme: ['aurora', 'auroragaming'],
     logo: 'takimlar/aurora/logo.png',
+    // Turkuaz #0FC6BB, HLTV logosundan örneklendi (kullanıcı, 2 Ara 2026).
+    logoRenk: 'takimlar/aurora/logo-renk.png',
     oyuncular: [
       { nick: 'woxic',    foto: 'takimlar/aurora/oyuncular/woxic.png' },
       { nick: 'Wicadia',  foto: 'takimlar/aurora/oyuncular/wicadia.png' },
@@ -136,6 +151,17 @@ export const GORSEL_TAKIMLAR: Record<string, GorselTakim> = {
       { nick: 'Jimpphat', foto: 'takimlar/aurora/oyuncular/jimpphat.png' },
       { nick: 'kyxsan',   foto: 'takimlar/aurora/oyuncular/kyxsan.png' },
     ],
+  },
+  // Yalnız logo, kadro fotoğrafı yok: maç sonucu carousel'ında kullanılır, maç günü postu çıkmaz
+  // (maç listesi "kadro fotoğrafları yok" engeli verir, formun takım listesinde görünmez).
+  // Beyaz siluet 420×792 ve gece petrolü (#05262D) renkli sürüm: kullanıcının dosyaları (2 Ara 2026).
+  // arhaval.com'daki primaryColor (#808080) varsayılan değer, FUT'un rengi değil. Koyu şeritte renkli
+  // sürüm seçilmez, beyaz kullanılır (kontrast kuralı, şablon).
+  fut: {
+    ad: 'FUT',
+    eslesme: ['fut', 'futesports'],
+    logo: 'takimlar/fut/logo.png',
+    logoRenk: 'takimlar/fut/logo-renk.png',
   },
 };
 

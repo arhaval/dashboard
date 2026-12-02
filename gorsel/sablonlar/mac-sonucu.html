@@ -105,14 +105,54 @@ function resimYukle(src) {
   return new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = varlik(src); });
 }
 
-/** Logonun en/boy oranı ve mürekkep kapsaması (dolu piksel oranı). */
+/** WCAG göreli parlaklık (sRGB 0–255). */
+function parlaklik(r, g, b) {
+  const d = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  return 0.2126 * d(r) + 0.7152 * d(g) + 0.0722 * d(b);
+}
+/** WCAG kontrast oranı (1–21). */
+function kontrast(l1, l2) { const [a, b] = l1 > l2 ? [l1, l2] : [l2, l1]; return (a + 0.05) / (b + 0.05); }
+
+/** Logonun en/boy oranı, mürekkep kapsaması (dolu piksel oranı) ve mürekkep piksellerinin parlaklıkları. */
 function logoOlc(im) {
   const W = 200, H = Math.max(1, Math.round(200 * im.naturalHeight / im.naturalWidth));
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'); x.drawImage(im, 0, 0, W, H);
-  const a = x.getImageData(0, 0, W, H).data; let dolu = 0;
-  for (let i = 3; i < a.length; i += 4) if (a[i] > 128) dolu++;
-  return { ar: im.naturalWidth / im.naturalHeight, cov: Math.max(0.05, dolu / (W * H)) };
+  const a = x.getImageData(0, 0, W, H).data, lums = [];
+  for (let i = 3; i < a.length; i += 4) if (a[i] > 128) lums.push(parlaklik(a[i - 3], a[i - 2], a[i - 1]));
+  return { ar: im.naturalWidth / im.naturalHeight, cov: Math.max(0.05, lums.length / (W * H)), lums };
+}
+
+/**
+ * Logonun zeminle kontrastı: mürekkebin EN GÜÇLÜ ONDA BİRİNİN ulaştığı kontrast (90. yüzdelik).
+ * Çok renkli logo ortalamaya indirgenmez: koyu at + beyaz kısımlar (Liquid), açık logo + koyu kontur
+ * (Iberian Soul), koyu kırmızı gövde + beyaz boynuz (Sangal) güçlü kısımlarıyla okunur; ortalama ve
+ * 75. yüzdelik bunları "görünmüyor" sayıyordu (2 Ara 2026 ölçümü). Beyaz kutuda beyaz logo ya da koyu
+ * şeritte tek renk koyu logo yine 2:1 altında kalır.
+ */
+const KONTRAST_YUZDELIK = 0.9;
+function logoKontrasti(o, zeminLum) {
+  if (!o || !o.lums.length) return 0;
+  const ks = o.lums.map((l) => kontrast(l, zeminLum)).sort((x, y) => x - y);
+  return ks[Math.floor(KONTRAST_YUZDELIK * (ks.length - 1))];
+}
+
+/**
+ * KURAL (2 Ara 2026): logo bulunduğu zemine göre seçilir. 1. sayfada beyaz kutu (--beyaz), 2. sayfada
+ * koyu şerit (--gece). Kontrast logoKontrasti ile ölçülür. Renkli logo zeminle 3:1'in (WCAG, grafik)
+ * altında kalıyor ve beyaz sürüm daha iyi kontrast veriyorsa beyaz sürüm kullanılır. Seçilenin kontrastı 2:1'in altındaysa logo görünmez
+ * sayılır, dosya teslim edilmez; 2–3 arası bilgi notu. Takım bazında elle ayar yok.
+ */
+const KONTRAST_SECIM = 3, KONTRAST_GORUNUR = 2;
+function logoSec(T, i, renk, beyaz, zeminLum, C) {
+  const k = (o) => logoKontrasti(o, zeminLum);
+  const secilen = k(renk) < KONTRAST_SECIM && beyaz && k(beyaz) > k(renk) ? beyaz : renk;
+  const oran = k(secilen);
+  if (oran < KONTRAST_GORUNUR) C.uyarilar.push(`logo zeminde seçilmiyor: ${T.ad} (${oran.toFixed(1)}:1${beyaz ? '' : ', beyaz sürümü yok'})`);
+  else if (oran < KONTRAST_SECIM) C.notlar.push(`logo kontrastı düşük: ${T.ad} (${oran.toFixed(1)}:1)`);
+  // Takım sırasıyla (0 = bizim takım, 1 = rakip); logolar paralel yüklendiği için push sırası değişebilir.
+  (C.logoSecimi ||= [])[i] = { ad: T.ad, surum: secilen === beyaz ? 'beyaz' : 'renk', kontrast: Math.round(oran * 100) / 100 };
+  return secilen;
 }
 
 function logoHtml(L, kutu, anahtar) {
@@ -168,11 +208,16 @@ async function ciz(v) {
   document.body.style.backgroundImage = ONIZLEME ? `url(${varlik('ortak/zemin/kum-post.png')})` : 'none';
   denetle(v, C);
 
-  const logolar = await Promise.all(v.takimlar.map((T) => resimYukle(T.logo)));
-  const L = logolar.map((im, i) => {
-    if (!im) { C.uyarilar.push(`${v.takimlar[i].ad}: logo açılamadı`); return { src: '', ar: 1, cov: 0.5 }; }
-    return { src: varlik(v.takimlar[i].logo), ...logoOlc(im) };
-  });
+  // Zemin: 1. sayfa logoları beyaz kutuda, 2. sayfa logoları koyu şeritte.
+  const zeminHex = getComputedStyle(document.documentElement).getPropertyValue(v.sayfa === 'sonuc' ? '--beyaz' : '--gece').trim();
+  const zeminLum = parlaklik(...[1, 3, 5].map((i) => parseInt(zeminHex.slice(i, i + 2), 16)));
+  const L = await Promise.all(v.takimlar.map(async (T, i) => {
+    const [im, imB] = await Promise.all([resimYukle(T.logo), T.logoBeyaz ? resimYukle(T.logoBeyaz) : null]);
+    if (!im) { C.uyarilar.push(`${T.ad}: logo açılamadı`); return { src: '', ar: 1, cov: 0.5 }; }
+    const renk = { src: varlik(T.logo), ...logoOlc(im) };
+    const beyaz = imB ? { src: varlik(T.logoBeyaz), ...logoOlc(imB) } : null;
+    return logoSec(T, i, renk, beyaz, zeminLum, C);
+  }));
   $('g').innerHTML = v.sayfa === 'sonuc' ? sonucSayfasi(v, L) : tabloSayfasi(v, L);
 
   const metin = JSON.stringify(v) + 'OYUNCU K-D ADR KAST SWING RATING';

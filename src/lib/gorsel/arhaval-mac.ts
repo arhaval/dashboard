@@ -20,6 +20,8 @@ export const arhavalMacSchema = z.object({
   takim: z.object({
     ad: z.string(),
     slug: z.string().nullable(),
+    /** Renkli logo, arhaval.com'un depolamasından (kartta gösterilir; postta depodaki beyaz logo kullanılır). */
+    logoUrl: z.string().nullable().optional(),
     oyuncular: z.array(z.object({ nick: z.string() })),
   }),
   rakip: z.object({ ad: z.string(), logoUrl: z.string().nullable() }),
@@ -38,6 +40,9 @@ export interface GorselMacOzeti {
   id: string;
   takimAd: string;
   rakipAd: string;
+  /** Kartta gösterilen renkli logolar (arhaval.com). */
+  takimLogoUrl: string | null;
+  rakipLogoUrl: string | null;
   baslangic: string | null;
   saat: string | null;
   turnuvaSatiri: string;
@@ -47,7 +52,9 @@ export interface GorselMacOzeti {
   notlar: string[];
 }
 
-const anahtar = (s: string | null | undefined) => (s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+/** Takım adının eşleştirme anahtarı: küçük harf, yalnız harf-rakam ("Team Liquid" → "teamliquid"). */
+export const takimAnahtari = (s: string | null | undefined) => (s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const anahtar = takimAnahtari;
 
 function eslesen<T extends { eslesme?: string[]; ad: string }>(liste: Record<string, T>, ad: string, slug?: string | null): string | null {
   const adlar = [anahtar(ad), anahtar(slug)].filter(Boolean);
@@ -60,6 +67,7 @@ function eslesen<T extends { eslesme?: string[]; ad: string }>(liste: Record<str
 
 /** arhaval.com'daki takım adı/slug → GORSEL_TAKIMLAR anahtarı. */
 export const eslesenTakim = (ad: string, slug?: string | null) => eslesen(GORSEL_TAKIMLAR, ad, slug);
+export const eslesenRakip = (ad: string) => eslesen(GORSEL_RAKIPLER, ad);
 
 /** Listede gösterilen gün: "Bugün", "Yarın" ya da "24 Kas Pzt" (Türkiye saatiyle). */
 export function gunEtiketi(iso: string, simdi: Date = new Date()): string {
@@ -132,6 +140,8 @@ export function macOzeti(mac: ArhavalMac): GorselMacOzeti {
     id: mac.id,
     takimAd: mac.takim.ad,
     rakipAd: mac.rakip.ad,
+    takimLogoUrl: mac.takim.logoUrl ?? null,
+    rakipLogoUrl: mac.rakip.logoUrl,
     baslangic: mac.baslangic,
     saat: mac.baslangic ? turkiyeSaati(mac.baslangic) : null,
     turnuvaSatiri: turnuvaSatiri(mac.turnuva, mac.asama),

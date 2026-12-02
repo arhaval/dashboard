@@ -7,9 +7,9 @@
  */
 
 import { z } from 'zod';
-import { GORSEL_TAKIMLAR } from '@/constants/gorsel';
+import { GORSEL_RAKIPLER, GORSEL_TAKIMLAR } from '@/constants/gorsel';
 import { macSonucuVeriSchema, type MacSonucuVeri } from '@/lib/validations/gorsel';
-import { eslesenTakim, turnuvaAdi, turnuvaSatiri } from './arhaval-mac';
+import { eslesenRakip, eslesenTakim, turnuvaAdi, turnuvaSatiri } from './arhaval-mac';
 
 const oyuncuSchema = z.object({
   nick: z.string(),
@@ -34,8 +34,14 @@ export const bitenMacSchema = z.object({
   skor: z.tuple([z.number().nullable(), z.number().nullable()]),
   kazananBiz: z.boolean().nullable(),
   haritalar: z.array(z.object({ ad: z.string(), skor: z.tuple([z.number(), z.number()]), kazananBiz: z.boolean().nullable() })),
+  // İki takımın logosu da arhaval.com'dan gelir (renkli; şablonda beyaz kutuya oturur).
+  // logoTersCevir: logo koyu tonlu, sitede beyaza çevriliyor; beyaz kutuda olduğu gibi kullanılır.
   takimlar: z.tuple([
-    z.object({ ad: z.string(), slug: z.string().nullable(), oyuncular: z.array(oyuncuSchema) }),
+    z.object({
+      ad: z.string(), slug: z.string().nullable(),
+      logoUrl: z.string().nullable().optional(), logoTersCevir: z.boolean().optional(), renk: z.string().nullable().optional(),
+      oyuncular: z.array(oyuncuSchema),
+    }),
     z.object({ ad: z.string(), logoUrl: z.string().nullable(), logoTersCevir: z.boolean().optional(), oyuncular: z.array(oyuncuSchema) }),
   ]),
   hazir: z.boolean(),
@@ -54,44 +60,118 @@ export const bicim = {
   rating: (v: number) => v.toFixed(2),
 };
 
+/**
+ * Bir takımın logosu nereden gelir. Önce depodaki renkli logo (`logoRenk`, ör. EF'in yüksek
+ * çözünürlüklü dosyası), yoksa arhaval.com'un logosu (tarayıcıda indirilir). İkisi de yoksa null.
+ */
+export type LogoKaynagi = { tur: 'varlik'; yol: string } | { tur: 'url'; adres: string } | null;
+
+export function takimLogoKaynagi(mac: BitenMac): LogoKaynagi {
+  const takimKey = eslesenTakim(mac.takimlar[0].ad, mac.takimlar[0].slug);
+  const renkli = takimKey ? GORSEL_TAKIMLAR[takimKey].logoRenk : undefined;
+  if (renkli) return { tur: 'varlik', yol: renkli };
+  return mac.takimlar[0].logoUrl ? { tur: 'url', adres: mac.takimlar[0].logoUrl } : null;
+}
+
+export function rakipLogoKaynagi(mac: BitenMac): LogoKaynagi {
+  return mac.takimlar[1].logoUrl ? { tur: 'url', adres: mac.takimlar[1].logoUrl } : null;
+}
+
 export interface BitenMacOzeti {
   id: string;
   baslik: string;
+  takimAd: string;
+  rakipAd: string;
+  takimLogo: LogoKaynagi;
+  rakipLogo: LogoKaynagi;
   skor: string;
+  kazandik: boolean | null;
   bitis: string | null;
   turnuvaSatiri: string;
-  /** Bunlar varken post hazırlanamaz. */
+  /** Bunlar varken post hazırlanamaz (ham, teknik). Logo eksikliği burada değil: panelde yüklenir. */
   engeller: string[];
+  /** Kilitliyse sebebi, ekibin anlayacağı TEK cümle; değilse null. */
+  kilit: string | null;
+}
+
+/** Uçtan gelen eksik listesini tek, sade bir cümleye çevirir. Sıra önemli: en temel eksik önce. */
+export function kilitCumlesi(engeller: string[]): string | null {
+  if (engeller.length === 0) return null;
+  const geciyor = (d: RegExp) => engeller.some((e) => d.test(e));
+  if (geciyor(/seri skoru yok|harita skorları yok|harita sayısı/)) return 'Skor bilgisi eksik; HLTV güncelleyince açılır.';
+  if (geciyor(/oyuncu istatistiği|ADR|KAST|rating|swing/i)) return "İstatistikler HLTV'den henüz tam gelmedi; birazdan açılır.";
+  if (geciyor(/bayrağı yok/)) return 'Bazı oyuncuların ülke bilgisi eksik.';
+  return 'Maç verisi eksik; HLTV güncelleyince açılır.';
 }
 
 export function bitenMacOzeti(mac: BitenMac): BitenMacOzeti {
+  const takimLogo = takimLogoKaynagi(mac), rakipLogo = rakipLogoKaynagi(mac);
+  // Logo eksikliği maçı kilitlemez: panelde o post için logo yüklenebilir (bkz. MacSonucuDuzeltme).
   const engeller = [...mac.eksikler];
-  const takimKey = eslesenTakim(mac.takimlar[0].ad, mac.takimlar[0].slug);
-  if (!takimKey || !GORSEL_TAKIMLAR[takimKey].logoRenk) engeller.push(`${mac.takimlar[0].ad} renkli logosu sistemde yok`);
-  if (!mac.takimlar[1].logoUrl) engeller.push(`${mac.takimlar[1].ad} logosu yok`);
   return {
     id: mac.id,
     baslik: `${mac.takimlar[0].ad} – ${mac.takimlar[1].ad}`,
+    takimAd: mac.takimlar[0].ad,
+    rakipAd: mac.takimlar[1].ad,
+    takimLogo,
+    rakipLogo,
     skor: `${mac.skor[0] ?? '?'}-${mac.skor[1] ?? '?'}`,
+    kazandik: mac.kazananBiz,
     bitis: mac.bitis ?? mac.baslangic,
     turnuvaSatiri: turnuvaSatiri(mac.turnuva, mac.asama),
     engeller,
+    kilit: kilitCumlesi(engeller),
   };
+}
+
+/**
+ * İki takımın depodaki beyaz tek renk logosu (varsa). Şablon zemine göre renkli ile beyaz arasında
+ * kontrastı ölçerek seçer (gorsel/sablonlar/mac-sonucu.html, logoSec); takım bazında elle ayar yok.
+ */
+export function beyazLogo(mac: BitenMac): { takim?: string; rakip?: string } {
+  const t = eslesenTakim(mac.takimlar[0].ad, mac.takimlar[0].slug), r = eslesenRakip(mac.takimlar[1].ad);
+  return { takim: t ? GORSEL_TAKIMLAR[t].logo : undefined, rakip: r ? GORSEL_RAKIPLER[r].logo : undefined };
 }
 
 export type MacSonucuDonusum = { ok: true; veri: MacSonucuVeri } | { ok: false; hatalar: string[] };
 
+/** Şablona giden iki logo: depodaki yol ya da tarayıcıda indirilmiş data URL. */
+export interface MacSonucuLogolari { takim: string; rakip: string }
+
+/** Postta yazan, ekibin elle düzeltebildiği metinler. */
+export interface MacSonucuMetinleri { turnuva: string; asama: string; adlar: [string, string] }
+
 /**
- * Maç + kapak fotoğrafı + rakip logosu (tarayıcıda indirilmiş data URL) → şablon verisi.
- * `sayfa` dışındaki her şey iki sayfada aynıdır.
+ * Elle düzeltme: YALNIZ bu postu etkiler, arhaval.com'daki veriye yazılmaz. Boş alan = veriden gelen.
+ * Yazım kuralı düzeltmeye de uygulanır (turnuva ve takım adı İngilizce büyük harf, SINGAPUR yazımı;
+ * aşama Türkçe büyük harf, Swiss/Play-in noktasız).
+ */
+export type MacSonucuDuzeltme = Partial<{ turnuva: string; asama: string; adlar: [string, string] }>;
+
+/** Veriden gelen metinler, kurala göre yazılmış. Panel düzeltme alanlarında bunları gösterir. */
+export function macSonucuMetinleri(mac: BitenMac, d: MacSonucuDuzeltme = {}): MacSonucuMetinleri {
+  const takimKey = eslesenTakim(mac.takimlar[0].ad, mac.takimlar[0].slug);
+  const bo = mac.bo ? `BO${mac.bo}` : '';
+  const asama = d.asama?.trim() ? turnuvaSatiri(null, d.asama) : [turnuvaSatiri(null, mac.asama).trim(), bo].filter(Boolean).join(' · ');
+  const ad = (elle: string | undefined, veri: string) => (elle?.trim() || veri).trim().toLocaleUpperCase('en-US');
+  return {
+    turnuva: turnuvaAdi(d.turnuva?.trim() || mac.turnuva),
+    asama,
+    // Takım adları yabancı özel isim: İngilizce büyük harf (noktasız I).
+    adlar: [ad(d.adlar?.[0], GORSEL_TAKIMLAR[takimKey ?? '']?.ad ?? mac.takimlar[0].ad), ad(d.adlar?.[1], mac.takimlar[1].ad)],
+  };
+}
+
+/**
+ * Maç + kapak fotoğrafı + iki logo → şablon verisi. `sayfa` dışındaki her şey iki sayfada aynıdır.
  */
 export function macSonucuVerisi(
-  mac: BitenMac, foto: string, rakipLogo: string, sayfa: 'sonuc' | 'tablo',
+  mac: BitenMac, foto: string, logolar: MacSonucuLogolari, sayfa: 'sonuc' | 'tablo',
   /** Fotoğrafın kırpma odağı (0–1); filigranı ya da yüzü kadrajda tutmak için. Varsayılan orta. */
   odak: { x: number; y: number } = { x: 0.5, y: 0.5 },
+  duzeltme: MacSonucuDuzeltme = {},
 ): MacSonucuDonusum {
-  const takimKey = eslesenTakim(mac.takimlar[0].ad, mac.takimlar[0].slug);
-  const bizimLogo = takimKey ? GORSEL_TAKIMLAR[takimKey].logoRenk : undefined;
+  const metin = macSonucuMetinleri(mac, duzeltme);
   const oyuncular = (liste: Oyuncu[]) => liste.map((o) => ({
     nick: o.nick,
     ulke: (o.ulke ?? '').toLowerCase(),
@@ -101,21 +181,18 @@ export function macSonucuVerisi(
     swing: o.swing == null ? '' : bicim.swing(o.swing),
     rating: o.rating == null ? '' : bicim.rating(o.rating),
   }));
-  const bo = mac.bo ? `BO${mac.bo}` : '';
-  const asama = (turnuvaSatiri(null, mac.asama) || '').trim();
   const sonuc = macSonucuVeriSchema.safeParse({
     sayfa,
-    turnuva: turnuvaAdi(mac.turnuva),
-    asama: [asama, bo].filter(Boolean).join(' · '),
-    turnuvaUzun: turnuvaAdi(mac.turnuva),
+    turnuva: metin.turnuva,
+    asama: metin.asama,
+    turnuvaUzun: metin.turnuva,
     skor: mac.skor,
     haritalar: mac.haritalar.map((h) => ({ ad: h.ad.toLocaleUpperCase('en-US'), skor: h.skor })),
     foto,
     odak,
     takimlar: [
-      // Takım adları yabancı özel isim: İngilizce büyük harf (noktasız I).
-      { ad: (GORSEL_TAKIMLAR[takimKey ?? '']?.ad ?? mac.takimlar[0].ad).toLocaleUpperCase('en-US'), logo: bizimLogo ?? '', oyuncular: oyuncular(mac.takimlar[0].oyuncular) },
-      { ad: mac.takimlar[1].ad.toLocaleUpperCase('en-US'), logo: rakipLogo, oyuncular: oyuncular(mac.takimlar[1].oyuncular) },
+      { ad: metin.adlar[0], logo: logolar.takim, logoBeyaz: beyazLogo(mac).takim, oyuncular: oyuncular(mac.takimlar[0].oyuncular) },
+      { ad: metin.adlar[1], logo: logolar.rakip, logoBeyaz: beyazLogo(mac).rakip, oyuncular: oyuncular(mac.takimlar[1].oyuncular) },
     ],
   });
   if (sonuc.success) return { ok: true, veri: sonuc.data };

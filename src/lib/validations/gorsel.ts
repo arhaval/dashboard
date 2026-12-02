@@ -63,7 +63,13 @@ const istatistikOyuncuSchema = z.object({
 
 const istatistikTakimSchema = z.object({
   ad: z.string().trim().min(1).max(24),
+  /** Renkli logo (beyaz kutuda). */
   logo: gorselLogoSchema,
+  /**
+   * Aynı takımın beyaz tek renk logosu, varsa. Şablon her yerleşimde zeminle kontrastı ölçer:
+   * renkli 3:1 altındaysa ve beyaz daha iyiyse beyaz kullanılır (ör. FUT koyu şeritte).
+   */
+  logoBeyaz: gorselLogoSchema.optional(),
   /** Rating'e göre çoktan aza. */
   oyuncular: z.array(istatistikOyuncuSchema).length(5, 'Her takımda 5 oyuncu olmalı'),
 });
@@ -87,11 +93,31 @@ export const macSonucuVeriSchema = z.object({
   hiza: z.record(z.string().max(24), z.tuple([z.number(), z.number()])).optional(),
 });
 
+/**
+ * Kapanış sayfası: şablon veri okumaz. Takım adları yalnız dosya adında kullanılır (carousel'ın
+ * diğer sayfalarıyla aynı adla insin diye); verilmezse dosya "Kapanis" adıyla iner.
+ */
+export const kapanisVeriSchema = z.object({
+  takimlar: z.tuple([z.string().trim().min(1).max(24), z.string().trim().min(1).max(24)]).optional(),
+});
+
+/** Takıma kalıcı logo kaydı (/api/gorsel/takim-logo). Logo formdan yüklenenle aynı kurallar. */
+export const takimLogoKayitSchema = z.object({
+  ad: z.string().trim().min(1, 'Takım adı boş olamaz').max(40),
+  logo: gorselYuklenenLogoSchema,
+  /** Tarayıcının ölçtüğü boyut; yalnız bilgi (sunucu görsel işlemez, sharp bu uca paketlenmiyor). */
+  genislik: z.number().int().min(1).max(20000).optional(),
+  yukseklik: z.number().int().min(1).max(20000).optional(),
+});
+export const takimLogoAdlariSchema = z.array(z.string().trim().min(1).max(40)).min(1).max(2);
+
 export const gorselRenderIstekSchema = z.discriminatedUnion('sablon', [
   z.object({ sablon: z.literal('mac-gunu'), cikti: z.enum(['post', 'post-hd', 'hikaye']), veri: macGunuVeriSchema }),
   z.object({ sablon: z.literal('mac-sonucu'), cikti: z.enum(['post', 'post-hd']), veri: macSonucuVeriSchema }),
+  z.object({ sablon: z.literal('kapanis'), cikti: z.enum(['post', 'post-hd']), veri: kapanisVeriSchema }),
 ]);
 
 export type MacGunuVeri = z.infer<typeof macGunuVeriSchema>;
 export type MacSonucuVeri = z.infer<typeof macSonucuVeriSchema>;
+export type KapanisVeri = z.infer<typeof kapanisVeriSchema>;
 export type GorselRenderIstek = z.infer<typeof gorselRenderIstekSchema>;
