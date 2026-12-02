@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Maç sonucu → adım 2: kapak fotoğrafı. Sürükle-bırak ya da tıkla-seç; altında küçük önizleme.
+ * Maç sonucu → kapak fotoğrafı paneli. Sürükle-bırak ya da tıkla-seç; altında küçük önizleme.
  * Önizlemede parlak kutu kapakta görünecek alandır; fotoğrafın üstüne tıklamak odağı
  * (`veri.odak`, 0–1) oraya taşır. Ok tuşları da odağı kaydırır.
  */
@@ -75,13 +75,13 @@ export function FotoAlani({ foto, hata, odak, onFoto, onOdak }: FotoAlaniProps) 
   const kucuk = foto && (foto.genislik < GORSEL_KAPAK_EN_AZ.genislik || foto.yukseklik < GORSEL_KAPAK_EN_AZ.yukseklik);
 
   return (
-    <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+    <div className="flex flex-col gap-3">
       <label
         onDragOver={(e) => { e.preventDefault(); setUstunde(true); }}
         onDragLeave={() => setUstunde(false)}
         onDrop={birak}
         className={cn(
-          'relative flex min-h-32 flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-[var(--radius-sm)] border border-dashed p-6 text-center transition-colors',
+          'relative flex min-h-24 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-dashed p-4 text-center transition-colors',
           'focus-within:ring-2 focus-within:ring-[var(--color-accent)]',
           ustunde ? 'border-[var(--color-accent)] bg-[var(--color-accent-muted)]' : 'border-[var(--color-border-hover)] bg-[var(--color-surface-sunken)] hover:border-[var(--color-text-muted)]',
         )}
@@ -92,7 +92,7 @@ export function FotoAlani({ foto, hata, odak, onFoto, onOdak }: FotoAlaniProps) 
         <input type="file" accept={TURLER} className="sr-only" onChange={(e) => { const d = e.target.files?.[0]; if (d) onFoto(d); e.target.value = ''; }} />
       </label>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
+      <div className="flex min-w-0 flex-col gap-2">
         {hata && <DurumSatiri tur="hata">{hata}</DurumSatiri>}
         {foto ? (
           <>
@@ -100,7 +100,7 @@ export function FotoAlani({ foto, hata, odak, onFoto, onOdak }: FotoAlaniProps) 
             <p className="text-xs text-[var(--color-text-muted)]">
               Parlak alan kapakta görünür. Kaydırmak için fotoğrafa tıkla; HLTV filigranı alanın içinde kalsın.
             </p>
-            <p className={cn('truncate font-mono text-xs', kucuk ? 'text-[var(--color-warning)]' : 'text-[var(--color-text-muted)]')}>
+            <p className={cn('truncate text-xs tabular-nums', kucuk ? 'text-[var(--color-warning)]' : 'text-[var(--color-text-muted)]')}>
               {foto.genislik}×{foto.yukseklik}{kucuk ? ` · küçük, en az ${GORSEL_KAPAK_EN_AZ.genislik}×${GORSEL_KAPAK_EN_AZ.yukseklik} olmalı` : ''} · {foto.ad}
             </p>
           </>

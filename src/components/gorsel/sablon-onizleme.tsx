@@ -34,12 +34,13 @@ interface SablonOnizlemeProps {
   bosMetin?: string;
   /** Ekran okuyucu için önizlemenin adı. */
   baslik?: string;
-  /** 'kucuk': carousel'da üç sayfa yan yana sığsın diye her ekranda .2667 ölçek (288 px). */
-  boy?: 'normal' | 'kucuk';
+  /** 'kucuk': .2667 ölçek (288 px). 'mini': .2 ölçek (216 px), carousel'ın üç sayfası dar sütunda yan yana. */
+  boy?: 'normal' | 'kucuk' | 'mini';
 }
 
 /** Carousel önizlemesi: 1080 → 288 px (yalnız post). */
 const KUCUK = { kutu: 'h-[384px] w-[288px]', cerceve: 'h-[1440px] w-[1080px] scale-[.266667]' };
+const MINI = { kutu: 'h-[288px] w-[216px]', cerceve: 'h-[1440px] w-[1080px] scale-[.2]' };
 
 export function SablonOnizleme({ sablon, format, veri, onDenetim, bosMetin = 'Önizleme için formu doldur', baslik = 'Görsel önizlemesi', boy = 'normal' }: SablonOnizlemeProps) {
   const cerceve = useRef<HTMLIFrameElement>(null);
@@ -66,7 +67,7 @@ export function SablonOnizleme({ sablon, format, veri, onDenetim, bosMetin = 'Ö
     return () => clearTimeout(zamanlayici);
   }, [hazir, veri]);
 
-  const boyut = boy === 'kucuk' && format === 'post' ? KUCUK : BOYUT[format];
+  const boyut = format !== 'post' || boy === 'normal' ? BOYUT[format] : boy === 'mini' ? MINI : KUCUK;
   return (
     <div className={cn('relative overflow-hidden rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)]', boyut.kutu)}>
       <iframe
