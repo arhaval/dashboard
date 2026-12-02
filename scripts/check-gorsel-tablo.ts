@@ -38,7 +38,8 @@ async function ciz(rakipOyuncular: Oyuncu[] | null, kaynak: BitenMac = fikstur):
   const { denetim } = await gorselRenderService.sayfaCiz('sablonlar/mac-sonucu.html', 'post', { ...d.veri, format: 'post', olcek: 2 });
   return denetim as Denetim;
 }
-const oyuncu = (nick: string, swing: number, rating: number): Oyuncu => ({ nick, ulke: 'ru', k: 40, d: 35, adr: 75.5, kast: 72.5, swing, rating });
+// KAST 100: veri kilidi (KAST × R / 100 tam sayı) her seride tutar.
+const oyuncu = (nick: string, swing: number, rating: number): Oyuncu => ({ nick, ulke: 'ru', k: 40, d: 35, adr: 75.5, kast: 100, swing, rating });
 const satir = (d: Denetim, nick: string) => d.tablo?.find((s) => s.nick === nick);
 
 async function main() {

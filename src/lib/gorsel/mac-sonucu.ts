@@ -94,10 +94,32 @@ export interface BitenMacOzeti {
   kilit: string | null;
 }
 
+/** tahmin biten-maclar ucuyla aynı metin: oyuncu tablosu seri toplamı değilse post kilitli. */
+export const SERI_EKSIK = 'istatistik seri toplamı değil (tek harita?)';
+/** KAST × R / 100 tam sayıya bu kadar yakın olmalı (KAST 0.1 yuvarlamasıyla R ≤ 90'da hata < 0.05). */
+const KAST_TOLERANS = 0.06;
+
+/**
+ * Veri kilidi (uçtaki kontrolün panel tarafı; tek başına da yeterli): harita sayısı seri skoru toplamına
+ * eşit, her takımda 5 oyuncu, oynanan haritaların raunt toplamı R için her oyuncunun KAST × R / 100
+ * değeri tam sayıya yakın. Tutmuyorsa tablo tek haritanın istatistiğidir; post üretilmez.
+ */
+export function veriEngelleri(mac: BitenMac): string[] {
+  const e: string[] = [];
+  const [a, b] = mac.skor;
+  if (a == null || b == null || a + b !== mac.haritalar.length) e.push('harita sayısı seri skoruyla tutmuyor');
+  for (const t of mac.takimlar) if (t.oyuncular.length !== 5) e.push(`${t.ad}: 5 oyuncu yok`);
+  const R = mac.haritalar.reduce((t, h) => t + h.skor[0] + h.skor[1], 0);
+  const kastlar = mac.takimlar.flatMap((t) => t.oyuncular.map((o) => o.kast));
+  if (R > 0 && kastlar.some((k) => k != null && Math.abs((k * R) / 100 - Math.round((k * R) / 100)) > KAST_TOLERANS)) e.push(SERI_EKSIK);
+  return e;
+}
+
 /** Uçtan gelen eksik listesini tek, sade bir cümleye çevirir. Sıra önemli: en temel eksik önce. */
 export function kilitCumlesi(engeller: string[]): string | null {
   if (engeller.length === 0) return null;
   const geciyor = (d: RegExp) => engeller.some((e) => d.test(e));
+  if (geciyor(/seri toplamı değil/)) return "İstatistik yalnız bir haritanın; HLTV seri toplamını verince açılır.";
   if (geciyor(/seri skoru yok|harita skorları yok|harita sayısı/)) return 'Skor bilgisi eksik; HLTV güncelleyince açılır.';
   if (geciyor(/oyuncu istatistiği|ADR|KAST|rating|swing/i)) return "İstatistikler HLTV'den henüz tam gelmedi; birazdan açılır.";
   if (geciyor(/bayrağı yok/)) return 'Bazı oyuncuların ülke bilgisi eksik.';
@@ -107,7 +129,7 @@ export function kilitCumlesi(engeller: string[]): string | null {
 export function bitenMacOzeti(mac: BitenMac): BitenMacOzeti {
   const takimLogo = takimLogoKaynagi(mac), rakipLogo = rakipLogoKaynagi(mac);
   // Logo eksikliği maçı kilitlemez: panelde o post için logo yüklenebilir (bkz. MacSonucuDuzeltme).
-  const engeller = [...mac.eksikler];
+  const engeller = [...new Set([...mac.eksikler, ...veriEngelleri(mac)])];
   return {
     id: mac.id,
     baslik: `${mac.takimlar[0].ad} – ${mac.takimlar[1].ad}`,
@@ -171,6 +193,9 @@ export function macSonucuVerisi(
   odak: { x: number; y: number } = { x: 0.5, y: 0.5 },
   duzeltme: MacSonucuDuzeltme = {},
 ): MacSonucuDonusum {
+  // Veri kilidi: tutarsız veriyle post üretilmez (panel kartı da kilitli; bu ikinci kapı).
+  const engel = veriEngelleri(mac);
+  if (engel.length) return { ok: false, hatalar: engel };
   const metin = macSonucuMetinleri(mac, duzeltme);
   const oyuncular = (liste: Oyuncu[]) => liste.map((o) => ({
     nick: o.nick,

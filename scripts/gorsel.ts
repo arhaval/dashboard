@@ -2,7 +2,7 @@
  * Görsel Stüdyosu komut satırı — panelle AYNI şablon ve AYNI çizim hattı.
  * Claude Code bu komutu kullanır (.claude/skills/gorsel-studyosu/SKILL.md).
  * Oturum gerekmez. Logo kütüphanesini (panelden takıma kaydedilen logolar) .env.local'deki Supabase
- * servis anahtarıyla YALNIZ OKUR; anahtar yoksa kütüphaneyi atlar ve bunu yazar.
+ * servis anahtarıyla YALNIZ OKUR; okunamazsa dosya üretmez (iki logo da dosyayla verilmediyse).
  *
  *   pnpm gorsel --liste
  *   pnpm gorsel mac-gunu --takim bbl --rakip sinners --turnuva "RUSH BRNO 2026 · YARI FİNAL" --saat 19.00
@@ -117,12 +117,11 @@ async function dataUrl(dosya: string, turler: Record<string, string>, ne: string
 async function kayitliLogolar(adlar: string[]): Promise<Record<string, KayitliTakimLogosu>> {
   try { process.loadEnvFile(path.resolve('.env.local')); } catch { /* dosya yoksa ortam değişkenleri */ }
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    process.stderr.write('Logo kütüphanesi atlandı: .env.local içinde Supabase servis anahtarı yok.\n');
-    return {};
+    return hata('Logo kütüphanesi okunamadı: .env.local içinde Supabase servis anahtarı yok. İki logoyu da dosyayla ver (--takim-logo, --rakip-logo).');
   }
+  // Okunamazsa başka logoyla devam edilmez (kapalı hata): panelle aynı sonucu vermeyen dosya üretilmez.
   try { return await gorselTakimLogoService.getir(adlar); } catch (e) {
-    process.stderr.write(`Logo kütüphanesi okunamadı (${e instanceof Error ? e.message : String(e)}); depodaki ya da arhaval.com logosu kullanılıyor.\n`);
-    return {};
+    return hata(`Logo kütüphanesi okunamadı (${e instanceof Error ? e.message : String(e)}). İki logoyu da dosyayla ver ya da sonra dene.`);
   }
 }
 

@@ -100,6 +100,23 @@ const kacis = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': 
 const LOGO_PANEL = { mur: 22000, w: 230, h: 172 }, LOGO_SERIT = { mur: 5200, w: 124, h: 66 };
 // HLTV fotoğrafı (3:2) filigranı: sol alt, fotoğrafa göre x %2.5–14, y %81–87. Kapakta yarım kalmamalı.
 const HLTV_ORAN = 1.5, HLTV_FILIGRAN = { x0: 0.025, x1: 0.14, y0: 0.81, y1: 0.87 };
+// Veri kilidi: KAST × R / 100 tam sayıya bu kadar yakın olmalı (R = oynanan haritaların raunt toplamı).
+const KAST_TOLERANS = 0.06;
+/* FONT-KARAKTER:BASLA — scripts/gorsel-font-karakter.py üretir, elle değiştirme. */
+const FONT_KARAKTER = {
+  ANT: '0,D,20-7E,A0-17F,192,218-21B,2C6-2C7,2D8-2DD,2007-200B,2010,2012-2015,2018-201A,201C-201E,2020-2022,2026,2030,2032-2033,2039-203A,2044,2052,20AC,20BA,2122,2190-2193,2212,2215',
+  ARV: 'D,20-7E,A0-151,154-17F,18F,192,19D,1A0-1A1,1AF-1B0,1C4-1DC,1E6-1E7,1EA-1EB,1FA-21B,22A-22D,230-233,237,259,272,2009,2013-2014,2018-201A,201C-201E,2022,2026,2032-2033,2039-203A,2044',
+  AS: '0,D,20-7E,A0-B4,B6-17E,18F,192,1A0-1A1,1AF-1B0,1CD-1DC,1E6-1E7,1FA-1FF,218-21B,237,251,259,2BB-2BC,2BE-2BF,2C6-2CC,2D8-2DD,300-304,306-30C,31B,323-324,326-328,32E,331,394,3A9,3BC,3C0,E01-E3A,E3F-E5B,1E0C-1E0F,1E20-1E21,1E24-1E25,1E2A-1E2B,1E36-1E3B,1E42-1E49,1E5A-1E63,1E6C-1E6F,1E80-1E85,1E8E-1E8F,1E92-1E93,1E97,1E9E,1EA0-1EF9,2007,2010,2012-2015,2018-201A,201C-201E,2020-2022,2026,2030,2032-2033,2039-203A,2044,2070,2074-2079,207D-2089,208D-208E,20A1,20A4,20A6-20A7,20AB-20AC,20B1-20B2,20B5,20B9-20BA,20BD,210A,2113,2117,2120,2122,212E,2153-2154,215B-215E,2190-2193,2202,220F,2211-2212,2215,2219-221A,221E,222B,2248,2260,2264-2265,25A0,25B2-25B3,25B6-25B7,25BC-25BD,25C0-25C1,25C6,25CA,F6D7-F6D8,F8FF,FB01-FB02',
+};
+/* FONT-KARAKTER:BITIR */
+
+/** Fontun karakter listesi (onaltılık aralıklar) → Set. */
+function karakterKumesi(araliklar) {
+  const k = new Set();
+  for (const p of araliklar.split(',')) { const [a, b = a] = p.split('-').map((x) => parseInt(x, 16)); for (let c = a; c <= b; c++) k.add(c); }
+  return k;
+}
+const FONT_KUMESI = Object.fromEntries(Object.entries(FONT_KARAKTER).map(([a, r]) => [a, karakterKumesi(r)]));
 // Renk eşikleri (HLTV): rating 1.05 üstü yeşil, 0.95 altı kırmızı; swing artı yeşil, eksi kırmızı.
 const RATING_IYI = 1.05, RATING_KOTU = 0.95;
 // Swing (HLTV): |swing| < 1.00% nötr; 1.00% ve üstü işaretine göre yeşil/kırmızı.
@@ -247,6 +264,30 @@ function tabloSayfasi(v, L, LB) {
     + tablo(v.takimlar[0], v.skor[0], 0) + tablo(v.takimlar[1], v.skor[1], 1);
 }
 
+/** Her yazının her karakteri kendi fontunda olmalı (fontTools listesi); yoksa yedek fonta düşer. */
+function fontKarakterDenetle(C) {
+  const yok = new Set();
+  const gez = document.createTreeWalker($('g'), NodeFilter.SHOW_TEXT);
+  for (let n = gez.nextNode(); n; n = gez.nextNode()) {
+    if (!n.textContent.trim()) continue;
+    const aile = getComputedStyle(n.parentElement).fontFamily.split(',')[0].trim().replace(/["']/g, '');
+    const kume = FONT_KUMESI[aile];
+    if (!kume) { yok.add(`? (${aile} tanımlı değil)`); continue; }
+    for (const ch of n.textContent) if (!/\s/.test(ch) && !kume.has(ch.codePointAt(0))) yok.add(`${ch} (${aile})`);
+  }
+  for (const x of yok) C.uyarilar.push(`fontta olmayan karakter: ${x}`);
+}
+
+/** Şablon dış kaynak yüklemez (font, görsel, CDN); her şey kendi kökünden ya da data: adresinden. */
+function disKaynakDenetle(C) {
+  const dis = new Set();
+  for (const k of performance.getEntriesByType('resource')) {
+    if (k.name.startsWith(location.origin) || /^(data|blob):/.test(k.name)) continue;
+    try { dis.add(new URL(k.name).host); } catch { dis.add(k.name.slice(0, 40)); }
+  }
+  for (const h of dis) C.uyarilar.push(`dış kaynak yüklendi: ${h}`);
+}
+
 /**
  * HLTV filigranı yarım görünmesin: 3:2 fotoğrafta filigran alanının kadraja (1080×858) giren payı
  * 0 ya da 1 olmalı; arada kalıyorsa dosya teslim edilmez, odak kaydırılarak düzeltilir.
@@ -263,6 +304,9 @@ function filigranDenetle(im, sc, C) {
 
 function denetle(v, C) {
   if (v.skor[0] + v.skor[1] !== v.haritalar.length) C.uyarilar.push('seri skoru oynanan harita sayısıyla tutmuyor');
+  const R = v.haritalar.reduce((t, h) => t + h.skor[0] + h.skor[1], 0);
+  const kastlar = v.takimlar.flatMap((T) => T.oyuncular.map((o) => parseFloat(o.kast))).filter((k) => Number.isFinite(k));
+  if (R > 0 && kastlar.some((k) => Math.abs((k * R) / 100 - Math.round((k * R) / 100)) > KAST_TOLERANS)) C.uyarilar.push('istatistik seri toplamı değil (tek harita?)');
   for (const T of v.takimlar) {
     if (T.oyuncular.length !== 5) C.uyarilar.push(`${T.ad}: 5 oyuncu olmalı`);
     for (let i = 1; i < T.oyuncular.length; i++) if (parseFloat(T.oyuncular[i].rating) > parseFloat(T.oyuncular[i - 1].rating)) C.uyarilar.push(`${T.ad}: rating sırası bozuk`);
@@ -295,12 +339,14 @@ async function ciz(v) {
   $('g').innerHTML = v.sayfa === 'sonuc' ? sonucSayfasi(v, L, LB) : tabloSayfasi(v, L, LB);
 
   const metin = JSON.stringify(v) + 'OYUNCU K-D ADR KAST SWING RATING';
-  await Promise.all([
-    document.fonts.load('700 22px ARV', metin), document.fonts.load('500 30px ARV', metin),
-    document.fonts.load('700 24px ARV', metin), document.fonts.load('400 44px ANT', metin), document.fonts.load('italic 700 210px AS', '0123456789:-'),
-  ]);
+  // Font yüklenemezse sessizce yedek fonta düşülmez: boş dönen ya da hata veren yükleme uyarıdır.
+  const yuklemeler = ['700 22px ARV', '500 30px ARV', '700 24px ARV', '400 44px ANT', 'italic 700 210px AS'];
+  const sonuclar = await Promise.all(yuklemeler.map((f) => document.fonts.load(f, f.endsWith('AS') ? '0123456789:-' : metin).catch(() => [])));
+  sonuclar.forEach((y, i) => { if (!y.length) C.uyarilar.push(`font açılamadı: ${yuklemeler[i]}`); });
   await Promise.all([...document.images].map((i) => (i.complete ? 1 : new Promise((r) => { i.onload = r; i.onerror = r; }))));
   await document.fonts.ready;
+  for (const f of document.fonts) if (f.status === 'error') C.uyarilar.push(`font açılamadı: ${f.family}`);
+  fontKarakterDenetle(C);
 
   const olcek = v.olcek || 1;
   if (v.sayfa === 'sonuc') {
@@ -376,6 +422,7 @@ async function ciz(v) {
 
 function bitir(C) {
   C.uyarilar = [...new Set(C.uyarilar)];
+  disKaynakDenetle(C);
   window.CHECK = C; document.title = 'ready';
   if (ONIZLEME && window.parent !== window) window.parent.postMessage({ tip: 'gorsel-denetim', uyarilar: C.uyarilar, notlar: C.notlar || [] }, location.origin);
 }

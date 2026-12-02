@@ -87,3 +87,23 @@ Dosya adlarında yalnızca küçük harf, rakam ve `-` kullanılır. Doğrulama 
 1. `sablonlar/<ad>.html` yazılır. Veri `window.GORSEL_VERI` ya da `postMessage` ile gelir. Çizim bitince `window.CHECK = { uyarilar }` ve `document.title = 'ready'` ayarlanır. `mac-gunu.html` örnek alınır.
 2. Şablon `GORSEL_SABLONLAR` listesine, veri şeması `src/lib/validations/gorsel.ts` dosyasına eklenir.
 3. `pnpm gorsel` ile çizilip onaylı tasarımla karşılaştırılır.
+
+## Maç sonucu kilidi: ya onaylanan görselin aynısı ya hiç (3 Ara 2026)
+
+- **Veri kilidi:** harita sayısı = seri skoru toplamı, her takımda 5 oyuncu, oynanan haritaların raunt
+  toplamı R için her oyuncunun KAST × R / 100 değeri tam sayıya ±0.06 yakın. Tutmazsa "istatistik seri
+  toplamı değil (tek harita?)": kart kilitli, dönüşüm reddeder, şablon da uyarır (`lib/gorsel/mac-sonucu.ts`
+  `veriEngelleri`; tahmin biten-maclar ucunda aynı kural).
+- **Font:** `document.fonts.load` boş dönerse ya da font dosyası açılmazsa uyarı. ANT/ARV/AS karakter listesi
+  fontTools ile şablona gömülü (`python scripts/gorsel-font-karakter.py`, font değişince yeniden çalıştır);
+  fontta olmayan karakter (ör. Kiril) uyarıdır.
+- **Dış kaynak:** şablon kendi kökü ve `data:` dışında bir şey yüklerse uyarı (sunucu isteği zaten keser).
+- **Kapalı hata:** çizim hatası, zaman aşımı ya da tek uyarı → dosya yok. Logo kütüphanesi okunamazsa panel
+  ve `pnpm gorsel` başka logoyla devam etmez.
+- **Altın görseller:** `scripts/fixtures/altin/` — Aurora–1win, FUT–MOUZ, EF–FlyQuest (sabit veri, foto,
+  logo) + kapanış, HD. `pnpm check:gorsel-altin` yeniden çizip ham piksel karşılaştırır; tek piksel fark
+  kırmızı. Referans güncelleme: `pnpm gorsel:altin-guncelle -- --onay`, YALNIZ kullanıcı onayıyla.
+- **Sürüm kilidi:** playwright-core 1.65.1 (Chromium build 1255, `pnpm gorsel:tarayici`), sharp 0.35.5,
+  @sparticuz/chromium 153.0.0 sabit. Altın görseller kaydedildikleri tarayıcı/sharp/platformla bağlı
+  (`altin/surum.json`); sürüm değişirse test kırmızı. Testlerde `PLAYWRIGHT_CHROMIUM_PATH` VERİLMEZ.
+- Görsel PR'ından önce: `pnpm check:gorsel` (hepsi).
