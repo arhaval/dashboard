@@ -1,29 +1,32 @@
 /**
- * Seçilebilir maç kartı (adım 1, iki sekmede de). Kartın tamamı tek düğmedir.
- * Kilitli kart gri görünür, tıklanmaz; sebebi tek cümleyle altta yazar.
+ * Seçilebilir maç satırı (iki sekmede de). Panel içinde `divide-y` listenin bir satırı; satırın tamamı
+ * tek düğmedir. Ana Sayfa satırlarının dili: solda logolar, ortada başlık + soluk alt satır, sağda durum.
+ * Kilitli satır soluk görünür, tıklanmaz; sebebi alt satırda tek cümle.
  */
 
-import { Lock } from 'lucide-react';
+import { ChevronRight, Loader2, Lock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 interface MacKartiProps {
-  /** Üst satır: turnuva · aşama. */
+  /** Solda iki logo. */
+  logolar: React.ReactNode;
+  /** Başlık satırı: "Aurora Gaming 0-2 1win". */
+  baslik: React.ReactNode;
+  /** Alt satır: turnuva · aşama. */
   ust: string;
-  /** Üst satırın sağı: "3 saat önce", "Bugün". */
+  /** Alt satırın sonu: "3 saat önce", "Bugün". */
   zaman: string;
-  /** Orta satır: takımlar ve skor/saat. */
-  children: React.ReactNode;
   secili: boolean;
   /** Kilitliyse sebebi (tek cümle). */
   kilit: string | null;
-  /** Kilitli değilken alt satır (ör. "2 kontrol notu"). */
+  /** Kilitli değilken alt satıra eklenen kısa not (ör. "2 kontrol notu"). */
   not?: string;
   yukleniyor?: boolean;
   onSec: () => void;
 }
 
-export function MacKarti({ ust, zaman, children, secili, kilit, not, yukleniyor, onSec }: MacKartiProps) {
+export function MacKarti({ logolar, baslik, ust, zaman, secili, kilit, not, yukleniyor, onSec }: MacKartiProps) {
   return (
     <li>
       <button
@@ -32,29 +35,28 @@ export function MacKarti({ ust, zaman, children, secili, kilit, not, yukleniyor,
         disabled={Boolean(kilit) || yukleniyor}
         onClick={onSec}
         className={cn(
-          'flex h-full w-full flex-col gap-3 rounded-[var(--radius-sm)] border p-4 text-left transition-colors',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]',
-          secili
-            ? 'border-[var(--color-accent)] bg-[var(--color-accent-muted)]'
-            : 'border-[var(--color-border)] bg-[var(--color-surface-sunken)] hover:border-[var(--color-border-hover)]',
-          kilit && 'cursor-not-allowed opacity-50 grayscale hover:border-[var(--color-border)]',
+          'flex w-full items-center gap-3 px-4 py-3 text-left transition-colors',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent)]',
+          secili ? 'bg-[var(--color-accent-muted)] shadow-[inset_2px_0_0_var(--color-accent)]' : 'hover:bg-[var(--color-bg-tertiary)]',
+          kilit && 'cursor-not-allowed opacity-50 hover:bg-transparent',
           yukleniyor && 'cursor-wait',
         )}
       >
-        <span className="flex w-full items-center justify-between gap-2 text-xs text-[var(--color-text-muted)]">
-          <span className="truncate">{ust || 'Turnuva bilgisi yok'}</span>
-          <span className="shrink-0">{zaman}</span>
+        <span className={cn('flex shrink-0 items-center gap-1', kilit && 'grayscale')}>{logolar}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm text-[var(--color-text-primary)]">{baslik}</span>
+          <span className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-[var(--color-text-muted)]">
+            {kilit && <Lock className="h-3 w-3 shrink-0" />}
+            <span className="truncate">{kilit ?? [ust || 'Turnuva bilgisi yok', zaman, not].filter(Boolean).join(' · ')}</span>
+          </span>
         </span>
-        <span className="w-full">{children}</span>
-        <span className="flex min-h-5 w-full items-center gap-2 text-xs">
-          {kilit ? (
-            <span className="flex items-start gap-1.5 text-[var(--color-text-muted)]"><Lock className="mt-0.5 h-3 w-3 shrink-0" />{kilit}</span>
-          ) : secili ? (
-            <Badge tone="accent" size="sm">{yukleniyor ? 'Hazırlanıyor…' : 'Seçili'}</Badge>
-          ) : (
-            <span className="text-[var(--color-text-muted)]">{yukleniyor ? 'Hazırlanıyor…' : not ?? 'Seçmek için tıkla'}</span>
-          )}
-        </span>
+        {yukleniyor ? (
+          <Loader2 aria-label="Hazırlanıyor" className="h-4 w-4 shrink-0 animate-spin text-[var(--color-text-muted)]" />
+        ) : secili ? (
+          <Badge tone="accent" size="sm">Seçili</Badge>
+        ) : (
+          !kilit && <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-[var(--color-text-muted)]" />
+        )}
       </button>
     </li>
   );

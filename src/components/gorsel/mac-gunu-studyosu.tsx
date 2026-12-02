@@ -1,19 +1,18 @@
 'use client';
 
 /**
- * Maç günü postu, üç adım:
- *   1. Maçı seç             → yaklaşan maçtan form kendiliğinden dolar (elle de doldurulabilir)
- *   2. Bilgileri kontrol et → takım, rakip, turnuva satırı, saat, yayın
- *   3. Kontrol et ve indir  → önizleme, kontrol notları, çıktı düğmeleri
+ * Maç günü postu, iki panel (Ana Sayfa'nın panel dili):
+ *   Yaklaşan maçlar → satır satır; seçince form kendiliğinden dolar (elle de doldurulabilir)
+ *   Post            → başlıkta seçili maç ve çıktı düğmeleri; içinde solda bilgiler, sağda önizleme
  */
 
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { Panel, PanelBody, PanelHeader, PanelLabel } from '@/components/ui/panel';
 import { GORSEL_TAKIMLAR } from '@/constants/gorsel';
 import { MAC_GUNU_BOS_FORM, macGunuVerisi, type MacGunuForm } from '@/lib/gorsel/mac-gunu';
 import { useYaklasanMaclar } from '@/hooks/use-yaklasan-maclar';
-import { Adim } from './adim';
 import { MacGunuFormu } from './mac-gunu-formu';
-import { MacGunuIndir } from './mac-gunu-indir';
+import { MacGunuCiktiDugmeleri, MacGunuIndir, useMacGunuIndir } from './mac-gunu-indir';
 import { YaklasanMaclar } from './yaklasan-maclar';
 
 export function MacGunuStudyosu() {
@@ -21,15 +20,16 @@ export function MacGunuStudyosu() {
   const [form, setForm] = useState<MacGunuForm>(MAC_GUNU_BOS_FORM);
   const [seciliMac, setSeciliMac] = useState<string | null>(null);
   const [secimNotlari, setSecimNotlari] = useState<string[]>([]);
-  const formAdimi = useRef<HTMLDivElement>(null);
+  const postPaneli = useRef<HTMLDivElement>(null);
   const donusum = useMemo(() => macGunuVerisi(form), [form]);
+  const indirme = useMacGunuIndir(form, donusum);
 
   const degistir = useCallback((d: Partial<MacGunuForm>) => setForm((f) => ({ ...f, ...d })), []);
   const macSec = useCallback((id: string, yeni: MacGunuForm, notlar: string[]) => {
     setSeciliMac(id);
     setSecimNotlari(notlar);
     setForm((f) => ({ ...yeni, format: f.format }));
-    formAdimi.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    postPaneli.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
 
   const secili = yaklasan.maclar.find((m) => m.id === seciliMac);
@@ -37,34 +37,29 @@ export function MacGunuStudyosu() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Adim
-        no={1}
-        baslik="Maçı seç"
-        durum={secili ? 'tamam' : 'aktif'}
-        ozet={secili ? `${secili.takimAd} – ${secili.rakipAd} · ${secili.saat ?? 'saat yok'}` : 'Yaklaşan maçlardan paylaşacağını seç ya da formu elle doldur'}
-      >
-        <YaklasanMaclar {...yaklasan} seciliId={seciliMac} onSec={macSec} />
-      </Adim>
+      <YaklasanMaclar {...yaklasan} seciliId={seciliMac} onSec={macSec} />
 
-      <div ref={formAdimi} className="scroll-mt-6">
-        <Adim
-          no={2}
-          baslik="Bilgileri kontrol et"
-          durum={donusum.ok ? 'tamam' : 'aktif'}
-          ozet={donusum.ok ? `${takim} · ${form.turnuva} · ${form.saat}` : 'Eksik alanları doldur'}
-        >
-          <MacGunuFormu form={form} onChange={degistir} />
-        </Adim>
+      <div ref={postPaneli} className="scroll-mt-6">
+        <Panel aria-label="Maç günü postu">
+          <PanelHeader
+            title={secili ? `${secili.takimAd} – ${secili.rakipAd}` : 'Maç günü postu'}
+            hint={donusum.ok ? `${takim} · ${form.turnuva} · ${form.saat}` : 'Maç seç ya da bilgileri elle doldur'}
+            actions={<MacGunuCiktiDugmeleri d={indirme} />}
+          />
+          <div className="grid lg:grid-cols-[minmax(0,1fr)_auto]">
+            <div className="min-w-0">
+              <PanelLabel>Bilgiler</PanelLabel>
+              <PanelBody><MacGunuFormu form={form} onChange={degistir} /></PanelBody>
+            </div>
+            <div className="min-w-0 border-t border-[var(--color-border)] lg:border-l lg:border-t-0">
+              <PanelLabel>Önizleme</PanelLabel>
+              <PanelBody className="lg:w-[437px]">
+                <MacGunuIndir form={form} donusum={donusum} secimNotlari={secimNotlari} d={indirme} />
+              </PanelBody>
+            </div>
+          </div>
+        </Panel>
       </div>
-
-      <Adim
-        no={3}
-        baslik="Kontrol et ve indir"
-        durum={donusum.ok ? 'aktif' : 'bekliyor'}
-        ozet={donusum.ok ? 'Önizlemeye bak, sorun yoksa indir' : 'Form tamamlanınca önizleme burada görünür'}
-      >
-        <MacGunuIndir form={form} donusum={donusum} secimNotlari={secimNotlari} />
-      </Adim>
     </div>
   );
 }

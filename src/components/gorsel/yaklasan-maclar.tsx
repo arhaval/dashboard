@@ -1,11 +1,12 @@
 'use client';
 
 /**
- * Maç günü → adım 1: yaklaşan Türk takımı maçları (arhaval.com, HLTV; tarayıcıda okunur), kart kart.
+ * Maç günü → yaklaşan maçlar paneli: Türk takımı maçları (arhaval.com, HLTV; tarayıcıda okunur), satır satır.
  * Her maç paylaşılmaz: ekip paylaşacağını seçer, form kendiliğinden dolar.
  */
 
 import { useState } from 'react';
+import { Panel, PanelHeader } from '@/components/ui/panel';
 import { GORSEL_MAC_PENCERESI_SAAT } from '@/constants/gorsel';
 import { gunEtiketi, type GorselMacOzeti } from '@/lib/gorsel/arhaval-mac';
 import type { MacGunuForm } from '@/lib/gorsel/mac-gunu';
@@ -25,17 +26,19 @@ interface YaklasanMaclarProps {
   onSec: (id: string, form: MacGunuForm, notlar: string[]) => void;
 }
 
-export function YaklasanMaclar({ maclar, yukleniyor, hata, hazirla, seciliId, onSec }: YaklasanMaclarProps) {
+const sar = (icerik: React.ReactNode) => <div className="p-4">{icerik}</div>;
+
+function Liste({ maclar, yukleniyor, hata, hazirla, seciliId, onSec }: YaklasanMaclarProps) {
   const [bekleyen, setBekleyen] = useState<string | null>(null);
   const [secimHatasi, setSecimHatasi] = useState<string | null>(null);
 
-  if (yukleniyor) return <DurumSatiri tur="yukleniyor">Yaklaşan maçlar arhaval.com&apos;dan alınıyor…</DurumSatiri>;
-  if (hata) return <DurumSatiri tur="hata">Maç listesi alınamadı. Aşağıdaki formu elle doldurabilirsin.</DurumSatiri>;
+  if (yukleniyor) return sar(<DurumSatiri tur="yukleniyor">Yaklaşan maçlar arhaval.com&apos;dan alınıyor…</DurumSatiri>);
+  if (hata) return sar(<DurumSatiri tur="hata">Maç listesi alınamadı. Aşağıdaki formu elle doldurabilirsin.</DurumSatiri>);
   if (maclar.length === 0) {
     return (
-      <DurumSatiri tur="bos">
-        Önümüzdeki {GORSEL_MAC_PENCERESI_SAAT / 24} günde Türk takımlarının maçı görünmüyor. Formu elle doldurabilirsin.
-      </DurumSatiri>
+      <p className="px-4 py-6 text-sm text-[var(--color-text-muted)]">
+        Önümüzdeki {GORSEL_MAC_PENCERESI_SAAT / 24} günde Türk takımlarının maçı görünmüyor. Aşağıdaki formu elle doldurabilirsin.
+      </p>
     );
   }
 
@@ -49,11 +52,13 @@ export function YaklasanMaclar({ maclar, yukleniyor, hata, hazirla, seciliId, on
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <>
+      <ul className="divide-y divide-[var(--color-border)]">
         {maclar.map((m) => (
           <MacKarti
             key={m.id}
+            logolar={<><TakimLogosu kaynak={kaynak(m.takimLogoUrl)} ad={m.takimAd} /><TakimLogosu kaynak={kaynak(m.rakipLogoUrl)} ad={m.rakipAd} /></>}
+            baslik={<>{m.takimAd} <span className="mx-1 text-[var(--color-text-muted)]">–</span> {m.rakipAd}<span className="ml-2 font-mono font-semibold">{m.saat ?? '—'}</span></>}
             ust={m.turnuvaSatiri}
             zaman={m.baslangic ? gunEtiketi(m.baslangic) : 'Tarih yok'}
             secili={m.id === seciliId}
@@ -61,21 +66,23 @@ export function YaklasanMaclar({ maclar, yukleniyor, hata, hazirla, seciliId, on
             not={m.notlar.length ? `${m.notlar.length} kontrol notu` : undefined}
             yukleniyor={bekleyen === m.id}
             onSec={() => void sec(m.id)}
-          >
-            <span className="flex items-center gap-3">
-              {([[m.takimAd, m.takimLogoUrl], null, [m.rakipAd, m.rakipLogoUrl]] as const).map((t, i) => t ? (
-                <span key={i} className="flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center">
-                  <TakimLogosu kaynak={kaynak(t[1])} ad={t[0]} />
-                  <span className="w-full truncate text-xs font-medium text-[var(--color-text-primary)]">{t[0]}</span>
-                </span>
-              ) : (
-                <span key={i} className="shrink-0 font-mono text-2xl font-semibold text-[var(--color-text-primary)]">{m.saat ?? '—'}</span>
-              ))}
-            </span>
-          </MacKarti>
+          />
         ))}
       </ul>
-      {secimHatasi && <DurumSatiri tur="hata">{secimHatasi}</DurumSatiri>}
-    </div>
+      {secimHatasi && sar(<DurumSatiri tur="hata">{secimHatasi}</DurumSatiri>)}
+    </>
+  );
+}
+
+export function YaklasanMaclar(p: YaklasanMaclarProps) {
+  return (
+    <Panel>
+      <PanelHeader
+        title="Yaklaşan maçlar"
+        count={p.yukleniyor ? undefined : p.maclar.length}
+        hint={`Önümüzdeki ${GORSEL_MAC_PENCERESI_SAAT / 24} gün · paylaşacağın maçı seç, form kendiliğinden dolar`}
+      />
+      <Liste {...p} />
+    </Panel>
   );
 }

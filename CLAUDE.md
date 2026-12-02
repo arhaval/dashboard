@@ -173,6 +173,7 @@ All UI elements MUST use components from `src/components/ui/`:
 | Cards | `Card` | `ui/card.tsx` | ✅ |
 | Badges | `Badge` | `ui/badge.tsx` | ✅ |
 | Section headers | `Section`, `SectionHeader` | `ui/section.tsx` | ✅ |
+| Titled panels (header row + rows) | `Panel`, `PanelHeader`, `PanelLabel`, `PanelBody`, `PanelEmpty` | `ui/panel.tsx` | ✅ |
 | Single figures | `Metric`, `MetricRow` | `ui/metric.tsx` | ✅ |
 | Stat boxes | `StatCard` | `ui/stat-card.tsx` | ✅ |
 | Pagination | `Pager` | `ui/pager.tsx` | ✅ |
