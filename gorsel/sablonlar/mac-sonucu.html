@@ -65,14 +65,14 @@ body[data-sayfa=tablo] #A,body[data-sayfa=tablo] #T{filter:brightness(0);opacity
 .tbas .ls{flex:none;width:96px;height:100%;display:flex;align-items:center;justify-content:center}
 .tbas img{display:block}
 .tbas .s{margin-left:auto;font:italic 700 52px/1 AS}
-.sat{display:grid;grid-template-columns:1fr 146px 116px 124px 140px 136px;align-items:center;height:62px;font:500 30px/1 ARV;color:var(--gece);font-feature-settings:"tnum" 1,"lnum" 1}
+.sat{display:grid;grid-template-columns:minmax(0,1fr) 146px 116px 124px 140px 136px;align-items:center;height:62px;font:500 30px/1 ARV;color:var(--gece);font-feature-settings:"tnum" 1,"lnum" 1}
 .sat:nth-child(odd){background:var(--beyaz)}
 .sat:nth-child(even){background:var(--satir2)}
 .sat:not(.ust)+.sat{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--gece) 10%,transparent)}
 .sat.ust{height:46px;background:var(--p)!important;font:700 20px/1 ARV;letter-spacing:.16em;color:rgba(255,255,255,.78)}
 .sat>*{height:100%;display:flex;align-items:center;justify-content:flex-end;padding:0 22px;border-left:1px solid color-mix(in srgb,var(--gece) 12%,transparent);white-space:nowrap}
 .sat.ust>*{border-left-color:rgba(255,255,255,.14)}
-.sat>:first-child{justify-content:flex-start;border-left:0;padding-left:24px;gap:14px}
+.sat>:first-child{justify-content:flex-start;border-left:0;padding-left:24px;padding-right:0;gap:14px}
 .sat .kd{display:grid;grid-template-columns:1fr 14px 1fr;padding:0 18px}
 .sat .kd b{font-weight:inherit;text-align:right}
 .sat .kd i{font-style:normal;text-align:center;opacity:.55}
@@ -99,6 +99,10 @@ const kacis = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': 
 const LOGO_PANEL = { mur: 9000, w: 190, h: 120 }, LOGO_SERIT = { mur: 2600, w: 96, h: 52 };
 // Renk eşikleri (HLTV): rating 1.05 üstü yeşil, 0.95 altı kırmızı; swing artı yeşil, eksi kırmızı.
 const RATING_IYI = 1.05, RATING_KOTU = 0.95;
+// Swing (HLTV): |swing| < 1.00% nötr; 1.00% ve üstü işaretine göre yeşil/kırmızı.
+const SWING_ESIK = 1;
+// Uzun nick: yazı 30 px'ten 1'er px küçülür, en az 24 px; yine sığmazsa "sığmayan yazı" uyarısı.
+const NICK_PX = 30, NICK_EN_AZ = 24;
 const FOTO_W = 1080, FOTO_H = 858, LOGO_SIRASI_ALT = 95, TABLO_ARA = 36;
 
 function resimYukle(src) {
@@ -185,6 +189,7 @@ function logoHtml(L, kutu, anahtar) {
 }
 
 function sinif(deger, iyi, kotu) { return deger > iyi ? 'y' : deger < kotu ? 'r' : ''; }
+function swingSinif(deger) { return Math.abs(deger) < SWING_ESIK ? '' : deger > 0 ? 'y' : 'r'; }
 
 function sonucSayfasi(v, L) {
   const [A, B] = v.takimlar, H = v.haritalar;
@@ -203,7 +208,7 @@ function tabloSayfasi(v, L) {
     return `<div class="sat" data-hc="row${q}"><div data-hc="cc${q}_0"><img src="${kacis(varlik('ortak/bayraklar/yuvarlak/' + o.ulke + '.svg'))}" alt="bayrak" data-h="f${q}"><span class="t" data-h="c${q}_0">${kacis(o.nick)}</span></div>`
       + `<div class="kd" data-hc="cc${q}_1"><b class="t" data-h="k${q}">${k}</b><i class="t" data-h="kd${q}">-</i><u class="t" data-h="kD${q}">${d}</u></div>`
       + hucre(2, o.adr) + hucre(3, o.kast)
-      + hucre(4, o.swing, sinif(parseFloat(o.swing), 0, 0))
+      + hucre(4, o.swing, swingSinif(parseFloat(o.swing)))
       + hucre(5, o.rating, 'rt ' + sinif(parseFloat(o.rating), RATING_IYI, RATING_KOTU)) + '</div>';
   };
   const basliklar = ['OYUNCU', 'K-D', 'ADR', 'KAST', 'SWING', 'RATING'];
@@ -276,6 +281,26 @@ async function ciz(v) {
     const dy = Math.round(LOGO_SIRASI_ALT + (1440 - LOGO_SIRASI_ALT - (alt - ust)) / 2 - ust);
     for (const e of [bas, ...t]) e.style.top = (e.getBoundingClientRect().top + dy) + 'px';
     if (t[1].getBoundingClientRect().bottom > 1400) C.uyarilar.push('tablo sayfaya sığmıyor');
+    // Uzun nick kendi hücresinde küçülür; sütunu genişletmez (ilk sütun minmax(0,1fr)).
+    for (const h of document.querySelectorAll('.sat:not(.ust)>:first-child')) {
+      const yazi = h.querySelector('span.t');
+      for (let px = NICK_PX - 1; h.scrollWidth > h.clientWidth + 1 && px >= NICK_EN_AZ; px--) yazi.style.fontSize = px + 'px';
+    }
+    // Testler için: oyuncu başına nick yazı boyu ve swing rengi (y/r/nötr).
+    C.tablo = [...document.querySelectorAll('.sat:not(.ust)')].map((sat) => ({
+      nick: sat.firstElementChild.textContent.trim(),
+      nickPx: parseFloat(getComputedStyle(sat.firstElementChild.querySelector('span.t')).fontSize),
+      swing: sat.children[4].textContent.trim(),
+      swingRenk: sat.children[4].classList.contains('y') ? 'yesil' : sat.children[4].classList.contains('r') ? 'kirmizi' : 'notr',
+    }));
+    // Sütun çizgileri her satırda başlık satırıyla aynı x'te olmalı.
+    for (const T of t) {
+      const xler = (sat) => [...sat.children].map((c) => c.getBoundingClientRect().left);
+      const ust = xler(T.querySelector('.sat.ust'));
+      for (const sat of T.querySelectorAll('.sat:not(.ust)')) {
+        if (xler(sat).some((x, n) => Math.abs(x - ust[n]) > 0.5)) C.uyarilar.push('sütun çizgisi kaymış: ' + sat.firstElementChild.textContent.trim());
+      }
+    }
     for (const s of document.querySelectorAll('.sat>div,.tbas>span.t,#bas span.t')) if (s.scrollWidth > s.clientWidth + 1) C.uyarilar.push('sığmayan yazı: ' + s.textContent.trim());
   }
   for (const e of document.querySelectorAll('img[data-h^="l"],img[data-h^="tl"]')) {

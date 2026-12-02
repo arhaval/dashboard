@@ -29,6 +29,7 @@ const CEVIRILER: Ceviri[] = [
   [/harita kutuları taşıyor/, () => 'Harita kutuları sayfaya sığmıyor.'],
   [/tablo sayfaya sığmıyor/, () => 'İstatistik tablosu sayfaya sığmıyor.'],
   [/^sığmayan yazı: (.+)$/, (m) => `“${m[1]}” yazısı kutusuna sığmıyor.`],
+  [/^sütun çizgisi kaymış: (.+)$/, (m) => `İstatistik tablosunda ${m[1]} satırının sütunları kaymış.`],
   [/^bayrak yok: (.+?)(\.svg)?$/, (m) => `Bir oyuncunun bayrağı bulunamadı (${m[1].toUpperCase()}).`],
   [/seri skoru oynanan harita sayısıyla tutmuyor/, () => 'Seri skoru oynanan harita sayısıyla tutmuyor.'],
   [/^(.+): 5 oyuncu olmalı$/, (m) => `${m[1]} kadrosunda 5 oyuncu yok.`],
