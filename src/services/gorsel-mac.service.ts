@@ -105,10 +105,14 @@ export const gorselMacService = {
    * Kapak fotoğrafı → data URL. 3 MB'ı geçen dosya (istek gövdesi sınırı) HD fotoğraf alanını
    * (2160×1716) tam karşılayacak boyuta küçültülüp JPEG %92 yapılır. Asla büyütülmez.
    */
-  async fotoHazirla(dosya: File): Promise<{ ok: true; foto: string } | { ok: false; hata: string }> {
+  async fotoHazirla(dosya: File): Promise<{ ok: true; foto: string; boyut: { w: number; h: number } } | { ok: false; hata: string }> {
     if (!FOTO_TURLERI.includes(dosya.type)) return { ok: false, hata: 'Fotoğraf JPEG, PNG ya da WebP olmalı.' };
-    if (dosya.size <= FOTO_DOGRUDAN_BAYT) return { ok: true, foto: await dataUrlOku(dosya) };
     const resim = await createImageBitmap(dosya);
+    if (dosya.size <= FOTO_DOGRUDAN_BAYT) {
+      const boyut = { w: resim.width, h: resim.height };
+      resim.close();
+      return { ok: true, foto: await dataUrlOku(dosya), boyut };
+    }
     const k = Math.min(1, Math.max(FOTO_EN_AZ.w / resim.width, FOTO_EN_AZ.h / resim.height));
     const tuval = document.createElement('canvas');
     tuval.width = Math.round(resim.width * k);
@@ -119,7 +123,9 @@ export const gorselMacService = {
     c.drawImage(resim, 0, 0, tuval.width, tuval.height);
     resim.close();
     const foto = tuval.toDataURL('image/jpeg', 0.92);
-    return foto.length <= FOTO_AZAMI_URL ? { ok: true, foto } : { ok: false, hata: 'Fotoğraf küçültüldükten sonra da çok büyük.' };
+    return foto.length <= FOTO_AZAMI_URL
+      ? { ok: true, foto, boyut: { w: tuval.width, h: tuval.height } }
+      : { ok: false, hata: 'Fotoğraf küçültüldükten sonra da çok büyük.' };
   },
 
   /** Rakip logosunu (arhaval.com aynası) şablonun kabul ettiği data URL olarak indirir. */
