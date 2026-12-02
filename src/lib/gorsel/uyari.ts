@@ -24,6 +24,7 @@ const CEVIRILER: Ceviri[] = [
   [/^logo kontrastı düşük: (.+?) \(([\d.]+):1\)/, (m) => `${m[1]} logosunun zeminle kontrastı düşük (${m[2]}:1); gözle kontrol et.`],
   [/^logo tek renge çevrildi: (.+?) \((koyu|beyaz);/, (m) => `${m[1]} logosu zeminde seçilmediği için ${m[2]} tek renge çevrildi; ayrıntısı kaybolmuş mu, gözle bak.`],
   [/^(.+): logo açılamadı$/, (m) => `${m[1]} logosu açılamadı.`],
+  [/^HLTV filigranı yarım görünüyor/, () => 'Kapakta HLTV filigranı yarım kalıyor. Fotoğrafa tıklayıp odağı kaydır: filigran tamamen içeride ya da tamamen dışarıda olsun.'],
   [/^(fotoğraf|görsel) açılamadı$/, () => 'Fotoğraf açılamadı; başka bir dosya dene.'],
   [/^görsel açılamadı: (.+)$/, (m) => `${m[1]} görseli açılamadı.`],
   [/harita kutuları taşıyor/, () => 'Harita kutuları sayfaya sığmıyor.'],
