@@ -54,8 +54,9 @@ export const gorselTakimLogoService = {
    * Logoyu takıma kaydeder (aynı takımın eski kaydının yerine geçer). Görsel sunucuda işlenmez:
    * sharp yalnız çizim ucuna paketleniyor (Vercel'de bu uçta "libvips" hatası verirdi); boyut
    * tarayıcının ölçtüğü bilgi. Biçim ve boyut sınırı şemada (gorselYuklenenLogoSchema).
+   * `kullaniciId` null: komut satırından kayıt (scripts/gorsel-logo-vektor.ts).
    */
-  async kaydet(ad: string, dataUrl: string, kullaniciId: string, boyut: { genislik?: number; yukseklik?: number } = {}): Promise<{ ok: true; anahtar: string } | { ok: false; hata: string }> {
+  async kaydet(ad: string, dataUrl: string, kullaniciId: string | null, boyut: { genislik?: number; yukseklik?: number } = {}): Promise<{ ok: true; anahtar: string } | { ok: false; hata: string }> {
     const anahtar = takimAnahtari(ad);
     const cozum = cozumle(dataUrl);
     const bicim = cozum ? BICIM[cozum.tur] : undefined;

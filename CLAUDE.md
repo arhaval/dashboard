@@ -797,6 +797,7 @@ Player B: 2 maps, 90K/60D → KDA per map = 0.75 (better per-map performance)
 - Yaklaşan maçlar arhaval.com'dan gelir (`/api/gorsel/yaklasan-maclar`, tahmin reposu) ve TARAYICIDAN okunur (arhaval.com'un Vercel Firewall'u sunucu isteğini 429 ile kesiyor). Ekip paylaşacağı maçı seçer, form kendiliğinden dolar. Eşleştirme, saat, turnuva yazımı ve kontrol notları `src/lib/gorsel/arhaval-mac.ts` içinde (testi: `scripts/check-gorsel-mac.ts`).
 - **Maç sonucu + istatistik** carousel'ı biten maçlardan (`/api/gorsel/biten-maclar`, tahmin reposu) kendiliğinden dolar; ekip yalnız kapak fotoğrafını yükler. Sunucu hizayı ölçerek yapar (`src/lib/gorsel/hiza.ts`, hata ≤ 0,25 px). Testi: `scripts/check-gorsel-sonuc.ts`.
 - Claude Code'dan üretim: `pnpm gorsel ...` (skill: `.claude/skills/gorsel-studyosu`). Panelle aynı şablon ve aynı çizim hattı.
+- HD'ye yetmeyen düz renkli rakip logosu `pnpm gorsel:logo-vektor` ile SVG'ye çevrilir (OpenCV.js, yalnız komut satırı); orijinalle piksel karşılaştırmasını geçmeyen vektör kullanılmaz, logo asla büyütülmez. Kabul edilen `--kaydet` ile takımın kalıcı logo kütüphanesine yazılır (önce kullanıcıya sorulur). Kod `src/lib/gorsel/logo-vektor.ts`, testi `scripts/check-gorsel-logo-vektor.ts`.
 - Sunucu çizimi: Chromium 2x, GPU taklidi kapalı (bellek < 1 GB) → `src/lib/gorsel/birlestir.ts` (1080 çıktıda mitchell küçültme, keskinleştirme YOK — yazı ve logo kenarında hale bırakıyordu; zemine birleştirme). Maç sonucu varsayılan olarak HD (2160×2880) iner. Görsel hiçbir zaman kaynağından büyük gösterilmez.
 
 ### Work Item Flow

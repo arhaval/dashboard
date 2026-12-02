@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { bitenMacSchema, macSonucuVerisi } from '../src/lib/gorsel/mac-sonucu';
 import { gorselRenderService } from '../src/services/gorsel-render.service';
+import { logoyuVektorlestir } from '../src/lib/gorsel/logo-vektor-node';
 
 let passed = 0;
 const failures: string[] = [];
@@ -74,6 +75,22 @@ async function main() {
   const griTablo = await ciz('Eternal Fire', 'eternal-fire', 'takimlar/ef/logo-renk.png', 'Takım Z', gri, 'tablo');
   eq('2–3:1 arası uyarı değil', griTablo.uyarilar?.some((u) => u.startsWith('logo zeminde')), false);
   eq('2–3:1 arası bilgi notu', griTablo.notlar?.some((n) => n.startsWith('logo kontrastı düşük: TAKIM Z')), true);
+
+  // Vektöre çevrilen logo (scripts/gorsel-logo-vektor.ts) HD'de "kaynak küçük" demez; aynı logonun
+  // 495×249 rasteri der (1win, 2 Ara 2026). Vektör 8x boyutla yazıldığı için naturalWidth yeter.
+  const winPng = readFileSync(path.join(__dirname, 'fixtures/logo-1win-495.png'));
+  const winVektor = await logoyuVektorlestir(winPng);
+  const veriUrl = (tur: string, b: Buffer) => `data:${tur};base64,${b.toString('base64')}`;
+  const kucuk = (d: Denetim) => d.uyarilar?.some((u) => u.startsWith('logo kaynağı küçük')) ?? false;
+  if (winVektor.durum !== 'kabul') failures.push(`1win vektörü kabul edilmedi: ${winVektor.durum}`);
+  else {
+    for (const sayfa of ['sonuc', 'tablo'] as const) {
+      const raster = await ciz('Eternal Fire', 'eternal-fire', 'takimlar/ef/logo-renk.png', '1win', veriUrl('image/png', winPng), sayfa);
+      const vektor = await ciz('Eternal Fire', 'eternal-fire', 'takimlar/ef/logo-renk.png', '1win', veriUrl('image/svg+xml', Buffer.from(winVektor.svg)), sayfa);
+      eq(`1win rasteri HD'de kaynak küçük (${sayfa})`, kucuk(raster), sayfa === 'sonuc');
+      eq(`1win vektörü HD'de kaynak küçük demez (${sayfa})`, kucuk(vektor), false);
+    }
+  }
 
   if (failures.length) { console.error(`✗ ${failures.length} hata, ${passed} geçti\n- ${failures.join('\n- ')}`); process.exit(1); }
   console.log(`✓ ${passed} kontrol geçti`);
