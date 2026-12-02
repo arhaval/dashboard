@@ -1,15 +1,16 @@
 /**
  * Görsel Stüdyosu komut satırı — panelle AYNI şablon ve AYNI çizim hattı.
  * Claude Code bu komutu kullanır (.claude/skills/gorsel-studyosu/SKILL.md).
- * Oturum ya da veritabanı gerekmez.
+ * Oturum gerekmez. Logo kütüphanesini (panelden takıma kaydedilen logolar) .env.local'deki Supabase
+ * servis anahtarıyla YALNIZ OKUR; anahtar yoksa kütüphaneyi atlar ve bunu yazar.
  *
  *   pnpm gorsel --liste
  *   pnpm gorsel mac-gunu --takim bbl --rakip sinners --turnuva "RUSH BRNO 2026 · YARI FİNAL" --saat 19.00
  *   pnpm gorsel mac-gunu --takim bbl --rakip-ad "TEAM X" --rakip-logo logo.png --turnuva "..." --saat 21.30 --yayin yok
  *   pnpm gorsel mac-sonucu --mac biten.json --foto kapak.jpg [--takim-logo takim.png] [--rakip-logo rakip.png] [--odak 0,0.35]
  *     (biten.json: arhaval.com /api/gorsel/biten-maclar yanıtı ya da tek maç; birden çok maç varsa --id)
- *     Logo verilmezse panelle aynı kaynak: takımın depodaki renkli logosu (logoRenk), yoksa maçtaki
- *     logoUrl indirilir (izinli kaynaklar: GORSEL_LOGO_KAYNAKLARI).
+ *     Logo verilmezse panelle aynı sıra: panelin logo kütüphanesi (takıma kayıtlı), depodaki renkli
+ *     logo (logoRenk), maçtaki logoUrl (izinli kaynaklar: GORSEL_LOGO_KAYNAKLARI).
  *
  * Seçenekler: --cikti post,post-hd,hikaye (varsayılan: post,hikaye)  --klasor gorsel-cikti
  * Şablon denetimi uyarı verirse dosya yazılmaz ve çıkış kodu 1 olur.
@@ -26,6 +27,8 @@ import {
 import { logoKaynagiGecerli } from '../src/services/gorsel-mac.service';
 import { gorselRenderIstekSchema } from '../src/lib/validations/gorsel';
 import { gorselRenderService } from '../src/services/gorsel-render.service';
+import { gorselTakimLogoService, type KayitliTakimLogosu } from '../src/services/gorsel-takim-logo.service';
+import { takimAnahtari } from '../src/lib/gorsel/arhaval-mac';
 
 const LOGO_TURU: Record<string, string> = { '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 const FOTO_TURU: Record<string, string> = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
@@ -110,9 +113,23 @@ async function dataUrl(dosya: string, turler: Record<string, string>, ne: string
 }
 
 /** Maç sonucu + istatistik carousel'ı: 3 dosya (1-Sonuc, 2-Istatistik, 3-Kapanis), sunucu hizasıyla. */
-/** Logo: verilen dosya, yoksa depodaki yol, yoksa izinli kaynaktan indirilen adres (panelle aynı sıra). */
-async function logoBul(dosya: string | undefined, kaynak: LogoKaynagi, ne: string): Promise<string> {
+/** Panelin logo kütüphanesi (salt okuma). Servis anahtarı yoksa ya da okunamazsa boş döner ve yazar. */
+async function kayitliLogolar(adlar: string[]): Promise<Record<string, KayitliTakimLogosu>> {
+  try { process.loadEnvFile(path.resolve('.env.local')); } catch { /* dosya yoksa ortam değişkenleri */ }
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    process.stderr.write('Logo kütüphanesi atlandı: .env.local içinde Supabase servis anahtarı yok.\n');
+    return {};
+  }
+  try { return await gorselTakimLogoService.getir(adlar); } catch (e) {
+    process.stderr.write(`Logo kütüphanesi okunamadı (${e instanceof Error ? e.message : String(e)}); depodaki ya da arhaval.com logosu kullanılıyor.\n`);
+    return {};
+  }
+}
+
+/** Logo: verilen dosya, yoksa takıma kayıtlı, yoksa depodaki yol, yoksa izinli kaynaktan indirilen adres (panelle aynı sıra). */
+async function logoBul(dosya: string | undefined, kaynak: LogoKaynagi, ne: string, kayitli?: KayitliTakimLogosu): Promise<string> {
   if (dosya) return dataUrl(dosya, LOGO_TURU, ne);
+  if (kayitli) { yaz(`${ne}: kütüphaneden (${kayitli.ad})`); return kayitli.logo; }
   if (!kaynak) return hata(`${ne} yok: maçta logoUrl yok, --${ne === 'Takım logosu' ? 'takim' : 'rakip'}-logo ver.`);
   if (kaynak.tur === 'varlik') return kaynak.yol;
   if (!logoKaynagiGecerli(kaynak.adres)) return hata(`${ne} izinli bir kaynaktan değil: ${kaynak.adres}`);
@@ -136,9 +153,11 @@ async function macSonucu(a: { mac?: string; id?: string; foto?: string; odak: st
   const engeller = ozet.engeller.filter((e) => !(e === 'takim-logo' && a['takim-logo']) && !(e === 'rakip-logo' && a['rakip-logo']));
   if (engeller.length) return hata(`Post hazırlanamaz: ${ozet.kilit}\n- ${engeller.join('\n- ')}`);
   const foto = await dataUrl(a.foto, FOTO_TURU, 'Fotoğraf');
+  // Panelle aynı öncelik: verilen dosya > takıma kayıtlı (kütüphane) > depodaki renkli logo > arhaval.com.
+  const kutuphane = a['takim-logo'] && a['rakip-logo'] ? {} : await kayitliLogolar([mac.takimlar[0].ad, mac.takimlar[1].ad]);
   const logolar = {
-    takim: await logoBul(a['takim-logo'], takimLogoKaynagi(mac), 'Takım logosu'),
-    rakip: await logoBul(a['rakip-logo'], rakipLogoKaynagi(mac), 'Rakip logosu'),
+    takim: await logoBul(a['takim-logo'], takimLogoKaynagi(mac), 'Takım logosu', kutuphane[takimAnahtari(mac.takimlar[0].ad)]),
+    rakip: await logoBul(a['rakip-logo'], rakipLogoKaynagi(mac), 'Rakip logosu', kutuphane[takimAnahtari(mac.takimlar[1].ad)]),
   };
   await fs.mkdir(a.klasor, { recursive: true });
   let basarisiz = false;
