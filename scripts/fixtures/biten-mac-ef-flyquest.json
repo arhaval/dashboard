@@ -1,0 +1,162 @@
+{
+ "id": "3cb254c9-5c23-4ffa-9b25-38add539f2ef",
+ "hltvMacId": "2400609",
+ "baslangic": "2026-11-30T08:10:00.000Z",
+ "bitis": null,
+ "turnuva": "PGL Major Singapore 2026 Stage 2",
+ "asama": "Swiss · 4. tur",
+ "asamaHam": "Swiss round 4 (teams with a 1-2 record). Losing team is eliminated.",
+ "bo": 3,
+ "skor": [
+  1,
+  2
+ ],
+ "kazananBiz": false,
+ "haritalar": [
+  {
+   "ad": "Ancient",
+   "skor": [
+    8,
+    13
+   ],
+   "kazananBiz": false
+  },
+  {
+   "ad": "Inferno",
+   "skor": [
+    13,
+    9
+   ],
+   "kazananBiz": true
+  },
+  {
+   "ad": "Anubis",
+   "skor": [
+    11,
+    13
+   ],
+   "kazananBiz": false
+  }
+ ],
+ "takimlar": [
+  {
+   "ad": "Eternal Fire",
+   "slug": "eternal-fire",
+   "hltvTeamId": 11251,
+   "logoUrl": "https://orwjtzjtzunmbcmouklw.supabase.co/storage/v1/object/public/team-logos/mirror/opponents/bd13a606b0301bcc-n499.png",
+   "logoTersCevir": false,
+   "renk": "#a09070",
+   "oyuncular": [
+    {
+     "nick": "regali",
+     "ulke": "ro",
+     "k": 56,
+     "d": 42,
+     "adr": 84.8,
+     "kast": 74.6,
+     "swing": -0.13,
+     "rating": 1.12
+    },
+    {
+     "nick": "MisteM",
+     "ulke": "za",
+     "k": 46,
+     "d": 43,
+     "adr": 66.8,
+     "kast": 79.1,
+     "swing": -0.54,
+     "rating": 1.07
+    },
+    {
+     "nick": "jottAAA",
+     "ulke": "tr",
+     "k": 47,
+     "d": 45,
+     "adr": 78,
+     "kast": 74.6,
+     "swing": -0.5,
+     "rating": 1.04
+    },
+    {
+     "nick": "Kvem",
+     "ulke": "ua",
+     "k": 36,
+     "d": 43,
+     "adr": 73.7,
+     "kast": 70.1,
+     "swing": 0.31,
+     "rating": 0.97
+    },
+    {
+     "nick": "soulfly",
+     "ulke": "tr",
+     "k": 39,
+     "d": 49,
+     "adr": 68.3,
+     "kast": 70.1,
+     "swing": -1.33,
+     "rating": 0.89
+    }
+   ]
+  },
+  {
+   "ad": "FlyQuest",
+   "logoUrl": "https://orwjtzjtzunmbcmouklw.supabase.co/storage/v1/object/public/team-logos/mirror/opponents/3175701ccafdd464-512.png",
+   "logoTersCevir": false,
+   "oyuncular": [
+    {
+     "nick": "nettik",
+     "ulke": "nz",
+     "k": 52,
+     "d": 47,
+     "adr": 90.7,
+     "kast": 80.6,
+     "swing": 1.69,
+     "rating": 1.28
+    },
+    {
+     "nick": "jks",
+     "ulke": "au",
+     "k": 45,
+     "d": 44,
+     "adr": 76.2,
+     "kast": 74.6,
+     "swing": 2.2,
+     "rating": 1.2
+    },
+    {
+     "nick": "Vexite",
+     "ulke": "au",
+     "k": 49,
+     "d": 48,
+     "adr": 81.5,
+     "kast": 70.1,
+     "swing": 0.76,
+     "rating": 1.15
+    },
+    {
+     "nick": "INS",
+     "ulke": "au",
+     "k": 42,
+     "d": 42,
+     "adr": 61.6,
+     "kast": 70.1,
+     "swing": -0.43,
+     "rating": 0.97
+    },
+    {
+     "nick": "aliStair",
+     "ulke": "au",
+     "k": 33,
+     "d": 44,
+     "adr": 48.8,
+     "kast": 65.7,
+     "swing": -2.03,
+     "rating": 0.74
+    }
+   ]
+  }
+ ],
+ "hazir": true,
+ "eksikler": []
+}

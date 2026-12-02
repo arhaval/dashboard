@@ -25,6 +25,7 @@
     "check:gorsel-mac": "tsx scripts/check-gorsel-mac.ts",
     "check:gorsel-kontrast": "tsx scripts/check-gorsel-kontrast.ts",
     "check:gorsel-tablo": "tsx scripts/check-gorsel-tablo.ts",
+    "check:gorsel-logo": "tsx scripts/check-gorsel-logo.ts",
     "check:daily-ops": "tsx scripts/check-daily-ops.ts",
     "check:gorsel-sonuc": "tsx scripts/check-gorsel-sonuc.ts",
     "test": "npm run check:content-handoff && npm run check:gorsel-mac && npm run check:gorsel-sonuc && npm run check:content-impact && npm run check:daily-ops && npm run check:engine-prompt && npm run check:idea-fields && npm run check:journal && npm run check:paginate && npm run check:permissions && npm run check:publication-metrics && npm run check:social-monthly && npm run check:srt-clean && npm run check:today-panel"
