@@ -1,0 +1,151 @@
+{
+ "id": "b6ffd286-68fe-4640-8930-3ff8281ccc02",
+ "hltvMacId": "2400759",
+ "baslangic": "2026-12-02T07:15:00.000Z",
+ "bitis": null,
+ "turnuva": "PGL Major Singapore 2026",
+ "asama": "Swiss · 1. tur",
+ "asamaHam": "Swiss round 1",
+ "bo": 3,
+ "skor": [
+  2,
+  0
+ ],
+ "kazananBiz": true,
+ "haritalar": [
+  {
+   "ad": "Ancient",
+   "skor": [
+    13,
+    5
+   ],
+   "kazananBiz": true
+  },
+  {
+   "ad": "Mirage",
+   "skor": [
+    13,
+    9
+   ],
+   "kazananBiz": true
+  }
+ ],
+ "takimlar": [
+  {
+   "ad": "FUT",
+   "slug": "fut-2",
+   "hltvTeamId": 13286,
+   "oyuncular": [
+    {
+     "nick": "dem0n",
+     "ulke": "ua",
+     "k": 19,
+     "d": 10,
+     "adr": 102.2,
+     "kast": 77.8,
+     "swing": 10.29,
+     "rating": 2.04
+    },
+    {
+     "nick": "Krabeni",
+     "ulke": "xk",
+     "k": 18,
+     "d": 12,
+     "adr": 97,
+     "kast": 77.8,
+     "swing": 8.88,
+     "rating": 1.78
+    },
+    {
+     "nick": "SunPayus",
+     "ulke": "es",
+     "k": 14,
+     "d": 11,
+     "adr": 82.7,
+     "kast": 83.3,
+     "swing": 1.72,
+     "rating": 1.2
+    },
+    {
+     "nick": "dziugss",
+     "ulke": "lt",
+     "k": 10,
+     "d": 11,
+     "adr": 81.8,
+     "kast": 72.2,
+     "swing": -2.9,
+     "rating": 0.86
+    },
+    {
+     "nick": "xfl0ud",
+     "ulke": "tr",
+     "k": 7,
+     "d": 14,
+     "adr": 40.1,
+     "kast": 66.7,
+     "swing": -2.1,
+     "rating": 0.72
+    }
+   ]
+  },
+  {
+   "ad": "MOUZ",
+   "logoUrl": "https://orwjtzjtzunmbcmouklw.supabase.co/storage/v1/object/public/team-logos/mirror/opponents/4de9dd8c38c27cbb-n512.png",
+   "logoTersCevir": false,
+   "oyuncular": [
+    {
+     "nick": "Spinx",
+     "ulke": "il",
+     "k": 21,
+     "d": 15,
+     "adr": 132.1,
+     "kast": 88.9,
+     "swing": 8.37,
+     "rating": 2.12
+    },
+    {
+     "nick": "xertioN",
+     "ulke": "il",
+     "k": 12,
+     "d": 14,
+     "adr": 67.6,
+     "kast": 66.7,
+     "swing": -4.43,
+     "rating": 0.93
+    },
+    {
+     "nick": "xelex",
+     "ulke": "hu",
+     "k": 8,
+     "d": 15,
+     "adr": 71.8,
+     "kast": 61.1,
+     "swing": -5.05,
+     "rating": 0.82
+    },
+    {
+     "nick": "torzsi",
+     "ulke": "hu",
+     "k": 9,
+     "d": 12,
+     "adr": 48.8,
+     "kast": 77.8,
+     "swing": -5.3,
+     "rating": 0.7
+    },
+    {
+     "nick": "PR",
+     "ulke": "cz",
+     "k": 8,
+     "d": 12,
+     "adr": 42.3,
+     "kast": 55.6,
+     "swing": -9.49,
+     "rating": 0.49
+    }
+   ]
+  }
+ ],
+ "hazir": true,
+ "eksikler": []
+}

@@ -26,6 +26,10 @@
     "check:gorsel-kontrast": "tsx scripts/check-gorsel-kontrast.ts",
     "check:gorsel-tablo": "tsx scripts/check-gorsel-tablo.ts",
     "check:gorsel-logo": "tsx scripts/check-gorsel-logo.ts",
+    "check:gorsel-kilit": "tsx scripts/check-gorsel-kilit.ts",
+    "check:gorsel-altin": "tsx scripts/check-gorsel-altin.ts",
+    "gorsel:altin-guncelle": "tsx scripts/check-gorsel-altin.ts --guncelle",
+    "check:gorsel": "npm run check:gorsel-sonuc && npm run check:gorsel-mac && npm run check:gorsel-kontrast && npm run check:gorsel-tablo && npm run check:gorsel-logo && npm run check:gorsel-kilit && npm run check:gorsel-altin",
     "check:daily-ops": "tsx scripts/check-daily-ops.ts",
     "check:gorsel-sonuc": "tsx scripts/check-gorsel-sonuc.ts",
     "test": "npm run check:content-handoff && npm run check:gorsel-mac && npm run check:gorsel-sonuc && npm run check:content-impact && npm run check:daily-ops && npm run check:engine-prompt && npm run check:idea-fields && npm run check:journal && npm run check:paginate && npm run check:permissions && npm run check:publication-metrics && npm run check:social-monthly && npm run check:srt-clean && npm run check:today-panel"

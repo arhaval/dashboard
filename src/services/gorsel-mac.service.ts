@@ -167,15 +167,16 @@ export const gorselMacService = {
    * Takıma kalıcı kaydedilmiş logolar (panelin kendi kaydı, /api/gorsel/takim-logo). Anahtar:
    * takimAnahtari(ad). Kayıt okunamazsa boş döner; akış arhaval.com logosuyla sürer.
    */
-  async kayitliLogolar(adlar: string[]): Promise<Record<string, string>> {
+  // Okunamazsa sessizce boş dönmez: kayıtlı logo yerine başka logoyla post çıkmasın (kapalı hata).
+  async kayitliLogolar(adlar: string[]): Promise<{ ok: true; logolar: Record<string, string> } | { ok: false; hata: string }> {
     try {
       const q = new URLSearchParams(adlar.map((a) => ['ad', a]));
       const yanit = await fetch(`/api/gorsel/takim-logo?${q}`, { signal: AbortSignal.timeout(ZAMAN_ASIMI_MS) });
-      if (!yanit.ok) return {};
+      if (!yanit.ok) return { ok: false, hata: `Logo kütüphanesi okunamadı (HTTP ${yanit.status}); sayfayı yenile.` };
       const { logolar } = (await yanit.json()) as { logolar: Record<string, { logo: string }> };
-      return Object.fromEntries(Object.entries(logolar).map(([k, v]) => [k, v.logo]));
+      return { ok: true, logolar: Object.fromEntries(Object.entries(logolar).map(([k, v]) => [k, v.logo])) };
     } catch {
-      return {};
+      return { ok: false, hata: 'Logo kütüphanesi okunamadı (bağlantı); sayfayı yenile.' };
     }
   },
 

@@ -45,3 +45,4 @@ next-env.d.ts
 
 # Görsel Stüdyosu komut satırı çıktıları (pnpm gorsel)
 /gorsel-cikti/
+gorsel-altin-fark/

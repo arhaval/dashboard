@@ -72,6 +72,14 @@ function denetle(v) {
     const r = i.getBoundingClientRect(), s = olcek * Math.max(r.width / i.naturalWidth, r.height / i.naturalHeight);
     if (s > 1.001) C.uyarilar.push(`görsel kaynağından büyük gösteriliyor (${s.toFixed(2)}x): ${i.alt || 'görsel'}`);
   }
+  // Font yüklenemezse yedek fonta sessizce düşülmez; şablon dış kaynak (font, görsel, CDN) yüklemez.
+  for (const f of document.fonts) if (f.status === 'error') C.uyarilar.push(`font açılamadı: ${f.family}`);
+  const dis = new Set();
+  for (const k of performance.getEntriesByType('resource')) {
+    if (k.name.startsWith(location.origin) || /^(data|blob):/.test(k.name)) continue;
+    try { dis.add(new URL(k.name).host); } catch { dis.add(k.name.slice(0, 40)); }
+  }
+  for (const h of dis) C.uyarilar.push(`dış kaynak yüklendi: ${h}`);
   return C;
 }
 

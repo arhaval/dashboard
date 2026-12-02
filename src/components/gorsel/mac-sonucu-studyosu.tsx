@@ -47,6 +47,7 @@ export function MacSonucuStudyosu({ maclar, ozetler, yukleniyor, hata }: MacSonu
     : s.logoEksik.length ? 'Logo eksik; "Düzelt"ten yükle'
       : !s.foto ? 'Kapak fotoğrafını yükle' : 'Hazırlanıyor…';
   const eksikler = [
+    ...(s.logo.kutuphaneHatasi ? [s.logo.kutuphaneHatasi] : []),
     ...s.logoEksik.map((ad) => `${ad} logosu arhaval.com'da yok ya da inmedi; aşağıdaki "Düzelt"ten yükle.`),
     ...(s.foto ? [] : ['Kapak fotoğrafı yüklenmedi.']),
   ];

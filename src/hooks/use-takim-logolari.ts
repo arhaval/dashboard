@@ -34,17 +34,20 @@ export function useTakimLogolari(mac: BitenMac | null) {
   const [post, setPost] = useState<Logolar>(BOS);
   const [yukleniyor, setYukleniyor] = useState(false);
   const [kayitHatasi, setKayitHatasi] = useState<string | null>(null);
+  /** Kütüphane okunamadıysa post kilitli: kayıtlı logo yerine başka logo sessizce kullanılmaz. */
+  const [kutuphaneHatasi, setKutuphaneHatasi] = useState<string | null>(null);
 
   /** Maç seçilince: arhaval.com/depo logoları ve takımlara kayıtlı logolar birlikte. */
   const hazirla = useCallback(async (m: BitenMac) => {
-    setVeri(BOS); setKayitli(BOS); setPost(BOS); setKayitHatasi(null); setYukleniyor(true);
+    setVeri(BOS); setKayitli(BOS); setPost(BOS); setKayitHatasi(null); setKutuphaneHatasi(null); setYukleniyor(true);
     const [takim, rakip, kayit] = await Promise.all([
       logoHazirla(takimLogoKaynagi(m)),
       logoHazirla(rakipLogoKaynagi(m)),
       gorselMacService.kayitliLogolar(YERLER.map((y) => adi(m, y))),
     ]);
     setVeri({ takim, rakip });
-    setKayitli({ takim: kayit[takimAnahtari(adi(m, 'takim'))] ?? null, rakip: kayit[takimAnahtari(adi(m, 'rakip'))] ?? null });
+    if (kayit.ok) setKayitli({ takim: kayit.logolar[takimAnahtari(adi(m, 'takim'))] ?? null, rakip: kayit.logolar[takimAnahtari(adi(m, 'rakip'))] ?? null });
+    else setKutuphaneHatasi(kayit.hata);
     setYukleniyor(false);
   }, []);
 
@@ -80,5 +83,5 @@ export function useTakimLogolari(mac: BitenMac | null) {
     rakip: post.rakip ? 'post' : kayitli.rakip ? 'kayitli' : veri.rakip ? 'veri' : null,
   }), [post, kayitli, veri]);
 
-  return { logolar, koken, yukleniyor, kayitHatasi, hazirla, yukle, kaydiSil };
+  return { logolar, koken, yukleniyor, kayitHatasi, kutuphaneHatasi, hazirla, yukle, kaydiSil };
 }
