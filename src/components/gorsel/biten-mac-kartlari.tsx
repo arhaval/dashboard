@@ -38,7 +38,7 @@ function Icerik({ ozetler, yukleniyor, hata, seciliId, logoYukleniyor, onSec }: 
           baslik={(
             <>
               {m.takimAd}
-              <span className={cn('mx-2 font-mono font-semibold', m.kazandik === false ? 'text-[var(--color-text-secondary)]' : 'text-[var(--color-text-primary)]')}>{m.skor}</span>
+              <span className={cn('mx-1.5 font-semibold tabular-nums', m.kazandik === false ? 'text-[var(--color-text-secondary)]' : 'text-[var(--color-text-primary)]')}>{m.skor}</span>
               {m.rakipAd}
             </>
           )}
@@ -57,7 +57,7 @@ function Icerik({ ozetler, yukleniyor, hata, seciliId, logoYukleniyor, onSec }: 
 export function BitenMacKartlari(p: BitenMacKartlariProps) {
   return (
     <Panel>
-      <PanelHeader title="Biten maçlar" count={p.yukleniyor ? undefined : p.ozetler.length} hint={`Son ${GORSEL_BITEN_MAC_SAAT} saat · paylaşacağın maçı seç`} />
+      <PanelHeader title="Biten maçlar" count={p.yukleniyor ? undefined : p.ozetler.length} hint={`Son ${GORSEL_BITEN_MAC_SAAT} saat`} />
       <Icerik {...p} />
     </Panel>
   );

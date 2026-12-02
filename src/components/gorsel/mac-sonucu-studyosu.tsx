@@ -1,14 +1,15 @@
 'use client';
 
 /**
- * Maç sonucu + istatistik carousel'ı, iki panel (Ana Sayfa'nın panel dili):
- *   Biten maçlar → satır satır; seçince skor, haritalar, tablolar ve iki logo arhaval.com'dan gelir
- *   Post         → başlıkta seçili maç ve "indir" düğmesi; içinde kapak fotoğrafı, üç sayfa, kontrol, Düzelt
+ * Maç sonucu + istatistik carousel'ı, Ana Sayfa'nın iki sütunlu panel düzeni:
+ *   sol: Biten maçlar (satır satır; seçince skor, haritalar, tablolar ve iki logo arhaval.com'dan gelir)
+ *        + Kapak fotoğrafı
+ *   sağ: Carousel paneli: başlıkta seçili maç ve "indir" düğmesi; içinde üç sayfa, kontrol, Düzelt
  * Akış hooks/use-mac-sonucu'da; hiza sunucuda ölçülerek yapılır (lib/gorsel/hiza).
  */
 
 import { useRef } from 'react';
-import { Panel, PanelBody, PanelEmpty, PanelHeader, PanelLabel } from '@/components/ui/panel';
+import { Panel, PanelBody, PanelEmpty, PanelHeader } from '@/components/ui/panel';
 import type { BitenMac, BitenMacOzeti } from '@/lib/gorsel/mac-sonucu';
 import { useMacSonucu } from '@/hooks/use-mac-sonucu';
 import type { LogoYeri } from '@/hooks/use-takim-logolari';
@@ -52,57 +53,62 @@ export function MacSonucuStudyosu({ maclar, ozetler, yukleniyor, hata }: MacSonu
   const sorunlar = [...s.donusumHatalari, ...s.denetim, ...s.sunucuUyarilari, ...(s.sunucuHatasi ? [s.sunucuHatasi] : [])];
   const hazir = Boolean(s.hazir) && eksikler.length === 0 && sorunlar.length === 0;
 
+  const baslik = ozet ? <>{ozet.takimAd} <span className="mx-1 font-semibold tabular-nums">{ozet.skor}</span> {ozet.rakipAd}</> : 'Carousel';
   return (
-    <div className="flex flex-col gap-4">
-      <BitenMacKartlari
-        ozetler={ozetler}
-        yukleniyor={yukleniyor}
-        hata={hata}
-        seciliId={s.seciliId}
-        logoYukleniyor={s.logoYukleniyor}
-        onSec={sec}
-      />
+    <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="space-y-3">
+        <BitenMacKartlari
+          ozetler={ozetler}
+          yukleniyor={yukleniyor}
+          hata={hata}
+          seciliId={s.seciliId}
+          logoYukleniyor={s.logoYukleniyor}
+          onSec={sec}
+        />
+        {ozet && s.metinler && (
+          <Panel aria-label="Kapak fotoğrafı">
+            <PanelHeader title="Kapak fotoğrafı" hint="Maçtan bir fotoğraf; odağı önizlemeye tıklayarak seç" />
+            <PanelBody className="pt-4">
+              <FotoAlani foto={s.foto} hata={s.fotoHatasi} odak={s.odak} onFoto={s.fotoSec} onOdak={s.setOdak} />
+            </PanelBody>
+          </Panel>
+        )}
+      </div>
 
       <div ref={postPaneli} className="scroll-mt-6">
         <Panel aria-label="Carousel">
           <PanelHeader
-            title={ozet ? <>{ozet.takimAd} <span className="mx-1 font-mono">{ozet.skor}</span> {ozet.rakipAd}</> : 'Carousel'}
-            hint={ozet ? `${ozet.turnuvaSatiri} · 3 sayfa: sonuç, istatistik, kapanış` : '3 sayfa: sonuç, istatistik, kapanış'}
+            title={baslik}
+            hint={ozet ? ozet.turnuvaSatiri : 'Sonuç, istatistik, kapanış'}
             actions={ozet && s.metinler ? <MacSonucuIndirDugmesi hazir={hazir} ilerleme={s.ilerleme} onIndir={s.hepsiniIndir} /> : undefined}
           />
           {!ozet || !s.metinler ? (
-            <PanelEmpty>{ozet ? 'Maç hazırlanıyor…' : 'Yukarıdan paylaşacağın maçı seç; carousel burada hazırlanır.'}</PanelEmpty>
+            <PanelEmpty>{ozet ? 'Maç hazırlanıyor…' : 'Soldan paylaşacağın maçı seç; üç sayfa burada hazırlanır.'}</PanelEmpty>
           ) : (
-            <>
-              <PanelLabel>Kapak fotoğrafı</PanelLabel>
-              <PanelBody>
-                <FotoAlani foto={s.foto} hata={s.fotoHatasi} odak={s.odak} onFoto={s.fotoSec} onOdak={s.setOdak} />
-              </PanelBody>
-              <MacSonucuIndir
-                veriler={s.hazir}
-                kapanis={s.kapanis}
-                bosMetin={bosMetin}
-                onDenetim={s.onDenetim}
-                notlar={s.notlar}
-                eksikler={eksikler}
-                sorunlar={sorunlar}
-                sunucuHatasi={Boolean(s.sunucuHatasi) || s.sunucuUyarilari.length > 0}
-                duzeltAcik={Object.keys(vurgula).length > 0}
-                duzelt={(
-                  <MacSonucuDuzelt
-                    metinler={s.metinler}
-                    duzeltme={s.duzeltme}
-                    onDuzeltme={s.setDuzeltme}
-                    logolar={s.logolar}
-                    koken={s.logo.koken}
-                    onLogo={s.logo.yukle}
-                    onKaydiSil={s.logo.kaydiSil}
-                    kayitHatasi={s.logo.kayitHatasi}
-                    vurgula={vurgula}
-                  />
-                )}
-              />
-            </>
+            <MacSonucuIndir
+              veriler={s.hazir}
+              kapanis={s.kapanis}
+              bosMetin={bosMetin}
+              onDenetim={s.onDenetim}
+              notlar={s.notlar}
+              eksikler={eksikler}
+              sorunlar={sorunlar}
+              sunucuHatasi={Boolean(s.sunucuHatasi) || s.sunucuUyarilari.length > 0}
+              duzeltAcik={Object.keys(vurgula).length > 0}
+              duzelt={(
+                <MacSonucuDuzelt
+                  metinler={s.metinler}
+                  duzeltme={s.duzeltme}
+                  onDuzeltme={s.setDuzeltme}
+                  logolar={s.logolar}
+                  koken={s.logo.koken}
+                  onLogo={s.logo.yukle}
+                  onKaydiSil={s.logo.kaydiSil}
+                  kayitHatasi={s.logo.kayitHatasi}
+                  vurgula={vurgula}
+                />
+              )}
+            />
           )}
         </Panel>
       </div>

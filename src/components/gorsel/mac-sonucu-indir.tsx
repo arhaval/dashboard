@@ -10,7 +10,7 @@
 import { useState } from 'react';
 import { CheckCircle2, ChevronDown, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { PanelBody, PanelLabel } from '@/components/ui/panel';
+import { PanelBody } from '@/components/ui/panel';
 import { MAC_SONUCU_SABLONU, MAC_SONUCU_SAYFALARI, type MacSonucuSayfa, type MacSonucuSayfaVerisi } from '@/hooks/use-mac-sonucu';
 import { cn } from '@/lib/utils';
 import { SablonOnizleme } from './sablon-onizleme';
@@ -55,13 +55,12 @@ export function MacSonucuIndir(p: MacSonucuIndirProps) {
   const temiz = p.eksikler.length === 0 && p.sorunlar.length === 0;
   return (
     <>
-      <PanelLabel>Sayfalar</PanelLabel>
-      <PanelBody className="flex flex-col gap-4">
-        <div className="flex flex-col items-center gap-4 sm:flex-row sm:flex-wrap sm:items-start">
+      <PanelBody className="flex flex-col gap-4 pt-4">
+        <div className="flex flex-wrap gap-2">
           {MAC_SONUCU_SAYFALARI.map((s) => (
             <figure key={s} className="flex flex-col gap-2">
-              <SablonOnizleme sablon={MAC_SONUCU_SABLONU[s]} format="post" veri={p.veriler?.[s] ?? (s === 'kapanis' ? p.kapanis : null)} onDenetim={p.onDenetim[s]} bosMetin={p.bosMetin} baslik={SAYFA_ADI[s]} boy="kucuk" />
-              <figcaption className="font-mono text-xs text-[var(--color-text-muted)]">{SAYFA_ADI[s]}</figcaption>
+              <SablonOnizleme sablon={MAC_SONUCU_SABLONU[s]} format="post" veri={p.veriler?.[s] ?? (s === 'kapanis' ? p.kapanis : null)} onDenetim={p.onDenetim[s]} bosMetin={p.bosMetin} baslik={SAYFA_ADI[s]} boy="mini" />
+              <figcaption className="text-[11px] text-[var(--color-text-muted)]">{SAYFA_ADI[s]}</figcaption>
             </figure>
           ))}
         </div>

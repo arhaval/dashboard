@@ -58,7 +58,7 @@ function Liste({ maclar, yukleniyor, hata, hazirla, seciliId, onSec }: YaklasanM
           <MacKarti
             key={m.id}
             logolar={<><TakimLogosu kaynak={kaynak(m.takimLogoUrl)} ad={m.takimAd} /><TakimLogosu kaynak={kaynak(m.rakipLogoUrl)} ad={m.rakipAd} /></>}
-            baslik={<>{m.takimAd} <span className="mx-1 text-[var(--color-text-muted)]">–</span> {m.rakipAd}<span className="ml-2 font-mono font-semibold">{m.saat ?? '—'}</span></>}
+            baslik={<>{m.takimAd} <span className="mx-1 text-[var(--color-text-muted)]">–</span> {m.rakipAd}<span className="ml-2 font-semibold tabular-nums">{m.saat ?? '—'}</span></>}
             ust={m.turnuvaSatiri}
             zaman={m.baslangic ? gunEtiketi(m.baslangic) : 'Tarih yok'}
             secili={m.id === seciliId}
@@ -80,7 +80,7 @@ export function YaklasanMaclar(p: YaklasanMaclarProps) {
       <PanelHeader
         title="Yaklaşan maçlar"
         count={p.yukleniyor ? undefined : p.maclar.length}
-        hint={`Önümüzdeki ${GORSEL_MAC_PENCERESI_SAAT / 24} gün · paylaşacağın maçı seç, form kendiliğinden dolar`}
+        hint={`Önümüzdeki ${GORSEL_MAC_PENCERESI_SAAT / 24} gün · seçince form dolar`}
       />
       <Liste {...p} />
     </Panel>

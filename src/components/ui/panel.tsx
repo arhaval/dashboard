@@ -2,6 +2,7 @@
  * Panel: başlık satırı olan kart. Ana Sayfa'daki "Bugün yapmalıyız / Ne yapabiliriz" kartlarının dili:
  * üstte başlık (+ sayı, + soluk ipucu) ve sağda işlem, altında ince çizgiyle ayrılmış içerik.
  *
+ *   <BoardSection title="Bugün" hint="…">
  *   <Panel>
  *     <PanelHeader title="Biten maçlar" count={5} hint="Son 48 saat" actions={<Button size="sm">…</Button>} />
  *     <PanelLabel>Kapak fotoğrafı</PanelLabel>
@@ -31,11 +32,11 @@ interface PanelHeaderProps {
   hint?: React.ReactNode;
   /** Sağdaki işlem(ler). */
   actions?: React.ReactNode;
-  /** Başlık düzeyi; sayfada bölüm başlığıysa h2. */
+  /** Başlık düzeyi; bölüm başlığının (BoardSection, h2) altında h3. */
   as?: 'h2' | 'h3';
 }
 
-export function PanelHeader({ title, count, hint, actions, as: Baslik = 'h2' }: PanelHeaderProps) {
+export function PanelHeader({ title, count, hint, actions, as: Baslik = 'h3' }: PanelHeaderProps) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] px-4 py-3">
       <div className="min-w-0">
@@ -67,4 +68,23 @@ export function PanelBody({ className, ...props }: React.HTMLAttributes<HTMLDivE
 /** Panelin boş hâli: tek satır soluk metin (Ana Sayfa "Henüz kayıt yok." gibi). */
 export function PanelEmpty({ children }: { children: React.ReactNode }) {
   return <p className="px-4 py-6 text-sm text-[var(--color-text-muted)]">{children}</p>;
+}
+
+/**
+ * Bölüm: Ana Sayfa'nın "Bugün", "Bu hafta" başlığı. 15 px başlık, altında soluk tek satır, sağda işlemler;
+ * altında paneller 12 px aralıkla.
+ */
+export function BoardSection({ title, hint, actions, children }: { title: string; hint?: React.ReactNode; actions?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <section className="space-y-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-[15px] font-semibold text-[var(--color-text-primary)]">{title}</h2>
+          {hint && <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">{hint}</p>}
+        </div>
+        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      </div>
+      {children}
+    </section>
+  );
 }

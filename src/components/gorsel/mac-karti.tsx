@@ -37,7 +37,7 @@ export function MacKarti({ logolar, baslik, ust, zaman, secili, kilit, not, yukl
         className={cn(
           'flex w-full items-center gap-3 px-4 py-3 text-left transition-colors',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent)]',
-          secili ? 'bg-[var(--color-accent-muted)] shadow-[inset_2px_0_0_var(--color-accent)]' : 'hover:bg-[var(--color-bg-tertiary)]',
+          secili ? 'bg-[var(--color-accent-muted)] shadow-[inset_2px_0_0_var(--color-accent)]' : 'hover:bg-[var(--color-surface-sunken)]',
           kilit && 'cursor-not-allowed opacity-50 hover:bg-transparent',
           yukleniyor && 'cursor-wait',
         )}

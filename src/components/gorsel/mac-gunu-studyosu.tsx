@@ -1,13 +1,13 @@
 'use client';
 
 /**
- * Maç günü postu, iki panel (Ana Sayfa'nın panel dili):
- *   Yaklaşan maçlar → satır satır; seçince form kendiliğinden dolar (elle de doldurulabilir)
- *   Post            → başlıkta seçili maç ve çıktı düğmeleri; içinde solda bilgiler, sağda önizleme
+ * Maç günü postu, Ana Sayfa'nın iki sütunlu panel düzeni:
+ *   sol: Yaklaşan maçlar (seçince form kendiliğinden dolar) + Bilgiler (elle de doldurulabilir)
+ *   sağ: Önizleme paneli: başlıkta çıktı düğmeleri
  */
 
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Panel, PanelBody, PanelHeader, PanelLabel } from '@/components/ui/panel';
+import { Panel, PanelBody, PanelHeader } from '@/components/ui/panel';
 import { GORSEL_TAKIMLAR } from '@/constants/gorsel';
 import { MAC_GUNU_BOS_FORM, macGunuVerisi, type MacGunuForm } from '@/lib/gorsel/mac-gunu';
 import { useYaklasanMaclar } from '@/hooks/use-yaklasan-maclar';
@@ -36,28 +36,25 @@ export function MacGunuStudyosu() {
   const takim = GORSEL_TAKIMLAR[form.takim]?.ad ?? form.takim;
 
   return (
-    <div className="flex flex-col gap-4">
-      <YaklasanMaclar {...yaklasan} seciliId={seciliMac} onSec={macSec} />
+    <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="space-y-3">
+        <YaklasanMaclar {...yaklasan} seciliId={seciliMac} onSec={macSec} />
+        <Panel aria-label="Bilgiler">
+          <PanelHeader title="Bilgiler" hint={donusum.ok ? `${takim} · ${form.turnuva} · ${form.saat}` : 'Maç seç ya da elle doldur'} />
+          <PanelBody className="pt-4"><MacGunuFormu form={form} onChange={degistir} /></PanelBody>
+        </Panel>
+      </div>
 
       <div ref={postPaneli} className="scroll-mt-6">
         <Panel aria-label="Maç günü postu">
           <PanelHeader
-            title={secili ? `${secili.takimAd} – ${secili.rakipAd}` : 'Maç günü postu'}
-            hint={donusum.ok ? `${takim} · ${form.turnuva} · ${form.saat}` : 'Maç seç ya da bilgileri elle doldur'}
+            title={secili ? `${secili.takimAd} – ${secili.rakipAd}` : 'Önizleme'}
+            hint="Sorun yoksa indir"
             actions={<MacGunuCiktiDugmeleri d={indirme} />}
           />
-          <div className="grid lg:grid-cols-[minmax(0,1fr)_auto]">
-            <div className="min-w-0">
-              <PanelLabel>Bilgiler</PanelLabel>
-              <PanelBody><MacGunuFormu form={form} onChange={degistir} /></PanelBody>
-            </div>
-            <div className="min-w-0 border-t border-[var(--color-border)] lg:border-l lg:border-t-0">
-              <PanelLabel>Önizleme</PanelLabel>
-              <PanelBody className="lg:w-[437px]">
-                <MacGunuIndir form={form} donusum={donusum} secimNotlari={secimNotlari} d={indirme} />
-              </PanelBody>
-            </div>
-          </div>
+          <PanelBody className="pt-4">
+            <MacGunuIndir form={form} donusum={donusum} secimNotlari={secimNotlari} d={indirme} />
+          </PanelBody>
         </Panel>
       </div>
     </div>
