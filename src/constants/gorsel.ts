@@ -142,6 +142,8 @@ export const GORSEL_TAKIMLAR: Record<string, GorselTakim> = {
     ad: 'Aurora',
     eslesme: ['aurora', 'auroragaming'],
     logo: 'takimlar/aurora/logo.png',
+    // Turkuaz #0FC6BB, HLTV logosundan örneklendi (kullanıcı, 2 Ara 2026).
+    logoRenk: 'takimlar/aurora/logo-renk.png',
     oyuncular: [
       { nick: 'woxic',    foto: 'takimlar/aurora/oyuncular/woxic.png' },
       { nick: 'Wicadia',  foto: 'takimlar/aurora/oyuncular/wicadia.png' },
@@ -152,11 +154,12 @@ export const GORSEL_TAKIMLAR: Record<string, GorselTakim> = {
   },
   // Yalnız logo, kadro fotoğrafı yok: maç sonucu carousel'ında kullanılır, maç günü postu çıkmaz
   // (maç listesi "kadro fotoğrafları yok" engeli verir, formun takım listesinde görünmez).
-  // Beyaz siluet 420×792 (2 Ara 2026). arhaval.com'daki primaryColor (#808080) varsayılan değer,
-  // FUT'un rengi değil; renkli sürüm kullanıcı kararıyla gece petrolü #05262D (scripts/gorsel-logo-renk.ts).
+  // Beyaz siluet 420×792 ve gece petrolü (#05262D) renkli sürüm: kullanıcının dosyaları (2 Ara 2026).
+  // arhaval.com'daki primaryColor (#808080) varsayılan değer, FUT'un rengi değil. Koyu şeritte renkli
+  // sürüm seçilmez, beyaz kullanılır (kontrast kuralı, şablon).
   fut: {
     ad: 'FUT',
-    eslesme: ['fut', 'futesports', 'fut2'],
+    eslesme: ['fut', 'futesports'],
     logo: 'takimlar/fut/logo.png',
     logoRenk: 'takimlar/fut/logo-renk.png',
   },
