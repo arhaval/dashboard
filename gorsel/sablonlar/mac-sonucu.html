@@ -32,10 +32,17 @@ body{background-size:1080px 1440px}
 body[data-sayfa=tablo] #A,body[data-sayfa=tablo] #T{filter:brightness(0);opacity:.85}
 
 /* ── 1. sayfa: sonuç ── */
-#foto{left:0;top:0;width:1080px;height:858px;overflow:hidden}
+/* Fotoğraf tüm kareyi kaplar, panel onun İÇİNDE durur (30 Kas, CroissantStrike gibi; çizgiyle kesilmez).
+   HLTV fotoğrafları yatay: keskin fotoğraf üstte (kaynağından büyütülmez), alt kısım aynı fotoğrafın
+   bulanık + koyulaştırılmış hâliyle dolar ve ikisi yumuşak geçişle birleşir. Bulanık katman süstür,
+   büyütme denetimine girmez (bulanıklık pikseli gizler). */
+#fotoArka{left:0;top:0;width:1080px;height:1440px;overflow:hidden;background:var(--gece)}
+#fotoArka img{position:absolute;left:-60px;top:-60px;width:1200px;height:1560px;object-fit:cover;filter:blur(36px) saturate(1.05) brightness(.62)}
+#fotoArka::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,color-mix(in srgb,var(--gece) 55%,transparent) 100%)}
+#foto{left:0;top:0;z-index:0;width:1080px;height:858px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,#000 72%,transparent 100%)}
 #foto img{position:absolute;display:block}
 #foto::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,transparent 16%)}
-#panel{left:60px;top:872px;width:960px;height:270px;display:grid;grid-template-columns:300px 1fr 300px}
+#panel{left:60px;top:840px;width:960px;height:270px;display:grid;grid-template-columns:300px 1fr 300px}
 .tk{background:var(--beyaz);display:flex;flex-direction:column;align-items:center;padding-top:34px}
 .tk .lk{height:132px;width:100%;display:flex;align-items:center;justify-content:center}
 .tk img{display:block}
@@ -44,17 +51,15 @@ body[data-sayfa=tablo] #A,body[data-sayfa=tablo] #T{filter:brightness(0);opacity
 #skg{display:flex;align-items:center;white-space:nowrap}
 #skg>*{display:block;margin:0}
 #skor i{font-style:normal;opacity:.85}
-#serit{left:60px;top:1142px;width:960px;height:58px;background:var(--gece);display:flex;align-items:center;justify-content:space-between;padding:0 26px;font:400 27px/1 ANT;letter-spacing:.05em;color:#fff;white-space:nowrap}
+#serit{left:60px;top:1110px;width:960px;height:58px;background:var(--gece);display:flex;align-items:center;justify-content:space-between;padding:0 26px;font:400 27px/1 ANT;letter-spacing:.05em;color:#fff;white-space:nowrap}
 #serit b{font-weight:400}
-#haritalar{left:60px;top:1216px;width:960px;display:grid;gap:16px}
+#haritalar{left:60px;top:1184px;width:960px;display:grid;gap:16px}
 .hr{height:128px;background:var(--beyaz);box-shadow:inset 0 4px 0 var(--p);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .hr b{font:italic 700 62px/1 AS;color:var(--gece);letter-spacing:.01em}
 .hr span{font:700 22px/1 ARV;letter-spacing:.22em;color:color-mix(in srgb,var(--gece) 72%,transparent)}
 
 /* ── 2. sayfa: istatistik ── */
-#bas{left:60px;top:170px;width:960px;height:84px;display:flex}
-#bas>b{flex:none;background:#fff;color:var(--gece);font:400 52px/84px ANT;padding:0 26px;letter-spacing:.02em}
-#bas>span{flex:1;background:var(--p);color:#fff;font:400 38px/84px ANT;padding:0 24px;white-space:nowrap;letter-spacing:.03em}
+#bas{left:60px;top:170px;width:960px;height:84px;display:flex;align-items:center;justify-content:center;background:var(--p);font:400 50px/1 ANT;letter-spacing:.05em;color:#fff;white-space:nowrap}
 .tak{left:60px;width:960px}
 .tbas{height:78px;background:var(--gece);display:flex;align-items:center;padding:0 22px 0 24px;gap:18px;font:400 44px/1 ANT;letter-spacing:.02em;color:#fff;white-space:nowrap}
 .tbas .ls{flex:none;width:96px;height:100%;display:flex;align-items:center;justify-content:center}
@@ -72,7 +77,7 @@ body[data-sayfa=tablo] #A,body[data-sayfa=tablo] #T{filter:brightness(0);opacity
 .sat .kd b{font-weight:inherit;text-align:right}
 .sat .kd i{font-style:normal;text-align:center;opacity:.55}
 .sat .kd u{text-decoration:none;text-align:left}
-.sat img{width:36px;height:24px;display:block;box-shadow:0 0 0 1px color-mix(in srgb,var(--gece) 25%,transparent)}
+.sat img{width:30px;height:30px;display:block;border-radius:50%;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--gece) 16%,transparent)}
 .rt{font-weight:700}
 .y{color:var(--yesil)}
 .r{color:var(--kirmizi)}
@@ -121,7 +126,7 @@ function sinif(deger, iyi, kotu) { return deger > iyi ? 'y' : deger < kotu ? 'r'
 function sonucSayfasi(v, L) {
   const [A, B] = v.takimlar, H = v.haritalar;
   const kutu = (X, T, LL) => `<div class="tk" data-hc="tile${X}"><div class="lk" data-h="lk${X}">${logoHtml(LL, LOGO_PANEL, 'l' + X)}</div><span data-h="nb${X}"><span class="t" data-h="n${X}">${kacis(T.ad)}</span></span></div>`;
-  return `<div class="k" id="foto"><img alt="foto" src="${kacis(varlik(v.foto))}"></div>
+  return `<div class="k" id="fotoArka"><img alt="" src="${kacis(varlik(v.foto))}"></div><div class="k" id="foto"><img alt="foto" src="${kacis(varlik(v.foto))}"></div>
     <div class="k" id="panel">${kutu('A', A, L[0])}<div id="skor" data-hc="skor"><div id="skg"><span class="t" data-h="s0">${v.skor[0]}</span><i class="t" data-h="sd">-</i><span class="t" data-h="s1">${v.skor[1]}</span></div></div>${kutu('B', B, L[1])}</div>
     <div class="k" id="serit" data-hc="serit"><span class="t" data-h="sL">${kacis(v.turnuva)}</span><b class="t" data-h="sR">${kacis(v.asama)}</b></div>
     <div class="k" id="haritalar" style="grid-template-columns:repeat(${H.length},1fr)">${H.map((h, i) => `<div class="hr" data-hc="mb${i}"><b class="t" data-h="m${i}">${h.skor[0]}:${h.skor[1]}</b><span class="t" data-h="ml${i}">${kacis(h.ad)}</span></div>`).join('')}</div>`;
@@ -132,7 +137,7 @@ function tabloSayfasi(v, L) {
     const q = `${j}_${r}`;
     const hucre = (n, deger, cl = '') => `<div class="${cl}" data-hc="cc${q}_${n}"><span class="t" data-h="c${q}_${n}">${kacis(deger)}</span></div>`;
     const [k, d] = o.kd.split('-');
-    return `<div class="sat" data-hc="row${q}"><div data-hc="cc${q}_0"><img src="${kacis(varlik('ortak/bayraklar/' + o.ulke + '.svg'))}" alt="bayrak" data-h="f${q}"><span class="t" data-h="c${q}_0">${kacis(o.nick)}</span></div>`
+    return `<div class="sat" data-hc="row${q}"><div data-hc="cc${q}_0"><img src="${kacis(varlik('ortak/bayraklar/yuvarlak/' + o.ulke + '.svg'))}" alt="bayrak" data-h="f${q}"><span class="t" data-h="c${q}_0">${kacis(o.nick)}</span></div>`
       + `<div class="kd" data-hc="cc${q}_1"><b class="t" data-h="k${q}">${k}</b><i class="t" data-h="kd${q}">-</i><u class="t" data-h="kD${q}">${d}</u></div>`
       + hucre(2, o.adr) + hucre(3, o.kast)
       + hucre(4, o.swing, sinif(parseFloat(o.swing), 0, 0))
@@ -144,7 +149,7 @@ function tabloSayfasi(v, L) {
       ? `<div class="kd" data-hc="cc${j}_h_1"><b class="t" data-h="k${j}_h">K</b><i class="t" data-h="kd${j}_h">-</i><u class="t" data-h="kD${j}_h">D</u></div>`
       : `<div data-hc="cc${j}_h_${n}"><span class="t" data-h="c${j}_h_${n}">${b}</span></div>`).join('')}</div>`
     + T.oyuncular.map((o, r) => satir(o, j, r)).join('') + '</div>';
-  return `<div class="k" id="bas"><b data-hc="basb"><span class="t" data-h="bb">İSTATİSTİK</span></b><span data-hc="bass"><span class="t" data-h="bs">${kacis(v.turnuvaUzun)}</span></span></div>`
+  return `<div class="k" id="bas" data-hc="basb"><span class="t" data-h="bb">${kacis(v.turnuva)}</span></div>`
     + tablo(v.takimlar[0], v.skor[0], 0) + tablo(v.takimlar[1], v.skor[1], 1);
 }
 
@@ -170,7 +175,7 @@ async function ciz(v) {
   });
   $('g').innerHTML = v.sayfa === 'sonuc' ? sonucSayfasi(v, L) : tabloSayfasi(v, L);
 
-  const metin = JSON.stringify(v) + 'İSTATİSTİK OYUNCU K-D ADR KAST SWING RATING';
+  const metin = JSON.stringify(v) + 'OYUNCU K-D ADR KAST SWING RATING';
   await Promise.all([
     document.fonts.load('700 22px ARV', metin), document.fonts.load('500 30px ARV', metin),
     document.fonts.load('700 24px ARV', metin), document.fonts.load('400 44px ANT', metin), document.fonts.load('italic 700 210px AS', '0123456789:-'),
@@ -194,7 +199,6 @@ async function ciz(v) {
     const p = [...$('skg').children]; p[1].style.marginLeft = '30px'; p[2].style.marginLeft = '30px';
   } else {
     const t = [$('tak0'), $('tak1')], bas = $('bas');
-    const bb = bas.querySelector('b'); bb.style.width = Math.ceil(bb.getBoundingClientRect().width) + 'px';
     t[0].style.top = (bas.getBoundingClientRect().bottom + TABLO_ARA) + 'px';
     t[1].style.top = (t[0].getBoundingClientRect().bottom + TABLO_ARA) + 'px';
     // İçerik bloğu logo sırasının altı ile sayfa altı arasında dikey ortada (tam piksel).

@@ -89,7 +89,7 @@ export const macSonucuVeriSchema = z.object({
 
 export const gorselRenderIstekSchema = z.discriminatedUnion('sablon', [
   z.object({ sablon: z.literal('mac-gunu'), cikti: z.enum(['post', 'post-hd', 'hikaye']), veri: macGunuVeriSchema }),
-  z.object({ sablon: z.literal('mac-sonucu'), cikti: z.enum(['post']), veri: macSonucuVeriSchema }),
+  z.object({ sablon: z.literal('mac-sonucu'), cikti: z.enum(['post', 'post-hd']), veri: macSonucuVeriSchema }),
 ]);
 
 export type MacGunuVeri = z.infer<typeof macGunuVeriSchema>;
