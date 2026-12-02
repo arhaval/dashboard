@@ -22,6 +22,7 @@ const CEVIRILER: Ceviri[] = [
   [/^logo kaynağı küçük: ?(.*)$/, (m) => `${m[1].trim() || 'Bir'} logosu küçük; daha büyük bir logo dosyası gerekli.`],
   [/^logo zeminde seçilmiyor: (.+?) \(([\d.]+):1/, (m) => `${m[1]} logosu zeminde görünmüyor (${m[2]}:1). Zemine uygun bir logo yükle.`],
   [/^logo kontrastı düşük: (.+?) \(([\d.]+):1\)/, (m) => `${m[1]} logosunun zeminle kontrastı düşük (${m[2]}:1); gözle kontrol et.`],
+  [/^logo tek renge çevrildi: (.+?) \((koyu|beyaz);/, (m) => `${m[1]} logosu zeminde seçilmediği için ${m[2]} tek renge çevrildi; ayrıntısı kaybolmuş mu, gözle bak.`],
   [/^(.+): logo açılamadı$/, (m) => `${m[1]} logosu açılamadı.`],
   [/^(fotoğraf|görsel) açılamadı$/, () => 'Fotoğraf açılamadı; başka bir dosya dene.'],
   [/^görsel açılamadı: (.+)$/, (m) => `${m[1]} görseli açılamadı.`],

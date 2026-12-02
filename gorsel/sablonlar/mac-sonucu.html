@@ -138,20 +138,43 @@ function logoKontrasti(o, zeminLum) {
 }
 
 /**
- * KURAL (2 Ara 2026): logo bulunduğu zemine göre seçilir. 1. sayfada beyaz kutu (--beyaz), 2. sayfada
- * koyu şerit (--gece). Kontrast logoKontrasti ile ölçülür. Renkli logo zeminle 3:1'in (WCAG, grafik)
- * altında kalıyor ve beyaz sürüm daha iyi kontrast veriyorsa beyaz sürüm kullanılır. Seçilenin kontrastı 2:1'in altındaysa logo görünmez
- * sayılır, dosya teslim edilmez; 2–3 arası bilgi notu. Takım bazında elle ayar yok.
+ * KURAL (2 Ara 2026, kullanıcı): logo bulunduğu zemine göre seçilir. 1. sayfada beyaz kutu (--beyaz), 2. sayfada
+ * koyu şerit (--gece). Kontrast logoKontrasti ile ölçülür. Logolar büyük şekil olduğu için renkli logonun
+ * eşiği 1.5:1: geçiyorsa renkli kalır (Aurora turkuazı beyaz kutuda 1.9:1, kalır). Geçmiyorsa açık zeminde
+ * koyu tek renge (--gece), koyu zeminde beyaza geçer: beyaz sürüm dosyası varsa o, yoksa logonun beyaz tek
+ * renk hâli. Tek renge çevrilen logo için bilgi notu düşer (iç ayrıntı kaybolabilir, gözle bak). Seçilen yine
+ * 1.5:1 altındaysa dosya teslim edilmez; renkli 1.5–3 arası bilgi notu. Takım bazında elle istisna yok.
  */
-const KONTRAST_SECIM = 3, KONTRAST_GORUNUR = 2;
-function logoSec(T, i, renk, beyaz, zeminLum, C) {
-  const k = (o) => logoKontrasti(o, zeminLum);
-  const secilen = k(renk) < KONTRAST_SECIM && beyaz && k(beyaz) > k(renk) ? beyaz : renk;
+const KONTRAST_RENK = 1.5, KONTRAST_NOT = 3;
+
+/** Logonun tek renk (siluet) hâli; kaynağından büyük çizilmez, SVG ise net olsun diye ≥ 1200 px. */
+async function tekRenk(im, src, renkHex) {
+  const svg = /^data:image\/svg|\.svg(\?|$)/i.test(src);
+  const f = svg ? Math.max(1, 1200 / im.naturalWidth) : 1;
+  const c = document.createElement('canvas');
+  c.width = Math.round(im.naturalWidth * f); c.height = Math.round(im.naturalHeight * f);
+  const x = c.getContext('2d');
+  x.drawImage(im, 0, 0, c.width, c.height);
+  x.globalCompositeOperation = 'source-in'; x.fillStyle = renkHex; x.fillRect(0, 0, c.width, c.height);
+  const url = c.toDataURL('image/png');
+  const yeni = await resimYukle(url);
+  return { src: url, ...logoOlc(yeni) };
+}
+
+async function logoSec(T, i, renk, beyaz, zemin, C) {
+  const k = (o) => logoKontrasti(o, zemin.lum);
+  let secilen = renk, surum = 'renk', siluet = false;
+  if (k(renk) < KONTRAST_RENK) {
+    if (zemin.acik) { secilen = await tekRenk(renk.im, renk.src, zemin.koyuHex); surum = 'koyu'; siluet = true; }
+    else if (beyaz) { secilen = beyaz; surum = 'beyaz'; }
+    else { secilen = await tekRenk(renk.im, renk.src, '#ffffff'); surum = 'beyaz'; siluet = true; }
+  }
   const oran = k(secilen);
-  if (oran < KONTRAST_GORUNUR) C.uyarilar.push(`logo zeminde seçilmiyor: ${T.ad} (${oran.toFixed(1)}:1${beyaz ? '' : ', beyaz sürümü yok'})`);
-  else if (oran < KONTRAST_SECIM) C.notlar.push(`logo kontrastı düşük: ${T.ad} (${oran.toFixed(1)}:1)`);
+  if (oran < KONTRAST_RENK) C.uyarilar.push(`logo zeminde seçilmiyor: ${T.ad} (${oran.toFixed(1)}:1)`);
+  else if (surum === 'renk' && oran < KONTRAST_NOT) C.notlar.push(`logo kontrastı düşük: ${T.ad} (${oran.toFixed(1)}:1)`);
+  if (siluet) C.notlar.push(`logo tek renge çevrildi: ${T.ad} (${surum === 'koyu' ? 'koyu' : 'beyaz'}; zeminde renkli hâli ${k(renk).toFixed(1)}:1)`);
   // Takım sırasıyla (0 = bizim takım, 1 = rakip); logolar paralel yüklendiği için push sırası değişebilir.
-  (C.logoSecimi ||= [])[i] = { ad: T.ad, surum: secilen === beyaz ? 'beyaz' : 'renk', kontrast: Math.round(oran * 100) / 100 };
+  (C.logoSecimi ||= [])[i] = { ad: T.ad, surum, siluet, kontrast: Math.round(oran * 100) / 100 };
   return secilen;
 }
 
@@ -209,14 +232,16 @@ async function ciz(v) {
   denetle(v, C);
 
   // Zemin: 1. sayfa logoları beyaz kutuda, 2. sayfa logoları koyu şeritte.
-  const zeminHex = getComputedStyle(document.documentElement).getPropertyValue(v.sayfa === 'sonuc' ? '--beyaz' : '--gece').trim();
+  const css = (ad) => getComputedStyle(document.documentElement).getPropertyValue(ad).trim();
+  const zeminHex = css(v.sayfa === 'sonuc' ? '--beyaz' : '--gece');
   const zeminLum = parlaklik(...[1, 3, 5].map((i) => parseInt(zeminHex.slice(i, i + 2), 16)));
+  const zemin = { lum: zeminLum, acik: zeminLum > 0.18, koyuHex: css('--gece') };
   const L = await Promise.all(v.takimlar.map(async (T, i) => {
     const [im, imB] = await Promise.all([resimYukle(T.logo), T.logoBeyaz ? resimYukle(T.logoBeyaz) : null]);
     if (!im) { C.uyarilar.push(`${T.ad}: logo açılamadı`); return { src: '', ar: 1, cov: 0.5 }; }
-    const renk = { src: varlik(T.logo), ...logoOlc(im) };
+    const renk = { src: varlik(T.logo), im, ...logoOlc(im) };
     const beyaz = imB ? { src: varlik(T.logoBeyaz), ...logoOlc(imB) } : null;
-    return logoSec(T, i, renk, beyaz, zeminLum, C);
+    return logoSec(T, i, renk, beyaz, zemin, C);
   }));
   $('g').innerHTML = v.sayfa === 'sonuc' ? sonucSayfasi(v, L) : tabloSayfasi(v, L);
 
