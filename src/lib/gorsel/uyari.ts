@@ -51,6 +51,8 @@ const CEVIRILER: Ceviri[] = [
   [/^haritalar/, () => 'Harita bilgisi eksik.'],
   [/^(skor|turnuva|asama|turnuvaUzun)/, () => 'Skor ya da turnuva bilgisi eksik.'],
   // Sunucu
+  [/^Gönderilecek veri çok büyük/, (m) => m.input ?? ''],
+  [/HTTP 413/, () => 'Gönderilen veri sunucu sınırını aşıyor; daha küçük bir fotoğraf ya da logo kullan.'],
   [/^Sunucuya ulaşılamadı/, () => 'Sunucuya ulaşılamadı; bağlantını kontrol et.'],
   [/^Görsel üretilemedi/, () => 'Dosya üretilemedi; birazdan bir kez daha dene.'],
 ];

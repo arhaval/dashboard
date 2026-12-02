@@ -45,6 +45,9 @@ function indirt(blob: Blob, ad: string) {
   URL.revokeObjectURL(url);
 }
 
+/** Vercel istek gövdesi sınırı 4.5 MB; JSON'un kendisi için pay bırakılır. */
+const ISTEK_AZAMI = 4_300_000;
+
 export function useGorselIndir(sablon: GorselSablon) {
   const [durum, setDurum] = useState<IndirDurumu>({ calisan: null, hata: null, uyarilar: [] });
 
@@ -52,11 +55,17 @@ export function useGorselIndir(sablon: GorselSablon) {
   const indir = useCallback(async (cikti: GorselCikti, veri: GorselRenderIstek['veri'], digerSablon?: GorselSablon): Promise<boolean> => {
     const sablonu = digerSablon ?? sablon;
     setDurum({ calisan: cikti, hata: null, uyarilar: [] });
+    const govde = JSON.stringify({ sablon: sablonu, cikti, veri });
+    // Vercel fonksiyonu 4.5 MB'tan büyük gövdeyi 413 ile reddeder; önceden, anlaşılır cümleyle durdur.
+    if (govde.length > ISTEK_AZAMI) {
+      setDurum({ calisan: null, hata: `Gönderilecek veri çok büyük (${(govde.length / 1048576).toFixed(1)} MB). Daha küçük bir fotoğraf ya da logo kullan.`, uyarilar: [] });
+      return false;
+    }
     try {
       const yanit = await fetch('/api/gorsel/render', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sablon: sablonu, cikti, veri }),
+        body: govde,
       });
       if (yanit.status === 422) {
         const { uyarilar } = (await yanit.json()) as { uyarilar: string[] };

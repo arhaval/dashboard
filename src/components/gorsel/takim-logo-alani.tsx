@@ -15,10 +15,10 @@ import { Button } from '@/components/ui/button';
 import type { LogoKokeni, LogoYeri } from '@/hooks/use-takim-logolari';
 import type { LogoSorunu } from '@/lib/gorsel/uyari';
 import { cn } from '@/lib/utils';
+import { gorselMacService } from '@/services/gorsel-mac.service';
 import { DurumSatiri } from './durum-satiri';
 
 const LOGO_TURLERI = ['image/png', 'image/svg+xml', 'image/webp'];
-const LOGO_AZAMI_BAYT = 2 * 1024 * 1024;
 const SORUN: Record<LogoSorunu | 'yok', string> = {
   yok: 'Logo yok; yükle (SVG ya da 800 px üstü PNG).',
   kucuk: 'HD için küçük; logo büyütülmez. Daha büyük bir dosya yükle (SVG ya da 800 px üstü PNG).',
@@ -42,15 +42,12 @@ interface TakimLogoAlaniProps {
 
 export function TakimLogoAlani({ yer, ad, logo, koken, sorun, onYukle, onKaydiSil }: TakimLogoAlaniProps) {
   const [hata, setHata] = useState<string | null>(null);
-  const sec = (dosya: File | undefined) => {
+  // Raster logo 1600 px'e sınırlanır (istek bütçesi, Vercel 4.5 MB); SVG olduğu gibi. Büyütülmez.
+  const sec = async (dosya: File | undefined) => {
     setHata(null);
     if (!dosya) return;
-    if (!LOGO_TURLERI.includes(dosya.type)) { setHata('Logo PNG, SVG ya da WebP olmalı.'); return; }
-    if (dosya.size > LOGO_AZAMI_BAYT) { setHata('Logo en fazla 2 MB olabilir.'); return; }
-    const o = new FileReader();
-    o.onload = () => { if (typeof o.result === 'string') onYukle(yer, o.result); };
-    o.onerror = () => setHata('Dosya okunamadı.');
-    o.readAsDataURL(dosya);
+    const sonuc = await gorselMacService.logoHazirla(dosya);
+    if (sonuc.ok) onYukle(yer, sonuc.logo); else setHata(sonuc.hata);
   };
   const src = logo && !logo.startsWith('data:') ? `/api/gorsel/varlik/${logo}` : logo;
   return (
@@ -67,7 +64,7 @@ export function TakimLogoAlani({ yer, ad, logo, koken, sorun, onYukle, onKaydiSi
         </span>
         <label className="relative inline-flex cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-3 py-2 text-sm text-[var(--color-text-primary)] hover:border-[var(--color-border-hover)] focus-within:ring-2 focus-within:ring-[var(--color-accent)]">
           <Upload className="h-4 w-4" />{logo ? 'Değiştir' : 'Logo yükle'}
-          <input type="file" accept={LOGO_TURLERI.join(',')} className="sr-only" onChange={(e) => { sec(e.target.files?.[0]); e.target.value = ''; }} />
+          <input type="file" accept={LOGO_TURLERI.join(',')} className="sr-only" onChange={(e) => { void sec(e.target.files?.[0]); e.target.value = ''; }} />
         </label>
         {(koken === 'kayitli' || koken === 'post') && (
           <Button variant="ghost" size="sm" onClick={() => onKaydiSil(yer)} title="Kaydı sil; arhaval.com logosuna dön">
