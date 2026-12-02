@@ -107,3 +107,12 @@ Dosya adlarında yalnızca küçük harf, rakam ve `-` kullanılır. Doğrulama 
   @sparticuz/chromium 153.0.0 sabit. Altın görseller kaydedildikleri tarayıcı/sharp/platformla bağlı
   (`altin/surum.json`); sürüm değişirse test kırmızı. Testlerde `PLAYWRIGHT_CHROMIUM_PATH` VERİLMEZ.
 - Görsel PR'ından önce: `pnpm check:gorsel` (hepsi).
+
+## İstatistik başlığı ve logo renk kuralı (3 Ara 2026)
+
+- 2. sayfa başlığı: petrol kutu (96 px) içinde [A logosu] [skor 64 px AS italik, ":" yarı saydam] [B logosu];
+  logolar `LOGO_BASLIK {mur:6200,w:150,h:70}` ile aynı görsel ağırlığa gelir. Takım şeritlerinde seri skoru yok.
+  Hiza (`lib/gorsel/hiza.ts`): logo–skor–logo bloğu kutunun tam ortasında, logoların ve skorun ortası aynı y'de.
+- Logo seçimi RENK FARKIYLA (CIELAB ΔE, mürekkebin 90. yüzdeliği): ΔE ≥ 40 ve parlaklık oranı ≥ 1.25:1 ise renkli
+  kalır; değilse açık zeminde koyu, koyu zeminde beyaz tek renk. ΔE 40–60 bilgi notu. Üç zemin: beyaz kutu, gece
+  şerit, petrol başlık. Örnek: petrolde Aurora (ΔE 38) beyaz, MOUZ (117) kırmızı; beyaz kutuda Aurora (49) renkli.

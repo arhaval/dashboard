@@ -93,7 +93,7 @@ const futSin = { ...fikstur, takimlar: [{ ...fikstur.takimlar[0], ad: 'FUT', slu
 eq('FUT ve SINNERS beyaz sürümü', beyazLogo(futSin), { takim: 'takimlar/fut/logo.png', rakip: 'takimlar/sinners/logo.png' });
 const futVeri = macSonucuVerisi(futSin, FOTO, { takim: 'takimlar/fut/logo-renk.png', rakip: LOGO }, 'tablo');
 eq('beyaz sürüm şablon verisinde', futVeri.ok && futVeri.veri.takimlar.map((t) => t.logoBeyaz), ['takimlar/fut/logo.png', 'takimlar/sinners/logo.png']);
-eq('kontrast uyarısı ekibin diliyle', uyariCumlesi('logo zeminde seçilmiyor: 1WIN (1.5:1, beyaz sürümü yok)').cumle, '1WIN logosu zeminde görünmüyor (1.5:1). Zemine uygun bir logo yükle.');
+eq('kontrast uyarısı ekibin diliyle', uyariCumlesi('logo zeminde seçilmiyor: 1WIN (ΔE 12, 1.1:1)').cumle, '1WIN logosu zeminde görünmüyor (ΔE 12, 1.1:1). Zemine uygun bir logo yükle.');
 
 // Kapanış: carousel'ın 3. sayfası, veri yok (adlar yalnız dosya adı için)
 eq('kapanış isteği geçer', gorselRenderIstekSchema.safeParse({ sablon: 'kapanis', cikti: 'post-hd', veri: { takimlar: ['ETERNAL FIRE', 'FLYQUEST'] } }).success, true);
@@ -104,7 +104,7 @@ eq('kapanış görsel uyarısı', uyariCumlesi('görsel açılamadı: TitanSeat'
 eq('küçük rakip logosu', sorunluLogolar(['logo kaynağı küçük: FLYQUEST'], ['ETERNAL FIRE', 'FLYQUEST']), { 1: 'kucuk' });
 eq('adsız küçük logo', sorunluLogolar(['logo kaynağı küçük: '], ['ETERNAL FIRE', 'FLYQUEST']), { 0: 'kucuk', 1: 'kucuk' });
 eq('başka uyarı logo değil', sorunluLogolar(['harita kutuları taşıyor'], ['A', 'B']), {});
-eq('zeminde görünmeyen logo', sorunluLogolar(['logo zeminde seçilmiyor: 1WIN (1.5:1, beyaz sürümü yok)'], ['FUT', '1WIN']), { 1: 'kontrast' });
+eq('zeminde görünmeyen logo', sorunluLogolar(['logo zeminde seçilmiyor: 1WIN (ΔE 12, 1.1:1)'], ['FUT', '1WIN']), { 1: 'kontrast' });
 eq('geçen süre', gecenSure('2026-11-29T08:40:00.000Z', Date.parse('2026-11-29T11:45:00.000Z')), '3 saat önce');
 eq('geçen süre dk', gecenSure('2026-11-29T08:40:00.000Z', Date.parse('2026-11-29T08:52:00.000Z')), '12 dk önce');
 

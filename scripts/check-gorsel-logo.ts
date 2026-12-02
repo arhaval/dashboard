@@ -25,7 +25,8 @@ function eq(name: string, actual: unknown, expected: unknown) {
   failures.push(`${name} — beklenen ${JSON.stringify(expected)}, gelen ${JSON.stringify(actual)}`);
 }
 
-type Denetim = { uyarilar?: string[]; logoAgirlik?: { agirlik: number; w: number; h: number }[]; filigran?: number };
+type Agirlik = { agirlik: number; w: number; h: number }[];
+type Denetim = { uyarilar?: string[]; logoAgirlik?: Agirlik; logoAgirlikBaslik?: Agirlik; filigran?: number };
 
 const FIX = path.join(__dirname, 'fixtures');
 const mac = (ad: string): BitenMac => {
@@ -41,8 +42,8 @@ async function ciz(m: BitenMac, logolar: { takim: string; rakip: string }, sayfa
   const { denetim } = await gorselRenderService.sayfaCiz('sablonlar/mac-sonucu.html', 'post', { ...d.veri, format: 'post', olcek: 2 });
   return denetim as Denetim;
 }
-const fark = (d: Denetim) => {
-  const [a, b] = (d.logoAgirlik ?? []).map((x) => x.agirlik);
+const fark = (d: Denetim, alan: 'logoAgirlik' | 'logoAgirlikBaslik' = 'logoAgirlik') => {
+  const [a, b] = (d[alan] ?? []).map((x) => x.agirlik);
   return a && b ? Math.abs(a - b) / Math.max(a, b) : 1;
 };
 
@@ -56,6 +57,7 @@ async function main() {
     for (const sayfa of ['sonuc', 'tablo'] as const) {
       const d = await ciz(m, logolar, sayfa);
       eq(`${ad} ${sayfa}: iki logonun görsel ağırlık farkı ≤ %5 (${JSON.stringify(d.logoAgirlik)})`, fark(d) <= 0.05, true);
+      if (sayfa === 'tablo') eq(`${ad} başlık: iki logonun görsel ağırlık farkı ≤ %5 (${JSON.stringify(d.logoAgirlikBaslik)})`, fark(d, 'logoAgirlikBaslik') <= 0.05, true);
     }
   }
 
