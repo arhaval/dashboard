@@ -20,8 +20,8 @@ const CEVIRILER: Ceviri[] = [
   // Maç sonucu şablonu
   [/fotoğraf kaynağından büyük gösteriliyor \(en az (\d+)×(\d+)/, (m) => `Kapak fotoğrafı küçük, en az ${m[1]}×${m[2]} olmalı.`],
   [/^logo kaynağı küçük: ?(.*)$/, (m) => `${m[1].trim() || 'Bir'} logosu küçük; daha büyük bir logo dosyası gerekli.`],
-  [/^logo zeminde seçilmiyor: (.+?) \(([\d.]+):1/, (m) => `${m[1]} logosu zeminde görünmüyor (${m[2]}:1). Zemine uygun bir logo yükle.`],
-  [/^logo kontrastı düşük: (.+?) \(([\d.]+):1\)/, (m) => `${m[1]} logosunun zeminle kontrastı düşük (${m[2]}:1); gözle kontrol et.`],
+  [/^logo zeminde seçilmiyor: (.+?) \((.+)\)$/, (m) => `${m[1]} logosu zeminde görünmüyor (${m[2]}). Zemine uygun bir logo yükle.`],
+  [/^logo kontrastı düşük: (.+?) \((.+)\)$/, (m) => `${m[1]} logosunun zeminle renk farkı düşük (${m[2]}); gözle kontrol et.`],
   [/^logo tek renge çevrildi: (.+?) \((koyu|beyaz);/, (m) => `${m[1]} logosu zeminde seçilmediği için ${m[2]} tek renge çevrildi; ayrıntısı kaybolmuş mu, gözle bak.`],
   [/^(.+): logo açılamadı$/, (m) => `${m[1]} logosu açılamadı.`],
   [/^font açılamadı: (.+)$/, (m) => `Yazı tipi açılamadı (${m[1]}); dosya üretilmedi. Sayfayı yenile, düzelmezse haber ver.`],

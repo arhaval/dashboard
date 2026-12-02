@@ -154,9 +154,21 @@ function macSonucuSonuc(m: Olcer): HizaDuzeltmesi {
 function macSonucuTablo(m: Olcer): HizaDuzeltmesi {
   const d: HizaDuzeltmesi = {};
   ustLogolar(m, d);
-  // Üst satır: yalnız turnuva adı, kutusuz, sayfanın tam ortasında.
-  const bb = m.ink('bb', 'basb', 12), basb = m.rect('basb');
-  d.bb = [cx(basb) - cx(bb), cy(basb) - cy(bb)];
+  // Başlık kutusu: [A logosu] [skor A : B] [B logosu] bloğu kutunun tam ortasında; skor ve iki logonun
+  // dikey ortası kutunun ortasında (logolar mürekkebiyle, saydam kenar sayılmaz).
+  const basb = m.rect('basb'), by = cy(basb);
+  const l0 = m.ink('bl0', 'basb', 4), l1 = m.ink('bl1', 'basb', 4);
+  const s0 = m.ink('bs0', 'basb', 6), sd = m.ink('bsd', 'basb', 4), s1 = m.ink('bs1', 'basb', 6);
+  const LOGO_ARA = 28, SKOR_ARA = 18;   // CSS ile aynı (#bas gap, .bs gap)
+  const w = (r: number[]) => r[2] - r[0];
+  const sky = (Math.min(s0[1], s1[1]) + Math.max(s0[3], s1[3])) / 2;
+  const toplam = w(l0) + LOGO_ARA + w(s0) + SKOR_ARA + w(sd) + SKOR_ARA + w(s1) + LOGO_ARA + w(l1);
+  let x = cx(basb) - toplam / 2;
+  d.bl0 = [x - l0[0], by - cy(l0)]; x += w(l0) + LOGO_ARA;
+  d.bs0 = [x - s0[0], by - sky]; x += w(s0) + SKOR_ARA;
+  d.bsd = [x - sd[0], by - cy(sd)]; x += w(sd) + SKOR_ARA;
+  d.bs1 = [x - s1[0], by - sky]; x += w(s1) + LOGO_ARA;
+  d.bl1 = [x - l1[0], by - cy(l1)];
 
   const satirlar = (j: number) => { const s: (string | number)[] = ['h']; for (let r = 0; m.var(`row${j}_${r}`); r++) s.push(r); return s; };
   // Sayı sütunları: değerler ortak sağ çizgide (ondalık hizası), değer bloğu sütunun ortasında; iki tabloda aynı çizgi.
@@ -173,8 +185,6 @@ function macSonucuTablo(m: Olcer): HizaDuzeltmesi {
     d[`tl${j}`] = [cx(ls) - cx(tl), c - cy(tl)];                       // logo yuvanın ortasında
     const tn = m.ink(`tn${j}`, `tb${j}`, 12);
     d[`tn${j}`] = [ls[2] + 18 - tn[0], c - cy(tn)];                      // iki takım adı aynı x'ten
-    const ts = m.ink(`ts${j}`, `tb${j}`, 12);
-    d[`ts${j}`] = [cx(m.rect(`cc${j}_0_5`)) - cx(ts), c - cy(ts)];       // seri skoru RATING sütununun ortasında
     for (const r of satirlar(j)) {
       const q = `${j}_${r}`, row = m.rect(`row${q}`), rc = cy(row);
       const dyr = rc - cy(m.ink(`c${q}_2`, `cc${q}_2`, 4));             // satırın dikey düzeltmesi rakamlardan (büyük harf yüksekliği)

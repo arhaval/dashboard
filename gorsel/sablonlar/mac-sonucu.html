@@ -59,12 +59,15 @@ body[data-sayfa=tablo] #A,body[data-sayfa=tablo] #T{filter:brightness(0);opacity
 .hr span{font:700 22px/1 ARV;letter-spacing:.22em;color:color-mix(in srgb,var(--gece) 72%,transparent)}
 
 /* ── 2. sayfa: istatistik ── */
-#bas{left:60px;top:170px;width:960px;height:84px;display:flex;align-items:center;justify-content:center;background:var(--p);font:400 50px/1 ANT;letter-spacing:.05em;color:#fff;white-space:nowrap}
+#bas{left:60px;top:170px;width:960px;height:96px;display:flex;align-items:center;justify-content:center;gap:28px;background:var(--p);font:italic 700 64px/1 AS;color:#fff;white-space:nowrap}
+#bas .bl{flex:none;width:150px;height:70px;display:flex;align-items:center;justify-content:center}
+#bas .bl img{display:block}
+#bas .bs{display:flex;align-items:center;gap:18px}
+#bas .bs i{font-style:normal;opacity:.5}
 .tak{left:60px;width:960px}
 .tbas{height:78px;background:var(--gece);display:flex;align-items:center;padding:0 22px 0 24px;gap:18px;font:400 44px/1 ANT;letter-spacing:.02em;color:#fff;white-space:nowrap}
 .tbas .ls{flex:none;width:124px;height:100%;display:flex;align-items:center;justify-content:center}
 .tbas img{display:block}
-.tbas .s{margin-left:auto;font:italic 700 52px/1 AS}
 .sat{display:grid;grid-template-columns:minmax(0,1fr) 146px 116px 124px 140px 136px;align-items:center;height:62px;font:500 30px/1 ARV;color:var(--gece);font-feature-settings:"tnum" 1,"lnum" 1}
 .sat:nth-child(odd){background:var(--beyaz)}
 .sat:nth-child(even){background:var(--satir2)}
@@ -97,7 +100,7 @@ const kacis = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': 
 
 // Logo görsel eşitliği (logoBoyutlari): iki logo aynı görsel ağırlığa (MUR) getirilir; biri kutuya
 // sığmazsa ikisi de aynı oranda küçülür.
-const LOGO_PANEL = { mur: 22000, w: 230, h: 172 }, LOGO_SERIT = { mur: 5200, w: 124, h: 66 };
+const LOGO_PANEL = { mur: 22000, w: 230, h: 172 }, LOGO_SERIT = { mur: 5200, w: 124, h: 66 }, LOGO_BASLIK = { mur: 6200, w: 150, h: 70 };
 // HLTV fotoğrafı (3:2) filigranı: sol alt, fotoğrafa göre x %2.5–14, y %81–87. Kapakta yarım kalmamalı.
 const HLTV_ORAN = 1.5, HLTV_FILIGRAN = { x0: 0.025, x1: 0.14, y0: 0.81, y1: 0.87 };
 // Veri kilidi: KAST × R / 100 tam sayıya bu kadar yakın olmalı (R = oynanan haritaların raunt toplamı).
@@ -137,6 +140,17 @@ function parlaklik(r, g, b) {
 /** WCAG kontrast oranı (1–21). */
 function kontrast(l1, l2) { const [a, b] = l1 > l2 ? [l1, l2] : [l2, l1]; return (a + 0.05) / (b + 0.05); }
 
+/** sRGB (0–255) → CIELAB (D65). */
+function lab(r, g, b) {
+  const d = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  const [R, G, B] = [d(r), d(g), d(b)];
+  const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  const X = f((R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047), Y = f(R * 0.2126 + G * 0.7152 + B * 0.0722), Z = f((R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883);
+  return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)];
+}
+/** Renk farkı (CIE76 ΔE). */
+function deltaE(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
+
 /**
  * Logonun ölçüsü, bulunduğu zemine göre (zemin = [r,g,b]):
  *  lums   → mürekkep piksellerinin parlaklıkları (kontrast seçimi)
@@ -148,18 +162,18 @@ function logoOlc(im, zemin) {
   const W = 240, H = Math.max(1, Math.round(240 * im.naturalHeight / im.naturalWidth));
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'); x.drawImage(im, 0, 0, W, H);
-  const a = x.getImageData(0, 0, W, H).data, lums = [];
+  const a = x.getImageData(0, 0, W, H).data, lums = [], labs = [];
   let gor = 0, x0 = W, y0 = H, x1 = -1, y1 = -1;
   for (let y = 0; y < H; y++) for (let k = 0; k < W; k++) {
     const i = (y * W + k) * 4; if (a[i + 3] <= 128) continue;
-    lums.push(parlaklik(a[i], a[i + 1], a[i + 2]));
+    lums.push(parlaklik(a[i], a[i + 1], a[i + 2])); labs.push(lab(a[i], a[i + 1], a[i + 2]));
     if (k < x0) x0 = k; if (k > x1) x1 = k; if (y < y0) y0 = y; if (y > y1) y1 = y;
     if (Math.abs(a[i] - zemin[0]) + Math.abs(a[i + 1] - zemin[1]) + Math.abs(a[i + 2] - zemin[2]) > 60) gor++;
   }
   const ar = im.naturalWidth / im.naturalHeight;
-  if (x1 < 0) return { ar, lums, bw: 1, bh: 1, k: 0.25 };
+  if (x1 < 0) return { ar, lums, labs, bw: 1, bh: 1, k: 0.25 };
   const bw = (x1 - x0 + 1) / W, bh = (y1 - y0 + 1) / H, g = Math.max(0.02, gor / (W * H));
-  return { ar, lums, bw, bh, k: Math.sqrt(g * bw * bh) };
+  return { ar, lums, labs, bw, bh, k: Math.sqrt(g * bw * bh) };
 }
 
 /** İki logoyu aynı görsel ağırlığa getirir; biri kutuya sığmazsa İKİSİ de aynı oranda küçülür. */
@@ -180,21 +194,29 @@ function logoBoyutlari(LL, kutu) {
  * şeritte tek renk koyu logo yine 2:1 altında kalır.
  */
 const KONTRAST_YUZDELIK = 0.9;
+const yuzdelik = (dizi) => { const s = [...dizi].sort((x, y) => x - y); return s[Math.floor(KONTRAST_YUZDELIK * (s.length - 1))]; };
 function logoKontrasti(o, zeminLum) {
   if (!o || !o.lums.length) return 0;
-  const ks = o.lums.map((l) => kontrast(l, zeminLum)).sort((x, y) => x - y);
-  return ks[Math.floor(KONTRAST_YUZDELIK * (ks.length - 1))];
+  return yuzdelik(o.lums.map((l) => kontrast(l, zeminLum)));
+}
+/** Logonun zeminle renk farkı (ΔE): mürekkebin en ayrışan onda birinin ulaştığı fark (90. yüzdelik). */
+function logoFarki(o, zeminLab) {
+  if (!o || !o.labs.length) return 0;
+  return yuzdelik(o.labs.map((l) => deltaE(l, zeminLab)));
 }
 
 /**
- * KURAL (2 Ara 2026, kullanıcı): logo bulunduğu zemine göre seçilir. 1. sayfada beyaz kutu (--beyaz), 2. sayfada
- * koyu şerit (--gece). Kontrast logoKontrasti ile ölçülür. Logolar büyük şekil olduğu için renkli logonun
- * eşiği 1.5:1: geçiyorsa renkli kalır (Aurora turkuazı beyaz kutuda 1.9:1, kalır). Geçmiyorsa açık zeminde
- * koyu tek renge (--gece), koyu zeminde beyaza geçer: beyaz sürüm dosyası varsa o, yoksa logonun beyaz tek
- * renk hâli. Tek renge çevrilen logo için bilgi notu düşer (iç ayrıntı kaybolabilir, gözle bak). Seçilen yine
- * 1.5:1 altındaysa dosya teslim edilmez; renkli 1.5–3 arası bilgi notu. Takım bazında elle istisna yok.
+ * KURAL (3 Ara 2026, kullanıcı): logo bulunduğu zemine göre seçilir: 1. sayfada beyaz kutu (--beyaz), 2. sayfada
+ * takım şeritleri (--gece) ve başlık (--p, petrol). Ölçü RENK FARKI (CIELAB ΔE, logoFarki): renkli logo zeminle
+ * ΔE ≥ 40 ise renkli kalır (MOUZ kırmızısı petrolde 117, Aurora turkuazı beyaz kutuda 49). Altındaysa
+ * (Aurora petrolde 38, FUT gece petrolü gece şeritte 0) açık zeminde koyu tek renge (--gece), koyu zeminde
+ * beyaza geçer: beyaz sürüm dosyası varsa o, yoksa logonun beyaz tek renk hâli.
+ * Parlaklık tabanı: renk farkı büyük olsa da parlaklık oranı 1.25:1 altındaysa (beyaz kutuda sarı logo,
+ * 1.2:1) logo seçilmez, aynı şekilde tek renge geçer.
+ * Tek renge çevrilince bilgi notu (iç ayrıntı kaybolabilir); renkli ΔE 40–60 arası bilgi notu. Seçilen yine
+ * eşiklerin altındaysa dosya teslim edilmez. Takım bazında elle istisna yok.
  */
-const KONTRAST_RENK = 1.5, KONTRAST_NOT = 3;
+const FARK_RENK = 40, FARK_NOT = 60, KONTRAST_TABAN = 1.25;
 
 /** Logonun tek renk (siluet) hâli; kaynağından büyük çizilmez, SVG ise net olsun diye ≥ 1200 px. */
 async function tekRenk(im, src, renkHex, zeminRgb) {
@@ -210,20 +232,21 @@ async function tekRenk(im, src, renkHex, zeminRgb) {
   return { src: url, ...logoOlc(yeni, zeminRgb) };
 }
 
-async function logoSec(T, i, renk, beyaz, zemin, C) {
-  const k = (o) => logoKontrasti(o, zemin.lum);
+async function logoSec(T, i, renk, beyaz, zemin, C, kayit = 'logoSecimi') {
+  const k = (o) => logoKontrasti(o, zemin.lum), e = (o) => logoFarki(o, zemin.lab);
+  const secilir = (o) => e(o) >= FARK_RENK && k(o) >= KONTRAST_TABAN;
   let secilen = renk, surum = 'renk', siluet = false;
-  if (k(renk) < KONTRAST_RENK) {
+  if (!secilir(renk)) {
     if (zemin.acik) { secilen = await tekRenk(renk.im, renk.src, zemin.koyuHex, zemin.rgb); surum = 'koyu'; siluet = true; }
     else if (beyaz) { secilen = beyaz; surum = 'beyaz'; }
     else { secilen = await tekRenk(renk.im, renk.src, '#ffffff', zemin.rgb); surum = 'beyaz'; siluet = true; }
   }
-  const oran = k(secilen);
-  if (oran < KONTRAST_RENK) C.uyarilar.push(`logo zeminde seçilmiyor: ${T.ad} (${oran.toFixed(1)}:1)`);
-  else if (surum === 'renk' && oran < KONTRAST_NOT) C.notlar.push(`logo kontrastı düşük: ${T.ad} (${oran.toFixed(1)}:1)`);
-  if (siluet) C.notlar.push(`logo tek renge çevrildi: ${T.ad} (${surum === 'koyu' ? 'koyu' : 'beyaz'}; zeminde renkli hâli ${k(renk).toFixed(1)}:1)`);
+  const fark = e(secilen), oran = k(secilen);
+  if (!secilir(secilen)) C.uyarilar.push(`logo zeminde seçilmiyor: ${T.ad} (ΔE ${Math.round(fark)}, ${oran.toFixed(1)}:1)`);
+  else if (surum === 'renk' && fark < FARK_NOT) C.notlar.push(`logo kontrastı düşük: ${T.ad} (ΔE ${Math.round(fark)})`);
+  if (siluet) C.notlar.push(`logo tek renge çevrildi: ${T.ad} (${surum === 'koyu' ? 'koyu' : 'beyaz'}; zeminde renkli hâli ΔE ${Math.round(e(renk))})`);
   // Takım sırasıyla (0 = bizim takım, 1 = rakip); logolar paralel yüklendiği için push sırası değişebilir.
-  (C.logoSecimi ||= [])[i] = { ad: T.ad, surum, siluet, kontrast: Math.round(oran * 100) / 100 };
+  (C[kayit] ||= [])[i] = { ad: T.ad, surum, siluet, fark: Math.round(fark), kontrast: Math.round(oran * 100) / 100 };
   return secilen;
 }
 
@@ -243,7 +266,7 @@ function sonucSayfasi(v, L, LB) {
     <div class="k" id="haritalar" style="grid-template-columns:repeat(${H.length},1fr)">${H.map((h, i) => `<div class="hr" data-hc="mb${i}"><b class="t" data-h="m${i}">${h.skor[0]}:${h.skor[1]}</b><span class="t" data-h="ml${i}">${kacis(h.ad)}</span></div>`).join('')}</div>`;
 }
 
-function tabloSayfasi(v, L, LB) {
+function tabloSayfasi(v, L, LB, BL, BB) {
   const satir = (o, j, r) => {
     const q = `${j}_${r}`;
     const hucre = (n, deger, cl = '') => `<div class="${cl}" data-hc="cc${q}_${n}"><span class="t" data-h="c${q}_${n}">${kacis(deger)}</span></div>`;
@@ -255,12 +278,15 @@ function tabloSayfasi(v, L, LB) {
       + hucre(5, o.rating, 'rt ' + sinif(parseFloat(o.rating), RATING_IYI, RATING_KOTU)) + '</div>';
   };
   const basliklar = ['OYUNCU', 'K-D', 'ADR', 'KAST', 'SWING', 'RATING'];
-  const tablo = (T, skor, j) => `<div class="k tak" id="tak${j}"><div class="tbas" data-hc="tb${j}"><span class="ls" data-hc="tls${j}">${logoHtml(L[j], LB[j], 'tl' + j)}</span><span class="t" data-h="tn${j}">${kacis(T.ad)}</span><span class="s t" data-h="ts${j}">${skor}</span></div>`
+  const tablo = (T, skor, j) => `<div class="k tak" id="tak${j}"><div class="tbas" data-hc="tb${j}"><span class="ls" data-hc="tls${j}">${logoHtml(L[j], LB[j], 'tl' + j)}</span><span class="t" data-h="tn${j}">${kacis(T.ad)}</span></div>`
     + `<div class="sat ust" data-hc="row${j}_h">${basliklar.map((b, n) => n === 1
       ? `<div class="kd" data-hc="cc${j}_h_1"><b class="t" data-h="k${j}_h">K</b><i class="t" data-h="kd${j}_h">-</i><u class="t" data-h="kD${j}_h">D</u></div>`
       : `<div data-hc="cc${j}_h_${n}"><span class="t" data-h="c${j}_h_${n}">${b}</span></div>`).join('')}</div>`
     + T.oyuncular.map((o, r) => satir(o, j, r)).join('') + '</div>';
-  return `<div class="k" id="bas" data-hc="basb"><span class="t" data-h="bb">${kacis(v.turnuva)}</span></div>`
+  // Başlık: [A logosu] [skor A : B] [B logosu]; logolar başlık zeminine (petrol) göre seçilir.
+  return `<div class="k" id="bas" data-hc="basb"><span class="bl">${logoHtml(BL[0], BB[0], 'bl0')}</span>`
+    + `<span class="bs"><span class="t" data-h="bs0">${v.skor[0]}</span><i class="t" data-h="bsd">:</i><span class="t" data-h="bs1">${v.skor[1]}</span></span>`
+    + `<span class="bl">${logoHtml(BL[1], BB[1], 'bl1')}</span></div>`
     + tablo(v.takimlar[0], v.skor[0], 0) + tablo(v.takimlar[1], v.skor[1], 1);
 }
 
@@ -320,23 +346,32 @@ async function ciz(v) {
   document.body.style.backgroundImage = ONIZLEME ? `url(${varlik('ortak/zemin/kum-post.png')})` : 'none';
   denetle(v, C);
 
-  // Zemin: 1. sayfa logoları beyaz kutuda, 2. sayfa logoları koyu şeritte.
+  // Zemin: 1. sayfa logoları beyaz kutuda; 2. sayfada takım şeritleri koyu (gece), başlık petrol (--p).
   const css = (ad) => getComputedStyle(document.documentElement).getPropertyValue(ad).trim();
-  const zeminHex = css(v.sayfa === 'sonuc' ? '--beyaz' : '--gece');
-  const zeminLum = parlaklik(...[1, 3, 5].map((i) => parseInt(zeminHex.slice(i, i + 2), 16)));
-  const zeminRgb = [1, 3, 5].map((i) => parseInt(zeminHex.slice(i, i + 2), 16));
-  const zemin = { lum: zeminLum, rgb: zeminRgb, acik: zeminLum > 0.18, koyuHex: css('--gece') };
-  const L = await Promise.all(v.takimlar.map(async (T, i) => {
-    const [im, imB] = await Promise.all([resimYukle(T.logo), T.logoBeyaz ? resimYukle(T.logoBeyaz) : null]);
-    if (!im) { C.uyarilar.push(`${T.ad}: logo açılamadı`); return { src: '', ar: 1, lums: [], bw: 1, bh: 1, k: 0.25 }; }
-    const renk = { src: varlik(T.logo), im, ...logoOlc(im, zemin.rgb) };
-    const beyaz = imB ? { src: varlik(T.logoBeyaz), ...logoOlc(imB, zemin.rgb) } : null;
-    return logoSec(T, i, renk, beyaz, zemin, C);
-  }));
+  const ham = await Promise.all(v.takimlar.map((T) => Promise.all([resimYukle(T.logo), T.logoBeyaz ? resimYukle(T.logoBeyaz) : null])));
+  ham.forEach(([im], i) => { if (!im) C.uyarilar.push(`${v.takimlar[i].ad}: logo açılamadı`); });
+  const secimler = (zeminAdi, kayit) => {
+    const hex = css(zeminAdi), rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const lum = parlaklik(...rgb);
+    const zemin = { lum, rgb, lab: lab(...rgb), acik: lum > 0.18, koyuHex: css('--gece') };
+    return Promise.all(v.takimlar.map(async (T, i) => {
+      const [im, imB] = ham[i];
+      if (!im) return { src: '', ar: 1, lums: [], labs: [], bw: 1, bh: 1, k: 0.25 };
+      const renk = { src: varlik(T.logo), im, ...logoOlc(im, zemin.rgb) };
+      const beyaz = imB ? { src: varlik(T.logoBeyaz), ...logoOlc(imB, zemin.rgb) } : null;
+      return logoSec(T, i, renk, beyaz, zemin, C, kayit);
+    }));
+  };
+  const L = await secimler(v.sayfa === 'sonuc' ? '--beyaz' : '--gece', 'logoSecimi');
   const LB = logoBoyutlari(L, v.sayfa === 'sonuc' ? LOGO_PANEL : LOGO_SERIT);
   // Testler için: iki logonun görsel ağırlığı (eşit olmalı) ve çizim boyu.
   C.logoAgirlik = LB.map((b) => ({ agirlik: Math.round(b.agirlik), w: Math.round(b.w), h: Math.round(b.h) }));
-  $('g').innerHTML = v.sayfa === 'sonuc' ? sonucSayfasi(v, L, LB) : tabloSayfasi(v, L, LB);
+  if (v.sayfa === 'sonuc') $('g').innerHTML = sonucSayfasi(v, L, LB);
+  else {
+    const BL = await secimler('--p', 'logoSecimiBaslik'), BB = logoBoyutlari(BL, LOGO_BASLIK);
+    C.logoAgirlikBaslik = BB.map((b) => ({ agirlik: Math.round(b.agirlik), w: Math.round(b.w), h: Math.round(b.h) }));
+    $('g').innerHTML = tabloSayfasi(v, L, LB, BL, BB);
+  }
 
   const metin = JSON.stringify(v) + 'OYUNCU K-D ADR KAST SWING RATING';
   // Font yüklenemezse sessizce yedek fonta düşülmez: boş dönen ya da hata veren yükleme uyarıdır.
@@ -395,11 +430,11 @@ async function ciz(v) {
         if (xler(sat).some((x, n) => Math.abs(x - ust[n]) > 0.5)) C.uyarilar.push('sütun çizgisi kaymış: ' + sat.firstElementChild.textContent.trim());
       }
     }
-    for (const s of document.querySelectorAll('.sat>div,.tbas>span.t,#bas span.t')) if (s.scrollWidth > s.clientWidth + 1) C.uyarilar.push('sığmayan yazı: ' + s.textContent.trim());
+    for (const s of document.querySelectorAll('.sat>div,.tbas>span.t')) if (s.scrollWidth > s.clientWidth + 1) C.uyarilar.push('sığmayan yazı: ' + s.textContent.trim());
   }
   // Logo kaynaktan büyük gösterilmez (HD: gösterim × ölçek × 2). SVG vektördür, büyütülünce bozulmaz:
   // dosyada yazan genişliği küçük olsa da bu denetime girmez (tek renge çevrilen SVG zaten ≥ 1200 px).
-  for (const e of document.querySelectorAll('img[data-h^="l"],img[data-h^="tl"]')) {
+  for (const e of document.querySelectorAll('img[data-h^="l"],img[data-h^="tl"],img[data-h^="bl"]')) {
     const r = e.getBoundingClientRect();
     if (/^data:image\/svg|\.svg(\?|#|$)/i.test(e.getAttribute('src') || '')) continue;
     if (e.naturalWidth && Math.max(r.width * olcek * 2 / e.naturalWidth, r.height * olcek * 2 / e.naturalHeight) > 1.001) C.uyarilar.push('logo kaynağı küçük: ' + (e.closest('.tk, .tbas')?.querySelector('.t')?.textContent.trim() ?? '').slice(0, 20));
