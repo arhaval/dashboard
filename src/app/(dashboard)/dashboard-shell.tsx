@@ -46,7 +46,10 @@ export function DashboardShell({ user, allowedPages, children }: DashboardShellP
   };
 
   return (
-    <div className="h-[100dvh] bg-[var(--color-backdrop)] lg:p-3">
+    // fixed inset-0: kabuk ekranı tam kaplar (dvh/klavye/adres çubuğu derdi
+    // yok), belge kaymaz. Yalnız <main> kayar; yatay taşma orada kesilir,
+    // geniş tablo ve ızgaralar kendi kaplarında kayar.
+    <div className="app-shell px-safe fixed inset-0 bg-[var(--color-backdrop)] lg:p-3">
       <div className="flex h-full overflow-hidden bg-[var(--color-bg-primary)] lg:rounded-[18px] lg:border lg:border-[var(--color-border)]">
         <Sidebar
           userRole={user.role}
@@ -65,7 +68,7 @@ export function DashboardShell({ user, allowedPages, children }: DashboardShellP
             allowedPages={allowedPages}
             onSignOut={handleSignOut}
           />
-          <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</main>
+          <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">{children}</main>
           <MobileTabBar
             role={user.role}
             allowedPages={allowedPages}

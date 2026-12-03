@@ -39,8 +39,7 @@ export function Header({ user, allowedPages, onSignOut }: HeaderProps) {
 
   return (
     <header
-      className="flex-shrink-0 border-b border-[var(--color-border)] bg-[var(--color-bg-primary)]"
-      style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
+      className="pt-safe flex-shrink-0 border-b border-[var(--color-border)] bg-[var(--color-bg-primary)]"
     >
       <div className="flex h-14 items-center gap-4 px-4 lg:px-5">
         {/* Sol: mobilde logo (menü alt çubukta). Sayfa adı başlık satırında. */}

@@ -253,7 +253,7 @@ export default function OBSPage() {
 
   // ─────────────────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-[#0A0A0A] p-6 space-y-5">
+    <div className="min-h-dvh bg-[#0A0A0A] p-6 space-y-5">
       <div className="max-w-[1400px] mx-auto space-y-5">
 
         {/* ── Header ──────────────────────────────────────────────────────── */}
@@ -334,7 +334,7 @@ export default function OBSPage() {
         </div>
 
         {/* ── Main 3-column ──────────────────────────────────────────────────── */}
-        <div className="grid grid-cols-[1fr_1fr_320px] gap-4">
+        <div className="grid gap-4 lg:grid-cols-[1fr_1fr_320px]">
 
           {/* ── Col 1: Score + Quick Fire ── */}
           <div className="space-y-4">
