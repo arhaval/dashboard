@@ -16,7 +16,7 @@ import { sortTasks, type TaskStatus } from '@/constants/tasks';
 import { todayTR } from '@/lib/utils/dates';
 import { TaskList } from '@/components/tasks/task-list';
 import { NewTaskButton } from '@/components/daily/new-task-button';
-import { PANEL } from '@/components/daily/today-board';
+import { PANEL } from '@/components/daily/board-parts';
 
 export const dynamic = 'force-dynamic';
 

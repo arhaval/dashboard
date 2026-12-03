@@ -12,6 +12,7 @@ import { ArrowUpRight, UserPlus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { OpsItem, OpsTone } from '@/lib/daily-ops';
 import { TaskForm, type AssignableUser } from '@/components/tasks/task-form';
+import { RowIndex } from '@/components/ui/row-index';
 
 const DOT: Record<OpsTone, string> = {
   LATE: 'bg-[var(--color-error)]',
@@ -19,21 +20,32 @@ const DOT: Record<OpsTone, string> = {
   OK: 'bg-[var(--color-text-muted)]',
 };
 
+/** Numaralı listede nokta yerine numara renklenir — satır başında tek işaret kalsın. */
+const INDEX_TONE: Record<OpsTone, string> = {
+  LATE: 'text-[var(--color-error)]',
+  WARN: 'text-[var(--color-warning)]',
+  OK: 'text-[var(--color-text-muted)]',
+};
+
 export function OpsRow({
   item,
   users,
   today,
+  index,
 }: {
   item: OpsItem;
   users: AssignableUser[];
   today: string;
+  index?: number;
 }) {
   const [open, setOpen] = React.useState(false);
 
   return (
-    <li className="px-4 py-3">
+    <li className="px-4 py-3 transition-colors hover:bg-[var(--color-surface-sunken)]">
       <div className="flex items-start gap-3">
-        <span className={cn('mt-1.5 h-2 w-2 flex-shrink-0 rounded-full', DOT[item.tone])} aria-hidden />
+        {index != null
+          ? <RowIndex n={index} toneClass={INDEX_TONE[item.tone]} />
+          : <span className={cn('mt-1.5 h-2 w-2 flex-shrink-0 rounded-full', DOT[item.tone])} aria-hidden />}
         <Link href={item.href} className="group min-w-0 flex-1">
           <p className="text-sm text-[var(--color-text-primary)] group-hover:underline">{item.title}</p>
           {(item.detail || item.taskOpen) && (
@@ -90,6 +102,7 @@ export function OpsList({
   today,
   emptyText,
   children,
+  startAt,
 }: {
   items: OpsItem[];
   users: AssignableUser[];
@@ -97,6 +110,8 @@ export function OpsList({
   emptyText: string;
   /** Listenin sonuna eklenen satırlar (ör. tarayıcıdan okunan maçlar). */
   children?: React.ReactNode;
+  /** Verilirse satırlar bu sayıdan başlayarak numaralanır. */
+  startAt?: number;
 }) {
   if (!items.length && !children) {
     if (!emptyText) return null;
@@ -104,7 +119,9 @@ export function OpsList({
   }
   return (
     <ul className="divide-y divide-[var(--color-border)]">
-      {items.map((it) => <OpsRow key={it.key} item={it} users={users} today={today} />)}
+      {items.map((it, i) => (
+        <OpsRow key={it.key} item={it} users={users} today={today} index={startAt == null ? undefined : startAt + i} />
+      ))}
       {children}
     </ul>
   );

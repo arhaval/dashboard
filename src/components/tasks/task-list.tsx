@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Check, ArrowUpRight, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { RowIndex } from '@/components/ui/row-index';
 import { setTaskStatusAction } from '@/app/(dashboard)/gorevler/actions';
 import { taskTiming, TASK_TIMING_LABEL, type Task, type TaskStatus } from '@/constants/tasks';
 
@@ -29,7 +30,7 @@ function dueText(task: Task, today: string): string {
   return `${TASK_TIMING_LABEL[timing]} · ${d}.${m}`;
 }
 
-function TaskRow({ task, today, mode }: { task: Task; today: string; mode: 'admin' | 'member' }) {
+function TaskRow({ task, today, mode, index }: { task: Task; today: string; mode: 'admin' | 'member'; index?: number }) {
   const router = useRouter();
   const [pending, startTransition] = React.useTransition();
   const [error, setError] = React.useState<string | null>(null);
@@ -46,6 +47,7 @@ function TaskRow({ task, today, mode }: { task: Task; today: string; mode: 'admi
 
   return (
     <li className="flex items-start gap-3 px-4 py-3">
+      <RowIndex n={index} />
       <button
         type="button"
         disabled={pending}
@@ -104,16 +106,21 @@ export function TaskList({
   today,
   mode,
   emptyText = 'Görev yok.',
+  startAt,
 }: {
   tasks: Task[];
   today: string;
   mode: 'admin' | 'member';
   emptyText?: string;
+  /** Verilirse satırlar bu sayıdan başlayarak numaralanır. */
+  startAt?: number;
 }) {
   if (!tasks.length) return <p className="px-4 py-5 text-sm text-[var(--color-text-muted)]">{emptyText}</p>;
   return (
     <ul className="divide-y divide-[var(--color-border)]">
-      {tasks.map((t) => <TaskRow key={t.id} task={t} today={today} mode={mode} />)}
+      {tasks.map((t, i) => (
+        <TaskRow key={t.id} task={t} today={today} mode={mode} index={startAt == null ? undefined : startAt + i} />
+      ))}
     </ul>
   );
 }

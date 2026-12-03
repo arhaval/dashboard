@@ -8,8 +8,9 @@
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { socialMetricsService } from '@/services';
-import { METRICS_PLATFORMS } from '@/constants';
-import type { CreateSocialMonthlyMetricsInput, CreateSocialGoalInput } from '@/types';
+import { z } from 'zod';
+import { GOAL_METRICS_BY_PLATFORM, METRICS_PLATFORMS } from '@/constants';
+import type { CreateSocialMonthlyMetricsInput, CreateSocialGoalInput, MetricsPlatform } from '@/types';
 
 interface ActionResult {
   success: boolean;
@@ -189,6 +190,45 @@ export async function upsertSocialGoal(
     return { success: false, error: result.error };
   }
 
+  revalidatePath('/social');
+  return { success: true };
+}
+
+const growthGoalsSchema = z.object({
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+  goals: z
+    .array(
+      z.object({
+        platform: z.enum(METRICS_PLATFORMS as [MetricsPlatform, ...MetricsPlatform[]]),
+        metric_key: z.string().min(1),
+        target_value: z.number().int().positive(),
+      })
+    )
+    .min(1)
+    .max(20),
+});
+
+/**
+ * Ana ekrandaki "Büyüme hedefleri" önerilerini tek seferde kaydeder (admin).
+ * Metrik anahtarı platformun hedef listesinde olmalı.
+ */
+export async function saveGrowthGoals(input: unknown): Promise<ActionResult> {
+  const { isAdmin, error: adminError } = await verifyAdmin();
+  if (!isAdmin) return { success: false, error: adminError };
+
+  const parsed = growthGoalsSchema.safeParse(input);
+  if (!parsed.success) return { success: false, error: 'Geçersiz hedef' };
+  const { month, goals } = parsed.data;
+  if (goals.some((g) => !GOAL_METRICS_BY_PLATFORM[g.platform]?.some((m) => m.key === g.metric_key))) {
+    return { success: false, error: 'Geçersiz metrik' };
+  }
+
+  for (const g of goals) {
+    const res = await socialMetricsService.upsertGoal({ month, ...g });
+    if (!res.success) return { success: false, error: res.error };
+  }
+
+  revalidatePath('/');
   revalidatePath('/social');
   return { success: true };
 }

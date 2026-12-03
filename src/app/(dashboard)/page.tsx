@@ -17,6 +17,7 @@ import { taskService } from '@/services/task.service';
 import { sortTasks } from '@/constants/tasks';
 import { dailyReportService } from '@/services/daily-report.service';
 import { financeOverviewService } from '@/services/finance-overview.service';
+import { growthGoalService } from '@/services/growth-goal.service';
 import { todayTR } from '@/lib/utils/dates';
 import { buildTodayBoard } from './today-board-data';
 import { JOURNAL_LIMITS } from '@/lib/day-journal';
@@ -59,7 +60,7 @@ export default async function DashboardPage() {
       contentPlanService.getUpcoming(),
     ]);
     // "Bugün" panosu: görevler, gün özetleri, para şeridi, bugünün defter kayıtları
-    const [taskBoard, recentReports, writtenDates, pnl, payables, receivables, todayTransactions] = await Promise.all([
+    const [taskBoard, recentReports, writtenDates, pnl, payables, receivables, todayTransactions, growth] = await Promise.all([
       taskService.getBoard(today),
       // Son iki hafta: açık plan maddeleri günden güne taşınır (JOURNAL_LIMITS.carryDays).
       dailyReportService.getRecent(JOURNAL_LIMITS.carryDays + 1),
@@ -68,6 +69,7 @@ export default async function DashboardPage() {
       financeOverviewService.getPayables(),
       financeOverviewService.getReceivables(),
       financeService.getAll({ date_from: today, date_to: today }),
+      growthGoalService.getView(today),
     ]);
 
     const { allWorkItems, unpaidTotal, contentStats, contentTrend, teamContentStats } = dash;
@@ -106,6 +108,7 @@ export default async function DashboardPage() {
         streamPlans={plansStream}
         currentMonth={currentMonth}
         board={board}
+        growth={growth}
       />
     );
   }

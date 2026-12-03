@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 import { planSourceKey, type BoardPlanItem, type PlanState } from '@/lib/day-journal';
 import { setPlanItemStateAction } from '@/app/(dashboard)/gunluk/actions';
 import { TaskForm, type AssignableUser } from '@/components/tasks/task-form';
+import { RowIndex } from '@/components/ui/row-index';
 
 const ICON_BTN =
   'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-muted)] hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text-primary)]';
@@ -22,11 +23,13 @@ function PlanRow({
   users,
   today,
   taskOpen,
+  index,
 }: {
   item: BoardPlanItem;
   users: AssignableUser[];
   today: string;
   taskOpen?: { assigneeName: string; dueDate: string };
+  index?: number | null;
 }) {
   const router = useRouter();
   const [done, setDone] = React.useState(item.done);
@@ -58,8 +61,9 @@ function PlanRow({
       : null;
 
   return (
-    <li className="group px-4 py-2.5">
+    <li className="group px-4 py-2.5 transition-colors hover:bg-[var(--color-surface-sunken)]">
       <div className="flex items-start gap-3">
+        <RowIndex n={index} />
         <button
           type="button"
           onClick={() => setState(done ? 'open' : 'done')}
@@ -122,16 +126,21 @@ export function PlanList({
   users,
   today,
   openTasks,
+  startAt,
 }: {
   items: BoardPlanItem[];
   users: AssignableUser[];
   today: string;
   openTasks: Record<string, { assigneeName: string; dueDate: string }>;
+  /** Verilirse satırlar bu sayıdan başlayarak numaralanır; null numarasız ama hizalı. */
+  startAt?: number | null;
 }) {
+  const indexOf = (i: number) => (startAt === undefined ? undefined : startAt === null ? null : startAt + i);
   return (
     <ul className="divide-y divide-[var(--color-border)]">
-      {items.map((it) => (
-        <PlanRow key={it.text} item={it} users={users} today={today} taskOpen={openTasks[planSourceKey(it.text)]} />
+      {items.map((it, i) => (
+        <PlanRow key={it.text} item={it} users={users} today={today} taskOpen={openTasks[planSourceKey(it.text)]}
+          index={indexOf(i)} />
       ))}
     </ul>
   );

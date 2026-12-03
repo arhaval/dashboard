@@ -14,6 +14,8 @@ import { deriveStage, STAGE_LABELS_MAP, type ContentQueueItem, type ContentStage
 import { WorkloadStrip, BarsChart } from '@/components/dashboard/widgets';
 import { ActivityFeed, type ActivityEvent } from './activity-feed';
 import { TodayBoard, type TodayBoardProps } from '@/components/daily/today-board';
+import { GrowthGoals } from '@/components/daily/growth-goals';
+import type { GrowthGoalsView } from '@/services/growth-goal.service';
 import { TR_MONTHS, todayStr, relPast, initialsOf } from '@/components/dashboard/utils';
 
 interface MonthlyFinanceStats { totalIncome: number; totalExpenses: number; netBalance: number; transactionCount: number }
@@ -44,6 +46,7 @@ export interface DashboardAdminProps {
   currentMonth: string;
   /** "Bugün" panosu — today-board-data.ts'te hazırlanır. */
   board: TodayBoardProps;
+  growth: GrowthGoalsView;
 }
 
 const STATUS = {
@@ -113,7 +116,8 @@ export function DashboardAdmin(props: DashboardAdminProps) {
       icon={LayoutGrid}
     >
       <div className="space-y-6">
-        <TodayBoard {...props.board} />
+        <TodayBoard {...props.board}
+          growth={<GrowthGoals {...props.growth} monthName={TR_MONTHS[Number(props.growth.month.slice(5, 7)) - 1]} />} />
 
         <WorkloadStrip title="İçerik hattı" openLabel={`${v.active.length} aktif içerik`} items={v.pipeline} />
 

@@ -5,6 +5,10 @@
       "schedule": "0 6 * * *"
     },
     {
+      "path": "/api/cron/social-sync",
+      "schedule": "10 6 * * *"
+    },
+    {
       "path": "/api/cron/metrics-sync",
       "schedule": "0 */6 * * *"
     },

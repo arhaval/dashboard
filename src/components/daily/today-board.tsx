@@ -13,49 +13,18 @@ import { ArrowUpRight } from 'lucide-react';
 import { SectionHead } from '@/components/dashboard/widgets';
 import { formatCurrency } from '@/lib/utils';
 import type { DayMetrics, OpsItem, RhythmRow } from '@/lib/daily-ops';
-import { planSourceKey, type BoardPlanItem, type JournalStreak } from '@/lib/day-journal';
+import type { BoardPlanItem, JournalStreak } from '@/lib/day-journal';
 import type { Task } from '@/constants/tasks';
 import type { AssignableUser } from '@/components/tasks/task-form';
-import { TaskList } from '@/components/tasks/task-list';
 import { OpsList } from './ops-list';
 import { MatchSuggestions } from './match-suggestions';
 import { DaySummary } from './day-summary';
 import type { JournalValue } from './day-journal';
-import { PlanList } from './plan-list';
 import { WeekBoard } from './week-board';
 import type { WeekDay, WeekSummary } from '@/lib/week-plan';
-import { NewTaskButton } from './new-task-button';
-
-export const PANEL = 'overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)]';
-
-export interface DoneEvent {
-  key: string;
-  /** HH:MM (Türkiye) — sıralama ve gösterim. */
-  time: string;
-  who: string | null;
-  text: string;
-  href: string;
-}
-
-function PanelHead({ title, count, children }: { title: string; count?: number; children?: React.ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] px-4 py-3">
-      <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
-        {title}
-        {count != null && count > 0 && <span className="ml-2 text-xs font-normal text-[var(--color-text-muted)]">{count}</span>}
-      </h3>
-      {children}
-    </div>
-  );
-}
-
-function GroupLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="border-b border-[var(--color-border)] bg-[var(--color-surface-sunken)] px-4 py-1.5 text-[11px] font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
-      {children}
-    </p>
-  );
-}
+import { PANEL, PanelHead } from './board-parts';
+import { FocusPanel } from './focus-panel';
+import { DoneTimeline, type DoneEvent } from './done-timeline';
 
 export interface TodayBoardProps {
   today: string;
@@ -82,15 +51,11 @@ export interface TodayBoardProps {
   reportsMissing: boolean;
   rhythm: RhythmRow[];
   money: { net: number; receivable: number; payable: number; monthLabel: string };
+  /** Ayın büyüme hedefleri — "Bugün" ile "Bu hafta" arasında. */
+  growth?: React.ReactNode;
 }
 
 export function TodayBoard(p: TodayBoardProps) {
-  const planOpen = p.plan.filter((x) => !x.done).length;
-  // Görev verilmiş plan maddesi "Görevler"de zaten sayılıyor — iki kez sayma.
-  const planUnassigned = p.plan.filter((x) => !x.done && !p.openTaskSources[planSourceKey(x.text)]).length;
-  const mustCount = planUnassigned + p.dueTasks.length + p.mustDo.length;
-  const groups = [p.plan.length > 0, p.dueTasks.length > 0, p.mustDo.length > 0].filter(Boolean).length;
-
   return (
     <div className="space-y-6">
       <section>
@@ -109,76 +74,24 @@ export function TodayBoard(p: TodayBoardProps) {
             Görev sistemi için 20261130 migration&apos;ı uygulanmalı. Öneriler yine de görünüyor.
           </p>
         )}
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {/* Yapmalıyız */}
-          <div className={PANEL}>
-            <PanelHead title="Bugün yapmalıyız" count={mustCount}>
-              {!p.tasksMissing && <NewTaskButton users={p.users} today={p.today} />}
-            </PanelHead>
-            {p.plan.length > 0 && (
-              <>
-                <GroupLabel>Plan · {planOpen ? `${planOpen} açık` : 'hepsi tamam'}</GroupLabel>
-                <PlanList items={p.plan} users={p.users} today={p.today} openTasks={p.openTaskSources} />
-              </>
-            )}
-            {p.dueTasks.length > 0 && (
-              <>
-                {groups > 1 && <GroupLabel>Görevler</GroupLabel>}
-                <TaskList tasks={p.dueTasks} today={p.today} mode="admin" />
-              </>
-            )}
-            {p.mustDo.length > 0 && groups > 1 && <GroupLabel>Sistem</GroupLabel>}
-            <OpsList items={p.mustDo} users={p.users} today={p.today}
-              emptyText={groups > 0 ? '' : 'Bugün acil bir iş yok.'} />
-            {p.upcomingTaskCount > 0 && (
-              <Link href="/gorevler" className="flex items-center justify-between border-t border-[var(--color-border)] px-4 py-2.5 text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]">
-                {p.upcomingTaskCount} görev ileri tarihli <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            )}
-          </div>
+        <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <FocusPanel today={p.today} users={p.users} tasksMissing={p.tasksMissing} plan={p.plan}
+            dueTasks={p.dueTasks} doneTaskCount={p.doneTasks.length} mustDo={p.mustDo}
+            upcomingTaskCount={p.upcomingTaskCount} openTaskSources={p.openTaskSources} />
 
-          {/* Yapabiliriz */}
-          <div className={PANEL}>
-            <PanelHead title="Ne yapabiliriz" count={p.canDo.length} />
-            <OpsList items={p.canDo} users={p.users} today={p.today} emptyText="Şu an öneri yok.">
-              <MatchSuggestions users={p.users} today={p.today} openTasks={p.openTaskSources} />
-            </OpsList>
-          </div>
-
-          {/* Yaptık */}
-          <div className={PANEL}>
-            <PanelHead title="Bugün ne yaptık" count={p.doneEvents.length + p.doneTasks.length} />
-            {p.doneEvents.length === 0 && p.doneTasks.length === 0 ? (
-              <p className="px-4 py-5 text-sm text-[var(--color-text-muted)]">Henüz kayıt yok.</p>
-            ) : (
-              <ul className="divide-y divide-[var(--color-border)]">
-                {p.doneTasks.map((t) => (
-                  <li key={t.id} className="flex items-start gap-3 px-4 py-2.5">
-                    <span className="w-10 flex-shrink-0 pt-0.5 text-[11px] tabular-nums text-[var(--color-text-muted)]">
-                      {t.done_at ? new Date(t.done_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }) : ''}
-                    </span>
-                    <p className="min-w-0 flex-1 text-sm text-[var(--color-text-primary)]">
-                      <span className="text-[var(--color-success)]">✓</span> {t.title}
-                      <span className="ml-1 text-xs text-[var(--color-text-muted)]">· {t.assignee?.full_name?.split(' ')[0]}</span>
-                    </p>
-                  </li>
-                ))}
-                {p.doneEvents.map((e) => (
-                  <li key={e.key}>
-                    <Link href={e.href} className="flex items-start gap-3 px-4 py-2.5 hover:bg-[var(--color-bg-tertiary)]">
-                      <span className="w-10 flex-shrink-0 pt-0.5 text-[11px] tabular-nums text-[var(--color-text-muted)]">{e.time}</span>
-                      <p className="min-w-0 flex-1 text-sm text-[var(--color-text-primary)]">
-                        {e.who && <span className="font-medium">{e.who} </span>}
-                        <span className="text-[var(--color-text-secondary)]">{e.text}</span>
-                      </p>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
+          <div className="space-y-3">
+            <div className={PANEL}>
+              <PanelHead title="Fırsatlar" count={p.canDo.length} />
+              <OpsList items={p.canDo} users={p.users} today={p.today} emptyText="Şu an öneri yok.">
+                <MatchSuggestions users={p.users} today={p.today} openTasks={p.openTaskSources} />
+              </OpsList>
+            </div>
+            <DoneTimeline events={p.doneEvents} tasks={p.doneTasks} />
           </div>
         </div>
       </section>
+
+      {p.growth}
 
       <WeekBoard today={p.today} days={p.week.days} summary={p.week.summary} users={p.users} tasksMissing={p.tasksMissing} />
 

@@ -9,6 +9,7 @@
     "lint": "eslint",
     "type-check": "tsc --noEmit",
     "gorsel": "tsx scripts/gorsel.ts",
+    "haftalik": "tsx --env-file=.env.local scripts/haftalik-sosyal.ts",
     "gorsel:tarayici": "playwright-core install chromium",
     "backfill:script-tags": "tsx scripts/backfill-script-tags.ts",
     "check:content-handoff": "tsx scripts/check-content-handoff.ts",
@@ -32,7 +33,9 @@
     "check:gorsel": "npm run check:gorsel-sonuc && npm run check:gorsel-mac && npm run check:gorsel-kontrast && npm run check:gorsel-tablo && npm run check:gorsel-logo && npm run check:gorsel-kilit && npm run check:gorsel-altin",
     "check:daily-ops": "tsx scripts/check-daily-ops.ts",
     "check:gorsel-sonuc": "tsx scripts/check-gorsel-sonuc.ts",
-    "test": "npm run check:content-handoff && npm run check:gorsel-mac && npm run check:gorsel-sonuc && npm run check:content-impact && npm run check:daily-ops && npm run check:engine-prompt && npm run check:idea-fields && npm run check:journal && npm run check:paginate && npm run check:permissions && npm run check:publication-metrics && npm run check:social-monthly && npm run check:srt-clean && npm run check:today-panel",
+    "check:growth-goals": "tsx scripts/check-growth-goals.ts",
+    "check:social-weekly": "tsx scripts/check-social-weekly.ts",
+    "test": "npm run check:content-handoff && npm run check:gorsel-mac && npm run check:gorsel-sonuc && npm run check:content-impact && npm run check:daily-ops && npm run check:engine-prompt && npm run check:idea-fields && npm run check:journal && npm run check:paginate && npm run check:permissions && npm run check:publication-metrics && npm run check:social-monthly && npm run check:srt-clean && npm run check:today-panel && npm run check:growth-goals && npm run check:social-weekly",
     "splash": "tsx scripts/generate-splash.ts"
   },
   "dependencies": {

@@ -53,7 +53,9 @@ function DayCard({ day, index, onAdd, selected }: { day: WeekDay; index: number;
   const noStream = !hasStream && (index > 0 || matchNoStream);
   return (
     <div className={cn(
-      'flex w-[200px] flex-shrink-0 snap-start flex-col rounded-[var(--radius-lg)] border bg-[var(--color-bg-secondary)] xl:w-auto',
+      'flex w-[200px] flex-shrink-0 snap-start flex-col rounded-[var(--radius-lg)] border xl:w-auto',
+      // Boş gün geri çekilir; dolu günler öne çıksın.
+      items.length ? 'bg-[var(--color-bg-secondary)]' : 'bg-transparent',
       selected ? 'border-[var(--color-accent)]' : index === 0 ? 'border-[var(--color-border-hover)]' : 'border-[var(--color-border)]'
     )}>
       <div className="flex items-start justify-between gap-2 px-3 pt-3">
@@ -71,7 +73,7 @@ function DayCard({ day, index, onAdd, selected }: { day: WeekDay; index: number;
         {items.length ? (
           <ul className="space-y-0.5">{items.map((i) => <Item key={i.key} item={i} />)}</ul>
         ) : (
-          <p className="px-1.5 py-1 text-xs text-[var(--color-text-muted)]">Boş</p>
+          <p className="px-1.5 py-1 text-xs text-[var(--color-text-muted)]">Plan yok</p>
         )}
       </div>
       {noStream && (

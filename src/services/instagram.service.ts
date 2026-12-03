@@ -102,6 +102,14 @@ function monthRangeUnix(month: string): { since: number; until: number } {
   return { since: start, until: end };
 }
 
+interface IgTotals {
+  views: number;
+  likes: number;
+  comments: number;
+  saves: number;
+  shares: number;
+}
+
 interface IgRow {
   access_token: string | null;
   token_expires_at: string | null;
@@ -245,15 +253,17 @@ export const instagramService = {
     }
   },
 
-  async queryMonth(month: string): Promise<
-    | { views: number; likes: number; comments: number; saves: number; shares: number }
-    | null
-  > {
+  async queryMonth(month: string): Promise<IgTotals | null> {
+    const { since, until } = monthRangeUnix(month);
+    return this.queryRange(since, until);
+  },
+
+  /** Hesap düzeyinde etkileşim toplamları, [since, until) Unix saniye aralığı. Haftalık çekim de bunu kullanır. */
+  async queryRange(since: number, until: number): Promise<IgTotals | null> {
     const auth = await this.getValidToken();
     if (!auth) return null;
     const igId = await this.resolveUserId(auth.token);
     if (!igId) return null;
-    const { since, until } = monthRangeUnix(month);
 
     const url =
       `${GRAPH}/${igId}/insights?metric=views,likes,comments,saves,shares` +

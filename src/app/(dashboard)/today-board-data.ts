@@ -20,7 +20,8 @@ import type { ContentPlan, Transaction, User, WorkItem } from '@/types';
 import type { ContentQueueItem } from './icerik-plani/content-queue.constants';
 import { toJournalDay, type DailyReport } from '@/services/daily-report.service';
 import type { PnlSummary, Payables, Receivables } from '@/services/finance-overview.service';
-import type { DoneEvent, TodayBoardProps } from '@/components/daily/today-board';
+import type { TodayBoardProps } from '@/components/daily/today-board';
+import type { DoneEvent } from '@/components/daily/done-timeline';
 import { TR_MONTHS } from '@/components/dashboard/utils';
 
 export interface TodayBoardInput {
