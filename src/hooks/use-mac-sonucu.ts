@@ -13,7 +13,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { GORSEL_MAC_SONUCU_CIKTI, type GorselSablon } from '@/constants/gorsel';
 import { macSonucuMetinleri, macSonucuVerisi, type BitenMac, type MacSonucuDuzeltme } from '@/lib/gorsel/mac-sonucu';
 import type { GorselRenderIstek } from '@/lib/validations/gorsel';
-import { useGorselIndir } from '@/hooks/use-gorsel-indir';
+import { indirt, useGorselIndir } from '@/hooks/use-gorsel-indir';
 import { useTakimLogolari } from '@/hooks/use-takim-logolari';
 
 export type { LogoYeri } from '@/hooks/use-takim-logolari';
@@ -39,6 +39,11 @@ function boyutOku(veri: string): Promise<{ genislik: number; yukseklik: number }
 /** Sayfa başına şablon denetimi: uyarılar (dosya inmez) ve notlar (bilgi, indirme durmaz). */
 type Denetim = { uyarilar: string[]; notlar: string[] };
 const BOS_DENETIM: Denetim = { uyarilar: [], notlar: [] };
+
+/** Telefon/tablet: dokunmatik ve paylaşım menüsü dosya alabiliyor (Web Share API). */
+function dokunmatik(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+}
 
 export function useMacSonucu(maclar: BitenMac[]) {
   const [seciliId, setSeciliId] = useState<string | null>(null);
@@ -93,15 +98,30 @@ export function useMacSonucu(maclar: BitenMac[]) {
     kapanis: (uyarilar: string[], notlar: string[]) => setDenetim((d) => ({ ...d, kapanis: { uyarilar, notlar } })),
   }), []);
 
-  const { indir } = indirme;
+  // Çizilen sayfalar, hangi veriyle çizildikleriyle birlikte: veri değişince eski dosyalar gösterilmez.
+  const [cizilen, setCizilen] = useState<{ kaynak: MacSonucuSayfaVerisi; dosyalar: File[] } | null>(null);
+  const dosyalar = cizilen && cizilen.kaynak === hazir ? cizilen.dosyalar : null;
+
+  const { ciz } = indirme;
+  /**
+   * Üç sayfa önce çizilir (biri bile teslim edilmezse hiçbiri verilmez). Bilgisayarda hemen sırayla iner;
+   * telefonda tarayıcı dokunuştan sonra kendiliğinden başlayan 2. ve 3. indirmeyi engellediği için
+   * dosyalar hazır tutulur ve "Hepsini kaydet" (paylaşım menüsü) ya da tek tek bağlantılarla kaydedilir.
+   */
   const hepsiniIndir = useCallback(async () => {
     if (!hazir) return;
+    setCizilen(null);
+    const liste: File[] = [];
     for (const [i, s] of MAC_SONUCU_SAYFALARI.entries()) {
       setIlerleme(i + 1);
-      if (!(await indir(GORSEL_MAC_SONUCU_CIKTI, hazir[s], MAC_SONUCU_SABLONU[s]))) break;
+      const dosya = await ciz(GORSEL_MAC_SONUCU_CIKTI, hazir[s], MAC_SONUCU_SABLONU[s]);
+      if (!dosya) { setIlerleme(null); return; }
+      liste.push(dosya);
     }
     setIlerleme(null);
-  }, [hazir, indir]);
+    setCizilen({ kaynak: hazir, dosyalar: liste });
+    if (!dokunmatik()) liste.forEach((d, i) => setTimeout(() => indirt(d, d.name), i * 400));
+  }, [hazir, ciz]);
 
   return {
     mac, seciliId, sec, logoYukleniyor, logolar, logo,
@@ -112,6 +132,6 @@ export function useMacSonucu(maclar: BitenMac[]) {
     hazir, logoEksik, donusumHatalari: veriler && 'hatalar' in veriler ? veriler.hatalar : [],
     denetim: hazir ? MAC_SONUCU_SAYFALARI.flatMap((s) => denetim[s].uyarilar) : [],
     notlar: hazir ? [...new Set(MAC_SONUCU_SAYFALARI.flatMap((s) => denetim[s].notlar))] : [], onDenetim,
-    ilerleme, sunucuUyarilari: indirme.uyarilar, sunucuHatasi: indirme.hata, hepsiniIndir,
+    ilerleme, sunucuUyarilari: indirme.uyarilar, sunucuHatasi: indirme.hata, hepsiniIndir, dosyalar,
   };
 }

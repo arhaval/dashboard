@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { PanelBody } from '@/components/ui/panel';
 import { MAC_SONUCU_SABLONU, MAC_SONUCU_SAYFALARI, type MacSonucuSayfa, type MacSonucuSayfaVerisi } from '@/hooks/use-mac-sonucu';
 import { cn } from '@/lib/utils';
+import { KaydetKutusu } from './kaydet-kutusu';
 import { SablonOnizleme } from './sablon-onizleme';
 import { UyariListesi } from './uyari-listesi';
 
@@ -32,6 +33,8 @@ interface MacSonucuIndirProps {
   /** Ham: dönüşüm hataları + şablon denetimi + sunucu uyarıları/hatası. */
   sorunlar: string[];
   sunucuHatasi: boolean;
+  /** Çizilmiş sayfalar (indirme sonrası); telefonda buradan kaydedilir. */
+  dosyalar: File[] | null;
   /** "Düzelt" bölümü; logo sorunu varsa açık gelir. */
   duzelt: React.ReactNode;
   duzeltAcik: boolean;
@@ -74,6 +77,7 @@ export function MacSonucuIndir(p: MacSonucuIndirProps) {
         ) : (
           <UyariListesi baslik="İndirmeden önce" cumleler={p.eksikler} maddeler={p.sorunlar} ton={p.sunucuHatasi ? 'hata' : 'uyari'} />
         )}
+        {p.dosyalar && <KaydetKutusu dosyalar={p.dosyalar} adlar={MAC_SONUCU_SAYFALARI.map((s) => SAYFA_ADI[s])} />}
         <UyariListesi baslik="Paylaşmadan önce bak" maddeler={p.veriler ? p.notlar : []} ton="bilgi" />
       </PanelBody>
 

@@ -95,6 +95,7 @@ export function MacSonucuStudyosu({ maclar, ozetler, yukleniyor, hata }: MacSonu
               eksikler={eksikler}
               sorunlar={sorunlar}
               sunucuHatasi={Boolean(s.sunucuHatasi) || s.sunucuUyarilari.length > 0}
+              dosyalar={s.dosyalar}
               duzeltAcik={Object.keys(vurgula).length > 0}
               duzelt={(
                 <MacSonucuDuzelt
