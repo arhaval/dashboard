@@ -8,6 +8,7 @@ import { Geist_Mono, Inter } from 'next/font/google';
 import './globals.css';
 import { ServiceWorkerRegister } from '@/components/notifications/service-worker-register';
 import { AppGestures } from '@/components/layout/app-gestures';
+import { SPLASH_DEVICES, splashFileName, splashMedia } from '@/constants/pwa-splash';
 
 // Tek tip tipografi: gövde + başlıklar Inter, rakamlar/tablolar Geist Mono.
 // Profesyonel panel standardı (Vercel, Linear, Supabase, Stripe). Eski
@@ -46,6 +47,8 @@ export const metadata: Metadata = {
     capable: true,
     statusBarStyle: 'black-translucent',
     title: 'Arhaval',
+    // Açılışta beyaz ekran yerine koyu zemin + logo (bkz. constants/pwa-splash).
+    startupImage: SPLASH_DEVICES.map((d) => ({ url: `/splash/${splashFileName(d)}`, media: splashMedia(d) })),
   },
 };
 
