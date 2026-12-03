@@ -63,7 +63,7 @@ export function TodayBoard(p: TodayBoardProps) {
         {!p.reportsMissing && p.streak.missedYesterday && (
           <Link
             href={`/gunluk?gun=${p.yesterday.date}`}
-            className="mb-3 flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-warning)] bg-[var(--color-warning-muted)] px-3 py-2 text-xs text-[var(--color-warning)] hover:border-[var(--color-text-secondary)]"
+            className="mb-3 hidden items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-warning)] lg:flex bg-[var(--color-warning-muted)] px-3 py-2 text-xs text-[var(--color-warning)] hover:border-[var(--color-text-secondary)]"
           >
             Dünün notu yazılmadı. Hatırlarken iki satır yaz.
             <span className="inline-flex items-center gap-1 font-medium">Şimdi yaz <ArrowUpRight className="h-3.5 w-3.5" /></span>
@@ -79,7 +79,8 @@ export function TodayBoard(p: TodayBoardProps) {
             dueTasks={p.dueTasks} doneTaskCount={p.doneTasks.length} mustDo={p.mustDo}
             upcomingTaskCount={p.upcomingTaskCount} openTaskSources={p.openTaskSources} />
 
-          <div className="space-y-3">
+          {/* Telefonda bu sütun MobileOverview'de (Yapılabilir · Bugün yapılanlar). */}
+          <div className="hidden space-y-3 lg:block">
             <div className={PANEL}>
               <PanelHead title="Fırsatlar" count={p.canDo.length} />
               <OpsList items={p.canDo} users={p.users} today={p.today} emptyText="Şu an öneri yok.">
@@ -143,7 +144,7 @@ export function TodayBoard(p: TodayBoardProps) {
             </ul>
           </section>
 
-          <Link href="/finance" className={`${PANEL} grid grid-cols-3 divide-x divide-[var(--color-border)] hover:border-[var(--color-border-hover)]`}>
+          <Link href="/finance" className={`${PANEL} hidden grid-cols-3 lg:grid divide-x divide-[var(--color-border)] hover:border-[var(--color-border-hover)]`}>
             {[
               { label: `${p.money.monthLabel} net`, value: p.money.net, tone: p.money.net >= 0 ? 'var(--color-success)' : 'var(--color-error)' },
               { label: 'Bize borçlu', value: p.money.receivable, tone: 'var(--color-text-primary)' },

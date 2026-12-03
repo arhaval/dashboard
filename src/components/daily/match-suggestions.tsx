@@ -12,6 +12,7 @@ import { gunEtiketi } from '@/lib/gorsel/arhaval-mac';
 import type { OpsItem } from '@/lib/daily-ops';
 import type { AssignableUser } from '@/components/tasks/task-form';
 import { OpsRow } from './ops-list';
+import { CompactOpsRow } from './ops-compact';
 
 /** Listede en fazla kaç maç önerilir. */
 const MAX_MATCHES = 3;
@@ -20,11 +21,14 @@ export function MatchSuggestions({
   users,
   today,
   openTasks,
+  compact = false,
 }: {
   users: AssignableUser[];
   today: string;
   /** source_key → açık görev (aynı maç için ikinci görev açılmasın). */
   openTasks: Record<string, { assigneeName: string; dueDate: string }>;
+  /** Telefon özeti: ikonlu tek satır (CompactOpsRow). */
+  compact?: boolean;
 }) {
   const { maclar, yukleniyor, hata } = useYaklasanMaclar();
 
@@ -58,7 +62,10 @@ export function MatchSuggestions({
           },
           taskOpen: openTasks[sourceKey],
         };
-        return <OpsRow key={item.key} item={item} users={users} today={today} />;
+        const short = { ...item, short: 'Maç günü postu', title: `${m.takimAd} – ${m.rakipAd} · ${when}` };
+        return compact
+          ? <CompactOpsRow key={item.key} item={short} />
+          : <OpsRow key={item.key} item={item} users={users} today={today} />;
       })}
     </>
   );

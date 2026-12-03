@@ -36,6 +36,17 @@ export function formatCurrency(amount: number): string {
   return currencyFormatter.format(amount);
 }
 
+const wholeCurrencyFormatter = new Intl.NumberFormat('tr-TR', {
+  style: 'currency',
+  currency: 'TRY',
+  maximumFractionDigits: 0,
+});
+
+/** Kuruşsuz TL — dar alanlarda (telefon kartları) (ör. ₺1.250) */
+export function formatCurrencyWhole(amount: number): string {
+  return wholeCurrencyFormatter.format(amount);
+}
+
 const dateFormatOptions: Intl.DateTimeFormatOptions = {
   year: 'numeric',
   month: 'short',

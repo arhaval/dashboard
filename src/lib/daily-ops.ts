@@ -39,6 +39,13 @@ export interface OpsItem {
   detail: string | null;
   href: string;
   tone: OpsTone;
+  /**
+   * Telefonda kart olarak gösterilen özet: büyük sayı + kısa etiket
+   * ("78" · "Onay bekliyor"). Yalnız sayıyla anlatılabilen toplu işlerde var.
+   */
+  stat?: { value: string; label: string; note?: string | null };
+  /** Telefonda satır başlığı (uzun başlık alt satıra iner): "Yayın planla". */
+  short?: string;
   assign?: OpsAssign;
   /** Bu öneri için zaten açık görev varsa kimde olduğu. */
   taskOpen?: { assigneeName: string; dueDate: string };
@@ -160,6 +167,7 @@ export function buildMustDo(input: {
     items.push({
       key: 'STREAM_TODAY',
       title: todays.length === 1 ? `Bugün yayın: ${todays[0].title}` : `Bugün ${todays.length} yayın var`,
+      stat: { value: String(todays.length), label: 'Bugün yayın' },
       detail: [...new Set(todays.map((p) => firstName(p.assignee?.full_name)))].join(', '),
       href: '/work-items/planla',
       tone: 'OK',
@@ -172,6 +180,7 @@ export function buildMustDo(input: {
     items.push({
       key: 'STREAM_OVERDUE',
       title: `${overduePlans.length} planlı yayın girilmedi`,
+      stat: { value: String(overduePlans.length), label: 'Girilmemiş yayın' },
       detail: [...new Set(overduePlans.map((p) => firstName(p.assignee?.full_name)))].join(', '),
       href: '/work-items/planla',
       tone: 'LATE',
@@ -231,6 +240,7 @@ export function buildMustDo(input: {
     items.push({
       key: 'APPROVE',
       title: `${drafts.length} iş onayını bekliyor`,
+      stat: { value: String(drafts.length), label: 'Onay bekliyor', note: unpriced ? `${unpriced} tanesi ücretsiz` : null },
       detail: unpriced ? `${unpriced} tanesinin ücreti yok` : null,
       href: '/work-items?status=DRAFT',
       tone: 'WARN',
@@ -238,10 +248,12 @@ export function buildMustDo(input: {
   }
   const payable = input.workItems.filter((w) => w.status === 'APPROVED' && w.cost);
   if (payable.length) {
+    const payTotal = tl(payable.reduce((s, w) => s + (w.cost ?? 0), 0));
     items.push({
       key: 'PAY',
       title: `${payable.length} iş ödemeye hazır`,
-      detail: tl(payable.reduce((s, w) => s + (w.cost ?? 0), 0)),
+      detail: payTotal,
+      stat: { value: payTotal, label: 'Ödemeye hazır', note: `${payable.length} iş` },
       href: '/payments',
       tone: 'OK',
     });
@@ -251,6 +263,7 @@ export function buildMustDo(input: {
       key: 'SPONSOR_OVERDUE',
       title: `${input.sponsorOverdue.count} sponsor taksiti gecikti`,
       detail: tl(input.sponsorOverdue.amount),
+      stat: { value: tl(input.sponsorOverdue.amount), label: 'Geciken taksit', note: `${input.sponsorOverdue.count} sponsor` },
       href: '/finance',
       tone: 'LATE',
     });
@@ -329,6 +342,7 @@ export function buildCanDo(input: {
     items.push({
       key: 'PLAN_STREAMS',
       title: `Önümüzdeki ${PLAN_HORIZON_DAYS} günde planlı yayın yok`,
+      short: 'Yayın planla',
       detail: 'Yayıncılara maç planla, bildirim gitsin',
       href: '/work-items/planla',
       tone: 'WARN',
@@ -344,6 +358,7 @@ export function buildCanDo(input: {
     items.push({
       key: 'PIPELINE_EMPTY',
       title: 'Üretimde içerik yok',
+      short: 'Fikirden içerik',
       detail: 'Fikir havuzundan bir fikri içeriğe çevir',
       href: '/fikir-havuzu',
       tone: 'WARN',

@@ -15,6 +15,8 @@ import { WorkloadStrip, BarsChart } from '@/components/dashboard/widgets';
 import { ActivityFeed, type ActivityEvent } from './activity-feed';
 import { TodayBoard, type TodayBoardProps } from '@/components/daily/today-board';
 import { GrowthGoals } from '@/components/daily/growth-goals';
+import { MobileOverview } from '@/components/daily/mobile-overview';
+import { MobileDisclosure } from '@/components/ui/mobile-disclosure';
 import type { GrowthGoalsView } from '@/services/growth-goal.service';
 import { TR_MONTHS, todayStr, relPast, initialsOf } from '@/components/dashboard/utils';
 
@@ -115,11 +117,14 @@ export function DashboardAdmin(props: DashboardAdminProps) {
       title="Genel bakış"
       icon={LayoutGrid}
     >
-      <div className="space-y-6">
+      <MobileOverview board={props.board} pipeline={v.pipeline} activeCount={v.active.length} />
+      <MobileDisclosure label="Plan, not ve hedefler" hint="ayrıntılar" className="space-y-6">
         <TodayBoard {...props.board}
           growth={<GrowthGoals {...props.growth} monthName={TR_MONTHS[Number(props.growth.month.slice(5, 7)) - 1]} />} />
 
-        <WorkloadStrip title="İçerik hattı" openLabel={`${v.active.length} aktif içerik`} items={v.pipeline} />
+        <div className="hidden lg:block">
+          <WorkloadStrip title="İçerik hattı" openLabel={`${v.active.length} aktif içerik`} items={v.pipeline} />
+        </div>
 
         {/* İşler ve maliyet: kendi sayfaları var (İş Takibi, Finans). Ana sayfa
             planlamaya ayrıldı; bunlar istenince açılır. */}
@@ -149,7 +154,7 @@ export function DashboardAdmin(props: DashboardAdminProps) {
             />
           </div>
         </details>
-      </div>
+      </MobileDisclosure>
     </PageShell>
   );
 }

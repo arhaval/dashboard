@@ -5,6 +5,7 @@
 export { cn } from './cn';
 export {
   formatCurrency,
+  formatCurrencyWhole,
   formatDate,
   formatNumber,
   getWorkTypeLabel,
