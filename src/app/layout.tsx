@@ -7,6 +7,7 @@ import type { Metadata, Viewport } from 'next';
 import { Geist_Mono, Inter } from 'next/font/google';
 import './globals.css';
 import { ServiceWorkerRegister } from '@/components/notifications/service-worker-register';
+import { AppGestures } from '@/components/layout/app-gestures';
 
 // Tek tip tipografi: gövde + başlıklar Inter, rakamlar/tablolar Geist Mono.
 // Profesyonel panel standardı (Vercel, Linear, Supabase, Stripe). Eski
@@ -51,8 +52,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  // Uygulama gibi: yakınlaştırma yok (iOS'ta input odağında da büyümez).
   minimumScale: 1,
-  maximumScale: 5,
+  maximumScale: 1,
+  userScalable: false,
   themeColor: '#0E0E11',
   colorScheme: 'dark',
   viewportFit: 'cover', // iOS notch support
@@ -68,8 +71,9 @@ export default function RootLayout({
       lang="tr"
       className={`${inter.variable} ${geistMono.variable}`}
     >
-      <body className="min-h-screen antialiased">
+      <body className="min-h-dvh antialiased">
         <ServiceWorkerRegister />
+        <AppGestures />
         {children}
       </body>
     </html>

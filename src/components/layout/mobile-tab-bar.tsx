@@ -78,8 +78,7 @@ export function MobileTabBar({
   return (
     <nav
       aria-label="Alt menü"
-      className="flex-shrink-0 border-t border-[var(--color-border)] bg-[var(--color-sidebar-bg)] lg:hidden"
-      style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+      className="pb-safe flex-shrink-0 select-none border-t border-[var(--color-border)] bg-[var(--color-sidebar-bg)] [-webkit-touch-callout:none] lg:hidden"
     >
       <div className="flex h-14 items-stretch px-1">
         {tabs.slice(0, half).map((t) => <Tab key={t.href} item={t} active={!menuOpen && t.href === activeHref} />)}

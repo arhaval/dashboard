@@ -12,7 +12,7 @@ export const metadata = {
 export default function OfflinePage() {
   return (
     <div
-      className="min-h-screen flex flex-col items-center justify-center px-6 text-center"
+      className="min-h-dvh flex flex-col items-center justify-center px-6 text-center"
       style={{ background: 'var(--color-bg-primary)' }}
     >
       {/* Icon */}

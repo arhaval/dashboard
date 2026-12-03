@@ -253,7 +253,7 @@ export default function OBSPage() {
 
   // ─────────────────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-[#0A0A0A] p-6 space-y-5">
+    <div className="min-h-dvh bg-[#0A0A0A] p-6 space-y-5">
       <div className="max-w-[1400px] mx-auto space-y-5">
 
         {/* ── Header ──────────────────────────────────────────────────────── */}

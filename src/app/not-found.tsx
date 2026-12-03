@@ -6,7 +6,7 @@ import Link from 'next/link';
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg-primary)] p-6">
+    <div className="flex min-h-dvh items-center justify-center bg-[var(--color-bg-primary)] p-6">
       <div className="flex max-w-sm flex-col items-center text-center">
         <span className="mb-4 text-5xl font-bold text-[var(--color-text-muted)]">
           404

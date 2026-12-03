@@ -20,7 +20,7 @@ export default function AuthError({
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg-primary)] p-6">
+    <div className="flex min-h-dvh items-center justify-center bg-[var(--color-bg-primary)] p-6">
       <div className="flex max-w-sm flex-col items-center text-center">
         <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-500/15">
           <AlertTriangle className="h-6 w-6 text-red-400" />

@@ -35,7 +35,7 @@ export function Sidebar({ userRole = 'ADMIN', allowedPages = [], isOpen = false,
       className={cn(
         'z-40 flex w-60 flex-shrink-0 flex-col border-r border-[var(--color-border)]',
         // Mobil: kayan çekmece. Masaüstü: çerçeve içinde sabit sütun.
-        'fixed inset-y-0 left-0 transition-transform duration-300 ease-in-out',
+        'pt-safe pb-safe fixed inset-y-0 left-0 overscroll-contain transition-transform duration-300 ease-in-out',
         'lg:static lg:translate-x-0',
         isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
       )}
