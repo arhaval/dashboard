@@ -307,6 +307,17 @@ html {
   touch-action: pan-x pan-y;
 }
 
+/* Sütun tanımı olmayan ızgara (`grid` + yalnız lg:grid-cols-…) telefonda
+   tek `auto` sütunla kalır ve bu sütun içindeki en geniş öğe kadar büyür:
+   uzun bir satır bütün sayfayı ekrandan taşırır. Varsayılan sütunu
+   ekrana sığan tek sütun yapıyoruz; herhangi bir grid-cols-* yardımcısı
+   (utilities katmanı) bunu her zaman ezer. */
+@layer base {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Panel kabuğu ekranı tam kaplar ve kendisi hiç kaymaz: belge yüksekliği
    ekran kadar, kayan tek şey içerik alanı. Böylece parmakla itince bütün
    ekran (başlık ve alt çubukla birlikte) sürüklenmez. */

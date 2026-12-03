@@ -97,7 +97,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
       description={`${report.monthLabel} — kapsamlı performans analizi`}
     >
       {/* ── Nav ── */}
-      <div className="mb-6 flex items-center justify-between print:hidden">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <div className="flex gap-1 border-b border-[var(--color-border)] flex-1">
           <a href="/reports" className="border-b-2 border-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-[var(--color-accent)]">
             Aylık Rapor
@@ -106,7 +106,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
             Haftalık Rapor
           </Link>
         </div>
-        <div className="ml-4 flex items-center gap-2">
+        <div className="flex items-center gap-2">
           <MonthPicker months={months} currentMonth={month} />
           <button
             onClick={undefined}

@@ -334,7 +334,7 @@ export default function OBSPage() {
         </div>
 
         {/* ── Main 3-column ──────────────────────────────────────────────────── */}
-        <div className="grid grid-cols-[1fr_1fr_320px] gap-4">
+        <div className="grid gap-4 lg:grid-cols-[1fr_1fr_320px]">
 
           {/* ── Col 1: Score + Quick Fire ── */}
           <div className="space-y-4">
