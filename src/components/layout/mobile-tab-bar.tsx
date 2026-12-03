@@ -10,6 +10,7 @@
  * + · Günlük · Menü. Yayıncıda: Ana sayfa · Yayınlarım · + · Ödemelerim · Menü.
  */
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, Plus } from 'lucide-react';
@@ -36,11 +37,12 @@ export function pickTabs(role: string, allowedPages: string[], count: number): N
     .slice(0, count);
 }
 
-function Tab({ item, active }: { item: NavItem; active: boolean }) {
+function Tab({ item, active, onPress }: { item: NavItem; active: boolean; onPress: (href: string) => void }) {
   const Icon = item.icon;
   return (
     <Link
       href={item.href}
+      onClick={() => onPress(item.href)}
       aria-current={active ? 'page' : undefined}
       className={cn(
         'flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-1.5 text-[10px] font-medium',
@@ -65,6 +67,12 @@ export function MobileTabBar({
   onMenu: () => void;
 }) {
   const pathname = usePathname();
+  // Yerli uygulamada sekme dokunulduğu an seçilir; sunucu sayfayı hazırlarken
+  // eski sekme yanık kalınca "web" gibi hissettiriyor. Basılan sekme, yol
+  // değişene kadar seçili gösterilir (basıldığı yoldan ayrılınca kendiliğinden düşer).
+  const [pending, setPending] = useState<{ href: string; from: string } | null>(null);
+  const pendingHref = pending?.from === pathname ? pending.href : null;
+  const press = (href: string) => setPending({ href, from: pathname });
   const canCreateWork = visibleSections(role, allowedPages).some((s) => s.items.some((i) => i.href === '/work-items'));
   const tabs = pickTabs(role, allowedPages, SLOTS - 1 - (canCreateWork ? 1 : 0));
   // "Yeni iş" ortada dursun: solda yarı (yukarı yuvarlanmış), sağda kalan + Menü.
@@ -74,6 +82,7 @@ export function MobileTabBar({
     .map((t) => t.href)
     .filter((h) => isActivePath(pathname, h))
     .sort((a, b) => b.length - a.length)[0];
+  const shownHref = pendingHref ?? activeHref;
 
   return (
     <nav
@@ -81,7 +90,7 @@ export function MobileTabBar({
       className="pb-safe flex-shrink-0 select-none border-t border-[var(--color-border)] bg-[var(--color-sidebar-bg)] [-webkit-touch-callout:none] lg:hidden"
     >
       <div className="flex h-14 items-stretch px-1">
-        {tabs.slice(0, half).map((t) => <Tab key={t.href} item={t} active={!menuOpen && t.href === activeHref} />)}
+        {tabs.slice(0, half).map((t) => <Tab key={t.href} item={t} active={!menuOpen && t.href === shownHref} onPress={press} />)}
 
         {canCreateWork && (
           <div className="flex flex-1 items-center justify-center">
@@ -96,7 +105,7 @@ export function MobileTabBar({
           </div>
         )}
 
-        {tabs.slice(half).map((t) => <Tab key={t.href} item={t} active={!menuOpen && t.href === activeHref} />)}
+        {tabs.slice(half).map((t) => <Tab key={t.href} item={t} active={!menuOpen && t.href === shownHref} onPress={press} />)}
 
         <button
           type="button"
