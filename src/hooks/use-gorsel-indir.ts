@@ -3,6 +3,9 @@
 /**
  * Görsel Stüdyosu: sunucuda çizdirip PNG'yi indirir.
  * Şablon denetimi uyarı verirse (422) dosya inmez, uyarılar döner.
+ *
+ * `ciz` dosyayı yalnız hazırlar (indirmez): carousel'da üç sayfa önce çizilir, sonra tek dokunuşla kaydedilir.
+ * Telefon tarayıcıları dokunuştan sonra kendiliğinden başlayan 2. ve 3. indirmeyi engeller (4 Ara 2026).
  */
 
 import { useCallback, useState } from 'react';
@@ -33,7 +36,8 @@ async function hataMesaji(yanit: Response): Promise<string> {
   return `Görsel üretilemedi (HTTP ${yanit.status}${ozet ? `: ${ozet}` : ''}).`;
 }
 
-function indirt(blob: Blob, ad: string) {
+/** Blob'u dosya olarak indirir. Adres hemen bırakılmaz: iOS Safari indirmeyi tıklamadan sonra başlatıyor. */
+export function indirt(blob: Blob, ad: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -42,7 +46,7 @@ function indirt(blob: Blob, ad: string) {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 /** Vercel istek gövdesi sınırı 4.5 MB; JSON'un kendisi için pay bırakılır. */
@@ -51,15 +55,15 @@ const ISTEK_AZAMI = 4_300_000;
 export function useGorselIndir(sablon: GorselSablon) {
   const [durum, setDurum] = useState<IndirDurumu>({ calisan: null, hata: null, uyarilar: [] });
 
-  /** `digerSablon`: carousel'da aynı düğmeyle başka şablonun sayfası da iner (ör. kapanış). */
-  const indir = useCallback(async (cikti: GorselCikti, veri: GorselRenderIstek['veri'], digerSablon?: GorselSablon): Promise<boolean> => {
+  /** Sunucuda çizer, dosyayı döndürür (indirmez). `digerSablon`: carousel'da başka şablonun sayfası (ör. kapanış). */
+  const ciz = useCallback(async (cikti: GorselCikti, veri: GorselRenderIstek['veri'], digerSablon?: GorselSablon): Promise<File | null> => {
     const sablonu = digerSablon ?? sablon;
     setDurum({ calisan: cikti, hata: null, uyarilar: [] });
     const govde = JSON.stringify({ sablon: sablonu, cikti, veri });
     // Vercel fonksiyonu 4.5 MB'tan büyük gövdeyi 413 ile reddeder; önceden, anlaşılır cümleyle durdur.
     if (govde.length > ISTEK_AZAMI) {
       setDurum({ calisan: null, hata: `Gönderilecek veri çok büyük (${(govde.length / 1048576).toFixed(1)} MB). Daha küçük bir fotoğraf ya da logo kullan.`, uyarilar: [] });
-      return false;
+      return null;
     }
     try {
       const yanit = await fetch('/api/gorsel/render', {
@@ -70,20 +74,28 @@ export function useGorselIndir(sablon: GorselSablon) {
       if (yanit.status === 422) {
         const { uyarilar } = (await yanit.json()) as { uyarilar: string[] };
         setDurum({ calisan: null, hata: null, uyarilar });
-        return false;
+        return null;
       }
       if (!yanit.ok) {
         setDurum({ calisan: null, hata: await hataMesaji(yanit), uyarilar: [] });
-        return false;
+        return null;
       }
-      indirt(await yanit.blob(), dosyaAdiniOku(yanit.headers.get('Content-Disposition'), `${sablonu}-${cikti}.png`));
+      const ad = dosyaAdiniOku(yanit.headers.get('Content-Disposition'), `${sablonu}-${cikti}.png`);
+      const dosya = new File([await yanit.blob()], ad, { type: 'image/png' });
       setDurum({ calisan: null, hata: null, uyarilar: [] });
-      return true;
+      return dosya;
     } catch {
       setDurum({ calisan: null, hata: 'Sunucuya ulaşılamadı, bağlantını kontrol et.', uyarilar: [] });
-      return false;
+      return null;
     }
   }, [sablon]);
 
-  return { ...durum, indir };
+  /** Tek dosya: çiz ve indir (maç günü). */
+  const indir = useCallback(async (cikti: GorselCikti, veri: GorselRenderIstek['veri'], digerSablon?: GorselSablon): Promise<boolean> => {
+    const dosya = await ciz(cikti, veri, digerSablon);
+    if (dosya) indirt(dosya, dosya.name);
+    return Boolean(dosya);
+  }, [ciz]);
+
+  return { ...durum, ciz, indir };
 }
