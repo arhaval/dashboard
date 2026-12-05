@@ -1,0 +1,76 @@
+'use client';
+
+/**
+ * Dialog: denetimli pencere. Telefonda ekranın altından açılan sayfa (bottom sheet), geniş ekranda ortada
+ * kart. Esc ve arka plana dokunuş kapatır; açıkken sayfa kaymaz; ilk düğme odak alır.
+ *
+ *   <Dialog open={acik} onClose={() => setAcik(false)} title="3 görsel hazır" description="…">
+ *     …
+ *   </Dialog>
+ *
+ * Gölge yok (tema kuralı): kenar ve zemin tonuyla ayrışır. Uzun içerik pencere içinde kayar.
+ */
+
+import { useEffect, useId, useRef } from 'react';
+import { X } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+interface DialogProps {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  description?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+}
+
+export function Dialog({ open, onClose, title, description, children, className }: DialogProps) {
+  const baslikId = useId();
+  const kutu = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const tus = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', tus);
+    const onceki = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    // Odak: içerikte data-autofocus işaretli öğe (ana eylem), yoksa ilk düğme (Kapat).
+    (kutu.current?.querySelector<HTMLElement>('[data-autofocus]') ?? kutu.current?.querySelector<HTMLElement>('button'))?.focus();
+    return () => { document.removeEventListener('keydown', tus); document.body.style.overflow = onceki; };
+  }, [open, onClose]);
+
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
+      <div className="absolute inset-0 bg-black/60" onClick={onClose} aria-hidden />
+      <div
+        ref={kutu}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={baslikId}
+        className={cn(
+          'relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden border border-[var(--color-border)] bg-[var(--color-bg-secondary)]',
+          'rounded-t-[var(--radius-lg)] sm:max-w-lg sm:rounded-[var(--radius-lg)]',
+          className,
+        )}
+      >
+        <div className="flex items-start justify-between gap-3 border-b border-[var(--color-border)] px-4 py-3">
+          <div className="min-w-0">
+            <h2 id={baslikId} className="text-[15px] font-semibold text-[var(--color-text-primary)]">{title}</h2>
+            {description && <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">{description}</p>}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Kapat"
+            title="Kapat"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-muted)] hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text-primary)]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="overflow-y-auto overscroll-contain px-4 py-4 pb-[max(16px,env(safe-area-inset-bottom))]">{children}</div>
+      </div>
+    </div>
+  );
+}

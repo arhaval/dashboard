@@ -11,13 +11,14 @@
 import { useRef } from 'react';
 import { Panel, PanelBody, PanelEmpty, PanelHeader } from '@/components/ui/panel';
 import type { BitenMac, BitenMacOzeti } from '@/lib/gorsel/mac-sonucu';
-import { useMacSonucu } from '@/hooks/use-mac-sonucu';
+import { MAC_SONUCU_SAYFALARI, useMacSonucu } from '@/hooks/use-mac-sonucu';
 import type { LogoYeri } from '@/hooks/use-takim-logolari';
 import { sorunluLogolar, type LogoSorunu } from '@/lib/gorsel/uyari';
 import { BitenMacKartlari } from './biten-mac-kartlari';
 import { FotoAlani } from './foto-alani';
 import { MacSonucuDuzelt } from './mac-sonucu-duzelt';
-import { MacSonucuIndir, MacSonucuIndirDugmesi } from './mac-sonucu-indir';
+import { KaydetPenceresi } from './kaydet-kutusu';
+import { MacSonucuIndir, MacSonucuIndirDugmesi, SAYFA_ADI } from './mac-sonucu-indir';
 
 interface MacSonucuStudyosuProps {
   maclar: BitenMac[];
@@ -81,7 +82,7 @@ export function MacSonucuStudyosu({ maclar, ozetler, yukleniyor, hata }: MacSonu
           <PanelHeader
             title={baslik}
             hint={ozet ? ozet.turnuvaSatiri : 'Sonuç, istatistik, kapanış'}
-            actions={ozet && s.metinler ? <MacSonucuIndirDugmesi hazir={hazir} ilerleme={s.ilerleme} onIndir={s.hepsiniIndir} /> : undefined}
+            actions={ozet && s.metinler ? <MacSonucuIndirDugmesi hazir={hazir} ilerleme={s.ilerleme} onIndir={s.hepsiniIndir} onEngel={s.pencereyiAc} /> : undefined}
           />
           {!ozet || !s.metinler ? (
             <PanelEmpty>{ozet ? 'Maç hazırlanıyor…' : 'Soldan paylaşacağın maçı seç; üç sayfa burada hazırlanır.'}</PanelEmpty>
@@ -96,6 +97,7 @@ export function MacSonucuStudyosu({ maclar, ozetler, yukleniyor, hata }: MacSonu
               sorunlar={sorunlar}
               sunucuHatasi={Boolean(s.sunucuHatasi) || s.sunucuUyarilari.length > 0}
               dosyalar={s.dosyalar}
+              onPencereAc={s.pencereyiAc}
               duzeltAcik={Object.keys(vurgula).length > 0}
               duzelt={(
                 <MacSonucuDuzelt
@@ -114,6 +116,14 @@ export function MacSonucuStudyosu({ maclar, ozetler, yukleniyor, hata }: MacSonu
           )}
         </Panel>
       </div>
+      <KaydetPenceresi
+        acik={s.pencereAcik}
+        onKapat={s.pencereyiKapat}
+        dosyalar={s.dosyalar}
+        adlar={MAC_SONUCU_SAYFALARI.map((x) => SAYFA_ADI[x])}
+        eksikler={eksikler}
+        sorunlar={sorunlar}
+      />
     </div>
   );
 }

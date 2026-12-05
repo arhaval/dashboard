@@ -11,13 +11,16 @@ import { useState } from 'react';
 import { CheckCircle2, ChevronDown, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PanelBody } from '@/components/ui/panel';
+import { GORSEL_CIKTILAR, GORSEL_MAC_SONUCU_CIKTI, GORSEL_SAYFA_GENISLIGI } from '@/constants/gorsel';
 import { MAC_SONUCU_SABLONU, MAC_SONUCU_SAYFALARI, type MacSonucuSayfa, type MacSonucuSayfaVerisi } from '@/hooks/use-mac-sonucu';
 import { cn } from '@/lib/utils';
 import { KaydetKutusu } from './kaydet-kutusu';
 import { SablonOnizleme } from './sablon-onizleme';
 import { UyariListesi } from './uyari-listesi';
 
-const SAYFA_ADI: Record<MacSonucuSayfa, string> = { sonuc: '1 · Sonuç', tablo: '2 · İstatistik', kapanis: '3 · Kapanış' };
+/** Önizleme denetimi indirilecek çıktının ölçeğinde (HD = 2): küçük logo/fotoğraf indirmeden önce görünür. */
+const CIKTI_OLCEGI = GORSEL_CIKTILAR[GORSEL_MAC_SONUCU_CIKTI].genislik / GORSEL_SAYFA_GENISLIGI;
+export const SAYFA_ADI: Record<MacSonucuSayfa, string> = { sonuc: '1 · Sonuç', tablo: '2 · İstatistik', kapanis: '3 · Kapanış' };
 const TOPLAM = MAC_SONUCU_SAYFALARI.length;
 
 interface MacSonucuIndirProps {
@@ -35,15 +38,21 @@ interface MacSonucuIndirProps {
   sunucuHatasi: boolean;
   /** Çizilmiş sayfalar (indirme sonrası); telefonda buradan kaydedilir. */
   dosyalar: File[] | null;
+  /** Telefonda kaydetme penceresini yeniden açar. */
+  onPencereAc: () => void;
   /** "Düzelt" bölümü; logo sorunu varsa açık gelir. */
   duzelt: React.ReactNode;
   duzeltAcik: boolean;
 }
 
-/** Panel başlığındaki indirme düğmesi; kontrol temiz değilse kapalı. */
-export function MacSonucuIndirDugmesi({ hazir, ilerleme, onIndir }: { hazir: boolean; ilerleme: number | null; onIndir: () => void }) {
+/**
+ * Panel başlığındaki indirme düğmesi. Kontrol temiz değilken de basılabilir: dosya üretmez, sebebini
+ * pencerede gösterir (onEngel). Telefonda kapalı düğmeye basınca hiçbir şey olmuyor, kişi "inmiyor"
+ * sanıyordu (6 Ara 2026). Kural aynı: denetim temiz değilse dosya yok.
+ */
+export function MacSonucuIndirDugmesi({ hazir, ilerleme, onIndir, onEngel }: { hazir: boolean; ilerleme: number | null; onIndir: () => void; onEngel: () => void }) {
   return (
-    <Button size="sm" disabled={!hazir || ilerleme !== null} isLoading={ilerleme !== null} onClick={onIndir}>
+    <Button size="sm" variant={hazir ? 'default' : 'secondary'} disabled={ilerleme !== null} isLoading={ilerleme !== null} onClick={hazir ? onIndir : onEngel}>
       {ilerleme === null && <Download className="mr-2 h-4 w-4" />}
       {ilerleme === null ? `${TOPLAM} sayfayı indir (HD)` : `İndiriliyor ${ilerleme}/${TOPLAM}…`}
     </Button>
@@ -62,7 +71,7 @@ export function MacSonucuIndir(p: MacSonucuIndirProps) {
         <div className="flex flex-wrap gap-2">
           {MAC_SONUCU_SAYFALARI.map((s) => (
             <figure key={s} className="flex flex-col gap-2">
-              <SablonOnizleme sablon={MAC_SONUCU_SABLONU[s]} format="post" veri={p.veriler?.[s] ?? (s === 'kapanis' ? p.kapanis : null)} onDenetim={p.onDenetim[s]} bosMetin={p.bosMetin} baslik={SAYFA_ADI[s]} boy="mini" />
+              <SablonOnizleme sablon={MAC_SONUCU_SABLONU[s]} format="post" veri={p.veriler?.[s] ?? (s === 'kapanis' ? p.kapanis : null)} onDenetim={p.onDenetim[s]} bosMetin={p.bosMetin} baslik={SAYFA_ADI[s]} boy="mini" olcek={CIKTI_OLCEGI} />
               <figcaption className="text-[11px] text-[var(--color-text-muted)]">{SAYFA_ADI[s]}</figcaption>
             </figure>
           ))}
@@ -77,7 +86,7 @@ export function MacSonucuIndir(p: MacSonucuIndirProps) {
         ) : (
           <UyariListesi baslik="İndirmeden önce" cumleler={p.eksikler} maddeler={p.sorunlar} ton={p.sunucuHatasi ? 'hata' : 'uyari'} />
         )}
-        {p.dosyalar && <KaydetKutusu dosyalar={p.dosyalar} adlar={MAC_SONUCU_SAYFALARI.map((s) => SAYFA_ADI[s])} />}
+        {p.dosyalar && <KaydetKutusu dosyalar={p.dosyalar} adlar={MAC_SONUCU_SAYFALARI.map((s) => SAYFA_ADI[s])} onPencereAc={p.onPencereAc} />}
         <UyariListesi baslik="Paylaşmadan önce bak" maddeler={p.veriler ? p.notlar : []} ton="bilgi" />
       </PanelBody>
 
