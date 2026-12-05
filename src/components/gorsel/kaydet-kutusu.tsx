@@ -96,7 +96,7 @@ export function KaydetPenceresi({ acik, onKapat, dosyalar, adlar, eksikler, soru
           <UyariListesi
             baslik="Sebep"
             cumleler={eksikler}
-            maddeler={eksikler.length || sorunlar.length ? sorunlar : ['Sunucuya ulaşılamadı, bağlantını kontrol et.']}
+            maddeler={eksikler.length || sorunlar.length ? sorunlar : ['Dosyalar hazırlanamadı (sebep bildirilmedi). Bir kez daha "3 sayfayı indir"e bas; tekrarlarsa haber ver.']}
             ton="hata"
           />
           <p className="text-xs text-[var(--color-text-muted)]">Logo sorunu varsa panelde &quot;Düzelt&quot; açık: o takımın logosunu yükle (SVG ya da 1000 px üstü PNG); takıma kaydedilir, bir daha sorulmaz.</p>
