@@ -99,8 +99,11 @@ export function useMacSonucu(maclar: BitenMac[]) {
   }), []);
 
   // Çizilen sayfalar, hangi veriyle çizildikleriyle birlikte: veri değişince eski dosyalar gösterilmez.
-  const [cizilen, setCizilen] = useState<{ kaynak: MacSonucuSayfaVerisi; dosyalar: File[] } | null>(null);
-  const dosyalar = cizilen && cizilen.kaynak === hazir ? cizilen.dosyalar : null;
+  // Karşılaştırma İÇERİKLE (imza): maç listesi arka planda yenilenince `hazir` aynı veriyle yeni nesne
+  // oluyordu; nesne karşılaştırması hazır dosyaları atıyor, telefonda "inmiyor" görünüyordu (6 Ara 2026).
+  const imza = useMemo(() => (hazir ? JSON.stringify([mac, foto?.ad, foto?.veri.length, odak, duzeltme, logolar.takim?.length, logolar.rakip?.length]) : null), [hazir, mac, foto, odak, duzeltme, logolar]);
+  const [cizilen, setCizilen] = useState<{ imza: string; dosyalar: File[] } | null>(null);
+  const dosyalar = cizilen && imza && cizilen.imza === imza ? cizilen.dosyalar : null;
   /** Telefonda kaydetme penceresi: çizim bitince (ya da hata olunca) kendiliğinden açılır, gözden kaçmaz. */
   const [pencereAcik, setPencereAcik] = useState(false);
   const pencereyiKapat = useCallback(() => setPencereAcik(false), []);
@@ -113,7 +116,7 @@ export function useMacSonucu(maclar: BitenMac[]) {
    * dosyalar hazır tutulur ve "Hepsini kaydet" (paylaşım menüsü) ya da tek tek bağlantılarla kaydedilir.
    */
   const hepsiniIndir = useCallback(async () => {
-    if (!hazir) return;
+    if (!hazir || !imza) return;
     setCizilen(null);
     setPencereAcik(false);
     const telefon = dokunmatik();
@@ -125,10 +128,10 @@ export function useMacSonucu(maclar: BitenMac[]) {
       liste.push(dosya);
     }
     setIlerleme(null);
-    setCizilen({ kaynak: hazir, dosyalar: liste });
+    setCizilen({ imza, dosyalar: liste });
     if (telefon) setPencereAcik(true);
     else liste.forEach((d, i) => setTimeout(() => indirt(d, d.name), i * 400));
-  }, [hazir, ciz]);
+  }, [hazir, imza, ciz]);
 
   return {
     mac, seciliId, sec, logoYukleniyor, logolar, logo,
