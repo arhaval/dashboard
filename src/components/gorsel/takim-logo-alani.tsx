@@ -20,8 +20,8 @@ import { DurumSatiri } from './durum-satiri';
 
 const LOGO_TURLERI = ['image/png', 'image/svg+xml', 'image/webp'];
 const SORUN: Record<LogoSorunu | 'yok', string> = {
-  yok: 'Logo yok; yükle (SVG ya da 800 px üstü PNG).',
-  kucuk: 'HD için küçük; logo büyütülmez. Daha büyük bir dosya yükle (SVG ya da 800 px üstü PNG).',
+  yok: 'Logo yok; yükle (SVG ya da 1000 px üstü PNG).',
+  kucuk: 'HD için küçük; logo büyütülmez. Daha büyük bir dosya yükle (SVG ya da 1000 px üstü PNG).',
   kontrast: 'Bulunduğu zeminde görünmüyor. Zemine uygun bir logo yükle.',
 };
 const KOKEN: Record<LogoKokeni, { etiket: string; ton: 'success' | 'warning' | 'neutral' }> = {

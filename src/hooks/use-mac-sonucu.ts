@@ -101,6 +101,10 @@ export function useMacSonucu(maclar: BitenMac[]) {
   // Çizilen sayfalar, hangi veriyle çizildikleriyle birlikte: veri değişince eski dosyalar gösterilmez.
   const [cizilen, setCizilen] = useState<{ kaynak: MacSonucuSayfaVerisi; dosyalar: File[] } | null>(null);
   const dosyalar = cizilen && cizilen.kaynak === hazir ? cizilen.dosyalar : null;
+  /** Telefonda kaydetme penceresi: çizim bitince (ya da hata olunca) kendiliğinden açılır, gözden kaçmaz. */
+  const [pencereAcik, setPencereAcik] = useState(false);
+  const pencereyiKapat = useCallback(() => setPencereAcik(false), []);
+  const pencereyiAc = useCallback(() => setPencereAcik(true), []);
 
   const { ciz } = indirme;
   /**
@@ -111,16 +115,19 @@ export function useMacSonucu(maclar: BitenMac[]) {
   const hepsiniIndir = useCallback(async () => {
     if (!hazir) return;
     setCizilen(null);
+    setPencereAcik(false);
+    const telefon = dokunmatik();
     const liste: File[] = [];
     for (const [i, s] of MAC_SONUCU_SAYFALARI.entries()) {
       setIlerleme(i + 1);
       const dosya = await ciz(GORSEL_MAC_SONUCU_CIKTI, hazir[s], MAC_SONUCU_SABLONU[s]);
-      if (!dosya) { setIlerleme(null); return; }
+      if (!dosya) { setIlerleme(null); if (telefon) setPencereAcik(true); return; }
       liste.push(dosya);
     }
     setIlerleme(null);
     setCizilen({ kaynak: hazir, dosyalar: liste });
-    if (!dokunmatik()) liste.forEach((d, i) => setTimeout(() => indirt(d, d.name), i * 400));
+    if (telefon) setPencereAcik(true);
+    else liste.forEach((d, i) => setTimeout(() => indirt(d, d.name), i * 400));
   }, [hazir, ciz]);
 
   return {
@@ -132,6 +139,6 @@ export function useMacSonucu(maclar: BitenMac[]) {
     hazir, logoEksik, donusumHatalari: veriler && 'hatalar' in veriler ? veriler.hatalar : [],
     denetim: hazir ? MAC_SONUCU_SAYFALARI.flatMap((s) => denetim[s].uyarilar) : [],
     notlar: hazir ? [...new Set(MAC_SONUCU_SAYFALARI.flatMap((s) => denetim[s].notlar))] : [], onDenetim,
-    ilerleme, sunucuUyarilari: indirme.uyarilar, sunucuHatasi: indirme.hata, hepsiniIndir, dosyalar,
+    ilerleme, sunucuUyarilari: indirme.uyarilar, sunucuHatasi: indirme.hata, hepsiniIndir, dosyalar, pencereAcik, pencereyiAc, pencereyiKapat,
   };
 }

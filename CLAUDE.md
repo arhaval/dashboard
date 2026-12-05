@@ -179,7 +179,7 @@ All UI elements MUST use components from `src/components/ui/`:
 | Pagination | `Pager` | `ui/pager.tsx` | ✅ |
 | Confirm prompts | `ConfirmDialog` | `ui/confirm-dialog.tsx` | ✅ |
 | Tables | `DataTable` | `ui/data-table.tsx` | ⚠️ exists, used nowhere — 21 tables are hand-written |
-| Modals | `Dialog` | — | ❌ never written; modals are hand-rolled per page |
+| Modals | `Dialog` | `ui/dialog.tsx` | ✅ controlled; bottom sheet on phone, centered card on wide screens |
 | Page / link tabs | `Tabs`, `SegmentedControl`, `LinkTabs` | `ui/tabs.tsx`, `ui/link-tabs.tsx` | ✅ navigation between URLs |
 | In-page tabs | `PanelTabs`, `TabPanel` | `ui/panel-tabs.tsx` | ✅ WAI-ARIA tabs, arrow/Home/End keys; same look as `Tabs` |
 | Dropdowns | `DropdownMenu` | — | ❌ never written |

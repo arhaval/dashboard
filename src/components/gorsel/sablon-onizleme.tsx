@@ -34,6 +34,12 @@ interface SablonOnizlemeProps {
   bosMetin?: string;
   /** Ekran okuyucu için önizlemenin adı. */
   baslik?: string;
+  /**
+   * Denetim ölçeği: teslim genişliği / 1080 (HD = 2). Şablon "kaynağından büyük" (logo, fotoğraf) denetimini
+   * buna göre yapar. Verilmezse 1; sunucu HD'de 2 ile çizdiği için önizleme geçip dosya reddediliyordu
+   * (küçük logo, 6 Ara 2026). İndirilecek çıktının ölçeği verilmeli.
+   */
+  olcek?: number;
   /** 'kucuk': .2667 ölçek (288 px). 'mini': .2 ölçek (216 px), carousel'ın üç sayfası dar sütunda yan yana. */
   boy?: 'normal' | 'kucuk' | 'mini';
 }
@@ -42,7 +48,7 @@ interface SablonOnizlemeProps {
 const KUCUK = { kutu: 'h-[384px] w-[288px]', cerceve: 'h-[1440px] w-[1080px] scale-[.266667]' };
 const MINI = { kutu: 'h-[288px] w-[216px]', cerceve: 'h-[1440px] w-[1080px] scale-[.2]' };
 
-export function SablonOnizleme({ sablon, format, veri, onDenetim, bosMetin = 'Önizleme için formu doldur', baslik = 'Görsel önizlemesi', boy = 'normal' }: SablonOnizlemeProps) {
+export function SablonOnizleme({ sablon, format, veri, onDenetim, bosMetin = 'Önizleme için formu doldur', baslik = 'Görsel önizlemesi', boy = 'normal', olcek = 1 }: SablonOnizlemeProps) {
   const cerceve = useRef<HTMLIFrameElement>(null);
   const [hazir, setHazir] = useState(false);
 
@@ -62,10 +68,10 @@ export function SablonOnizleme({ sablon, format, veri, onDenetim, bosMetin = 'Ö
   useEffect(() => {
     if (!hazir || !veri) return;
     const zamanlayici = setTimeout(() => {
-      cerceve.current?.contentWindow?.postMessage({ tip: GORSEL_MESAJ.veri, veri }, window.location.origin);
+      cerceve.current?.contentWindow?.postMessage({ tip: GORSEL_MESAJ.veri, veri: { ...veri, olcek } }, window.location.origin);
     }, GECIKME_MS);
     return () => clearTimeout(zamanlayici);
-  }, [hazir, veri]);
+  }, [hazir, veri, olcek]);
 
   const boyut = format !== 'post' || boy === 'normal' ? BOYUT[format] : boy === 'mini' ? MINI : KUCUK;
   return (
