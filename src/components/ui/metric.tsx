@@ -60,11 +60,25 @@ export function Metric({
  * Dört ayrı kutu yerine tek panel: kutular arası boşluk ve dört kenarlık
  * kalabalık üretiyordu. Aynı aileden sayılar bir arada dursun.
  */
-export function MetricRow({ children }: { children: React.ReactNode }) {
+export function MetricRow({
+  children,
+  inset = false,
+}: {
+  children: React.ReactNode;
+  /**
+   * Zaten bir Panel'in içindeyse: kendi kenarlığını, yuvarlamasını ve zeminini
+   * bırakır, altına tek bir ayırıcı çizgi koyar. Yoksa panelin kenarlığıyla
+   * üst üste binip kutu içinde kutu görüntüsü oluyordu.
+   */
+  inset?: boolean;
+}) {
   return (
     <div
       className={cn(
-        'grid rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)]',
+        'grid',
+        inset
+          ? 'border-b border-[var(--color-border)]'
+          : 'rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)]',
         // Tek kolondan doğrudan dört kolona geçiyor. Araya iki kolonlu bir
         // kırılım koymak bölücüleri yanlış yere çiziyordu: ikinci satırın ilk
         // hücresi de dikey çizgi alıyor, panelin ortasında kopuk bir çizgi

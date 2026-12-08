@@ -8,6 +8,7 @@
 import { ChevronDown, LayoutGrid } from 'lucide-react';
 import { PageShell } from '@/components/layout/page-shell';
 import { DataFreshnessStrip } from '@/components/dashboard/data-freshness-strip';
+import { ProductionPanel } from '@/components/dashboard/production-panel';
 import type { DataFreshnessReport } from '@/services/data-freshness.service';
 import { formatCurrency, getWorkTypeLabel } from '@/lib/utils';
 import type { WorkItem, User, WeeklyGoalProgress, ContentPlan } from '@/types';
@@ -105,6 +106,8 @@ function buildAdminView(p: DashboardAdminProps) {
 
   return {
     today, monthName: TR_MONTHS[cm - 1], pipeline, active, events,
+    // İçerik üreten ekip: yönetici kendi üretmiyor, pasif üye de sayılmaz.
+    activeMembers: p.allUsers.filter((u) => u.is_active && u.role !== 'ADMIN').length,
     // Akış son 40 işi gösterir; sayı tüm taslaklardan gelmeli (Bugün panosuyla aynı).
     draftCount: p.allWorkItems.filter((i) => i.status === 'DRAFT').length,
     team: p.teamContentStats.slice(0, 6).map((t) => ({ label: t.name.split(' ')[0], value: t.total })),
@@ -127,6 +130,15 @@ export function DashboardAdmin(props: DashboardAdminProps) {
         <DataFreshnessStrip platforms={props.freshness.platforms} summary={props.freshness.summary} />
 
         <WorkloadStrip title="İçerik hattı" openLabel={`${v.active.length} aktif içerik`} items={v.pipeline} />
+
+        {/* Üretim: aylık çıktı + altı aylık seyir. Bu iki veri sayfaya zaten
+            geliyordu ama hiçbir yerde çizilmiyordu. */}
+        <ProductionPanel
+          stats={props.contentStats}
+          trend={props.contentTrend}
+          monthName={v.monthName}
+          activeMembers={v.activeMembers}
+        />
 
         {/* İşler ve maliyet: kendi sayfaları var (İş Takibi, Finans). Ana sayfa
             planlamaya ayrıldı; bunlar istenince açılır. */}
