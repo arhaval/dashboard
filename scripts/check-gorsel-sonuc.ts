@@ -47,7 +47,7 @@ if (d.ok) {
   eq('haritalar', d.veri.haritalar, [{ ad: 'ANCIENT', skor: [13, 3] }, { ad: 'DUST2', skor: [13, 2] }]);
   eq('seri skoru', d.veri.skor, [2, 0]);
   eq('turnuva (Arhaval yazımı)', d.veri.turnuva, 'SINGAPUR MAJOR STAGE 2');
-  eq('aşama + BO', d.veri.asama, '3. TUR · BO3');
+  eq('aşama (BO yazılmaz)', d.veri.asama, '3. TUR');
   eq('odak', d.veri.odak, { x: 0, y: 0.35 });
 }
 
@@ -142,15 +142,17 @@ async function youtubeCizimi() {
     // Güvenli alan: görünür öğeler kesimin içinde, kenara ≥ 20 px (HD'de 40).
     const { denetim } = await gorselRenderService.sayfaCiz('sablonlar/mac-sonucu.html', 'post', { ...d.veri, format: 'post', olcek: 2 });
     const alan = (denetim as { guvenliAlan?: Record<string, Record<string, number>> }).guvenliAlan ?? {};
-    eq(`${sayfa}: öğeler güvenli alanda (${JSON.stringify(alan)})`, Object.values(alan).every((o) => Math.min(...Object.values(o)) >= 20) && Object.keys(alan).length === 5, true);
-    eq(`${sayfa}: A ve TitanSeat kesim kenarına ≥ 25 px (HD 50)`, [alan.A?.ust >= 25, alan.T?.ust >= 25], [true, true]);
+    eq(`${sayfa}: öğeler güvenli alanda (${JSON.stringify(alan)})`, Object.values(alan).every((o) => Math.min(...Object.values(o)) >= 20) && Object.keys(alan).length === (sayfa === 'sonuc' ? 4 : 5), true);
+    // Tablo: üst logolar kesim kenarına ≥ 25 px (HD 50). Sonuç (haber ailesi): A yalnız şeritte, TitanSeat altta kutuda.
+    if (sayfa === 'tablo') eq(`${sayfa}: A ve TitanSeat kesim kenarına ≥ 25 px (HD 50)`, [alan.A?.ust >= 25, alan.T?.ust >= 25], [true, true]);
+    else eq(`${sayfa}: üstte A yok, TitanSeat kutusu altta`, [alan.A, alan.T?.alt >= 20 && alan.T?.ust > 1200], [undefined, true]);
   }
   // Taşan öğe dosyayı durdurur: haritalar 80 px aşağı itilince uyarı.
   const { promises: fs } = await import('node:fs');
   const kok = path.join(__dirname, '..', 'gorsel', 'sablonlar');
   const kaynak = await fs.readFile(path.join(kok, 'mac-sonucu.html'), 'utf8');
   const kopya = path.join(kok, '_test-yt-tasma.html');
-  const degisik = kaynak.replace('#haritalar{left:60px;top:1184px;', '#haritalar{left:60px;top:1264px;');
+  const degisik = kaynak.replace('#haritalar{left:60px;top:1168px;', '#haritalar{left:60px;top:1248px;');
   if (degisik === kaynak) failures.push('taşma testi: şablonda #haritalar bulunamadı');
   await fs.writeFile(kopya, degisik);
   try {

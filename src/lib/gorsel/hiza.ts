@@ -123,7 +123,9 @@ function ustLogolar(m: Olcer, d: HizaDuzeltmesi) {
 
 function macSonucuSonuc(m: Olcer): HizaDuzeltmesi {
   const d: HizaDuzeltmesi = {};
-  ustLogolar(m, d);
+  // Sonuç sayfası (haber ailesi): üstte logo yok; TitanSeat kutusu altta yatay ortada, A şeritteki sekmede.
+  const T = m.rect('T');
+  d.T = [540 - cx(T), 0];
   // Logo kutuları: logo ve ad kutunun yatay ortasında; logo+ad grubu iki kutuda aynı, tam piksel yükseklikte.
   const nA = m.ink('nA', 'tileA', 12), tA = m.rect('tileA');
   const hedefUst = Math.round(cy(tA) - (nA[3] - m.rect('lkA')[1]) / 2);
@@ -143,7 +145,8 @@ function macSonucuSonuc(m: Olcer): HizaDuzeltmesi {
   d.s1 = [sol + w0 + ARA + wd + ARA - s1[0], cy(sk) - cy(s1)];
   // Turnuva şeridi: yazılar iki kenardan 26 px içeride, dikey ortada.
   const se = m.rect('serit'), sL = m.ink('sL', 'serit'), sR = m.ink('sR', 'serit');
-  d.sL = [se[0] + 26 - sL[0], cy(se) - cy(sL)];
+  // Soldaki A sekmesinden (78 + 22 px) sonra.
+  d.sL = [se[0] + 100 - sL[0], cy(se) - cy(sL)];
   d.sR = [se[2] - 26 - sR[2], cy(se) - cy(sR)];
   // Harita kutuları: skor ve ad yatay ortada; grup üst çizginin altında kalan alanda dikey ortada.
   for (let i = 0; m.var(`mb${i}`); i++) {
