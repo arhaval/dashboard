@@ -47,6 +47,13 @@ class Olcer {
 
   var(k: string): boolean { return k in this.R; }
 
+  /**
+   * Hedefi cihaz pikseline oturtur (hata ≤ 0,5 / ölçek ≤ 0,25 px). İtalik yazı açık zeminde yarım pikselden
+   * kaydıkça mürekkep genişliği değişip hiza turları salınabiliyor; düzeltmeler ızgaraya düşünce kayma
+   * fazı sabit kalır ve ölçüm her turda aynı çıkar.
+   */
+  izgara(x: number): number { return Math.round(x * this.g.olcek) / this.g.olcek; }
+
   /** Bölge içindeki piksellerin zeminden (bölge çerçevesinin medyanı) %50'den fazla ayrılanlarının sınırı. */
   private bolge(l: number, t: number, r: number, b: number) {
     const { veri, genislik, olcek } = this.g;
@@ -110,22 +117,14 @@ class Olcer {
   }
 }
 
-/**
- * Arhaval A sol 60 px'te, TitanSeat sağ 60 px'te; ikisi aynı dikey merkezde (içerik kenarıyla aynı çizgi).
- * Merkez y = 94: YouTube kesiminde (y ≥ 45) kenara HD'de 50 px kalsın diye 20 px aşağıda (8 Ara 2026).
- */
-const UST_LOGO_Y = 94;
-function ustLogolar(m: Olcer, d: HizaDuzeltmesi) {
-  const A = m.rect('A'), T = m.rect('T');
-  d.A = [60 - A[0], UST_LOGO_Y - cy(A)];
-  d.T = [1020 - T[2], UST_LOGO_Y - cy(T)];
+/** TitanSeat kutusu altta, yatay ortada (iki sayfa da haber ailesi; üstte logo yok, A şeritteki sekmede). */
+function titanSeatKutusu(m: Olcer, d: HizaDuzeltmesi) {
+  d.T = [540 - cx(m.rect('T')), 0];
 }
 
 function macSonucuSonuc(m: Olcer): HizaDuzeltmesi {
   const d: HizaDuzeltmesi = {};
-  // Sonuç sayfası (haber ailesi): üstte logo yok; TitanSeat kutusu altta yatay ortada, A şeritteki sekmede.
-  const T = m.rect('T');
-  d.T = [540 - cx(T), 0];
+  titanSeatKutusu(m, d);
   // Logo kutuları: logo ve ad kutunun yatay ortasında; logo+ad grubu iki kutuda aynı, tam piksel yükseklikte.
   const nA = m.ink('nA', 'tileA', 12), tA = m.rect('tileA');
   const hedefUst = Math.round(cy(tA) - (nA[3] - m.rect('lkA')[1]) / 2);
@@ -160,7 +159,7 @@ function macSonucuSonuc(m: Olcer): HizaDuzeltmesi {
 
 function macSonucuTablo(m: Olcer): HizaDuzeltmesi {
   const d: HizaDuzeltmesi = {};
-  ustLogolar(m, d);
+  titanSeatKutusu(m, d);
   // Başlık kutusu: [A logosu] [skor A : B] [B logosu] bloğu kutunun tam ortasında; skor ve iki logonun
   // dikey ortası kutunun ortasında (logolar mürekkebiyle, saydam kenar sayılmaz).
   const basb = m.rect('basb'), by = cy(basb);
@@ -171,11 +170,12 @@ function macSonucuTablo(m: Olcer): HizaDuzeltmesi {
   const sky = (Math.min(s0[1], s1[1]) + Math.max(s0[3], s1[3])) / 2;
   const toplam = w(l0) + LOGO_ARA + w(s0) + SKOR_ARA + w(sd) + SKOR_ARA + w(s1) + LOGO_ARA + w(l1);
   let x = cx(basb) - toplam / 2;
-  d.bl0 = [x - l0[0], by - cy(l0)]; x += w(l0) + LOGO_ARA;
-  d.bs0 = [x - s0[0], by - sky]; x += w(s0) + SKOR_ARA;
-  d.bsd = [x - sd[0], by - cy(sd)]; x += w(sd) + SKOR_ARA;
-  d.bs1 = [x - s1[0], by - sky]; x += w(s1) + LOGO_ARA;
-  d.bl1 = [x - l1[0], by - cy(l1)];
+  const z = (v: number) => m.izgara(v);
+  d.bl0 = [z(x) - l0[0], z(by - cy(l0))]; x += w(l0) + LOGO_ARA;
+  d.bs0 = [z(x) - s0[0], z(by - sky)]; x += w(s0) + SKOR_ARA;
+  d.bsd = [z(x) - sd[0], z(by - cy(sd))]; x += w(sd) + SKOR_ARA;
+  d.bs1 = [z(x) - s1[0], z(by - sky)]; x += w(s1) + LOGO_ARA;
+  d.bl1 = [z(x) - l1[0], z(by - cy(l1))];
 
   const satirlar = (j: number) => { const s: (string | number)[] = ['h']; for (let r = 0; m.var(`row${j}_${r}`); r++) s.push(r); return s; };
   // Sayı sütunları: değerler ortak sağ çizgide (ondalık hizası), değer bloğu sütunun ortasında; iki tabloda aynı çizgi.
