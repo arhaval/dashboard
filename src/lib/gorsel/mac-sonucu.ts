@@ -173,8 +173,8 @@ export type MacSonucuDuzeltme = Partial<{ turnuva: string; asama: string; adlar:
 /** Veriden gelen metinler, kurala göre yazılmış. Panel düzeltme alanlarında bunları gösterir. */
 export function macSonucuMetinleri(mac: BitenMac, d: MacSonucuDuzeltme = {}): MacSonucuMetinleri {
   const takimKey = eslesenTakim(mac.takimlar[0].ad, mac.takimlar[0].slug);
-  const bo = mac.bo ? `BO${mac.bo}` : '';
-  const asama = d.asama?.trim() ? turnuvaSatiri(null, d.asama) : [turnuvaSatiri(null, mac.asama).trim(), bo].filter(Boolean).join(' · ');
+  // BO yazılmaz (8 Ara 2026, haber ailesi): "SWISS · 4. TUR".
+  const asama = d.asama?.trim() ? turnuvaSatiri(null, d.asama) : turnuvaSatiri(null, mac.asama).trim();
   const ad = (elle: string | undefined, veri: string) => (elle?.trim() || veri).trim().toLocaleUpperCase('en-US');
   return {
     turnuva: turnuvaAdi(d.turnuva?.trim() || mac.turnuva),

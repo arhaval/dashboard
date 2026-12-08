@@ -30,19 +30,29 @@ body{background-size:1080px 1440px}
 #A{left:54px;top:73px;width:54px;z-index:5}
 #T{left:901px;top:78px;width:125px;z-index:5}
 body[data-sayfa=tablo] #A,body[data-sayfa=tablo] #T{filter:brightness(0);opacity:.85}
+/* sonuç sayfası = haber şablonu ailesi (8 Ara 2026): tek petrol #0E8F9C, logo yalnız şeritteki A sekmesinde, TitanSeat altta kutuda.
+   Kutu YouTube kesiminde kenara HD 40 px kalsın diye 1310px; skor bloğu (panel/şerit/haritalar) bu yüzden 16 px yukarıda, haritalarla arası 14 px. */
+body[data-sayfa=sonuc]{--p:#0E8F9C}
+body[data-sayfa=sonuc] #A{display:none}
+body[data-sayfa=sonuc] #T{left:50%;top:1310px;width:auto;height:40px;box-sizing:content-box;transform:translateX(-50%);padding:10px 40px;background:#0C0E11;border:2px solid #0E8F9C;border-radius:4px}
+body[data-sayfa=sonuc] #serit{background:var(--p);padding-left:0}
+#serit .sekme{height:100%;width:78px;margin-right:22px;background:#0C0E11;display:grid;place-items:center;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%)}
+#serit .sekme img{width:30px;margin-right:8px;display:block}
+#serit .sL{margin-right:auto}
 
 /* ── 1. sayfa: sonuç ── */
 /* Fotoğraf tüm kareyi kaplar, panel onun İÇİNDE durur (30 Kas, CroissantStrike gibi; çizgiyle kesilmez).
    HLTV fotoğrafları yatay: keskin fotoğraf üstte (kaynağından büyütülmez), alt kısım aynı fotoğrafın
    bulanık + koyulaştırılmış hâliyle dolar ve ikisi yumuşak geçişle birleşir. Bulanık katman süstür,
    büyütme denetimine girmez (bulanıklık pikseli gizler). */
-#fotoArka{left:0;top:0;width:1080px;height:1440px;overflow:hidden;background:var(--gece)}
+#fotoArka{left:0;top:0;width:1080px;height:1440px;overflow:hidden;background:#0C0E11}
 #fotoArka img{position:absolute;display:block;filter:blur(36px) saturate(.55) brightness(.42)}
-#fotoArka::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 0,transparent 560px,var(--gece) 1000px)}
+#fotoArka::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 0,transparent 560px,#0C0E11 1000px)}
+#kontur{left:0;top:0;width:1080px;height:1440px;opacity:.16;-webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 700px,#000 1000px);mask-image:linear-gradient(180deg,transparent 0,transparent 700px,#000 1000px)}
 #foto{left:0;top:0;z-index:0;width:1080px;height:858px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,#000 72%,transparent 100%)}
 #foto img{position:absolute;display:block}
 #foto::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,transparent 16%)}
-#panel{left:60px;top:840px;width:960px;height:270px;display:grid;grid-template-columns:300px 1fr 300px}
+#panel{left:60px;top:812px;width:960px;height:270px;display:grid;grid-template-columns:300px 1fr 300px}
 .tk{background:var(--beyaz);display:flex;flex-direction:column;align-items:center;padding-top:16px}
 .tk .lk{height:176px;width:100%;display:flex;align-items:center;justify-content:center}
 .tk img{display:block}
@@ -51,9 +61,9 @@ body[data-sayfa=tablo] #A,body[data-sayfa=tablo] #T{filter:brightness(0);opacity
 #skg{display:flex;align-items:center;white-space:nowrap}
 #skg>*{display:block;margin:0}
 #skor i{font-style:normal;opacity:.85}
-#serit{left:60px;top:1110px;width:960px;height:58px;background:color-mix(in srgb,var(--p) 30%,var(--gece));display:flex;align-items:center;justify-content:space-between;padding:0 26px;font:400 27px/1 ANT;letter-spacing:.05em;color:#fff;white-space:nowrap}
+#serit{left:60px;top:1094px;width:960px;height:58px;background:color-mix(in srgb,var(--p) 30%,var(--gece));display:flex;align-items:center;justify-content:space-between;padding:0 26px;font:400 27px/1 ANT;letter-spacing:.05em;color:#fff;white-space:nowrap}
 #serit b{font-weight:400}
-#haritalar{left:60px;top:1184px;width:960px;display:grid;gap:16px}
+#haritalar{left:60px;top:1168px;width:960px;display:grid;gap:16px}
 .hr{height:128px;background:var(--beyaz);box-shadow:inset 0 4px 0 var(--p);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .hr b{font:italic 700 62px/1 AS;color:var(--gece);letter-spacing:.01em}
 .hr span{font:700 22px/1 ARV;letter-spacing:.22em;color:color-mix(in srgb,var(--gece) 72%,transparent)}
@@ -262,9 +272,9 @@ function swingSinif(deger) { return Math.abs(deger) < SWING_ESIK ? '' : deger > 
 function sonucSayfasi(v, L, LB) {
   const [A, B] = v.takimlar, H = v.haritalar;
   const kutu = (X, T, LL, BB) => `<div class="tk" data-hc="tile${X}"><div class="lk" data-h="lk${X}">${logoHtml(LL, BB, 'l' + X)}</div><span data-h="nb${X}"><span class="t" data-h="n${X}">${kacis(T.ad)}</span></span></div>`;
-  return `<div class="k" id="fotoArka"><img alt="" src="${kacis(varlik(v.foto))}"></div><div class="k" id="foto"><img alt="foto" src="${kacis(varlik(v.foto))}"></div>
+  return `<div class="k" id="fotoArka"><img alt="" src="${kacis(varlik(v.foto))}"></div><img class="k" id="kontur" src="../ortak/doku/kontur-p.svg" alt=""><div class="k" id="foto"><img alt="foto" src="${kacis(varlik(v.foto))}"></div>
     <div class="k" id="panel">${kutu('A', A, L[0], LB[0])}<div id="skor" data-hc="skor"><div id="skg"><span class="t" data-h="s0">${v.skor[0]}</span><i class="t" data-h="sd">-</i><span class="t" data-h="s1">${v.skor[1]}</span></div></div>${kutu('B', B, L[1], LB[1])}</div>
-    <div class="k" id="serit" data-hc="serit"><span class="t" data-h="sL">${kacis(v.turnuva)}</span><b class="t" data-h="sR">${kacis(v.asama)}</b></div>
+    <div class="k" id="serit" data-hc="serit"><span class="sekme"><img alt="" src="../ortak/logolar/arhaval-a.png"></span><span class="t sL" data-h="sL">${kacis(v.turnuva)}</span><b class="t" data-h="sR">${kacis(v.asama)}</b></div>
     <div class="k" id="haritalar" style="grid-template-columns:repeat(${H.length},1fr)">${H.map((h, i) => `<div class="hr" data-hc="mb${i}"><b class="t" data-h="m${i}">${h.skor[0]}:${h.skor[1]}</b><span class="t" data-h="ml${i}">${kacis(h.ad)}</span></div>`).join('')}</div>`;
 }
 
@@ -466,7 +476,7 @@ async function ciz(v) {
   }
   // Hiza uygulandıktan sonra ölçülür: görünür öğeler YouTube güvenli alanında.
   const kutu = (id) => $(id)?.getBoundingClientRect();
-  guvenliAlanDenetle(C, (v.sayfa === 'sonuc' ? ['A', 'T', 'panel', 'serit', 'haritalar'] : ['A', 'T', 'bas', 'tak0', 'tak1']).map((id) => [id, kutu(id)]));
+  guvenliAlanDenetle(C, (v.sayfa === 'sonuc' ? ['T', 'panel', 'serit', 'haritalar'] : ['A', 'T', 'bas', 'tak0', 'tak1']).map((id) => [id, kutu(id)]));
   C.R = {}; C.IMG = [];
   for (const e of document.querySelectorAll('[data-h],[data-hc]')) {
     const r = e.getBoundingClientRect(), k = e.dataset.h || e.dataset.hc;
