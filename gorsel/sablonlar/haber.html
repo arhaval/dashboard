@@ -6,7 +6,9 @@
  *  - Fotoğraf: haberin kendi karesi, tam genişlik, üstten 1120 px; 790 px'ten itibaren siyaha erir. Üstünde öğe yok.
  *  - Başlık şeridi: üstten 1000 px, 140 px, #0E8F9C, sağ ucu 44 px eğik kesik. Solunda 140 px koyu eğik sekme,
  *    içinde beyaz Arhaval A'sı (postta tek logo).
- *  - Başlık: Anton, beyaz, −9° eğik, tek satır; sığmazsa punto küçülür, satır kırılmaz.
+ *  - Başlık: Anton, beyaz, −9° eğik, tek satır; sığmazsa punto küçülür, satır kırılmaz. Eğiklik alt
+ *    kenardan (transform-origin left bottom): ortadan eğilince ilk harfin alt ucu kutunun soluna taşıp
+ *    kesiliyordu ("AURORA"nın A'sı, 8 Ara 2026).
  *  - Açıklama: Archivo 500, 37 px, beyaz, en çok 2 satır, tarih yok.
  *  - Sponsor: TitanSeat beyaz logo, altta ortada, 250×72 koyu kutu + 2 px #0E8F9C çerçeve, alttan 70 px.
  *  - Son işlem (sunucu): 2x çizim → 1080 küçültme → gren (lib/gorsel/birlestir).
@@ -27,7 +29,7 @@ html,body{margin:0;width:1080px;height:1440px;overflow:hidden;background:var(--k
 #sekme{left:0;top:1000px;width:140px;height:140px;background:var(--karbon);clip-path:polygon(0 0,100% 0,calc(100% - 44px) 100%,0 100%);display:flex;align-items:center;justify-content:flex-start;padding-left:0}
 #sekme img{width:118px;height:118px;display:block;margin-left:-4px}
 #baslik{left:164px;top:1000px;width:788px;height:140px;display:flex;align-items:center;overflow:hidden}
-#baslik span{display:inline-block;font:400 var(--bfs,92px)/1 ANT;color:#fff;white-space:nowrap;transform:skewX(-9deg);transform-origin:left center;letter-spacing:.005em}
+#baslik span{display:inline-block;font:400 var(--bfs,92px)/1 ANT;color:#fff;white-space:nowrap;transform:skewX(-9deg);transform-origin:left bottom;letter-spacing:.005em}
 #aciklama{left:60px;top:1166px;width:960px;font:500 37px/1.3 ARV;color:#fff;margin:0}
 #sponsor{left:415px;top:1298px;width:250px;height:72px;background:var(--karbon);border:2px solid var(--petrol);display:flex;align-items:center;justify-content:center}
 #sponsor img{display:block;height:40px;width:auto}
@@ -136,6 +138,9 @@ async function ciz(v) {
   while (yazi.getBoundingClientRect().width > kutu.clientWidth && px > BASLIK_EN_AZ) { px -= 2; kutu.style.setProperty('--bfs', px + 'px'); }
   if (yazi.getBoundingClientRect().width > kutu.clientWidth + 0.5) C.uyarilar.push('başlık tek satıra sığmıyor; kısalt');
   C.baslikPx = px;
+  // Eğik yazı kutunun solundan taşarsa ilk harf kesilir: uyarı.
+  C.baslikSolTasma = Math.max(0, Math.round(kutu.getBoundingClientRect().left - yazi.getBoundingClientRect().left));
+  if (C.baslikSolTasma > 0) C.uyarilar.push('başlığın ilk harfi kesiliyor');
 
   // Açıklama en çok 2 satır.
   const ac = $('aciklama'), satirYuk = parseFloat(getComputedStyle(ac).lineHeight);

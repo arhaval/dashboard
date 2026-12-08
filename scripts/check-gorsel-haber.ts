@@ -64,6 +64,9 @@ async function main() {
     }
   }
 
+  // Eğik başlığın ilk harfi kutunun solundan taşmaz (taşarsa kesiliyordu: AURORA'nın A'sı).
+  eq('başlık sola taşmaz', (normal as Denetim & { baslikSolTasma?: number }).baslikSolTasma, 0);
+
   if (failures.length) { console.error(`✗ ${failures.length} hata, ${passed} geçti\n- ${failures.join('\n- ')}`); process.exit(1); }
   console.log(`✓ ${passed} kontrol geçti`);
   process.exit(0);
