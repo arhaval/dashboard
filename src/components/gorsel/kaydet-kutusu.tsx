@@ -49,24 +49,30 @@ function useKaydet(dosyalar: File[]) {
 
 interface KaydetProps {
   dosyalar: File[];
-  /** Sayfa etiketleri, dosya sırasıyla (ör. "1 · Sonuç"). */
-  adlar: string[];
+}
+
+const SAYFA: [RegExp, string][] = [[/-1-Sonuc-/, '1 · Sonuç'], [/-2-Istatistik-/, '2 · İstatistik'], [/-3-Kapanis-/, '3 · Kapanış'], [/^Haber-/, 'Haber']];
+/** Dosya adından kısa etiket: "1 · Sonuç · YouTube". */
+export function dosyaEtiketi(ad: string): string {
+  const sayfa = SAYFA.find(([d]) => d.test(ad))?.[1] ?? ad.replace(/\.png$/, '');
+  const tur = /-youtube-/.test(ad) ? 'YouTube' : /-instagram-/.test(ad) ? 'Instagram' : '';
+  return tur ? `${sayfa} · ${tur}` : sayfa;
 }
 
 /**
  * Panel içi kutu. Masaüstünde dosyalar zaten indi, bağlantılar yeniden indirmek için. Telefonda
  * kaydetme penceresini yeniden açan düğme (pencere kapatıldıysa).
  */
-export function KaydetKutusu({ dosyalar, adlar, onPencereAc }: KaydetProps & { onPencereAc: () => void }) {
+export function KaydetKutusu({ dosyalar, onPencereAc }: KaydetProps & { onPencereAc: () => void }) {
   const { adresler } = useKaydet(dosyalar);
   const telefon = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
   return (
     <div role="status" className="flex flex-wrap items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)] p-3">
-      <span className="mr-2 flex items-center gap-2 text-sm text-[var(--color-success)]"><CheckCircle2 className="h-4 w-4" />{dosyalar.length} görsel hazır</span>
+      <span className="mr-2 flex items-center gap-2 text-sm text-[var(--color-success)]"><CheckCircle2 className="h-4 w-4" />{dosyalar.length} görsel hazır (Instagram + YouTube)</span>
       {telefon ? (
         <Button size="sm" onClick={onPencereAc}><Share2 className="mr-2 h-4 w-4" />Kaydet</Button>
       ) : dosyalar.map((d, i) => (
-        <a key={d.name} href={adresler[i]} download={d.name} className={BAG}><Download className="h-3.5 w-3.5" />{adlar[i] ?? d.name}</a>
+        <a key={d.name} href={adresler[i]} download={d.name} className={BAG}><Download className="h-3.5 w-3.5" />{dosyaEtiketi(d.name)}</a>
       ))}
     </div>
   );
@@ -76,14 +82,13 @@ interface KaydetPenceresiProps {
   acik: boolean;
   onKapat: () => void;
   dosyalar: File[] | null;
-  adlar: string[];
   /** Dosya yoksa sebepler: sade Türkçe cümleler (ör. kapak yok) ve ham uyarılar (ekibin diline çevrilir). */
   eksikler: string[];
   sorunlar: string[];
 }
 
 /** Telefon: çizim bitince açılan pencere. */
-export function KaydetPenceresi({ acik, onKapat, dosyalar, adlar, eksikler, sorunlar }: KaydetPenceresiProps) {
+export function KaydetPenceresi({ acik, onKapat, dosyalar, eksikler, sorunlar }: KaydetPenceresiProps) {
   const liste = useMemo(() => dosyalar ?? [], [dosyalar]);
   const { hata, adresler, paylas, pwa } = useKaydet(liste);
   const [buyuk, setBuyuk] = useState<number | null>(null);
@@ -116,16 +121,16 @@ export function KaydetPenceresi({ acik, onKapat, dosyalar, adlar, eksikler, soru
         <ul className="flex flex-col divide-y divide-[var(--color-border)] rounded-[var(--radius-md)] border border-[var(--color-border)]">
           {liste.map((d, i) => (
             <li key={d.name} className="flex items-center gap-3 p-3">
-              <button type="button" onClick={() => setBuyuk(buyuk === i ? null : i)} aria-label={`${adlar[i] ?? d.name}: tam boy göster`} className="shrink-0">
+              <button type="button" onClick={() => setBuyuk(buyuk === i ? null : i)} aria-label={`${dosyaEtiketi(d.name)}: tam boy göster`} className="shrink-0">
                 {/* eslint-disable-next-line @next/next/no-img-element -- yerel blob adresi */}
                 <img src={adresler[i]} alt="" className="h-16 w-12 rounded-[var(--radius-sm)] border border-[var(--color-border)] object-cover" />
               </button>
-              <span className="min-w-0 flex-1 truncate text-sm text-[var(--color-text-primary)]">{adlar[i] ?? d.name}</span>
+              <span className="min-w-0 flex-1 truncate text-sm text-[var(--color-text-primary)]">{dosyaEtiketi(d.name)}</span>
               {paylasabilir([d]) && (
                 <button type="button" className={BAG} onClick={() => void paylas([d])}><Share2 className="h-3.5 w-3.5" />Kaydet</button>
               )}
               {!pwa && (
-                <a href={adresler[i]} download={d.name} className={BAG} aria-label={`${adlar[i] ?? d.name} indir`}><Download className="h-3.5 w-3.5" />İndir</a>
+                <a href={adresler[i]} download={d.name} className={BAG} aria-label={`${dosyaEtiketi(d.name)} indir`}><Download className="h-3.5 w-3.5" />İndir</a>
               )}
             </li>
           ))}
@@ -133,7 +138,7 @@ export function KaydetPenceresi({ acik, onKapat, dosyalar, adlar, eksikler, soru
         <p className="text-xs text-[var(--color-text-muted)]">Olmazsa küçük görsele dokun; açılınca üstüne uzun bas, &quot;Fotoğraflara Ekle&quot; de.</p>
         {buyuk !== null && (
           // eslint-disable-next-line @next/next/no-img-element -- yerel blob adresi; tam boy, uzun basıp kaydetmek için
-          <img src={adresler[buyuk]} alt={adlar[buyuk] ?? liste[buyuk].name} className="block w-full rounded-[var(--radius-sm)] border border-[var(--color-border)]" />
+          <img src={adresler[buyuk]} alt={dosyaEtiketi(liste[buyuk].name)} className="block w-full rounded-[var(--radius-sm)] border border-[var(--color-border)]" />
         )}
         {hata && <DurumSatiri tur="hata">{hata}</DurumSatiri>}
       </div>

@@ -9,7 +9,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { haberVeriSchema, type HaberVeri } from '@/lib/validations/gorsel';
-import { indirt, useGorselIndir } from '@/hooks/use-gorsel-indir';
+import { hepsiniZipleIndir, useGorselIndir } from '@/hooks/use-gorsel-indir';
 import { useKapakFoto } from '@/hooks/use-kapak-foto';
 
 export interface HaberForm { baslik: string; aciklama: string }
@@ -22,7 +22,7 @@ export function useHaber() {
   const kapak = useKapakFoto();
   const [denetim, setDenetim] = useState<Denetim>({ uyarilar: [], notlar: [] });
   const indirme = useGorselIndir('haber');
-  const [cizilen, setCizilen] = useState<{ imza: string; dosya: File } | null>(null);
+  const [cizilen, setCizilen] = useState<{ imza: string; dosyalar: File[] } | null>(null);
   const [pencereAcik, setPencereAcik] = useState(false);
 
   const { foto, odak } = kapak;
@@ -38,7 +38,7 @@ export function useHaber() {
   }, [form, foto, odak]);
 
   const imza = useMemo(() => (veri ? JSON.stringify([veri.baslik, veri.aciklama, foto?.ad, foto?.veri.length, odak]) : null), [veri, foto, odak]);
-  const dosya = cizilen && imza && cizilen.imza === imza ? cizilen.dosya : null;
+  const dosyalar = cizilen && imza && cizilen.imza === imza ? cizilen.dosyalar : null;
   const sorunlar = [...(veri ? denetim.uyarilar : []), ...indirme.uyarilar, ...(indirme.hata ? [indirme.hata] : [])];
   const hazir = Boolean(veri) && eksikler.length === 0 && (veri ? denetim.uyarilar.length === 0 : false);
 
@@ -48,14 +48,15 @@ export function useHaber() {
     if (!veri || !imza) return;
     setCizilen(null);
     const d = await ciz('post', veri);
-    if (d) setCizilen({ imza, dosya: d });
+    if (d) setCizilen({ imza, dosyalar: d });
     if (dokunmatik()) setPencereAcik(true);
-    else if (d) indirt(d, d.name);
+    // Masaüstü: Instagram + YouTube tek zip; tek tek indirme kutuda.
+    else if (d) await hepsiniZipleIndir(d, d[0].name.replace(/-instagram-\d+x\d+\.png$/, '.zip'));
   }, [veri, imza, ciz]);
 
   return {
     form, setForm, ...kapak, veri, eksikler, sorunlar, hazir,
-    notlar: veri ? denetim.notlar : [], onDenetim, calisan: indirme.calisan !== null, indir, dosya,
+    notlar: veri ? denetim.notlar : [], onDenetim, calisan: indirme.calisan !== null, indir, dosyalar,
     pencereAcik, pencereyiAc: useCallback(() => setPencereAcik(true), []), pencereyiKapat: useCallback(() => setPencereAcik(false), []),
   };
 }

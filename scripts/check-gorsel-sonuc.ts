@@ -14,6 +14,8 @@ import path from 'node:path';
 import { beyazLogo, bicim, bitenMacOzeti, bitenMacSchema, kilitCumlesi, macSonucuVerisi, takimLogoKaynagi } from '../src/lib/gorsel/mac-sonucu';
 import { gecenSure, sorunluLogolar, uyariCumlesi, uyariCumleleri } from '../src/lib/gorsel/uyari';
 import { gorselRenderIstekSchema } from '../src/lib/validations/gorsel';
+import { youtubeKesimi } from '../src/lib/gorsel/youtube';
+import { zipOku, zipYaz } from '../src/lib/zip';
 
 let passed = 0;
 const failures: string[] = [];
@@ -108,5 +110,60 @@ eq('zeminde görünmeyen logo', sorunluLogolar(['logo zeminde seçilmiyor: 1WIN 
 eq('geçen süre', gecenSure('2026-11-29T08:40:00.000Z', Date.parse('2026-11-29T11:45:00.000Z')), '3 saat önce');
 eq('geçen süre dk', gecenSure('2026-11-29T08:40:00.000Z', Date.parse('2026-11-29T08:52:00.000Z')), '12 dk önce');
 
-if (failures.length) { console.error(`✗ ${failures.length} hata, ${passed} geçti\n- ${failures.join('\n- ')}`); process.exit(1); }
-console.log(`✓ ${passed} kontrol geçti`);
+// YouTube gönderisi (4:5): kesim boyu, dosya adları, zip; aynı çizimden kesim (Chromium ile).
+eq('YouTube kesimi 1080', youtubeKesimi(1080), { ust: 45, yukseklik: 1350 });
+eq('YouTube kesimi HD', youtubeKesimi(2160), { ust: 90, yukseklik: 2700 });
+{
+  const a = new Uint8Array([1, 2, 3]), b = new Uint8Array([9, 8]);
+  const geri = zipOku(zipYaz([{ ad: 'a-instagram-1080x1440.png', veri: a }, { ad: 'a-youtube-1080x1350.png', veri: b }]));
+  eq('zip gidiş-dönüş', geri.map((d) => [d.ad, [...d.veri]]), [['a-instagram-1080x1440.png', [1, 2, 3]], ['a-youtube-1080x1350.png', [9, 8]]]);
+}
+eq('YouTube uyarısı ekibin diliyle', uyariCumlesi('YouTube güvenli alanı dışında: haritalar').cumle, 'haritalar YouTube kesimine (4:5) sığmıyor ya da kenara çok yakın; dosya üretilmedi.');
+
+async function youtubeCizimi() {
+  const { gorselRenderService } = await import('../src/services/gorsel-render.service');
+  const { default: sharp } = await import('sharp');
+  const FIX = path.join(__dirname, 'fixtures');
+  const du = (f: string, t: string) => `data:${t};base64,${readFileSync(path.join(FIX, f)).toString('base64')}`;
+  const m = bitenMacSchema.parse(JSON.parse(readFileSync(path.join(FIX, 'biten-mac-aurora-1win.json'), 'utf8')));
+  const logolar = { takim: 'takimlar/aurora/logo-renk.png', rakip: du('logolar/1win.svg', 'image/svg+xml') };
+  for (const sayfa of ['sonuc', 'tablo'] as const) {
+    const d = macSonucuVerisi(m, du('altin/kapak.jpg', 'image/jpeg'), logolar, sayfa);
+    if (!d.ok) { failures.push(`${sayfa}: veri ${d.hatalar.join('; ')}`); continue; }
+    const r = await gorselRenderService.render(gorselRenderIstekSchema.parse({ sablon: 'mac-sonucu', cikti: 'post-hd', veri: d.veri }));
+    if (!r.ok || !r.youtube) { failures.push(`${sayfa}: teslim edilmedi ${r.ok ? 'youtube yok' : r.uyarilar.join('; ')}`); continue; }
+    const [ig, yt] = await Promise.all([sharp(r.png).metadata(), sharp(r.youtube.png).metadata()]);
+    eq(`${sayfa}: Instagram HD boyu`, [ig.width, ig.height], [2160, 2880]);
+    eq(`${sayfa}: YouTube HD boyu`, [yt.width, yt.height], [2160, 2700]);
+    eq(`${sayfa}: dosya adları`, [r.dosyaAdi.endsWith('-instagram-2160x2880.png'), r.youtube.dosyaAdi.endsWith('-youtube-2160x2700.png')], [true, true]);
+    // Kesim yeniden çizim değil: YouTube dosyası Instagram'ın y=90–2790 bandıyla piksel piksel aynı.
+    const bant = await sharp(r.png).extract({ left: 0, top: 90, width: 2160, height: 2700 }).raw().toBuffer();
+    eq(`${sayfa}: YouTube aynı çizimden kesim`, Buffer.compare(bant, await sharp(r.youtube.png).raw().toBuffer()), 0);
+    // Güvenli alan: görünür öğeler kesimin içinde, kenara ≥ 20 px (HD'de 40).
+    const { denetim } = await gorselRenderService.sayfaCiz('sablonlar/mac-sonucu.html', 'post', { ...d.veri, format: 'post', olcek: 2 });
+    const alan = (denetim as { guvenliAlan?: Record<string, Record<string, number>> }).guvenliAlan ?? {};
+    eq(`${sayfa}: öğeler güvenli alanda (${JSON.stringify(alan)})`, Object.values(alan).every((o) => Math.min(...Object.values(o)) >= 20) && Object.keys(alan).length === 5, true);
+    eq(`${sayfa}: A ve TitanSeat kesim kenarına ≥ 25 px (HD 50)`, [alan.A?.ust >= 25, alan.T?.ust >= 25], [true, true]);
+  }
+  // Taşan öğe dosyayı durdurur: haritalar 80 px aşağı itilince uyarı.
+  const { promises: fs } = await import('node:fs');
+  const kok = path.join(__dirname, '..', 'gorsel', 'sablonlar');
+  const kaynak = await fs.readFile(path.join(kok, 'mac-sonucu.html'), 'utf8');
+  const kopya = path.join(kok, '_test-yt-tasma.html');
+  const degisik = kaynak.replace('#haritalar{left:60px;top:1184px;', '#haritalar{left:60px;top:1264px;');
+  if (degisik === kaynak) failures.push('taşma testi: şablonda #haritalar bulunamadı');
+  await fs.writeFile(kopya, degisik);
+  try {
+    const d = macSonucuVerisi(m, du('altin/kapak.jpg', 'image/jpeg'), logolar, 'sonuc');
+    if (d.ok) {
+      const { denetim } = await gorselRenderService.sayfaCiz('sablonlar/_test-yt-tasma.html', 'post', { ...d.veri, format: 'post', olcek: 2 });
+      eq('taşan öğe uyarı verir', ((denetim as { uyarilar?: string[] }).uyarilar ?? []).includes('YouTube güvenli alanı dışında: haritalar'), true);
+    }
+  } finally { await fs.rm(kopya, { force: true }); }
+}
+
+youtubeCizimi().then(() => {
+  if (failures.length) { console.error(`✗ ${failures.length} hata, ${passed} geçti\n- ${failures.join('\n- ')}`); process.exit(1); }
+  console.log(`✓ ${passed} kontrol geçti`);
+  process.exit(0);
+}).catch((e: unknown) => { console.error(e); process.exit(1); });

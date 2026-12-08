@@ -24,6 +24,7 @@ const CEVIRILER: Ceviri[] = [
   [/^logo kontrastı düşük: (.+?) \((.+)\)$/, (m) => `${m[1]} logosunun zeminle renk farkı düşük (${m[2]}); gözle kontrol et.`],
   [/^logo tek renge çevrildi: (.+?) \((koyu|beyaz);/, (m) => `${m[1]} logosu zeminde seçilmediği için ${m[2]} tek renge çevrildi; ayrıntısı kaybolmuş mu, gözle bak.`],
   [/^(.+): logo açılamadı$/, (m) => `${m[1]} logosu açılamadı.`],
+  [/^YouTube güvenli alanı dışında: (.+)$/, (m) => `${m[1]} YouTube kesimine (4:5) sığmıyor ya da kenara çok yakın; dosya üretilmedi.`],
   [/^font açılamadı: (.+)$/, (m) => `Yazı tipi açılamadı (${m[1]}); dosya üretilmedi. Sayfayı yenile, düzelmezse haber ver.`],
   [/^fontta olmayan karakter: (\S+)/, (m) => `“${m[1]}” harfi yazı tipinde yok (ör. Kiril); “Düzelt”ten adı Latin harfleriyle yaz.`],
   [/^dış kaynak yüklendi: (.+)$/, (m) => `Şablon dışarıdan dosya yükledi (${m[1]}); dosya üretilmedi.`],

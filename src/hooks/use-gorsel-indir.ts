@@ -11,6 +11,7 @@
 import { useCallback, useState } from 'react';
 import type { GorselCikti, GorselSablon } from '@/constants/gorsel';
 import type { GorselRenderIstek } from '@/lib/validations/gorsel';
+import { zipOku, zipYaz } from '@/lib/zip';
 
 interface IndirDurumu {
   calisan: GorselCikti | null;
@@ -49,6 +50,16 @@ export function indirt(blob: Blob, ad: string) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
+/**
+ * Birden çok dosyayı tek zip olarak indirir (Instagram + YouTube; carousel'ın bütün sayfaları).
+ * Tek dosyaysa olduğu gibi iner.
+ */
+export async function hepsiniZipleIndir(dosyalar: File[], zipAdi: string) {
+  if (dosyalar.length === 1) { indirt(dosyalar[0], dosyalar[0].name); return; }
+  const zip = zipYaz(await Promise.all(dosyalar.map(async (d) => ({ ad: d.name, veri: new Uint8Array(await d.arrayBuffer()) }))));
+  indirt(new Blob([zip], { type: 'application/zip' }), zipAdi);
+}
+
 /** Vercel istek gövdesi sınırı 4.5 MB; JSON'un kendisi için pay bırakılır. */
 const ISTEK_AZAMI = 4_300_000;
 
@@ -56,7 +67,7 @@ export function useGorselIndir(sablon: GorselSablon) {
   const [durum, setDurum] = useState<IndirDurumu>({ calisan: null, hata: null, uyarilar: [] });
 
   /** Sunucuda çizer, dosyayı döndürür (indirmez). `digerSablon`: carousel'da başka şablonun sayfası (ör. kapanış). */
-  const ciz = useCallback(async (cikti: GorselCikti, veri: GorselRenderIstek['veri'], digerSablon?: GorselSablon): Promise<File | null> => {
+  const ciz = useCallback(async (cikti: GorselCikti, veri: GorselRenderIstek['veri'], digerSablon?: GorselSablon): Promise<File[] | null> => {
     const sablonu = digerSablon ?? sablon;
     setDurum({ calisan: cikti, hata: null, uyarilar: [] });
     const govde = JSON.stringify({ sablon: sablonu, cikti, veri });
@@ -81,9 +92,13 @@ export function useGorselIndir(sablon: GorselSablon) {
         return null;
       }
       const ad = dosyaAdiniOku(yanit.headers.get('Content-Disposition'), `${sablonu}-${cikti}.png`);
-      const dosya = new File([await yanit.blob()], ad, { type: 'image/png' });
+      const icerik = new Uint8Array(await yanit.arrayBuffer());
+      // YouTube kesimi olan şablonlar iki dosyayı tek zip'te döner (Instagram + YouTube).
+      const dosyalar = (yanit.headers.get('Content-Type') ?? '').includes('zip')
+        ? zipOku(icerik).map((z) => new File([z.veri.slice()], z.ad, { type: 'image/png' }))
+        : [new File([icerik], ad, { type: 'image/png' })];
       setDurum({ calisan: null, hata: null, uyarilar: [] });
-      return dosya;
+      return dosyalar;
     } catch {
       setDurum({ calisan: null, hata: 'Sunucuya ulaşılamadı, bağlantını kontrol et.', uyarilar: [] });
       return null;
@@ -92,9 +107,9 @@ export function useGorselIndir(sablon: GorselSablon) {
 
   /** Tek dosya: çiz ve indir (maç günü). */
   const indir = useCallback(async (cikti: GorselCikti, veri: GorselRenderIstek['veri'], digerSablon?: GorselSablon): Promise<boolean> => {
-    const dosya = await ciz(cikti, veri, digerSablon);
-    if (dosya) indirt(dosya, dosya.name);
-    return Boolean(dosya);
+    const dosyalar = await ciz(cikti, veri, digerSablon);
+    if (dosyalar) await hepsiniZipleIndir(dosyalar, dosyalar[0].name.replace(/(-instagram)?-\d+x\d+\.png$/, '.zip'));
+    return Boolean(dosyalar);
   }, [ciz]);
 
   return { ...durum, ciz, indir };

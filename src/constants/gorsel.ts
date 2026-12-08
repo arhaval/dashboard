@@ -51,6 +51,11 @@ export interface GorselSablonTanimi {
   hiza?: boolean;
   /** Son işlem: küçültmeden sonra tek renkli gren (±değer, 0–255 ölçeğinde). Deterministik (sabit tohum). */
   gren?: number;
+  /**
+   * Her indirmede ikinci dosya: YouTube gönderisi (4:5), aynı çizimin y=45–1395 kesimi (lib/gorsel/youtube).
+   * Dosyalar "<ad>-instagram-WxH.png" ve "<ad>-youtube-WxH.png" adıyla tek zip'te döner.
+   */
+  youtube?: boolean;
 }
 
 export const GORSEL_SABLONLAR: Record<GorselSablon, GorselSablonTanimi> = {
@@ -62,13 +67,14 @@ export const GORSEL_SABLONLAR: Record<GorselSablon, GorselSablonTanimi> = {
     ciktilar: ['post-hd', 'post'],
     zemin: { post: 'ortak/zemin/kum-post.png', 'post-hd': 'ortak/zemin/kum-post-hd.png' },
     hiza: true,
+    youtube: true,
   },
   // Carousel'ların son sayfası: sabit marka sayfası, veri yok (yalnız olcek). Petrol zemin (varsayılan).
   // Tek görsellik postlarda kullanılmaz. Platformlar: YouTube, Kick, X, Instagram (1 Ara 2026).
   kapanis: { ad: 'Kapanış', dosya: 'sablonlar/kapanis.html', ciktilar: ['post-hd', 'post'] },
   // Haber postu (kilitli şablon, 8 Ara 2026): karbon zemin + kontur dokusu, fotoğraf, petrol başlık şeridi.
   // Teslim 1080×1440: 2x çizim → 1080 küçültme → gren. Zemin şablonun kendisinde (opak çizer).
-  haber: { ad: 'Haber', dosya: 'sablonlar/haber.html', ciktilar: ['post'], gren: 5 },
+  haber: { ad: 'Haber', dosya: 'sablonlar/haber.html', ciktilar: ['post'], gren: 5, youtube: true },
 };
 
 /** Haber postundaki fotoğraf alanı (px, 1080 sayfada). Şablondaki FOTO_W/FOTO_H ile aynı. */

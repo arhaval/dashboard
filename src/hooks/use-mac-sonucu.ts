@@ -13,7 +13,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { GORSEL_MAC_SONUCU_CIKTI, type GorselSablon } from '@/constants/gorsel';
 import { macSonucuMetinleri, macSonucuVerisi, type BitenMac, type MacSonucuDuzeltme } from '@/lib/gorsel/mac-sonucu';
 import type { GorselRenderIstek } from '@/lib/validations/gorsel';
-import { indirt, useGorselIndir } from '@/hooks/use-gorsel-indir';
+import { hepsiniZipleIndir, useGorselIndir } from '@/hooks/use-gorsel-indir';
 import { useKapakFoto } from '@/hooks/use-kapak-foto';
 import { useTakimLogolari } from '@/hooks/use-takim-logolari';
 
@@ -106,12 +106,13 @@ export function useMacSonucu(maclar: BitenMac[]) {
       setIlerleme(i + 1);
       const dosya = await ciz(GORSEL_MAC_SONUCU_CIKTI, hazir[s], MAC_SONUCU_SABLONU[s]);
       if (!dosya) { setIlerleme(null); if (telefon) setPencereAcik(true); return; }
-      liste.push(dosya);
+      liste.push(...dosya);
     }
     setIlerleme(null);
     setCizilen({ imza, dosyalar: liste });
     if (telefon) setPencereAcik(true);
-    else liste.forEach((d, i) => setTimeout(() => indirt(d, d.name), i * 400));
+    // Masaüstü: bütün dosyalar (Instagram + YouTube, üç sayfa) tek zip; tek tek indirme kutuda.
+    else await hepsiniZipleIndir(liste, liste[0].name.replace(/-1-Sonuc-.*$/, '-Mac-Sonucu.zip'));
   }, [hazir, imza, ciz]);
 
   return {

@@ -52,8 +52,6 @@ const $ = (id) => document.getElementById(id);
 const FOTO_W = 1080, FOTO_H = 1120;
 // Başlık: tek satır; sığmazsa 92 px'ten 2'şer px küçülür, en az 52 px. Açıklama en çok 2 satır.
 const BASLIK_PX = 92, BASLIK_EN_AZ = 52, ACIKLAMA_SATIR = 2;
-// Güvenli alan (4:5): önemli her şey y 45–1395 arasında.
-const GUVENLI = { ust: 45, alt: 1395 };
 // HLTV fotoğrafı (3:2) filigranı: sol alt, fotoğrafa göre x %2.5–14, y %81–87. Kadrajda yarım kalmamalı.
 const HLTV_ORAN = 1.5, HLTV_FILIGRAN = { x0: 0.025, x1: 0.14, y0: 0.81, y1: 0.87 };
 /* FONT-KARAKTER:BASLA — scripts/gorsel-font-karakter.py üretir, elle değiştirme. */
@@ -68,6 +66,35 @@ const FONT_KUMESI = Object.fromEntries(Object.entries(FONT_KARAKTER).map(([a, r]
   for (const p of r.split(',')) { const [x, y = x] = p.split('-').map((h) => parseInt(h, 16)); for (let c = x; c <= y; c++) k.add(c); }
   return [a, k];
 }));
+
+/**
+ * YouTube gönderisi (4:5) bu çizimin y = 45–1395 arasından kesilir (lib/gorsel/youtube). Görünür her öğe
+ * (yazı, logo, sponsor, skor, tablo) bu alanın içinde ve kenara en az YT_KENAR uzakta olmalı; değilse dosya
+ * teslim edilmez. YT_KENAR = 20 px (1080 sayfada) = HD çıktıda 40 px.
+ */
+const YT_ALAN = { ust: 45, alt: 1395 }, YT_KENAR = 20;
+function guvenliAlanDenetle(C, ogeler) {
+  C.guvenliAlan = {};
+  for (const [ad, r] of ogeler) {
+    if (!r) continue;
+    const m = { ust: r.top - YT_ALAN.ust, alt: YT_ALAN.alt - r.bottom, sol: r.left, sag: 1080 - r.right };
+    C.guvenliAlan[ad] = Object.fromEntries(Object.entries(m).map(([y, x]) => [y, Math.round(x)]));
+    if (Math.min(...Object.values(m)) < YT_KENAR - 0.5) C.uyarilar.push(`YouTube güvenli alanı dışında: ${ad}`);
+  }
+}
+
+/** Resmin görünen (saydam olmayan) kısmının ekrandaki sınırı: SVG kenar boşluğu sayılmaz. */
+function murekkepKutusu(im) {
+  const r = im.getBoundingClientRect(), W = 240, H = Math.max(1, Math.round(240 * im.naturalHeight / im.naturalWidth));
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); x.drawImage(im, 0, 0, W, H);
+  const a = x.getImageData(0, 0, W, H).data;
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) for (let k = 0; k < W; k++) if (a[(y * W + k) * 4 + 3] > 128) { if (k < x0) x0 = k; if (k > x1) x1 = k; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return r;
+  const sx = r.width / W, sy = r.height / H;
+  return { left: r.left + x0 * sx, right: r.left + (x1 + 1) * sx, top: r.top + y0 * sy, bottom: r.top + (y1 + 1) * sy };
+}
 
 function resimBekle(im) { return im.complete ? Promise.resolve() : new Promise((r) => { im.onload = r; im.onerror = r; }); }
 
@@ -148,11 +175,13 @@ async function ciz(v) {
   C.aciklamaSatir = satir;
   if (satir > ACIKLAMA_SATIR) C.uyarilar.push(`açıklama ${satir} satır; en çok ${ACIKLAMA_SATIR} satır olmalı, kısalt`);
 
-  // Güvenli alan: şerit, açıklama ve sponsor 4:5 alanın içinde.
-  for (const id of ['serit', 'aciklama', 'sponsor']) {
-    const r = $(id).getBoundingClientRect();
-    if (r.top < GUVENLI.ust || r.bottom > GUVENLI.alt) C.uyarilar.push(`güvenli alan dışında: ${id}`);
-  }
+  // YouTube güvenli alanı: görünür öğeler (A, başlık, açıklama, sponsor) kesimin içinde, kenara ≥ 20 px.
+  guvenliAlanDenetle(C, [
+    ['A', murekkepKutusu($('sekme').querySelector('img'))],
+    ['başlık', $('baslik').firstElementChild.getBoundingClientRect()],
+    ['açıklama', $('aciklama').getBoundingClientRect()],
+    ['sponsor', $('sponsor').getBoundingClientRect()],
+  ]);
   // Raster görsel kaynağından büyük gösterilmez (SVG vektör, denetim dışı).
   for (const i of [$('sponsor').querySelector('img')]) {
     const r = i.getBoundingClientRect();
