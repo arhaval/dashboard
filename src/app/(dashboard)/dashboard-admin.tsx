@@ -9,6 +9,7 @@ import { ChevronDown, LayoutGrid } from 'lucide-react';
 import { PageShell } from '@/components/layout/page-shell';
 import { DataFreshnessStrip } from '@/components/dashboard/data-freshness-strip';
 import { ProductionPanel } from '@/components/dashboard/production-panel';
+import { KpiRow, type FinancePoint } from '@/components/dashboard/kpi-row';
 import type { DataFreshnessReport } from '@/services/data-freshness.service';
 import { formatCurrency, getWorkTypeLabel } from '@/lib/utils';
 import type { WorkItem, User, WeeklyGoalProgress, ContentPlan } from '@/types';
@@ -52,6 +53,8 @@ export interface DashboardAdminProps {
   growth: GrowthGoalsView;
   /** Hangi platformdan ne kadar süredir veri geliyor. */
   freshness: DataFreshnessReport;
+  /** Altı aylık gelir/gider/net — rakam şeridinin mini grafikleri. */
+  financeTrend: FinancePoint[];
 }
 
 const STATUS = {
@@ -125,6 +128,10 @@ export function DashboardAdmin(props: DashboardAdminProps) {
       <div className="space-y-6">
         <TodayBoard {...props.board}
           growth={<GrowthGoals {...props.growth} monthName={TR_MONTHS[Number(props.growth.month.slice(5, 7)) - 1]} />} />
+
+        {/* Rakam şeridi: her sayının yanında değişim ve altı aylık seyir.
+            Değer tek başına bilgi değil — iyi mi kötü mü, bu şerit söyler. */}
+        <KpiRow content={props.contentTrend} finance={props.financeTrend} />
 
         {/* Aşağıdaki her sayının geçerlilik şartı: veri hâlâ akıyor mu. */}
         <DataFreshnessStrip platforms={props.freshness.platforms} summary={props.freshness.summary} />

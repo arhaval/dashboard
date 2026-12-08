@@ -49,6 +49,7 @@ export default async function DashboardPage() {
       contentQueue,
       streamPlans,
       freshness,
+      financeTrend,
     ] = await Promise.all([
       workItemService.getDashboardData(currentMonth, 6),
       userService.getAll(),
@@ -63,6 +64,8 @@ export default async function DashboardPage() {
       // Ekrandaki her sayının geçerliliği buna bağlı: hangi platformdan ne
       // kadar süredir veri geliyor. Sessiz çürümeyi görünür kılar.
       dataFreshnessService.getReport(),
+      // Rakam şeridinin mini grafikleri: altı aylık gelir/gider/net.
+      financeService.getMonthlyTrend(6),
     ]);
     // "Bugün" panosu: görevler, gün özetleri, para şeridi, bugünün defter kayıtları
     const [taskBoard, recentReports, writtenDates, pnl, payables, receivables, todayTransactions, growth] = await Promise.all([
@@ -115,6 +118,7 @@ export default async function DashboardPage() {
         board={board}
         growth={growth}
         freshness={freshness}
+        financeTrend={financeTrend}
       />
     );
   }
