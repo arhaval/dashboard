@@ -168,6 +168,7 @@ All UI elements MUST use components from `src/components/ui/`:
 |---------|-----------|----------|--------|
 | Buttons | `Button` | `ui/button.tsx` | ✅ |
 | Inputs | `Input` | `ui/input.tsx` | ✅ |
+| Multi-line inputs | `Textarea` | `ui/textarea.tsx` | ✅ same look as `Input` |
 | Select | `Select` | `ui/select.tsx` | ✅ |
 | Labels | `Label` | `ui/label.tsx` | ✅ |
 | Cards | `Card` | `ui/card.tsx` | ✅ |

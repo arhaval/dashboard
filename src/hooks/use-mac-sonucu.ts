@@ -14,10 +14,10 @@ import { GORSEL_MAC_SONUCU_CIKTI, type GorselSablon } from '@/constants/gorsel';
 import { macSonucuMetinleri, macSonucuVerisi, type BitenMac, type MacSonucuDuzeltme } from '@/lib/gorsel/mac-sonucu';
 import type { GorselRenderIstek } from '@/lib/validations/gorsel';
 import { indirt, useGorselIndir } from '@/hooks/use-gorsel-indir';
+import { useKapakFoto } from '@/hooks/use-kapak-foto';
 import { useTakimLogolari } from '@/hooks/use-takim-logolari';
 
 export type { LogoYeri } from '@/hooks/use-takim-logolari';
-import { gorselMacService } from '@/services/gorsel-mac.service';
 
 /** Carousel sırası: 1 sonuç, 2 istatistik, 3 kapanış (sabit marka sayfası, ayrı şablon). */
 export const MAC_SONUCU_SAYFALARI = ['sonuc', 'tablo', 'kapanis'] as const;
@@ -25,16 +25,7 @@ export type MacSonucuSayfa = (typeof MAC_SONUCU_SAYFALARI)[number];
 export const MAC_SONUCU_SABLONU: Record<MacSonucuSayfa, GorselSablon> = { sonuc: 'mac-sonucu', tablo: 'mac-sonucu', kapanis: 'kapanis' };
 export type MacSonucuSayfaVerisi = Record<MacSonucuSayfa, GorselRenderIstek['veri']>;
 
-export interface KapakFoto { veri: string; ad: string; genislik: number; yukseklik: number }
-
-function boyutOku(veri: string): Promise<{ genislik: number; yukseklik: number }> {
-  return new Promise((coz) => {
-    const im = new Image();
-    im.onload = () => coz({ genislik: im.naturalWidth, yukseklik: im.naturalHeight });
-    im.onerror = () => coz({ genislik: 0, yukseklik: 0 });
-    im.src = veri;
-  });
-}
+export type { KapakFoto } from '@/hooks/use-kapak-foto';
 
 /** Sayfa başına şablon denetimi: uyarılar (dosya inmez) ve notlar (bilgi, indirme durmaz). */
 type Denetim = { uyarilar: string[]; notlar: string[] };
@@ -48,9 +39,7 @@ function dokunmatik(): boolean {
 export function useMacSonucu(maclar: BitenMac[]) {
   const [seciliId, setSeciliId] = useState<string | null>(null);
   const [duzeltme, setDuzeltme] = useState<MacSonucuDuzeltme>({});
-  const [foto, setFoto] = useState<KapakFoto | null>(null);
-  const [fotoHatasi, setFotoHatasi] = useState<string | null>(null);
-  const [odak, setOdak] = useState({ x: 0.5, y: 0.5 });
+  const { foto, fotoHatasi, odak, setOdak, fotoSec } = useKapakFoto();
   const [denetim, setDenetim] = useState<Record<MacSonucuSayfa, Denetim>>({ sonuc: BOS_DENETIM, tablo: BOS_DENETIM, kapanis: BOS_DENETIM });
   const [ilerleme, setIlerleme] = useState<number | null>(null);
   const indirme = useGorselIndir('mac-sonucu');
@@ -66,14 +55,6 @@ export function useMacSonucu(maclar: BitenMac[]) {
     setDuzeltme({});
     await logolariHazirla(m);
   }, [maclar, logolariHazirla]);
-
-  const fotoSec = useCallback(async (dosya: File) => {
-    setFotoHatasi(null);
-    const s = await gorselMacService.fotoHazirla(dosya);
-    if (!s.ok) { setFotoHatasi(s.hata); return; }
-    setFoto({ veri: s.foto, ad: dosya.name, ...(await boyutOku(s.foto)) });
-    setOdak({ x: 0.5, y: 0.5 });
-  }, []);
 
 
   /** Logosu olmayan takımlar (o post için panelden yüklenir). */

@@ -4,15 +4,16 @@
  * Ana Sayfa'nın kart dili: düz yüzey, 1px kenar, seçilince mavi kenar; başlık 14 px, açıklama soluk.
  */
 
-import { CalendarClock, Trophy, type LucideIcon } from 'lucide-react';
+import { CalendarClock, Newspaper, Trophy, type LucideIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
-export type SablonKarti = 'mac-sonucu' | 'mac-gunu';
+export type SablonKarti = 'mac-sonucu' | 'mac-gunu' | 'haber';
 
 export const GORSEL_SABLON_KARTLARI: { key: SablonKarti; ad: string; aciklama: string; cikti: string; ikon: LucideIcon }[] = [
   { key: 'mac-sonucu', ad: 'Maç sonucu', aciklama: 'Biten maçtan carousel: sonuç, istatistik, kapanış', cikti: '3 sayfa · Post HD', ikon: Trophy },
   { key: 'mac-gunu', ad: 'Maç günü', aciklama: 'Yaklaşan maçın duyuru postu', cikti: 'Post · Post HD · Hikâye', ikon: CalendarClock },
+  { key: 'haber', ad: 'Haber', aciklama: 'Haber postu: başlık, açıklama, fotoğraf', cikti: 'Post 1080×1440', ikon: Newspaper },
 ];
 
 interface SablonGalerisiProps {

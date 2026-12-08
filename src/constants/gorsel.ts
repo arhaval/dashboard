@@ -10,7 +10,7 @@
 /** Varlık köküne göre yol: "takimlar/bbl/logo.png" gibi. */
 export type GorselVarlikYolu = string;
 
-export type GorselSablon = 'mac-gunu' | 'mac-sonucu' | 'kapanis';
+export type GorselSablon = 'mac-gunu' | 'mac-sonucu' | 'kapanis' | 'haber';
 export type GorselCikti = 'post' | 'post-hd' | 'hikaye';
 export type GorselFormat = 'post' | 'hikaye';
 
@@ -49,6 +49,8 @@ export interface GorselSablonTanimi {
   zemin?: Partial<Record<GorselCikti, GorselVarlikYolu>>;
   /** Sunucu her öğenin mürekkebini ölçüp hizalar (lib/gorsel/hiza). Çizim 2-3 tur sürer. */
   hiza?: boolean;
+  /** Son işlem: küçültmeden sonra tek renkli gren (±değer, 0–255 ölçeğinde). Deterministik (sabit tohum). */
+  gren?: number;
 }
 
 export const GORSEL_SABLONLAR: Record<GorselSablon, GorselSablonTanimi> = {
@@ -64,7 +66,15 @@ export const GORSEL_SABLONLAR: Record<GorselSablon, GorselSablonTanimi> = {
   // Carousel'ların son sayfası: sabit marka sayfası, veri yok (yalnız olcek). Petrol zemin (varsayılan).
   // Tek görsellik postlarda kullanılmaz. Platformlar: YouTube, Kick, X, Instagram (1 Ara 2026).
   kapanis: { ad: 'Kapanış', dosya: 'sablonlar/kapanis.html', ciktilar: ['post-hd', 'post'] },
+  // Haber postu (kilitli şablon, 8 Ara 2026): karbon zemin + kontur dokusu, fotoğraf, petrol başlık şeridi.
+  // Teslim 1080×1440: 2x çizim → 1080 küçültme → gren. Zemin şablonun kendisinde (opak çizer).
+  haber: { ad: 'Haber', dosya: 'sablonlar/haber.html', ciktilar: ['post'], gren: 5 },
 };
+
+/** Haber postundaki fotoğraf alanı (px, 1080 sayfada). Şablondaki FOTO_W/FOTO_H ile aynı. */
+export const GORSEL_HABER_FOTO_ALANI = { genislik: 1080, yukseklik: 1120 } as const;
+/** Haber metin sınırları (şablon ayrıca ölçer: başlık tek satır, açıklama en çok 2 satır). */
+export const GORSEL_HABER_SINIR = { baslik: 48, aciklama: 120 } as const;
 
 /** Maç sonucu 1. sayfadaki fotoğraf alanı (px, 1080 sayfada). Şablondaki FOTO_W/FOTO_H ile aynı. */
 export const GORSEL_KAPAK_ALANI = { genislik: 1080, yukseklik: 858 } as const;
