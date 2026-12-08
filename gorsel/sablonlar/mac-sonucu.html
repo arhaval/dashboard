@@ -27,8 +27,8 @@ body{background-size:1080px 1440px}
 *{box-sizing:border-box}
 .k{position:absolute}
 .t{display:inline-block}
-#A{left:54px;top:53px;width:54px;z-index:5}
-#T{left:901px;top:58px;width:125px;z-index:5}
+#A{left:54px;top:73px;width:54px;z-index:5}
+#T{left:901px;top:78px;width:125px;z-index:5}
 body[data-sayfa=tablo] #A,body[data-sayfa=tablo] #T{filter:brightness(0);opacity:.85}
 
 /* ── 1. sayfa: sonuç ── */
@@ -126,6 +126,8 @@ const RATING_IYI = 1.05, RATING_KOTU = 0.95;
 const SWING_ESIK = 1;
 // Uzun nick: yazı 30 px'ten 1'er px küçülür, en az 24 px; yine sığmazsa "sığmayan yazı" uyarısı.
 const NICK_PX = 30, NICK_EN_AZ = 24;
+// Üst logolar (A, TitanSeat) YouTube kesiminde kenara HD'de 50 px kalsın diye 20 px aşağıda (8 Ara 2026; #A, #T,
+// hiza UST_LOGO_Y). Tablo bloğunun yeri değişmedi (LOGO_SIRASI_ALT aynı).
 const FOTO_W = 1080, FOTO_H = 858, LOGO_SIRASI_ALT = 95, TABLO_ARA = 36;
 
 function resimYukle(src) {
@@ -315,6 +317,22 @@ function disKaynakDenetle(C) {
 }
 
 /**
+ * YouTube gönderisi (4:5) bu çizimin y = 45–1395 arasından kesilir (lib/gorsel/youtube). Görünür her öğe
+ * (yazı, logo, sponsor, skor, tablo) bu alanın içinde ve kenara en az YT_KENAR uzakta olmalı; değilse dosya
+ * teslim edilmez. YT_KENAR = 20 px (1080 sayfada) = HD çıktıda 40 px.
+ */
+const YT_ALAN = { ust: 45, alt: 1395 }, YT_KENAR = 20;
+function guvenliAlanDenetle(C, ogeler) {
+  C.guvenliAlan = {};
+  for (const [ad, r] of ogeler) {
+    if (!r) continue;
+    const m = { ust: r.top - YT_ALAN.ust, alt: YT_ALAN.alt - r.bottom, sol: r.left, sag: 1080 - r.right };
+    C.guvenliAlan[ad] = Object.fromEntries(Object.entries(m).map(([y, x]) => [y, Math.round(x)]));
+    if (Math.min(...Object.values(m)) < YT_KENAR - 0.5) C.uyarilar.push(`YouTube güvenli alanı dışında: ${ad}`);
+  }
+}
+
+/**
  * HLTV filigranı yarım görünmesin: 3:2 fotoğrafta filigran alanının kadraja (1080×858) giren payı
  * 0 ya da 1 olmalı; arada kalıyorsa dosya teslim edilmez, odak kaydırılarak düzeltilir.
  */
@@ -446,6 +464,9 @@ async function ciz(v) {
     const e = document.querySelector(`[data-h="${k}"]`);
     if (e) e.style.transform = `translate(${dx}px,${dy}px)`;
   }
+  // Hiza uygulandıktan sonra ölçülür: görünür öğeler YouTube güvenli alanında.
+  const kutu = (id) => $(id)?.getBoundingClientRect();
+  guvenliAlanDenetle(C, (v.sayfa === 'sonuc' ? ['A', 'T', 'panel', 'serit', 'haritalar'] : ['A', 'T', 'bas', 'tak0', 'tak1']).map((id) => [id, kutu(id)]));
   C.R = {}; C.IMG = [];
   for (const e of document.querySelectorAll('[data-h],[data-hc]')) {
     const r = e.getBoundingClientRect(), k = e.dataset.h || e.dataset.hc;

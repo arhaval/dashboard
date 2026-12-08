@@ -110,11 +110,15 @@ class Olcer {
   }
 }
 
-/** Arhaval A sol 60 px'te, TitanSeat sağ 60 px'te; ikisi aynı dikey merkezde (içerik kenarıyla aynı çizgi). */
+/**
+ * Arhaval A sol 60 px'te, TitanSeat sağ 60 px'te; ikisi aynı dikey merkezde (içerik kenarıyla aynı çizgi).
+ * Merkez y = 94: YouTube kesiminde (y ≥ 45) kenara HD'de 50 px kalsın diye 20 px aşağıda (8 Ara 2026).
+ */
+const UST_LOGO_Y = 94;
 function ustLogolar(m: Olcer, d: HizaDuzeltmesi) {
   const A = m.rect('A'), T = m.rect('T');
-  d.A = [60 - A[0], 74 - cy(A)];
-  d.T = [1020 - T[2], 74 - cy(T)];
+  d.A = [60 - A[0], UST_LOGO_Y - cy(A)];
+  d.T = [1020 - T[2], UST_LOGO_Y - cy(T)];
 }
 
 function macSonucuSonuc(m: Olcer): HizaDuzeltmesi {

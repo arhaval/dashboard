@@ -86,7 +86,7 @@ export function MacSonucuIndir(p: MacSonucuIndirProps) {
         ) : (
           <UyariListesi baslik="İndirmeden önce" cumleler={p.eksikler} maddeler={p.sorunlar} ton={p.sunucuHatasi ? 'hata' : 'uyari'} />
         )}
-        {p.dosyalar && <KaydetKutusu dosyalar={p.dosyalar} adlar={MAC_SONUCU_SAYFALARI.map((s) => SAYFA_ADI[s])} onPencereAc={p.onPencereAc} />}
+        {p.dosyalar && <KaydetKutusu dosyalar={p.dosyalar} onPencereAc={p.onPencereAc} />}
         <UyariListesi baslik="Paylaşmadan önce bak" maddeler={p.veriler ? p.notlar : []} ton="bilgi" />
       </PanelBody>
 

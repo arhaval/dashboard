@@ -174,6 +174,12 @@ async function macSonucu(a: { mac?: string; id?: string; foto?: string; odak: st
     const yol = path.resolve(a.klasor, sonuc.dosyaAdi);
     await fs.writeFile(yol, sonuc.png);
     yaz(`${yol}  (${Date.now() - t0} ms)`);
+    // YouTube gönderisi (4:5): aynı çizimin kesimi, ikinci dosya.
+    if (sonuc.youtube) {
+      const ytYol = path.resolve(a.klasor, sonuc.youtube.dosyaAdi);
+      await fs.writeFile(ytYol, sonuc.youtube.png);
+      yaz(ytYol);
+    }
   }
   process.exit(basarisiz ? 1 : 0);
 }

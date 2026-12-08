@@ -20,6 +20,7 @@ import {
 } from '@/constants/gorsel';
 import type { GorselRenderIstek } from '@/lib/validations/gorsel';
 import { birlestir } from '@/lib/gorsel/birlestir';
+import { youtubeKes, youtubeKesimi } from '@/lib/gorsel/youtube';
 import { HIZA_AZAMI_TUR, HIZA_TOLERANS, hizaBirlestir, hizaHatasi, type HizaDuzeltmesi, type Olcum } from '@/lib/gorsel/hiza';
 import { gorselVarlikService } from './gorsel-varlik.service';
 
@@ -28,7 +29,7 @@ const GPU_BAYRAGI = /^--(use-gl|use-angle|enable-unsafe-swiftshader|in-process-g
 const CIZIM_SURESI_MS = 30_000;
 
 export type GorselRenderSonucu =
-  | { ok: true; png: Buffer; dosyaAdi: string }
+  | { ok: true; png: Buffer; dosyaAdi: string; youtube?: { png: Buffer; dosyaAdi: string } }
   | { ok: false; uyarilar: string[] };
 
 interface Tarayici {
@@ -74,22 +75,31 @@ async function tarayici(): Promise<Tarayici> {
   return tarayiciSozu;
 }
 
-function dosyaAdi(istek: GorselRenderIstek): string {
+/** Dosya adı kökü (boyutsuz, uzantısız). */
+function dosyaKoku(istek: GorselRenderIstek): string {
   // Türkçe harfler sadeleşir (İ→I, ı→i, ş→s…): NFKD'nin ayırdığı noktalar atılır; yoksa "BİLETİ" → "BI-LETI".
   const parca = (s: string) => s.replace(/ı/g, 'i').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
-  const t = GORSEL_CIKTILAR[istek.cikti];
-  const boyut = `${t.genislik}x${t.yukseklik}`;
   if (istek.sablon === 'mac-sonucu') {
     const [a, b] = istek.veri.takimlar;
     const sayfa = istek.veri.sayfa === 'sonuc' ? '1-Sonuc' : '2-Istatistik';
-    return `${parca(a.ad)}-${parca(b.ad)}-${sayfa}-${boyut}.png`;
+    return `${parca(a.ad)}-${parca(b.ad)}-${sayfa}`;
   }
-  if (istek.sablon === 'haber') return `Haber-${parca(istek.veri.baslik).slice(0, 48) || 'Arhaval'}-${boyut}.png`;
+  if (istek.sablon === 'haber') return `Haber-${parca(istek.veri.baslik).slice(0, 48) || 'Arhaval'}`;
   if (istek.sablon === 'kapanis') {
     const t = istek.veri.takimlar;
-    return t ? `${parca(t[0])}-${parca(t[1])}-3-Kapanis-${boyut}.png` : `Kapanis-${boyut}.png`;
+    return t ? `${parca(t[0])}-${parca(t[1])}-3-Kapanis` : 'Kapanis';
   }
-  return `${parca(istek.veri.takim.ad)}-${parca(istek.veri.rakip.ad)}-Mac-Gunu-${boyut}.png`;
+  return `${parca(istek.veri.takim.ad)}-${parca(istek.veri.rakip.ad)}-Mac-Gunu`;
+}
+
+/**
+ * Dosya adı. YouTube kesimi olan şablonlarda (ve carousel'ın kapanışında) Instagram dosyası
+ * "<ad>-instagram-WxH.png"; diğerleri "<ad>-WxH.png" (maç günü).
+ */
+function dosyaAdi(istek: GorselRenderIstek, tur?: 'instagram' | 'youtube'): string {
+  const t = GORSEL_CIKTILAR[istek.cikti];
+  const y = tur === 'youtube' ? youtubeKesimi(t.genislik).yukseklik : t.yukseklik;
+  return `${dosyaKoku(istek)}${tur ? `-${tur}` : ''}-${t.genislik}x${y}.png`;
 }
 
 interface SayfaCizimi { katman: Buffer; denetim: { uyarilar?: string[] } & Partial<Olcum> }
@@ -139,7 +149,10 @@ export const gorselRenderService = {
       }
     }
     const png = await birlestir(cizim.katman, zemin.veri, tanim.genislik, tanim.yukseklik, { gren: sablon.gren });
-    return { ok: true, png, dosyaAdi: dosyaAdi(istek) };
+    if (!sablon.youtube) return { ok: true, png, dosyaAdi: dosyaAdi(istek, istek.sablon === 'kapanis' ? 'instagram' : undefined) };
+    // YouTube gönderisi: aynı çizimden 4:5 kesim (yeniden çizim yok).
+    const youtube = { png: await youtubeKes(png, tanim.genislik), dosyaAdi: dosyaAdi(istek, 'youtube') };
+    return { ok: true, png, dosyaAdi: dosyaAdi(istek, 'instagram'), youtube };
   },
 
   async sayfaCiz(dosya: string, format: keyof typeof GORSEL_FORMAT_YUKSEKLIK, veri: Record<string, unknown>): Promise<SayfaCizimi> {

@@ -55,14 +55,41 @@ async function main() {
   eq('teslim edildi', [a.ok, b.ok], [true, true]);
   if (a.ok && b.ok) {
     eq('gren sabit tohumlu (birebir aynı)', Buffer.compare(a.png, b.png), 0);
-    eq('dosya adı', a.dosyaAdi.startsWith('Haber-AURORA-PLAYOFF') && a.dosyaAdi.endsWith('-1080x1440.png'), true);
+    eq('dosya adı', a.dosyaAdi.startsWith('Haber-AURORA-PLAYOFF') && a.dosyaAdi.endsWith('-instagram-1080x1440.png'), true);
+    // YouTube gönderisi: aynı çizimin y=45–1395 kesimi, 1080×1350.
+    eq('YouTube dosyası var', Boolean(a.youtube), true);
+    if (a.youtube) {
+      const { default: sharp } = await import('sharp');
+      const yt = await sharp(a.youtube.png).metadata();
+      eq('YouTube boyu 1080×1350', [yt.width, yt.height], [1080, 1350]);
+      eq('YouTube dosya adı', a.youtube.dosyaAdi.endsWith('-youtube-1080x1350.png'), true);
+      const bant = await sharp(a.png).extract({ left: 0, top: 45, width: 1080, height: 1350 }).raw().toBuffer();
+      eq('YouTube aynı çizimden kesim', Buffer.compare(bant, await sharp(a.youtube.png).raw().toBuffer()), 0);
+    }
     if (kaydet > 0) {
       const klasor = process.argv[kaydet + 1];
       await fs.mkdir(klasor, { recursive: true });
       await fs.writeFile(path.join(klasor, a.dosyaAdi), a.png);
       console.log(path.join(klasor, a.dosyaAdi));
+      if (a.youtube) {
+        await fs.writeFile(path.join(klasor, a.youtube.dosyaAdi), a.youtube.png);
+        console.log(path.join(klasor, a.youtube.dosyaAdi));
+      }
     }
   }
+
+  // YouTube güvenli alanı: A, başlık, açıklama, sponsor kesimin içinde, kenara ≥ 20 px (HD'de 40).
+  const alan = (normal as Denetim & { guvenliAlan?: Record<string, Record<string, number>> }).guvenliAlan ?? {};
+  eq(`öğeler YouTube güvenli alanında (${JSON.stringify(alan)})`, Object.keys(alan).length === 4 && Object.values(alan).every((o) => Math.min(...Object.values(o)) >= 20), true);
+  const kok = path.join(__dirname, '..', 'gorsel', 'sablonlar');
+  const kaynak = await fs.readFile(path.join(kok, 'haber.html'), 'utf8');
+  const tasma = kaynak.replace('#sponsor{left:415px;top:1298px;', '#sponsor{left:415px;top:1318px;');
+  eq('taşma testi şablonu buldu', tasma !== kaynak, true);
+  await fs.writeFile(path.join(kok, '_test-yt-haber.html'), tasma);
+  try {
+    const { denetim: t } = await gorselRenderService.sayfaCiz('sablonlar/_test-yt-haber.html', 'post', { ...ORNEK, format: 'post', olcek: 1 });
+    eq('kenara taşan sponsor uyarı', ((t as Denetim).uyarilar ?? []).includes('YouTube güvenli alanı dışında: sponsor'), true);
+  } finally { await fs.rm(path.join(kok, '_test-yt-haber.html'), { force: true }); }
 
   // Eğik başlığın ilk harfi kutunun solundan taşmaz (taşarsa kesiliyordu: AURORA'nın A'sı).
   eq('başlık sola taşmaz', (normal as Denetim & { baslikSolTasma?: number }).baslikSolTasma, 0);

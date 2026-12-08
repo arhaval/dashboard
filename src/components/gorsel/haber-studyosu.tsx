@@ -20,8 +20,6 @@ import { KaydetKutusu, KaydetPenceresi } from './kaydet-kutusu';
 import { SablonOnizleme } from './sablon-onizleme';
 import { UyariListesi } from './uyari-listesi';
 
-const ADLAR = ['Haber'];
-
 export function HaberStudyosu() {
   const h = useHaber();
   return (
@@ -66,12 +64,12 @@ export function HaberStudyosu() {
         <PanelBody className="flex flex-col gap-4 pt-4">
           <SablonOnizleme sablon="haber" format="post" veri={h.veri} onDenetim={h.onDenetim} bosMetin="Başlık, açıklama ve fotoğraf girilince önizleme çıkar" baslik="Haber önizlemesi" boy="kucuk" />
           {h.eksikler.length + h.sorunlar.length > 0 && <UyariListesi baslik="İndirmeden önce" cumleler={h.eksikler} maddeler={h.sorunlar} ton="uyari" />}
-          {h.dosya && <KaydetKutusu dosyalar={[h.dosya]} adlar={ADLAR} onPencereAc={h.pencereyiAc} />}
+          {h.dosyalar && <KaydetKutusu dosyalar={h.dosyalar} onPencereAc={h.pencereyiAc} />}
           <UyariListesi baslik="Paylaşmadan önce bak" maddeler={h.notlar} ton="bilgi" cevir={false} />
         </PanelBody>
       </Panel>
 
-      <KaydetPenceresi acik={h.pencereAcik} onKapat={h.pencereyiKapat} dosyalar={h.dosya ? [h.dosya] : null} adlar={ADLAR} eksikler={h.eksikler} sorunlar={h.sorunlar} />
+      <KaydetPenceresi acik={h.pencereAcik} onKapat={h.pencereyiKapat} dosyalar={h.dosyalar} eksikler={h.eksikler} sorunlar={h.sorunlar} />
     </div>
   );
 }
