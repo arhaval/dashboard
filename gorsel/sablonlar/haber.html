@@ -1,0 +1,175 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>yukleniyor</title><style>
+/*
+ * ARHAVAL HABER POSTU (kilitli şablon, 8 Aralık 2026). Kurallar: gorsel/BENIOKU.md "Haber postu".
+ * 1080×1440 (3:4); önemli her şey ortadaki 4:5 güvenli alanda (y 45–1395).
+ *  - Zemin: karbon #0C0E11–#1A1F25, üstünde petrol kontur dokusu (ortak/doku/kontur-p.svg) %16.
+ *  - Fotoğraf: haberin kendi karesi, tam genişlik, üstten 1120 px; 790 px'ten itibaren siyaha erir. Üstünde öğe yok.
+ *  - Başlık şeridi: üstten 1000 px, 140 px, #0E8F9C, sağ ucu 44 px eğik kesik. Solunda 140 px koyu eğik sekme,
+ *    içinde beyaz Arhaval A'sı (postta tek logo).
+ *  - Başlık: Anton, beyaz, −9° eğik, tek satır; sığmazsa punto küçülür, satır kırılmaz.
+ *  - Açıklama: Archivo 500, 37 px, beyaz, en çok 2 satır, tarih yok.
+ *  - Sponsor: TitanSeat beyaz logo, altta ortada, 250×72 koyu kutu + 2 px #0E8F9C çerçeve, alttan 70 px.
+ *  - Son işlem (sunucu): 2x çizim → 1080 küçültme → gren (lib/gorsel/birlestir).
+ * Veri: sunucuda window.GORSEL_VERI, önizlemede postMessage (Görsel Stüdyosu protokolü).
+ */
+@font-face{font-family:ARV;font-weight:100 900;font-stretch:62% 125%;src:url(../ortak/fontlar/archivo-latin-wdth-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+@font-face{font-family:ARV;font-weight:100 900;font-stretch:62% 125%;src:url(../ortak/fontlar/archivo-latin-ext-wdth-normal.woff2) format('woff2');unicode-range:U+0100-02AF}
+@font-face{font-family:ANT;src:url(../ortak/fontlar/anton-400.woff2) format('woff2')}
+:root{--karbon:#0C0E11;--karbon2:#1A1F25;--petrol:#0E8F9C}
+html,body{margin:0;width:1080px;height:1440px;overflow:hidden;background:var(--karbon)}
+*{box-sizing:border-box}
+.k{position:absolute}
+#zemin{left:0;top:0;width:1080px;height:1440px;background:linear-gradient(180deg,var(--karbon2) 0%,var(--karbon) 100%)}
+#doku{left:0;top:0;width:1080px;height:1440px;opacity:.16}
+#foto{left:0;top:0;width:1080px;height:1120px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 790px,transparent 1120px);mask-image:linear-gradient(180deg,#000 0,#000 790px,transparent 1120px)}
+#foto img{position:absolute;display:block}
+#serit{left:0;top:1000px;width:1020px;height:140px;background:var(--petrol);clip-path:polygon(0 0,100% 0,calc(100% - 44px) 100%,0 100%)}
+#sekme{left:0;top:1000px;width:140px;height:140px;background:var(--karbon);clip-path:polygon(0 0,100% 0,calc(100% - 44px) 100%,0 100%);display:flex;align-items:center;justify-content:flex-start;padding-left:0}
+#sekme img{width:118px;height:118px;display:block;margin-left:-4px}
+#baslik{left:164px;top:1000px;width:788px;height:140px;display:flex;align-items:center;overflow:hidden}
+#baslik span{display:inline-block;font:400 var(--bfs,92px)/1 ANT;color:#fff;white-space:nowrap;transform:skewX(-9deg);transform-origin:left center;letter-spacing:.005em}
+#aciklama{left:60px;top:1166px;width:960px;font:500 37px/1.3 ARV;color:#fff;margin:0}
+#sponsor{left:415px;top:1298px;width:250px;height:72px;background:var(--karbon);border:2px solid var(--petrol);display:flex;align-items:center;justify-content:center}
+#sponsor img{display:block;height:40px;width:auto}
+</style></head><body>
+<div class="k" id="zemin"></div>
+<img class="k" id="doku" src="../ortak/doku/kontur-p.svg" alt="">
+<div class="k" id="foto"><img alt="foto"></div>
+<div class="k" id="serit"></div>
+<div class="k" id="sekme"><img src="../ortak/logolar/arhaval-a.svg" alt="Arhaval"></div>
+<div class="k" id="baslik"><span class="t"></span></div>
+<p class="k t" id="aciklama"></p>
+<div class="k" id="sponsor"><img src="../ortak/logolar/titanseat.png" alt="TitanSeat"></div>
+<script>
+'use strict';
+const KOK = new URL('../', location.href);
+const ONIZLEME = new URLSearchParams(location.search).get('onizleme') === '1';
+const varlik = (p) => (p.startsWith('data:') ? p : new URL(p, KOK).href);
+const $ = (id) => document.getElementById(id);
+
+const FOTO_W = 1080, FOTO_H = 1120;
+// Başlık: tek satır; sığmazsa 92 px'ten 2'şer px küçülür, en az 52 px. Açıklama en çok 2 satır.
+const BASLIK_PX = 92, BASLIK_EN_AZ = 52, ACIKLAMA_SATIR = 2;
+// Güvenli alan (4:5): önemli her şey y 45–1395 arasında.
+const GUVENLI = { ust: 45, alt: 1395 };
+// HLTV fotoğrafı (3:2) filigranı: sol alt, fotoğrafa göre x %2.5–14, y %81–87. Kadrajda yarım kalmamalı.
+const HLTV_ORAN = 1.5, HLTV_FILIGRAN = { x0: 0.025, x1: 0.14, y0: 0.81, y1: 0.87 };
+/* FONT-KARAKTER:BASLA — scripts/gorsel-font-karakter.py üretir, elle değiştirme. */
+const FONT_KARAKTER = {
+  ANT: '0,D,20-7E,A0-17F,192,218-21B,2C6-2C7,2D8-2DD,2007-200B,2010,2012-2015,2018-201A,201C-201E,2020-2022,2026,2030,2032-2033,2039-203A,2044,2052,20AC,20BA,2122,2190-2193,2212,2215',
+  ARV: 'D,20-7E,A0-151,154-17F,18F,192,19D,1A0-1A1,1AF-1B0,1C4-1DC,1E6-1E7,1EA-1EB,1FA-21B,22A-22D,230-233,237,259,272,2009,2013-2014,2018-201A,201C-201E,2022,2026,2032-2033,2039-203A,2044',
+  AS: '0,D,20-7E,A0-B4,B6-17E,18F,192,1A0-1A1,1AF-1B0,1CD-1DC,1E6-1E7,1FA-1FF,218-21B,237,251,259,2BB-2BC,2BE-2BF,2C6-2CC,2D8-2DD,300-304,306-30C,31B,323-324,326-328,32E,331,394,3A9,3BC,3C0,E01-E3A,E3F-E5B,1E0C-1E0F,1E20-1E21,1E24-1E25,1E2A-1E2B,1E36-1E3B,1E42-1E49,1E5A-1E63,1E6C-1E6F,1E80-1E85,1E8E-1E8F,1E92-1E93,1E97,1E9E,1EA0-1EF9,2007,2010,2012-2015,2018-201A,201C-201E,2020-2022,2026,2030,2032-2033,2039-203A,2044,2070,2074-2079,207D-2089,208D-208E,20A1,20A4,20A6-20A7,20AB-20AC,20B1-20B2,20B5,20B9-20BA,20BD,210A,2113,2117,2120,2122,212E,2153-2154,215B-215E,2190-2193,2202,220F,2211-2212,2215,2219-221A,221E,222B,2248,2260,2264-2265,25A0,25B2-25B3,25B6-25B7,25BC-25BD,25C0-25C1,25C6,25CA,F6D7-F6D8,F8FF,FB01-FB02',
+};
+/* FONT-KARAKTER:BITIR */
+const FONT_KUMESI = Object.fromEntries(Object.entries(FONT_KARAKTER).map(([a, r]) => {
+  const k = new Set();
+  for (const p of r.split(',')) { const [x, y = x] = p.split('-').map((h) => parseInt(h, 16)); for (let c = x; c <= y; c++) k.add(c); }
+  return [a, k];
+}));
+
+function resimBekle(im) { return im.complete ? Promise.resolve() : new Promise((r) => { im.onload = r; im.onerror = r; }); }
+
+function filigranDenetle(im, sc, C) {
+  if (Math.abs(im.naturalWidth / im.naturalHeight - HLTV_ORAN) > 0.03) return;
+  const w = im.naturalWidth * sc, h = im.naturalHeight * sc, l = parseFloat(im.style.left), t = parseFloat(im.style.top);
+  const F = HLTV_FILIGRAN, x0 = l + F.x0 * w, x1 = l + F.x1 * w, y0 = t + F.y0 * h, y1 = t + F.y1 * h;
+  const ix = Math.max(0, Math.min(x1, FOTO_W) - Math.max(x0, 0)), iy = Math.max(0, Math.min(y1, FOTO_H) - Math.max(y0, 0));
+  const oran = (ix * iy) / ((x1 - x0) * (y1 - y0));
+  C.filigran = Math.round(oran * 1000) / 1000;
+  if (oran > 0.005 && oran < 0.995) C.uyarilar.push(`HLTV filigranı yarım görünüyor (%${Math.round(oran * 100)})`);
+}
+
+function fontKarakterDenetle(C) {
+  const yok = new Set();
+  for (const e of document.querySelectorAll('.t')) {
+    const aile = getComputedStyle(e).fontFamily.split(',')[0].trim().replace(/["']/g, '');
+    const kume = FONT_KUMESI[aile];
+    for (const ch of e.textContent) if (!/\s/.test(ch) && kume && !kume.has(ch.codePointAt(0))) yok.add(`${ch} (${aile})`);
+  }
+  for (const x of yok) C.uyarilar.push(`fontta olmayan karakter: ${x}`);
+}
+
+function disKaynakDenetle(C) {
+  const dis = new Set();
+  for (const k of performance.getEntriesByType('resource')) {
+    if (k.name.startsWith(location.origin) || /^(data|blob):/.test(k.name)) continue;
+    try { dis.add(new URL(k.name).host); } catch { dis.add(k.name.slice(0, 40)); }
+  }
+  for (const h of dis) C.uyarilar.push(`dış kaynak yüklendi: ${h}`);
+}
+
+async function ciz(v) {
+  const C = { uyarilar: [], notlar: [] };
+  document.title = 'yukleniyor';
+  const olcek = v.olcek || 1;
+  const baslik = String(v.baslik || '').trim(), aciklama = String(v.aciklama || '').trim();
+  if (!baslik) C.uyarilar.push('başlık boş');
+  if (!aciklama) C.uyarilar.push('açıklama boş');
+  $('baslik').firstElementChild.textContent = baslik;
+  $('aciklama').textContent = aciklama;
+  const im = $('foto').querySelector('img');
+  im.src = varlik(v.foto || '');
+
+  const metin = baslik + aciklama;
+  const yuklemeler = ['400 92px ANT', '500 37px ARV'];
+  const sonuclar = await Promise.all(yuklemeler.map((f) => document.fonts.load(f, metin || 'A').catch(() => [])));
+  sonuclar.forEach((y, i) => { if (!y.length) C.uyarilar.push(`font açılamadı: ${yuklemeler[i]}`); });
+  await Promise.all([...document.images].map(resimBekle));
+  await document.fonts.ready;
+  for (const f of document.fonts) if (f.status === 'error') C.uyarilar.push(`font açılamadı: ${f.family}`);
+
+  // Fotoğraf: kadrajı kaplar (kaynağından büyütülmez), odak noktası korunur.
+  if (!im.naturalWidth) C.uyarilar.push('fotoğraf açılamadı');
+  else {
+    const sc = Math.max(FOTO_W / im.naturalWidth, FOTO_H / im.naturalHeight);
+    im.style.width = im.naturalWidth * sc + 'px'; im.style.height = im.naturalHeight * sc + 'px';
+    im.style.left = (FOTO_W - im.naturalWidth * sc) * (v.odak?.x ?? 0.5) + 'px';
+    im.style.top = (FOTO_H - im.naturalHeight * sc) * (v.odak?.y ?? 0.5) + 'px';
+    if (sc * olcek > 1.001) C.uyarilar.push(`fotoğraf kaynağından büyük gösteriliyor (en az ${Math.ceil(FOTO_W * olcek)}×${Math.ceil(FOTO_H * olcek)} gerekli)`);
+    filigranDenetle(im, sc, C);
+  }
+
+  // Başlık tek satır: sığmazsa punto küçülür; en küçükte de sığmazsa uyarı (satır kırılmaz).
+  const kutu = $('baslik'), yazi = kutu.firstElementChild;
+  let px = BASLIK_PX;
+  kutu.style.setProperty('--bfs', px + 'px');
+  while (yazi.getBoundingClientRect().width > kutu.clientWidth && px > BASLIK_EN_AZ) { px -= 2; kutu.style.setProperty('--bfs', px + 'px'); }
+  if (yazi.getBoundingClientRect().width > kutu.clientWidth + 0.5) C.uyarilar.push('başlık tek satıra sığmıyor; kısalt');
+  C.baslikPx = px;
+
+  // Açıklama en çok 2 satır.
+  const ac = $('aciklama'), satirYuk = parseFloat(getComputedStyle(ac).lineHeight);
+  const satir = Math.round(ac.getBoundingClientRect().height / satirYuk);
+  C.aciklamaSatir = satir;
+  if (satir > ACIKLAMA_SATIR) C.uyarilar.push(`açıklama ${satir} satır; en çok ${ACIKLAMA_SATIR} satır olmalı, kısalt`);
+
+  // Güvenli alan: şerit, açıklama ve sponsor 4:5 alanın içinde.
+  for (const id of ['serit', 'aciklama', 'sponsor']) {
+    const r = $(id).getBoundingClientRect();
+    if (r.top < GUVENLI.ust || r.bottom > GUVENLI.alt) C.uyarilar.push(`güvenli alan dışında: ${id}`);
+  }
+  // Raster görsel kaynağından büyük gösterilmez (SVG vektör, denetim dışı).
+  for (const i of [$('sponsor').querySelector('img')]) {
+    const r = i.getBoundingClientRect();
+    if (i.naturalWidth && olcek * Math.max(r.width / i.naturalWidth, r.height / i.naturalHeight) > 1.001) C.uyarilar.push('sponsor logosu kaynağından büyük gösteriliyor');
+  }
+  fontKarakterDenetle(C);
+  disKaynakDenetle(C);
+  C.notlar.push('Kadrajda bahis sponsoru ya da yarım yüz olmasın; gözle kontrol et.');
+  return C;
+}
+
+function bitir(C) {
+  window.CHECK = C; document.title = 'ready';
+  if (ONIZLEME && window.parent !== window) window.parent.postMessage({ tip: 'gorsel-denetim', uyarilar: C.uyarilar, notlar: C.notlar || [] }, location.origin);
+}
+function calistir(veri) {
+  ciz(veri).then(bitir).catch((e) => bitir({ uyarilar: ['çizim hatası: ' + (e && e.message ? e.message : e)], notlar: [] }));
+}
+if (window.GORSEL_VERI) calistir(window.GORSEL_VERI);
+window.addEventListener('message', (e) => {
+  if (e.origin !== location.origin || !e.data || e.data.tip !== 'gorsel-veri') return;
+  calistir(e.data.veri);
+});
+if (ONIZLEME && window.parent !== window) window.parent.postMessage({ tip: 'gorsel-hazir' }, location.origin);
+</script></body></html>

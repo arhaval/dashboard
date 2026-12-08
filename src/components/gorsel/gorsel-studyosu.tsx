@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { BoardSection } from '@/components/ui/panel';
 import { useBitenMaclar } from '@/hooks/use-biten-maclar';
 import { DurumSatiri } from './durum-satiri';
+import { HaberStudyosu } from './haber-studyosu';
 import { MacGunuStudyosu } from './mac-gunu-studyosu';
 import { MacSonucuStudyosu } from './mac-sonucu-studyosu';
 import { GORSEL_SABLON_KARTLARI, SablonGalerisi, type SablonKarti } from './sablon-galerisi';
@@ -47,6 +48,11 @@ export function GorselStudyosu() {
           {acik('mac-gunu') && (
             <div hidden={sablon !== 'mac-gunu'}>
               <MacGunuStudyosu />
+            </div>
+          )}
+          {acik('haber') && (
+            <div hidden={sablon !== 'haber'}>
+              <HaberStudyosu />
             </div>
           )}
         </BoardSection>

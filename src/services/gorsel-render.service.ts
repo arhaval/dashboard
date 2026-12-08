@@ -75,7 +75,8 @@ async function tarayici(): Promise<Tarayici> {
 }
 
 function dosyaAdi(istek: GorselRenderIstek): string {
-  const parca = (s: string) => s.normalize('NFKD').replace(/[^\w-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+  // Türkçe harfler sadeleşir (İ→I, ı→i, ş→s…): NFKD'nin ayırdığı noktalar atılır; yoksa "BİLETİ" → "BI-LETI".
+  const parca = (s: string) => s.replace(/ı/g, 'i').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
   const t = GORSEL_CIKTILAR[istek.cikti];
   const boyut = `${t.genislik}x${t.yukseklik}`;
   if (istek.sablon === 'mac-sonucu') {
@@ -83,6 +84,7 @@ function dosyaAdi(istek: GorselRenderIstek): string {
     const sayfa = istek.veri.sayfa === 'sonuc' ? '1-Sonuc' : '2-Istatistik';
     return `${parca(a.ad)}-${parca(b.ad)}-${sayfa}-${boyut}.png`;
   }
+  if (istek.sablon === 'haber') return `Haber-${parca(istek.veri.baslik).slice(0, 48) || 'Arhaval'}-${boyut}.png`;
   if (istek.sablon === 'kapanis') {
     const t = istek.veri.takimlar;
     return t ? `${parca(t[0])}-${parca(t[1])}-3-Kapanis-${boyut}.png` : `Kapanis-${boyut}.png`;
@@ -136,7 +138,7 @@ export const gorselRenderService = {
         if (cizim.denetim.uyarilar?.length) return { ok: false, uyarilar: cizim.denetim.uyarilar };
       }
     }
-    const png = await birlestir(cizim.katman, zemin.veri, tanim.genislik, tanim.yukseklik);
+    const png = await birlestir(cizim.katman, zemin.veri, tanim.genislik, tanim.yukseklik, { gren: sablon.gren });
     return { ok: true, png, dosyaAdi: dosyaAdi(istek) };
   },
 

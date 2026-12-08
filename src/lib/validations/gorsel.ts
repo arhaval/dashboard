@@ -111,11 +111,22 @@ export const takimLogoKayitSchema = z.object({
 });
 export const takimLogoAdlariSchema = z.array(z.string().trim().min(1).max(40)).min(1).max(2);
 
+/** Haber postu: başlık, açıklama, haberin kendi fotoğrafı ve kırpma odağı. */
+export const haberVeriSchema = z.object({
+  baslik: z.string().trim().min(1, 'Başlık boş olamaz').max(48, 'Başlık en fazla 48 karakter'),
+  aciklama: z.string().trim().min(1, 'Açıklama boş olamaz').max(120, 'Açıklama en fazla 120 karakter'),
+  foto: gorselFotoSchema,
+  odak: z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }),
+});
+
 export const gorselRenderIstekSchema = z.discriminatedUnion('sablon', [
   z.object({ sablon: z.literal('mac-gunu'), cikti: z.enum(['post', 'post-hd', 'hikaye']), veri: macGunuVeriSchema }),
   z.object({ sablon: z.literal('mac-sonucu'), cikti: z.enum(['post', 'post-hd']), veri: macSonucuVeriSchema }),
   z.object({ sablon: z.literal('kapanis'), cikti: z.enum(['post', 'post-hd']), veri: kapanisVeriSchema }),
+  z.object({ sablon: z.literal('haber'), cikti: z.enum(['post']), veri: haberVeriSchema }),
 ]);
+
+export type HaberVeri = z.infer<typeof haberVeriSchema>;
 
 export type MacGunuVeri = z.infer<typeof macGunuVeriSchema>;
 export type MacSonucuVeri = z.infer<typeof macSonucuVeriSchema>;

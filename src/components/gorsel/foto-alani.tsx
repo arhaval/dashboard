@@ -9,13 +9,12 @@
 import { useState } from 'react';
 import { ImageUp } from 'lucide-react';
 import { GORSEL_KAPAK_ALANI, GORSEL_KAPAK_EN_AZ } from '@/constants/gorsel';
-import type { KapakFoto } from '@/hooks/use-mac-sonucu';
+import type { KapakFoto } from '@/hooks/use-kapak-foto';
 import { cn } from '@/lib/utils';
 import { DurumSatiri } from './durum-satiri';
 
 const TURLER = 'image/jpeg,image/png,image/webp';
 const ADIM = 0.05;
-const KAPAK_ORANI = GORSEL_KAPAK_ALANI.genislik / GORSEL_KAPAK_ALANI.yukseklik;
 type Odak = { x: number; y: number };
 
 interface FotoAlaniProps {
@@ -24,19 +23,23 @@ interface FotoAlaniProps {
   odak: Odak;
   onFoto: (dosya: File) => void;
   onOdak: (odak: Odak) => void;
+  /** Şablondaki fotoğraf alanı (px, 1080 sayfada); kırpma önizlemesi bu orana göre. Varsayılan maç sonucu kapağı. */
+  alan?: { genislik: number; yukseklik: number };
+  /** Önerilen en küçük kaynak boyutu (HD için). */
+  enAz?: { genislik: number; yukseklik: number };
 }
 
 const sinirla = (v: number) => Math.min(1, Math.max(0, Math.round(v * 100) / 100));
 
 /** Kapağa giren alan, fotoğrafa göre yüzde (şablondaki "cover" kırpmasıyla aynı hesap). */
-function kirpma(foto: KapakFoto, odak: Odak) {
+function kirpma(foto: KapakFoto, odak: Odak, KAPAK_ORANI: number) {
   const oran = foto.genislik / foto.yukseklik;
   const g = oran > KAPAK_ORANI ? KAPAK_ORANI / oran : 1, y = oran > KAPAK_ORANI ? 1 : oran / KAPAK_ORANI;
   const sol = odak.x * (1 - g), ust = odak.y * (1 - y);
   return `inset(${ust * 100}% ${(1 - sol - g) * 100}% ${(1 - ust - y) * 100}% ${sol * 100}%)`;
 }
 
-function Odaklayici({ foto, odak, onOdak }: { foto: KapakFoto; odak: Odak; onOdak: (o: Odak) => void }) {
+function Odaklayici({ foto, odak, onOdak, oran }: { foto: KapakFoto; odak: Odak; onOdak: (o: Odak) => void; oran: number }) {
   const tikla = (e: React.MouseEvent<HTMLButtonElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     onOdak({ x: sinirla((e.clientX - r.left) / r.width), y: sinirla((e.clientY - r.top) / r.height) });
@@ -59,12 +62,12 @@ function Odaklayici({ foto, odak, onOdak }: { foto: KapakFoto; odak: Odak; onOda
       <img src={foto.veri} alt="" className="block w-full opacity-35" />
       {/* Kırpma alanı hesaplanan geometri: tek yerde satır içi stil. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={foto.veri} alt="" className="absolute inset-0 block w-full" style={{ clipPath: kirpma(foto, odak) }} />
+      <img src={foto.veri} alt="" className="absolute inset-0 block w-full" style={{ clipPath: kirpma(foto, odak, oran) }} />
     </button>
   );
 }
 
-export function FotoAlani({ foto, hata, odak, onFoto, onOdak }: FotoAlaniProps) {
+export function FotoAlani({ foto, hata, odak, onFoto, onOdak, alan = GORSEL_KAPAK_ALANI, enAz = GORSEL_KAPAK_EN_AZ }: FotoAlaniProps) {
   const [ustunde, setUstunde] = useState(false);
   const birak = (e: React.DragEvent) => {
     e.preventDefault();
@@ -72,7 +75,7 @@ export function FotoAlani({ foto, hata, odak, onFoto, onOdak }: FotoAlaniProps) 
     const dosya = e.dataTransfer.files[0];
     if (dosya) onFoto(dosya);
   };
-  const kucuk = foto && (foto.genislik < GORSEL_KAPAK_EN_AZ.genislik || foto.yukseklik < GORSEL_KAPAK_EN_AZ.yukseklik);
+  const kucuk = foto && (foto.genislik < enAz.genislik || foto.yukseklik < enAz.yukseklik);
 
   return (
     <div className="flex flex-col gap-3">
@@ -88,7 +91,7 @@ export function FotoAlani({ foto, hata, odak, onFoto, onOdak }: FotoAlaniProps) 
       >
         <ImageUp className="h-5 w-5 text-[var(--color-text-muted)]" />
         <span className="text-sm text-[var(--color-text-primary)]">{foto ? 'Başka fotoğraf seç' : 'Fotoğrafı buraya sürükle ya da tıkla'}</span>
-        <span className="text-xs text-[var(--color-text-muted)]">JPEG, PNG ya da WebP · en az {GORSEL_KAPAK_EN_AZ.genislik}×{GORSEL_KAPAK_EN_AZ.yukseklik}</span>
+        <span className="text-xs text-[var(--color-text-muted)]">JPEG, PNG ya da WebP · en az {enAz.genislik}×{enAz.yukseklik}</span>
         <input type="file" accept={TURLER} className="sr-only" onChange={(e) => { const d = e.target.files?.[0]; if (d) onFoto(d); e.target.value = ''; }} />
       </label>
 
@@ -96,12 +99,12 @@ export function FotoAlani({ foto, hata, odak, onFoto, onOdak }: FotoAlaniProps) 
         {hata && <DurumSatiri tur="hata">{hata}</DurumSatiri>}
         {foto ? (
           <>
-            <Odaklayici foto={foto} odak={odak} onOdak={onOdak} />
+            <Odaklayici foto={foto} odak={odak} onOdak={onOdak} oran={alan.genislik / alan.yukseklik} />
             <p className="text-xs text-[var(--color-text-muted)]">
               Parlak alan kapakta görünür. Kaydırmak için fotoğrafa tıkla; HLTV filigranı alanın içinde kalsın.
             </p>
             <p className={cn('truncate text-xs tabular-nums', kucuk ? 'text-[var(--color-warning)]' : 'text-[var(--color-text-muted)]')}>
-              {foto.genislik}×{foto.yukseklik}{kucuk ? ` · küçük, en az ${GORSEL_KAPAK_EN_AZ.genislik}×${GORSEL_KAPAK_EN_AZ.yukseklik} olmalı` : ''} · {foto.ad}
+              {foto.genislik}×{foto.yukseklik}{kucuk ? ` · küçük, en az ${enAz.genislik}×${enAz.yukseklik} olmalı` : ''} · {foto.ad}
             </p>
           </>
         ) : (

@@ -116,3 +116,20 @@ Dosya adlarında yalnızca küçük harf, rakam ve `-` kullanılır. Doğrulama 
 - Logo seçimi RENK FARKIYLA (CIELAB ΔE, mürekkebin 90. yüzdeliği): ΔE ≥ 40 ve parlaklık oranı ≥ 1.25:1 ise renkli
   kalır; değilse açık zeminde koyu, koyu zeminde beyaz tek renk. ΔE 40–60 bilgi notu. Üç zemin: beyaz kutu, gece
   şerit, petrol başlık. Örnek: petrolde Aurora (ΔE 38) beyaz, MOUZ (117) kırmızı; beyaz kutuda Aurora (49) renkli.
+
+## Haber postu (kilitli şablon, 8 Ara 2026)
+
+`sablonlar/haber.html`, panelde "Haber" kartı. Boyut 1080×1440 (3:4); önemli her şey 4:5 güvenli alanda (y 45–1395).
+
+| Öğe | Kural |
+|---|---|
+| Zemin | Karbon #0C0E11–#1A1F25, üstünde petrol kontur dokusu (`ortak/doku/kontur-p.svg`) %16 |
+| Fotoğraf | Haberin kendi karesi, tam genişlik, üstten 1120 px; 790 px'ten siyaha erir; üstünde öğe yok. HLTV filigranı yarım kalırsa dosya yok; bahis sponsoru ve yarım yüz gözle (bilgi notu) |
+| Başlık şeridi | Üstten 1000 px, 140 px, #0E8F9C, sağ ucu 44 px eğik kesik |
+| A sekmesi | Şeridin solunda 140 px koyu (#0C0E11) eğik sekme, beyaz Arhaval A'sı; postta tek logo |
+| Başlık | Anton, beyaz, −9° eğik, tek satır; 92 px'ten 52 px'e kadar küçülür, yine sığmazsa dosya yok |
+| Açıklama | Archivo 500, 37 px, beyaz, en çok 2 satır (aşarsa dosya yok), tarih yok |
+| Sponsor | TitanSeat beyaz, altta ortada, 250×72 koyu kutu + 2 px #0E8F9C çerçeve, alttan 70 px |
+| Son işlem | 2x çizim → 1080 küçültme → gren (`GORSEL_SABLONLAR.haber.gren`, sabit tohum: aynı veri aynı dosya) |
+
+Test: `pnpm check:gorsel-haber` (`-- --kaydet <klasör>` örnek postu yazar).
