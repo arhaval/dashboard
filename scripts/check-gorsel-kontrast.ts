@@ -8,7 +8,7 @@
  * KURAL (gorsel/sablonlar/mac-sonucu.html, logoSec; 3 Ara 2026): renkli logo zeminle renk farkı ΔE ≥ 40 ve
  * parlaklık oranı ≥ 1.25:1 ise renkli kalır (ΔE 40–60 bilgi notu). Değilse açık zeminde koyu tek renge, koyu
  * zeminde beyaza (beyaz dosya yoksa beyaz tek renk) geçer; tek renge çevrilince bilgi notu. Seçilen yine
- * seçilmiyorsa dosya inmez. Üç zemin: beyaz kutu (1. sayfa), gece şerit ve petrol başlık (2. sayfa).
+ * seçilmiyorsa dosya inmez. Üç zemin: beyaz kutu (1. sayfa), karbon şerit ve beyaz başlık (2. sayfa).
  */
 
 import { readFileSync } from 'node:fs';
@@ -99,15 +99,15 @@ async function main() {
   eq('gri koyu şeritte beyaz tek renk', [secim(griTablo, 1), griTablo.logoSecimi?.[1]?.siluet], ['beyaz', true]);
   eq('gri uyarı yok', uyariVar(griTablo, 'TAKIM Z'), false);
 
-  // Petrol başlık (2. sayfa): Aurora turkuazı ΔE 38 → beyaz; MOUZ kırmızısı ΔE 117 → kırmızı kalır
-  // (parlaklık oranı 1.49:1 olsa da); FUT gece petrolü → beyaz.
+  // Beyaz başlık (2. sayfa, 8 Ara 2026 haber ailesi): üç logo da renkli kalır (Aurora turkuazı, MOUZ kırmızısı,
+  // FUT gece petrolü beyaz zeminden yeterince ayrı).
   const mouz = `data:image/svg+xml;base64,${readFileSync(path.join(__dirname, 'fixtures/logolar/mouz.svg')).toString('base64')}`;
   const bas = await ciz('Aurora Gaming', 'aurora-gaming', 'takimlar/aurora/logo-renk.png', 'MOUZ', mouz, 'tablo');
   const bas2 = await ciz('FUT', 'fut-2', 'takimlar/fut/logo-renk.png', 'MOUZ', mouz, 'tablo');
   const sb = (d: Denetim, i: number) => d.logoSecimiBaslik?.[i]?.surum;
-  eq('başlıkta Aurora beyaz', sb(bas, 0), 'beyaz');
+  eq('başlıkta Aurora renkli', sb(bas, 0), 'renk');
   eq('başlıkta MOUZ kırmızı kalır', sb(bas, 1), 'renk');
-  eq('başlıkta FUT beyaz', sb(bas2, 0), 'beyaz');
+  eq('başlıkta FUT renkli', sb(bas2, 0), 'renk');
   eq('başlıkta uyarı yok', bas.uyarilar?.filter((u) => u.startsWith('logo zeminde')), []);
 
   if (failures.length) { console.error(`✗ ${failures.length} hata, ${passed} geçti\n- ${failures.join('\n- ')}`); process.exit(1); }

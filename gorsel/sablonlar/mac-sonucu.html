@@ -19,7 +19,7 @@
 @font-face{font-family:ANT;src:url(../ortak/fontlar/anton-400.woff2) format('woff2')}
 @font-face{font-family:AS;font-weight:700;font-style:italic;src:url(../ortak/fontlar/ArhavalSans-BoldItalic.ttf)}
 :root{
-  --p:#0B6E7B; --gece:#05262D; --beyaz:#F6F4F0; --satir2:#EFE9E3;
+  --p:#0E8F9C; --gece:#05262D; --beyaz:#F6F4F0; --satir2:#EFE9E3; --karbon:#0C0E11;
   --yesil:#0E9F55; --kirmizi:#D63A2F;
 }
 html,body{margin:0;width:1080px;height:1440px;overflow:hidden;background:transparent}
@@ -29,16 +29,19 @@ body{background-size:1080px 1440px}
 .t{display:inline-block}
 #A{left:54px;top:73px;width:54px;z-index:5}
 #T{left:901px;top:78px;width:125px;z-index:5}
-body[data-sayfa=tablo] #A,body[data-sayfa=tablo] #T{filter:brightness(0);opacity:.85}
-/* sonuç sayfası = haber şablonu ailesi (8 Ara 2026): tek petrol #0E8F9C, logo yalnız şeritteki A sekmesinde, TitanSeat altta kutuda.
-   Kutu YouTube kesiminde kenara HD 40 px kalsın diye 1310px; skor bloğu (panel/şerit/haritalar) bu yüzden 16 px yukarıda, haritalarla arası 14 px. */
-body[data-sayfa=sonuc]{--p:#0E8F9C}
-body[data-sayfa=sonuc] #A{display:none}
-body[data-sayfa=sonuc] #T{left:50%;top:1310px;width:auto;height:40px;box-sizing:content-box;transform:translateX(-50%);padding:10px 40px;background:#0C0E11;border:2px solid #0E8F9C;border-radius:4px}
-body[data-sayfa=sonuc] #serit{background:var(--p);padding-left:0}
-#serit .sekme{height:100%;width:78px;margin-right:22px;background:#0C0E11;display:grid;place-items:center;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%)}
-#serit .sekme img{width:30px;margin-right:8px;display:block}
-#serit .sL{margin-right:auto}
+/* İki sayfa da haber şablonu ailesi (8 Ara 2026): karbon zemin + kontur, tek petrol #0E8F9C, logo yalnız şeritteki
+   A sekmesinde, TitanSeat altta kutuda. 4:5 (YouTube) kesimi y 45–1395: TitanSeat kutusu 1306'da başlar, 1370'te
+   biter, kesim kenarına 25 px (HD 50) kalır; sonuç sayfasında skor bloğu bu yüzden 24 px yukarıda. */
+#A{display:none}
+#T{left:0;right:0;margin:0 auto;top:1306px;width:auto;height:40px;box-sizing:content-box;padding:10px 40px;background:#0C0E11;border:2px solid #0E8F9C;border-radius:4px}
+#serit,#seritT{background:var(--p);padding-left:0}
+#seritT{left:60px;width:960px;height:58px;display:flex;align-items:center;font:400 27px/1 ANT;letter-spacing:.05em;color:#fff;white-space:nowrap;padding-right:26px}
+#seritT b{font-weight:400}
+#zeminT{left:0;top:0;width:1080px;height:1440px;background:radial-gradient(120% 90% at 50% 30%,#1A1F25 0,#121519 55%,var(--karbon) 100%)}
+#konturT{left:0;top:0;width:1080px;height:1440px;opacity:.16}
+#serit .sekme,#seritT .sekme{height:100%;width:78px;margin-right:22px;background:#0C0E11;display:grid;place-items:center;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%)}
+#serit .sekme img,#seritT .sekme img{width:30px;margin-right:8px;display:block}
+#serit .sL,#seritT .sL{margin-right:auto}
 
 /* ── 1. sayfa: sonuç ── */
 /* Fotoğraf tüm kareyi kaplar, panel onun İÇİNDE durur (30 Kas, CroissantStrike gibi; çizgiyle kesilmez).
@@ -52,7 +55,7 @@ body[data-sayfa=sonuc] #serit{background:var(--p);padding-left:0}
 #foto{left:0;top:0;z-index:0;width:1080px;height:858px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,#000 72%,transparent 100%)}
 #foto img{position:absolute;display:block}
 #foto::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0%,transparent 16%)}
-#panel{left:60px;top:812px;width:960px;height:270px;display:grid;grid-template-columns:300px 1fr 300px}
+#panel{left:60px;top:804px;width:960px;height:270px;display:grid;grid-template-columns:300px 1fr 300px}
 .tk{background:var(--beyaz);display:flex;flex-direction:column;align-items:center;padding-top:16px}
 .tk .lk{height:176px;width:100%;display:flex;align-items:center;justify-content:center}
 .tk img{display:block}
@@ -61,21 +64,21 @@ body[data-sayfa=sonuc] #serit{background:var(--p);padding-left:0}
 #skg{display:flex;align-items:center;white-space:nowrap}
 #skg>*{display:block;margin:0}
 #skor i{font-style:normal;opacity:.85}
-#serit{left:60px;top:1094px;width:960px;height:58px;background:color-mix(in srgb,var(--p) 30%,var(--gece));display:flex;align-items:center;justify-content:space-between;padding:0 26px;font:400 27px/1 ANT;letter-spacing:.05em;color:#fff;white-space:nowrap}
+#serit{left:60px;top:1086px;width:960px;height:58px;background:color-mix(in srgb,var(--p) 30%,var(--gece));display:flex;align-items:center;justify-content:space-between;padding:0 26px;font:400 27px/1 ANT;letter-spacing:.05em;color:#fff;white-space:nowrap}
 #serit b{font-weight:400}
-#haritalar{left:60px;top:1168px;width:960px;display:grid;gap:16px}
+#haritalar{left:60px;top:1160px;width:960px;display:grid;gap:16px}
 .hr{height:128px;background:var(--beyaz);box-shadow:inset 0 4px 0 var(--p);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .hr b{font:italic 700 62px/1 AS;color:var(--gece);letter-spacing:.01em}
 .hr span{font:700 22px/1 ARV;letter-spacing:.22em;color:color-mix(in srgb,var(--gece) 72%,transparent)}
 
 /* ── 2. sayfa: istatistik ── */
-#bas{left:60px;top:170px;width:960px;height:96px;display:flex;align-items:center;justify-content:center;gap:28px;background:var(--p);font:italic 700 64px/1 AS;color:#fff;white-space:nowrap}
+#bas{left:60px;top:170px;width:960px;height:96px;display:flex;align-items:center;justify-content:center;gap:28px;background:var(--beyaz);font:italic 700 64px/1 AS;color:var(--gece);white-space:nowrap}
 #bas .bl{flex:none;width:150px;height:70px;display:flex;align-items:center;justify-content:center}
 #bas .bl img{display:block}
 #bas .bs{display:flex;align-items:center;gap:18px}
 #bas .bs i{font-style:normal;opacity:.5}
 .tak{left:60px;width:960px}
-.tbas{height:78px;background:var(--gece);display:flex;align-items:center;padding:0 22px 0 24px;gap:18px;font:400 44px/1 ANT;letter-spacing:.02em;color:#fff;white-space:nowrap}
+.tbas{height:78px;background:var(--karbon);border-top:3px solid var(--p);display:flex;align-items:center;padding:0 22px 0 24px;gap:18px;font:400 44px/1 ANT;letter-spacing:.02em;color:#fff;white-space:nowrap}
 .tbas .ls{flex:none;width:124px;height:100%;display:flex;align-items:center;justify-content:center}
 .tbas img{display:block}
 .sat{display:grid;grid-template-columns:minmax(0,1fr) 146px 116px 124px 140px 136px;align-items:center;height:62px;font:500 30px/1 ARV;color:var(--gece);font-feature-settings:"tnum" 1,"lnum" 1}
@@ -137,8 +140,9 @@ const SWING_ESIK = 1;
 // Uzun nick: yazı 30 px'ten 1'er px küçülür, en az 24 px; yine sığmazsa "sığmayan yazı" uyarısı.
 const NICK_PX = 30, NICK_EN_AZ = 24;
 // Üst logolar (A, TitanSeat) YouTube kesiminde kenara HD'de 50 px kalsın diye 20 px aşağıda (8 Ara 2026; #A, #T,
-// hiza UST_LOGO_Y). Tablo bloğunun yeri değişmedi (LOGO_SIRASI_ALT aynı).
-const FOTO_W = 1080, FOTO_H = 858, LOGO_SIRASI_ALT = 95, TABLO_ARA = 36;
+// İstatistik: başlık + şerit + iki tablo bloğu, 4:5 kesimin üstü (45) ile TitanSeat kutusunun üstünden 16 px
+// yukarısı (1290) arasında dikey ortada. Kesim kenarına yakınlığı güvenli alan denetimi ayrıca tutar.
+const FOTO_W = 1080, FOTO_H = 858, TABLO_ARA = 36, SERIT_ARA = 12, ICERIK_UST = 45, ICERIK_ALT = 1290;
 
 function resimYukle(src) {
   return new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = varlik(src); });
@@ -295,10 +299,12 @@ function tabloSayfasi(v, L, LB, BL, BB) {
       ? `<div class="kd" data-hc="cc${j}_h_1"><b class="t" data-h="k${j}_h">K</b><i class="t" data-h="kd${j}_h">-</i><u class="t" data-h="kD${j}_h">D</u></div>`
       : `<div data-hc="cc${j}_h_${n}"><span class="t" data-h="c${j}_h_${n}">${b}</span></div>`).join('')}</div>`
     + T.oyuncular.map((o, r) => satir(o, j, r)).join('') + '</div>';
-  // Başlık: [A logosu] [skor A : B] [B logosu]; logolar başlık zeminine (petrol) göre seçilir.
-  return `<div class="k" id="bas" data-hc="basb"><span class="bl">${logoHtml(BL[0], BB[0], 'bl0')}</span>`
+  // Başlık: [A logosu] [skor A : B] [B logosu]; logolar başlık zeminine (beyaz) göre seçilir.
+  const zemin = `<div class="k" id="zeminT"></div><img class="k" id="konturT" src="../ortak/doku/kontur-p.svg" alt="">`;
+  return zemin + `<div class="k" id="bas" data-hc="basb"><span class="bl">${logoHtml(BL[0], BB[0], 'bl0')}</span>`
     + `<span class="bs"><span class="t" data-h="bs0">${v.skor[0]}</span><i class="t" data-h="bsd">:</i><span class="t" data-h="bs1">${v.skor[1]}</span></span>`
     + `<span class="bl">${logoHtml(BL[1], BB[1], 'bl1')}</span></div>`
+    + `<div class="k" id="seritT"><span class="sekme"><img alt="" src="../ortak/logolar/arhaval-a.png"></span><span class="sL">${kacis(v.turnuva)}</span><b>${kacis(v.asama)}</b></div>`
     + tablo(v.takimlar[0], v.skor[0], 0) + tablo(v.takimlar[1], v.skor[1], 1);
 }
 
@@ -390,13 +396,13 @@ async function ciz(v) {
       return logoSec(T, i, renk, beyaz, zemin, C, kayit);
     }));
   };
-  const L = await secimler(v.sayfa === 'sonuc' ? '--beyaz' : '--gece', 'logoSecimi');
+  const L = await secimler(v.sayfa === 'sonuc' ? '--beyaz' : '--karbon', 'logoSecimi');
   const LB = logoBoyutlari(L, v.sayfa === 'sonuc' ? LOGO_PANEL : LOGO_SERIT);
   // Testler için: iki logonun görsel ağırlığı (eşit olmalı) ve çizim boyu.
   C.logoAgirlik = LB.map((b) => ({ agirlik: Math.round(b.agirlik), w: Math.round(b.w), h: Math.round(b.h) }));
   if (v.sayfa === 'sonuc') $('g').innerHTML = sonucSayfasi(v, L, LB);
   else {
-    const BL = await secimler('--p', 'logoSecimiBaslik'), BB = logoBoyutlari(BL, LOGO_BASLIK);
+    const BL = await secimler('--beyaz', 'logoSecimiBaslik'), BB = logoBoyutlari(BL, LOGO_BASLIK);
     C.logoAgirlikBaslik = BB.map((b) => ({ agirlik: Math.round(b.agirlik), w: Math.round(b.w), h: Math.round(b.h) }));
     $('g').innerHTML = tabloSayfasi(v, L, LB, BL, BB);
   }
@@ -430,13 +436,14 @@ async function ciz(v) {
     // Skor: tire iki rakama eşit uzaklıkta (ilk yaklaşım; kesin hiza sunucu ölçümünden gelir).
     const p = [...$('skg').children]; p[1].style.marginLeft = '30px'; p[2].style.marginLeft = '30px';
   } else {
-    const t = [$('tak0'), $('tak1')], bas = $('bas');
-    t[0].style.top = (bas.getBoundingClientRect().bottom + TABLO_ARA) + 'px';
+    const t = [$('tak0'), $('tak1')], bas = $('bas'), sr = $('seritT');
+    sr.style.top = (bas.getBoundingClientRect().bottom + SERIT_ARA) + 'px';
+    t[0].style.top = (sr.getBoundingClientRect().bottom + TABLO_ARA) + 'px';
     t[1].style.top = (t[0].getBoundingClientRect().bottom + TABLO_ARA) + 'px';
-    // İçerik bloğu logo sırasının altı ile sayfa altı arasında dikey ortada (tam piksel).
+    // İçerik bloğu güvenli alanın üstü ile TitanSeat kutusunun üstü arasında dikey ortada (tam piksel).
     const ust = bas.getBoundingClientRect().top, alt = t[1].getBoundingClientRect().bottom;
-    const dy = Math.round(LOGO_SIRASI_ALT + (1440 - LOGO_SIRASI_ALT - (alt - ust)) / 2 - ust);
-    for (const e of [bas, ...t]) e.style.top = (e.getBoundingClientRect().top + dy) + 'px';
+    const dy = Math.round(ICERIK_UST + (ICERIK_ALT - ICERIK_UST - (alt - ust)) / 2 - ust);
+    for (const e of [bas, sr, ...t]) e.style.top = (e.getBoundingClientRect().top + dy) + 'px';
     if (t[1].getBoundingClientRect().bottom > 1400) C.uyarilar.push('tablo sayfaya sığmıyor');
     // Uzun nick kendi hücresinde küçülür; sütunu genişletmez (ilk sütun minmax(0,1fr)).
     for (const h of document.querySelectorAll('.sat:not(.ust)>:first-child')) {
@@ -476,7 +483,7 @@ async function ciz(v) {
   }
   // Hiza uygulandıktan sonra ölçülür: görünür öğeler YouTube güvenli alanında.
   const kutu = (id) => $(id)?.getBoundingClientRect();
-  guvenliAlanDenetle(C, (v.sayfa === 'sonuc' ? ['T', 'panel', 'serit', 'haritalar'] : ['A', 'T', 'bas', 'tak0', 'tak1']).map((id) => [id, kutu(id)]));
+  guvenliAlanDenetle(C, (v.sayfa === 'sonuc' ? ['T', 'panel', 'serit', 'haritalar'] : ['T', 'bas', 'seritT', 'tak0', 'tak1']).map((id) => [id, kutu(id)]));
   C.R = {}; C.IMG = [];
   for (const e of document.querySelectorAll('[data-h],[data-hc]')) {
     const r = e.getBoundingClientRect(), k = e.dataset.h || e.dataset.hc;
