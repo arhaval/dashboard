@@ -46,6 +46,10 @@ async function main() {
   const ucSatir = await denetim({ ...ORNEK, aciklama: ORNEK.aciklama + ' Takım yarın çeyrek finalde Vitality ile karşılaşacak ve bilet satışları başladı.' });
   eq('2 satırı geçen açıklama uyarı', [var_(ucSatir, 'açıklama '), (ucSatir.aciklamaSatir ?? 0) > 2], [true, true]);
 
+  const kucuk = await denetim({ ...ORNEK, baslik: 'Falcons duyurdu!' });
+  eq('küçük harfli başlık teslim edilmez', var_(kucuk, 'başlık büyük harf'), true);
+  const ingilizce = await denetim({ ...ORNEK, baslik: 'KARRIGAN VE KYOUSUKE YEDEKTE' });
+  eq('İngilizce adlı büyük harf başlık geçer', var_(ingilizce, 'başlık büyük harf'), false);
   const kiril = await denetim({ ...ORNEK, baslik: 'DИМА KAZANDI!' });
   eq('Kiril karakter uyarı', var_(kiril, 'fontta olmayan karakter: И'), true);
 

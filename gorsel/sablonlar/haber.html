@@ -133,6 +133,8 @@ async function ciz(v) {
   const olcek = v.olcek || 1;
   const baslik = String(v.baslik || '').trim(), aciklama = String(v.aciklama || '').trim();
   if (!baslik) C.uyarilar.push('başlık boş');
+  // Kilitli şablon: başlık büyük harf (8 Ara 2026). Otomatik büyütülmez: İ/I ayrımını (KARRIGAN, BİLETİ) yazan bilir.
+  if (/[a-zçğıöşü]/.test(baslik)) C.uyarilar.push('başlık büyük harfle yazılmalı');
   if (!aciklama) C.uyarilar.push('açıklama boş');
   $('baslik').firstElementChild.textContent = baslik;
   $('aciklama').textContent = aciklama;
