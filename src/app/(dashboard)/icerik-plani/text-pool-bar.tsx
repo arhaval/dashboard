@@ -3,13 +3,13 @@
 /** Metin havuzu: kaç hazır metin var, kaçı stok / stüdyo / hibrit. Dokununca o metinler listelenir. */
 
 import { cn } from '@/lib/utils';
-import { SHOOT_OPTIONS, SHOOT_UNSET, type TextPool } from '@/lib/content-board';
+import { SHOOT_OPTIONS, UNSET, type TextPool } from '@/lib/content-board';
 
 export function TextPoolBar({ pool, onPick }: { pool: TextPool; onPick: (shoot: string) => void }) {
   const parts = [
     { label: 'Hazır metin', value: '', count: pool.total, strong: true },
     ...SHOOT_OPTIONS.map((o) => ({ label: o.label, value: o.value as string, count: pool[o.value], strong: false })),
-    ...(pool.unset > 0 ? [{ label: 'Türü seçilmemiş', value: SHOOT_UNSET, count: pool.unset, strong: false }] : []),
+    ...(pool.unset > 0 ? [{ label: 'Türü seçilmemiş', value: UNSET, count: pool.unset, strong: false }] : []),
   ];
   return (
     <div className="flex overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)]">

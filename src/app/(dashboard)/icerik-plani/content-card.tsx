@@ -5,7 +5,7 @@
 import { CalendarCheck, Clapperboard, FileText, MoveRight } from 'lucide-react';
 import { Avatar } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
-import { contentNo, moveTargets, speechDuration, stageLabel, type ContentStage } from '@/lib/content-board';
+import { contentNo, kindLabel, moveTargets, speechDuration, stageLabel, type ContentStage } from '@/lib/content-board';
 import { ContentTags } from './content-tags';
 import { publishClass, shootClass, shortDay, waiting } from './content-format';
 import type { BoardCard } from './content-queue.constants';
@@ -26,8 +26,11 @@ export function ContentCard({ card, ownerName, today, onOpen, onMove, className 
     <article className={cn('rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] transition-colors hover:border-[var(--color-border-hover)]', className)}>
       <button type="button" onClick={onOpen} className="block w-full space-y-2 rounded-[var(--radius-md)] p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]">
         <span className="flex items-center justify-between gap-2 text-[11px]">
-          <span className="font-mono tabular-nums text-[var(--color-text-muted)]">{contentNo(card.content_no)}</span>
-          {wait && <span className={cn('tabular-nums', wait.className)} title="Bu aşamada geçen süre">{wait.text}</span>}
+          <span className="min-w-0 truncate text-[var(--color-text-secondary)]">
+            <span className="font-mono tabular-nums text-[var(--color-text-muted)]">{contentNo(card.content_no)}</span>
+            {card.category && <> · {kindLabel(card.category)}</>}
+          </span>
+          {wait && <span className={cn('shrink-0 tabular-nums', wait.className)} title="Bu aşamada geçen süre">{wait.text}</span>}
         </span>
         <span className="line-clamp-3 text-sm font-medium leading-5 text-[var(--color-text-primary)]">{card.title}</span>
         <ContentTags card={card} />

@@ -1,6 +1,6 @@
 'use client';
 
-/** Filtre satırı: arama + aşama, çekim türü, format, güncellik, öncelik. Telefonda seçimler katlanır. */
+/** Filtre satırı: arama + aşama, içerik türü, çekim türü, format, güncellik, öncelik. Telefonda seçimler katlanır. */
 
 import { useState } from 'react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
@@ -9,13 +9,14 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import {
-  EMPTY_FILTERS, FORMAT_OPTIONS, PRIORITY_OPTIONS, SHOOT_OPTIONS, SHOOT_UNSET, STAGES, TIMELINESS_OPTIONS,
+  EMPTY_FILTERS, FORMAT_OPTIONS, KIND_OPTIONS, PRIORITY_OPTIONS, SHOOT_OPTIONS, STAGES, TIMELINESS_OPTIONS, UNSET,
   type ContentFilters, type Option,
 } from '@/lib/content-board';
 
 const GROUPS: { key: Exclude<keyof ContentFilters, 'ara'>; label: string; options: readonly Option[] }[] = [
   { key: 'asama', label: 'Tüm aşamalar', options: STAGES.map((s) => ({ value: s.key, label: s.label })) },
-  { key: 'cekim', label: 'Tüm çekim türleri', options: [...SHOOT_OPTIONS, { value: SHOOT_UNSET, label: 'Seçilmemiş' }] },
+  { key: 'tur', label: 'Tüm içerik türleri', options: [...KIND_OPTIONS, { value: UNSET, label: 'Seçilmemiş' }] },
+  { key: 'cekim', label: 'Tüm çekim türleri', options: [...SHOOT_OPTIONS, { value: UNSET, label: 'Seçilmemiş' }] },
   { key: 'format', label: 'Tüm formatlar', options: FORMAT_OPTIONS },
   { key: 'guncellik', label: 'Gündem + zamansız', options: TIMELINESS_OPTIONS },
   { key: 'oncelik', label: 'Tüm öncelikler', options: PRIORITY_OPTIONS },
@@ -27,7 +28,7 @@ export function ContentFilterBar({ value, onChange }: { value: ContentFilters; o
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="relative min-w-0 flex-1 sm:max-w-56">
+      <div className="relative min-w-0 flex-1 sm:max-w-56 lg:min-w-48">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--color-text-muted)]" />
         <Input type="search" value={value.ara} onChange={(e) => onChange({ ...value, ara: e.target.value })}
           placeholder="Başlık ya da #no" aria-label="İçerik ara" className="h-9 pl-8 text-[13px]" />
@@ -35,7 +36,7 @@ export function ContentFilterBar({ value, onChange }: { value: ContentFilters; o
       <Button variant="outline" size="sm" className="lg:hidden" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <SlidersHorizontal className="mr-1.5 h-3.5 w-3.5" /> Filtre{active > 0 ? ` (${active})` : ''}
       </Button>
-      <div className={cn('w-full grid-cols-2 gap-2 sm:grid-cols-3 lg:flex lg:w-auto', open ? 'grid' : 'hidden')}>
+      <div className={cn('w-full grid-cols-2 gap-2 sm:grid-cols-3 lg:flex lg:w-auto lg:flex-wrap', open ? 'grid' : 'hidden')}>
         {GROUPS.map((g) => (
           <Select key={g.key} value={value[g.key]} aria-label={g.label}
             onChange={(e) => onChange({ ...value, [g.key]: e.target.value })}

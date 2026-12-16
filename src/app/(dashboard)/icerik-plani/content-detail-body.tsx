@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Label } from '@/components/ui/label';
 import { PanelTabs, TabPanel } from '@/components/ui/panel-tabs';
 import { Select } from '@/components/ui/select';
-import { editDue, moveTargets, stageLabel, voiceDue, type ContentStage } from '@/lib/content-board';
+import { editDue, moveTargets, needsKind, stageLabel, voiceDue, type ContentStage } from '@/lib/content-board';
 import type { ContentFieldsInput } from '@/lib/validations/content';
 import { AutoField } from './auto-field';
 import { ContentFieldsForm } from './content-fields';
@@ -101,7 +101,7 @@ export function ContentDetailBody({ detail, people, userId, userRole, canEdit, o
             </div>
           )}
           {published && <PublicationList card={card} publications={publications} onEdit={canEdit ? () => onEditPublications(card, publications) : undefined} />}
-          <ContentFieldsForm value={card} onChange={(patch) => void change(patch)} people={people} disabled={!canEdit} />
+          <ContentFieldsForm value={card} onChange={(patch) => void change(patch)} people={people} disabled={!canEdit} kindRequired={needsKind(card.stage)} />
           {error && <p role="alert" className="text-xs text-[var(--color-error)]">{error}</p>}
         </aside>
       </div>

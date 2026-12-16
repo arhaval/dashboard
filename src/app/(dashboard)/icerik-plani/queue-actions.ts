@@ -16,7 +16,7 @@ import { permissionService } from '@/services/permission.service';
 import { notificationService } from '@/services/notification.service';
 import { publicationMetricsService } from '@/services/publication-metrics.service';
 import {
-  billingChange, billingPlan, canPlanShoot, checkMove, contentHref, notices, resolvePublishedDate, suggestedVoiceStatus,
+  billingChange, billingPlan, canPlanShoot, checkMove, contentHref, needsKind, notices, resolvePublishedDate, suggestedVoiceStatus,
   type ContentStage, type Notice,
 } from '@/lib/content-board';
 import {
@@ -153,6 +153,10 @@ export async function updateContent(id: string, input: unknown): Promise<Result<
   const patch = allowedPatch(user, card, parsed.data);
   if (!patch) return NO_ACCESS;
 
+  if (patch.category === null && card.category && needsKind(card.stage)) {
+    return { error: 'İçerik türü "Metin hazır"dan itibaren boş bırakılamaz; başka bir tür seçebilirsin.' };
+  }
+
   // Çekim türü değişti, ses durumu elle verilmedi → uygun durumu öner.
   if (patch.shoot_type !== undefined && patch.voice_status === undefined && card.stage !== 'YAYINLANDI') {
     patch.voice_status = suggestedVoiceStatus(patch.shoot_type, { voice_status: card.voice_status, voiced_by: patch.voiced_by ?? card.voiced_by });
@@ -198,6 +202,8 @@ export async function restoreTextVersion(id: string, versionId: string): Promise
   return saved.error ? { error: saved.error } : loadContent(card.id);
 }
 
+const ASK_TEXT = { KIND: 'Önce içerik türünü seç', SHOOT_DATE: 'Çekim tarihi gerekli', PUBLISH: 'Yayınlamak için platformları gir' } as const;
+
 // ── Aşama ───────────────────────────────────────────────────────────────────
 
 export async function moveContent(id: string, target: ContentStage, options: { shootDate?: string } = {}): Promise<Result<{ card: ContentQueueItem }>> {
@@ -213,7 +219,7 @@ export async function moveContent(id: string, target: ContentStage, options: { s
 
   const check = checkMove({ ...withBody(card), ...extra.data }, stage.data);
   if (check.kind === 'BLOCKED') return { error: check.reason };
-  if (check.kind === 'ASK') return { error: check.what === 'SHOOT_DATE' ? 'Çekim tarihi gerekli' : 'Yayınlamak için platformları gir' };
+  if (check.kind === 'ASK') return { error: ASK_TEXT[check.what] };
 
   // Kurgucusu seçilmemiş işi teslim eden editör, kurgucudur. Başkası taşırsa
   // kişi boş kalır: ücret kartı taşıyana değil işi yapana açılır.
@@ -276,6 +282,7 @@ export async function publishContent(id: string, input: unknown): Promise<Result
   const check = checkMove(withBody(card), 'YAYINLANDI');
   if (card.stage === 'YAYINLANDI') return { error: 'Bu içerik zaten yayınlanmış' };
   if (check.kind === 'BLOCKED') return { error: check.reason };
+  if (check.kind === 'ASK' && check.what === 'KIND') return { error: ASK_TEXT.KIND };
 
   const written = await writePublications(card, parsed.data);
   if (written.error) return { error: written.error };

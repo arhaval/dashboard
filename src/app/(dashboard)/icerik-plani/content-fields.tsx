@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import {
-  CATEGORY_SUGGESTIONS, FORMAT_OPTIONS, PRIORITY_OPTIONS, SHOOT_OPTIONS, TIMELINESS_OPTIONS, VOICE_OPTIONS, type Option,
+  FORMAT_OPTIONS, KIND_OPTIONS, PRIORITY_OPTIONS, SHOOT_OPTIONS, TIMELINESS_OPTIONS, VOICE_OPTIONS, type Option,
 } from '@/lib/content-board';
 import type { ContentFields as Fields, Person } from './content-queue.constants';
 
@@ -33,10 +33,10 @@ interface ContentFieldsProps {
   onChange: (patch: Partial<FieldValues>) => void;
   people: Person[];
   disabled?: boolean;
+  kindRequired?: boolean;
 }
 
-export function ContentFieldsForm({ value, onChange, people, disabled }: ContentFieldsProps) {
-  const categories = useId();
+export function ContentFieldsForm({ value, onChange, people, disabled, kindRequired }: ContentFieldsProps) {
   const choice = (key: Keys, label: string, options: readonly Option[], empty: string | null = 'Seçilmedi') => (
     <Field label={label}>{(id) => (
       <Select id={id} disabled={disabled} className="h-9 py-0 text-[13px]" value={value[key] ?? ''}
@@ -58,18 +58,12 @@ export function ContentFieldsForm({ value, onChange, people, disabled }: Content
 
   return (
     <div className="grid grid-cols-2 gap-x-3 gap-y-3.5">
+      {/* Tür seçildikten sonra değişir ama "Metin hazır"dan itibaren boşaltılamaz (sunucu da reddeder) */}
+      {choice('category', 'İçerik türü', KIND_OPTIONS, kindRequired && value.category ? null : 'Seçilmedi')}
       {choice('content_type', 'Format', FORMAT_OPTIONS)}
       {choice('shoot_type', 'Çekim türü', SHOOT_OPTIONS)}
       {choice('timeliness', 'Güncellik', TIMELINESS_OPTIONS)}
       {choice('priority', 'Öncelik', PRIORITY_OPTIONS, null)}
-      <Field label="Kategori">{(id) => (
-        <>
-          <Input key={value.category ?? ''} id={id} list={categories} disabled={disabled} maxLength={60} className="h-9 text-[13px]" placeholder="Seç ya da yaz"
-            defaultValue={value.category ?? ''}
-            onBlur={(e) => { const v = e.target.value.trim() || null; if (v !== value.category) onChange({ category: v }); }} />
-          <datalist id={categories}>{CATEGORY_SUGGESTIONS.map((c) => <option key={c} value={c} />)}</datalist>
-        </>
-      )}</Field>
       {person('owner_id', 'Sorumlu', ['ADMIN', 'PUBLISHER', 'YOUTUBER'])}
       {date('shoot_date', 'Çekim tarihi')}
       {date('planned_date', 'Planlanan yayın')}

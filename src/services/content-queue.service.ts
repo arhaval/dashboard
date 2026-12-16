@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { countWords, editDue, stageLabel, voiceDue, type ContentStage } from '@/lib/content-board';
+import { UNSET, countWords, editDue, stageLabel, voiceDue, type ContentStage } from '@/lib/content-board';
 import { addDaysISO, todayTR } from '@/lib/utils/dates';
 import type { ContentFieldsInput, CreateContentInput } from '@/lib/validations/content';
 import {
@@ -32,7 +32,7 @@ function toBoardCard({ content_text, description, notes, edit_notes, media_links
   return { ...card, words: countWords(content_text), has_body: Boolean(content_text?.trim()) };
 }
 
-/** PostgREST `or`/`ilike` deseninde anlamı olan karakterleri temizler. */
+/** PostgREST `ilike` deseninde anlamı olan karakterleri temizler. */
 const likeTerm = (q: string) => `%${q.replace(/[%_,()\\"*]/g, ' ').trim()}%`;
 
 export const contentQueueService = {
@@ -67,16 +67,17 @@ export const contentQueueService = {
     return { cards: rows.map(toBoardCard), publishedTotal: total.count ?? 0, missingSchema: false };
   },
 
-  /** Yayınlananlar, en yenisi üstte, sunucuda sayfalı. Arama: başlık, kategori ya da içerik numarası. */
-  async getArchive(input: { page: number; search: string; format: string }): Promise<{ cards: BoardCard[]; total: number }> {
+  /** Yayınlananlar, en yenisi üstte, sunucuda sayfalı. Arama: başlık ya da içerik numarası. */
+  async getArchive(input: { page: number; search: string; kind: string; format: string }): Promise<{ cards: BoardCard[]; total: number }> {
     const supabase = await createClient();
     const from = (input.page - 1) * ARCHIVE_PAGE_SIZE;
     let query = supabase.from('content_queue').select('*', { count: 'exact' }).eq('stage', 'YAYINLANDI');
     if (input.format) query = query.eq('content_type', input.format);
+    if (input.kind) query = input.kind === UNSET ? query.is('category', null) : query.eq('category', input.kind);
     const search = input.search.trim();
     const no = search.match(/^#?0*(\d{1,6})$/);
     if (no) query = query.eq('content_no', Number(no[1]));
-    else if (search) query = query.or(`title.ilike.${likeTerm(search)},category.ilike.${likeTerm(search)}`);
+    else if (search) query = query.ilike('title', likeTerm(search));
     const { data, count, error } = await query
       .order('published_date', { ascending: false, nullsFirst: false })
       .order('content_no', { ascending: false })

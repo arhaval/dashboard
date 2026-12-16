@@ -21,6 +21,7 @@ import { ContentBoard } from './content-board';
 import { ContentDetail } from './content-detail';
 import { ContentFilterBar } from './content-filters';
 import { ContentTable } from './content-table';
+import { KindDialog } from './kind-dialog';
 import { NewContentDialog } from './new-content-dialog';
 import { PlanShootsDialog } from './plan-shoots-dialog';
 import { PublishDialog } from './publish-dialog';
@@ -44,6 +45,7 @@ interface WorkspaceProps {
 type DialogState =
   | { kind: 'NEW' }
   | { kind: 'PLAN_SHOOTS' }
+  | { kind: 'KIND'; card: BoardCard; target: ContentStage }
   | { kind: 'SHOOT'; card: BoardCard }
   | { kind: 'PUBLISH'; card: BoardCard | ContentQueueItem; existing?: PublicationInput[] }
   | null;
@@ -102,7 +104,7 @@ export function ContentWorkspace({ cards, publishedTotal, people, userId, userRo
     if (check.kind === 'BLOCKED') return false;
     if (check.kind === 'ASK') {
       openCard(null);
-      setDialog({ kind: check.what === 'SHOOT_DATE' ? 'SHOOT' : 'PUBLISH', card });
+      setDialog(check.what === 'KIND' ? { kind: 'KIND', card, target } : { kind: check.what === 'SHOOT_DATE' ? 'SHOOT' : 'PUBLISH', card });
       return false;
     }
     setMoving((prev) => ({ ...prev, [card.id]: { stage: target, since: card.updated_at } }));
@@ -171,6 +173,7 @@ export function ContentWorkspace({ cards, publishedTotal, people, userId, userRo
       )}
       {dialog?.kind === 'NEW' && <NewContentDialog people={people} onClose={close} onCreated={openCard} />}
       {dialog?.kind === 'PLAN_SHOOTS' && <PlanShootsDialog cards={live} today={today} onClose={close} />}
+      {dialog?.kind === 'KIND' && <KindDialog card={dialog.card} onClose={close} onSaved={(card) => { close(); void move(card, dialog.target); }} />}
       {dialog?.kind === 'SHOOT' && <ShootDateDialog card={dialog.card} today={today} onClose={close} />}
       {dialog?.kind === 'PUBLISH' && <PublishDialog card={dialog.card} existing={dialog.existing} nameOf={nameOf} onClose={close} onDone={() => { close(); router.refresh(); }} />}
     </div>

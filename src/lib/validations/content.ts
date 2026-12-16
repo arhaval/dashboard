@@ -1,7 +1,7 @@
 /** İçerik panosu girdileri. Sunucu eylemleri (icerik-plani/queue-actions.ts) her çağrıda doğrular. */
 
 import { z } from 'zod';
-import { STAGE_KEYS } from '@/lib/content-board';
+import { KIND_KEYS, STAGE_KEYS } from '@/lib/content-board';
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Tarih geçersiz').nullable();
 const person = z.uuid().nullable();
@@ -14,7 +14,8 @@ export const contentIdSchema = z.uuid();
 export const contentFieldsSchema = z.object({
   title: z.string().trim().min(1, 'Başlık boş olamaz').max(300, 'Başlık çok uzun'),
   content_type: z.string().max(60).nullable(),
-  category: z.string().trim().max(60).nullable(),
+  /** İçerik türü (KIND_OPTIONS). */
+  category: z.enum(KIND_KEYS, { message: 'İçerik türü geçersiz' }).nullable(),
   shoot_type: z.enum(['STOK', 'STUDYO', 'HIBRIT']).nullable(),
   timeliness: z.enum(['GUNDEM', 'ZAMANSIZ']).nullable(),
   priority: z.enum(['ACIL', 'NORMAL', 'DUSUK']),

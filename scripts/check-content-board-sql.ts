@@ -130,6 +130,17 @@ async function main() {
   await db.query(`DELETE FROM content_queue WHERE id = $1`, [pub]);
   eq('kart silinince ücret kaydı kalır', (await rows(`SELECT 1 FROM work_items`)).length, 5);
 
+  // ── İçerik türü kuralı (20261218) ──
+  const kindSql = readFileSync(join(process.cwd(), 'supabase/migrations/20261218_content_kind.sql'), 'utf8');
+  await db.query(`UPDATE content_queue SET category = 'Gündem Özel' WHERE title = 'Hazır'`);
+  eq('serbest kategori varken kural eklenmez', await db.exec(kindSql).then(() => 'eklendi', (e: Error) => e.message.slice(0, 11)), '1 içerikte ');
+  eq('… ve değer olduğu gibi kalır', (await one('Hazır')).category, 'Gündem Özel');
+  await db.query(`UPDATE content_queue SET category = 'HIKAYE' WHERE title = 'Hazır'`);
+  await db.exec(kindSql); await db.exec(kindSql);
+  eq('serbest metin reddedilir', await fails(`UPDATE content_queue SET category = 'Hikâye' WHERE title = 'Hazır'`), true);
+  eq('yeni tür kodu SQL gerektirmez', await fails(`UPDATE content_queue SET category = 'ROPORTAJ' WHERE title = 'Hazır'`), false);
+  eq('tür boş kalabilir', await fails(`UPDATE content_queue SET category = NULL WHERE title = 'Hazır'`), false);
+
   console.log(`${passed} kontrol geçti.`);
   if (failures.length) {
     console.error(`✗ ${failures.length} hata\n  - ${failures.join('\n  - ')}`);

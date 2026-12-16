@@ -9,9 +9,9 @@
  */
 
 import {
-  billingChange, billingPlan, canPlanShoot, checkMove, compareCards, contentNo, countWords, editDue, formatLabel, matchesFilters, notices,
+  billingChange, billingPlan, canPlanShoot, checkMove, compareCards, contentNo, countWords, editDue, formatLabel, kindLabel, matchesFilters, notices,
   moveTargets, resolvePublishedDate, shouldProgress, speechDuration, suggestedVoiceStatus, textPool, voiceDue,
-  EMPTY_FILTERS, type FilterableCard, type StageCard,
+  EMPTY_FILTERS, KIND_OPTIONS, type FilterableCard, type StageCard,
 } from '../src/lib/content-board';
 import { daysWaiting, isOverdue, staleLevel, voiceRequestNotification, type PublicationInput } from '../src/app/(dashboard)/icerik-plani/content-queue.constants';
 import { initialRows, rowsToPublications } from '../src/app/(dashboard)/icerik-plani/publish-form';
@@ -32,7 +32,7 @@ function eq(name: string, actual: unknown, expected: unknown) {
 // ── Taşıma kuralları ────────────────────────────────────────────────────────
 
 const card = (over: Partial<StageCard> = {}): StageCard => ({
-  stage: 'FIKIR', shoot_type: null, shoot_date: null, voice_status: 'GEREKLI_DEGIL', has_body: true, ...over,
+  stage: 'FIKIR', shoot_type: null, shoot_date: null, voice_status: 'GEREKLI_DEGIL', category: 'HABER', has_body: true, ...over,
 });
 
 eq('metinsiz kart "Metin hazır"a giremez', checkMove(card({ has_body: false }), 'METIN_HAZIR').kind, 'BLOCKED');
@@ -50,6 +50,21 @@ eq('yayınlanan kartın menüsü boş', moveTargets(card({ stage: 'YAYINLANDI' }
 
 check('hazır stüdyo metnine toplu çekim planlanır', canPlanShoot({ stage: 'METIN_HAZIR', shoot_type: 'STUDYO' }) && canPlanShoot({ stage: 'METIN_HAZIR', shoot_type: null }));
 check('stok metne ve başka aşamadakine planlanmaz', !canPlanShoot({ stage: 'METIN_HAZIR', shoot_type: 'STOK' }) && !canPlanShoot({ stage: 'KURGUDA', shoot_type: 'STUDYO' }));
+
+// ── İçerik türü ─────────────────────────────────────────────────────────────
+
+const untyped = (over: Partial<StageCard> = {}) => card({ category: null, ...over });
+eq('"Metin hazır"a geçerken tür sorulur', checkMove(untyped(), 'METIN_HAZIR'), { kind: 'ASK', what: 'KIND' });
+eq('"Metin hazır" atlanınca da sorulur', [checkMove(untyped({ shoot_type: 'STOK' }), 'KURGUDA'), checkMove(untyped(), 'YAYINLANDI')], [{ kind: 'ASK', what: 'KIND' }, { kind: 'ASK', what: 'KIND' }]);
+eq('eski serbest metin tür sayılmaz', checkMove(untyped({ category: 'Gündem Özel' }), 'METIN_HAZIR'), { kind: 'ASK', what: 'KIND' });
+eq('metin yazmaya başlamak tür istemez', checkMove(untyped(), 'METIN_HAZIRLANIYOR'), { kind: 'OK' });
+eq('çizgiyi geçmiş eski kart takılmaz', checkMove(untyped({ stage: 'KURGUDA' }), 'YAYINA_HAZIR'), { kind: 'OK' });
+eq('metin boşsa önce o söylenir', checkMove(untyped({ has_body: false }), 'METIN_HAZIR').kind, 'BLOCKED');
+eq('türler istenen sırada ve adla', KIND_OPTIONS.map((k) => k.label), ['Hikâye', 'Haber', 'Analiz', 'Belgesel', 'Bilgi', 'Yorum / Tartışma', 'Eğlence', 'Diğer']);
+check('her kod veritabanı kuralına uyar ve tekildir', KIND_OPTIONS.every((k) => /^[A-Z][A-Z_]*$/.test(k.value)) && new Set(KIND_OPTIONS.map((k) => k.value)).size === KIND_OPTIONS.length);
+eq('tür adı; tanınmayan eski değer aynen', [kindLabel('YORUM_TARTISMA'), kindLabel('Gündem Özel'), kindLabel(null)], ['Yorum / Tartışma', 'Gündem Özel', null]);
+check('serbest metin tür sunucuda reddedilir', !createContentSchema.safeParse({ title: 'a', category: 'Gündem Özel' }).success);
+check('tür, güncellik, çekim ve format bağımsızdır', createContentSchema.safeParse({ title: 'a', category: 'HIKAYE', timeliness: 'GUNDEM', shoot_type: 'HIBRIT', content_type: 'Short / Reels' }).success);
 
 // ── Seslendirme ─────────────────────────────────────────────────────────────
 
@@ -111,7 +126,7 @@ eq('havuz yalnız "Metin hazır"ı sayar', textPool([
 
 const row = (over: Partial<FilterableCard>): FilterableCard => ({
   content_no: 12, title: 'İlk Major Hikâyesi', stage: 'METIN_HAZIR', shoot_type: 'STUDYO', content_type: 'Video', timeliness: 'ZAMANSIZ',
-  priority: 'NORMAL', category: 'Belgesel', shoot_date: null, planned_date: null, created_at: '2026-12-01', ...over,
+  priority: 'NORMAL', category: 'BELGESEL', shoot_date: null, planned_date: null, created_at: '2026-12-01', ...over,
 });
 const f = (over: Partial<typeof EMPTY_FILTERS>) => ({ ...EMPTY_FILTERS, ...over });
 check('stüdyo + hazır metin birlikte süzülür', matchesFilters(row({}), f({ asama: 'METIN_HAZIR', cekim: 'STUDYO' })));
@@ -119,7 +134,9 @@ check('başka çekim türü elenir', !matchesFilters(row({ shoot_type: 'STOK' })
 check('çekim türü seçilmemiş olanlar bulunur', matchesFilters(row({ shoot_type: null }), f({ cekim: 'YOK' })));
 check('Türkçe küçük harfle aranır', matchesFilters(row({}), f({ ara: 'ilk major' })));
 check('içerik numarasıyla aranır', matchesFilters(row({}), f({ ara: '#0012' })));
-check('kategoriyle aranır', matchesFilters(row({}), f({ ara: 'belgesel' })));
+check('içerik türü diğer filtrelerle birlikte çalışır',
+  matchesFilters(row({}), f({ tur: 'BELGESEL', cekim: 'STUDYO', guncellik: 'ZAMANSIZ', format: 'Video', oncelik: 'NORMAL' })) && !matchesFilters(row({}), f({ tur: 'HABER', cekim: 'STUDYO' })));
+check('türü seçilmemişler bulunur', matchesFilters(row({ category: null }), f({ tur: 'YOK' })) && !matchesFilters(row({}), f({ tur: 'YOK' })));
 eq('sıra: öncelik, sonra tarih', [
   row({ title: 'tarihsiz' }), row({ title: 'düşük', priority: 'DUSUK', planned_date: '2026-12-01' }),
   row({ title: 'yakın', planned_date: '2026-12-20' }), row({ title: 'acil', priority: 'ACIL' }),

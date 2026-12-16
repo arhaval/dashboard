@@ -61,8 +61,26 @@ export const VOICE_OPTIONS = [
   { value: 'TAMAMLANDI',    label: 'Tamamlandı',    tone: 'success' },
 ] as const satisfies readonly Option[];
 
-/** Öneri listesi; alan serbest metindir, yeni kategori yazılabilir. */
-export const CATEGORY_SUGGESTIONS = ['Gündem Özel', 'Oyuncu Hikâyesi', 'Belgesel', 'Analiz', 'Röportaj', 'Eğitim'] as const;
+/**
+ * İçerik türü — `content_queue.category`. TEK kaynak: form, filtre, sunucu
+ * doğrulaması ve ileride İçerik Performansı buradan okur.
+ * Yeni tür: buraya satır eklemek yeterli. `value` veritabanına yazılır: büyük
+ * harf ve alt çizgi, Türkçe karakter yok, bir kez kullanıldıktan sonra
+ * DEĞİŞTİRİLMEZ (eski kayıtlar sahipsiz kalır). `label` serbestçe değişebilir.
+ */
+export const KIND_OPTIONS = [
+  { value: 'HIKAYE',         label: 'Hikâye' },
+  { value: 'HABER',          label: 'Haber' },
+  { value: 'ANALIZ',         label: 'Analiz' },
+  { value: 'BELGESEL',       label: 'Belgesel' },
+  { value: 'BILGI',          label: 'Bilgi' },
+  { value: 'YORUM_TARTISMA', label: 'Yorum / Tartışma' },
+  { value: 'EGLENCE',        label: 'Eğlence' },
+  { value: 'DIGER',          label: 'Diğer' },
+] as const satisfies readonly Option[];
+
+export type ContentKind = (typeof KIND_OPTIONS)[number]['value'];
+export const KIND_KEYS = KIND_OPTIONS.map((k) => k.value) as [ContentKind, ...ContentKind[]];
 
 export type ShootType = (typeof SHOOT_OPTIONS)[number]['value'];
 export type Timeliness = (typeof TIMELINESS_OPTIONS)[number]['value'];
@@ -75,6 +93,13 @@ export const optionOf = (options: readonly Option[], value: string | null | unde
 /** Bilinen formatın kısa adı; eski formatlar ("Gönderi / Post") olduğu gibi. */
 export const formatLabel = (contentType: string | null | undefined): string | null =>
   contentType ? optionOf(FORMAT_OPTIONS, contentType)?.label ?? contentType : null;
+
+/** Listedeki bir tür mü? Eski serbest metin ("Gündem Özel") tür sayılmaz. */
+export const isKind = (kind: string | null): boolean => KIND_OPTIONS.some((k) => k.value === kind);
+
+/** Tür adı; listede olmayan eski bir değer varsa olduğu gibi gösterilir. */
+export const kindLabel = (kind: string | null | undefined): string | null =>
+  kind ? optionOf(KIND_OPTIONS, kind)?.label ?? kind : null;
 
 /** 11 → "#0011" */
 export const contentNo = (no: number): string => `#${String(no).padStart(4, '0')}`;
@@ -89,6 +114,7 @@ export interface StageCard {
   shoot_type: ShootType | null;
   shoot_date: string | null;
   voice_status: VoiceStatus;
+  category: string | null;
   has_body: boolean;
 }
 
@@ -97,8 +123,11 @@ export interface StageCard {
 export type MoveResult =
   | { kind: 'OK' }
   /** Taşımadan önce kullanıcıdan bilgi istenir. */
-  | { kind: 'ASK'; what: 'SHOOT_DATE' | 'PUBLISH' }
+  | { kind: 'ASK'; what: 'KIND' | 'SHOOT_DATE' | 'PUBLISH' }
   | { kind: 'BLOCKED'; reason: string };
+
+/** Bu aşamadan itibaren içerik türü bilinmeli. */
+export const needsKind = (stage: ContentStage): boolean => stageIndex(stage) >= stageIndex('METIN_HAZIR');
 
 /** Kart bu aşamaya taşınabilir mi. Geri taşımak serbest; yayınlanan kart kilitli. */
 export function checkMove(card: StageCard, target: ContentStage): MoveResult {
@@ -109,18 +138,19 @@ export function checkMove(card: StageCard, target: ContentStage): MoveResult {
   if (target === 'METIN_HAZIR' && !card.has_body) {
     return { kind: 'BLOCKED', reason: 'Metin boş. Önce seslendirme metnini yaz.' };
   }
+  if (target === 'CEKIM_PLANLANDI' && card.shoot_type === 'STOK') {
+    return { kind: 'BLOCKED', reason: 'Stok görüntülü içerikte çekim yok. Doğrudan Kurguda\'ya taşı.' };
+  }
+  if (target === 'YAYINLANDI' && card.voice_status === 'BEKLENIYOR') {
+    return { kind: 'BLOCKED', reason: 'Seslendirme hâlâ bekleniyor. Önce "Tamamlandı" ya da "Gerekli değil" seç.' };
+  }
+  // "Metin hazır"a girerken ya da onu atlarken tür seçilmiş olmalı; bu çizgiyi
+  // geçmiş (ve yayınlanmış) eski kartlar etkilenmez.
+  if (!isKind(card.category) && needsKind(target) && !needsKind(card.stage)) return { kind: 'ASK', what: 'KIND' };
   if (target === 'CEKIM_PLANLANDI') {
-    if (card.shoot_type === 'STOK') {
-      return { kind: 'BLOCKED', reason: 'Stok görüntülü içerikte çekim yok. Doğrudan Kurguda\'ya taşı.' };
-    }
     if (!card.shoot_date) return { kind: 'ASK', what: 'SHOOT_DATE' };
   }
-  if (target === 'YAYINLANDI') {
-    if (card.voice_status === 'BEKLENIYOR') {
-      return { kind: 'BLOCKED', reason: 'Seslendirme hâlâ bekleniyor. Önce "Tamamlandı" ya da "Gerekli değil" seç.' };
-    }
-    return { kind: 'ASK', what: 'PUBLISH' };
-  }
+  if (target === 'YAYINLANDI') return { kind: 'ASK', what: 'PUBLISH' };
   return { kind: 'OK' };
 }
 
@@ -213,11 +243,11 @@ export function speechDuration(words: number): string {
 // ── Filtre ve sıralama ──────────────────────────────────────────────────────
 
 export interface ContentFilters {
-  asama: string; cekim: string; format: string; guncellik: string; oncelik: string; ara: string;
+  asama: string; tur: string; cekim: string; format: string; guncellik: string; oncelik: string; ara: string;
 }
-export const EMPTY_FILTERS: ContentFilters = { asama: '', cekim: '', format: '', guncellik: '', oncelik: '', ara: '' };
-/** Çekim türü henüz seçilmemiş kartları bulmak için. */
-export const SHOOT_UNSET = 'YOK';
+export const EMPTY_FILTERS: ContentFilters = { asama: '', tur: '', cekim: '', format: '', guncellik: '', oncelik: '', ara: '' };
+/** Çekim türü ya da içerik türü henüz seçilmemiş kartları bulmak için. */
+export const UNSET = 'YOK';
 
 export interface FilterableCard {
   content_no: number; title: string; stage: ContentStage; shoot_type: ShootType | null; content_type: string | null;
@@ -229,12 +259,13 @@ const fold = (s: string) => s.toLocaleLowerCase('tr-TR');
 
 export function matchesFilters(c: FilterableCard, f: ContentFilters): boolean {
   if (f.asama && c.stage !== f.asama) return false;
-  if (f.cekim && (c.shoot_type ?? SHOOT_UNSET) !== f.cekim) return false;
+  if (f.tur && (c.category ?? UNSET) !== f.tur) return false;
+  if (f.cekim && (c.shoot_type ?? UNSET) !== f.cekim) return false;
   if (f.format && c.content_type !== f.format) return false;
   if (f.guncellik && c.timeliness !== f.guncellik) return false;
   if (f.oncelik && c.priority !== f.oncelik) return false;
   const q = fold(f.ara.trim());
-  return !q || fold(`${contentNo(c.content_no)} ${c.title} ${c.category ?? ''}`).includes(q);
+  return !q || fold(`${contentNo(c.content_no)} ${c.title}`).includes(q);
 }
 
 const PRIORITY_RANK: Record<Priority, number> = { ACIL: 0, NORMAL: 1, DUSUK: 2 };

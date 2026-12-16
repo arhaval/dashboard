@@ -1,7 +1,7 @@
 // İçerik kartı tipleri, platformlar ve yayın kaydı. Client/server ikisi de import
 // edebilir (next/headers yok). Aşama, seçenek ve taşıma kuralları: src/lib/content-board.ts.
 
-import type { ContentStage, Priority, ShootType, Timeliness, VoiceStatus } from '@/lib/content-board';
+import type { ContentKind, ContentStage, Priority, ShootType, Timeliness, VoiceStatus } from '@/lib/content-board';
 
 export type ContentPlatform = 'YOUTUBE' | 'INSTAGRAM' | 'TIKTOK' | 'TWITCH' | 'X';
 /** Eski durum alanı; veritabanı `stage`'den eşler. Yeni kod `stage` okur/yazar. */
@@ -13,7 +13,8 @@ export interface MediaLink { label: string; url: string }
 export interface ContentFields {
   title: string;
   content_type: string | null;
-  category: string | null;
+  /** İçerik türü kodu (content-board KIND_OPTIONS). */
+  category: ContentKind | null;
   shoot_type: ShootType | null;
   timeliness: Timeliness | null;
   priority: Priority;

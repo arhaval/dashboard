@@ -4,7 +4,7 @@
 
 import { DeleteButton } from '@/components/ui/delete-button';
 import { cn } from '@/lib/utils';
-import { contentNo, stageLabel } from '@/lib/content-board';
+import { contentNo, kindLabel, stageLabel } from '@/lib/content-board';
 import { ContentTags, StageDot } from './content-tags';
 import { publishClass, shootClass, shortDay, waiting } from './content-format';
 import { PLATFORM_LABELS, type BoardCard } from './content-queue.constants';
@@ -29,8 +29,8 @@ export function ContentTable({ cards, nameOf, today, canEdit, onOpen, archive = 
     return <p className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-4 py-12 text-center text-sm text-[var(--color-text-muted)]">{emptyText}</p>;
   }
   const headers = archive
-    ? ['İçerik', 'Yayınlandığı platformlar', 'Seslendiren', 'Kurgulayan', 'Yayın tarihi']
-    : ['İçerik', 'Aşama', 'Sorumlu', 'Bekleme', 'Çekim', 'Yayın'];
+    ? ['İçerik', 'Tür', 'Yayınlandığı platformlar', 'Seslendiren', 'Kurgulayan', 'Yayın tarihi']
+    : ['İçerik', 'Tür', 'Aşama', 'Sorumlu', 'Bekleme', 'Çekim', 'Yayın'];
 
   return (
     <div className="overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--color-border)]">
@@ -55,6 +55,7 @@ export function ContentTable({ cards, nameOf, today, canEdit, onOpen, archive = 
                   </button>
                   <ContentTags card={card} />
                 </td>
+                <td className={TD}>{kindLabel(card.category) ?? '—'}</td>
                 {archive ? (
                   <>
                     <td className={TD}>{card.platforms.map((p) => PLATFORM_LABELS[p]).join(', ') || '—'}</td>

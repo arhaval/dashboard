@@ -27,6 +27,7 @@ export default async function IcerikPlaniPage({ searchParams }: { searchParams: 
   const isArchive = first(params.gorunum) === 'arsiv';
   const page = parsePage(params.sayfa);
   const search = first(params.ara);
+  const kind = first(params.tur);
   const format = first(params.format);
 
   const [people, board] = await Promise.all([userService.getActivePeople(), contentQueueService.getBoard()]);
@@ -45,7 +46,7 @@ export default async function IcerikPlaniPage({ searchParams }: { searchParams: 
     );
   }
 
-  const archive = isArchive ? await contentQueueService.getArchive({ page, search, format }) : null;
+  const archive = isArchive ? await contentQueueService.getArchive({ page, search, kind, format }) : null;
   const total = archive?.total ?? 0;
   const from = (page - 1) * ARCHIVE_PAGE_SIZE;
 
@@ -60,7 +61,7 @@ export default async function IcerikPlaniPage({ searchParams }: { searchParams: 
         canEdit={canEdit}
         today={todayTR()}
         archive={archive ? {
-          search: <ArchiveSearch search={search} format={format} />,
+          search: <ArchiveSearch search={search} kind={kind} format={format} />,
           pager: <Pager basePath="/icerik-plani" params={params} label="içerik"
             paged={{ rows: archive.cards, page, totalPages: Math.max(1, Math.ceil(total / ARCHIVE_PAGE_SIZE)), total, from: from + 1, to: from + archive.cards.length }} />,
         } : undefined}
