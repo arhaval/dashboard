@@ -6,6 +6,8 @@
 
 import { redirect } from 'next/navigation';
 import { PageShell } from '@/components/layout';
+import { LinkTabs } from '@/components/ui/link-tabs';
+import { MONEY_TABS } from '@/constants/hub-tabs';
 import { userService } from '@/services';
 import { clientService } from '@/services/client.service';
 import { rateCardService } from '@/services/rate-card.service';
@@ -33,6 +35,7 @@ export default async function RateCardsPage() {
       description="Her çalışanın iş başına fiyatı. İş girildiğinde otomatik uygulanır; dış ortakta hem hak ediş hem faturalanan tutar girilir."
       actions={<RepriceButton />}
     >
+      <LinkTabs items={MONEY_TABS} className="mb-6" />
       <RateManager users={activeUsers} clients={clients} rates={rates} />
     </PageShell>
   );

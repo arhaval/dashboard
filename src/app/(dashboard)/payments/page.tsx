@@ -20,7 +20,8 @@ import { tr } from '@/lib/i18n';
 import { Wallet, Plus } from 'lucide-react';
 import { PaymentFilters } from './filters';
 import { PaymentDeleteButton } from './delete-button';
-import { FinanceHubTabs } from '../finance/finance-hub-tabs';
+import { LinkTabs } from '@/components/ui/link-tabs';
+import { MONEY_TABS } from '@/constants/hub-tabs';
 import { PaymentsTabs } from './payments-tabs';
 import { SelectablePaymentsTable } from './selectable-payments-table';
 import { RealizedTransactionForm } from './realized-transaction-form';
@@ -214,7 +215,7 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
         title={tr.pages.payments.title}
         description={tr.pages.payments.subtitle}
       >
-        <FinanceHubTabs />
+        <LinkTabs items={MONEY_TABS} className="mb-6" />
         <PaymentsTabs activeTab={activeTab} />
 
         {/* Stats Summary for Realized Transactions */}
@@ -260,7 +261,7 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
         title={tr.pages.payments.title}
         description={tr.pages.payments.subtitle}
       >
-        <FinanceHubTabs />
+        <LinkTabs items={MONEY_TABS} className="mb-6" />
         <PaymentsTabs activeTab={activeTab} />
 
         {/* Stats Summary */}
@@ -312,7 +313,7 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
         </Link>
       }
             >
-      <FinanceHubTabs />
+      <LinkTabs items={MONEY_TABS} className="mb-6" />
       <PaymentsTabs activeTab={activeTab} />
 
       {/* ── Stat Cards ── */}

@@ -20,7 +20,8 @@ import { currentMonthTR } from '@/lib/utils/dates';
 import { TRANSACTION_TYPES } from '@/constants';
 import type { TransactionType } from '@/types';
 import { FinanceFilters } from './filters';
-import { FinanceHubTabs } from './finance-hub-tabs';
+import { LinkTabs } from '@/components/ui/link-tabs';
+import { MONEY_TABS } from '@/constants/hub-tabs';
 import { FinanceMonthPicker } from './month-picker';
 import { FinanceExportButtons } from './export-buttons';
 import { PnlSection } from './pnl-section';
@@ -89,7 +90,7 @@ export default async function FinancePage({ searchParams }: PageProps) {
         </div>
       }
           >
-      <FinanceHubTabs />
+      <LinkTabs items={MONEY_TABS} className="mb-6" />
 
       <div className="space-y-8">
         <PnlSection pnl={pnl} trend={trend} />

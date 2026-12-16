@@ -12,7 +12,7 @@ import { LinkTabs } from '@/components/ui/link-tabs';
 import { PrintButton } from '@/components/ui/print-button';
 import { SectionHeader } from '@/components/ui/section';
 import { pctChange } from '@/components/ui/trend';
-import { REPORT_TABS } from '@/constants/report-tabs';
+import { REPORT_TABS } from '@/constants/hub-tabs';
 import { formatCurrency } from '@/lib/utils';
 import { userService } from '@/services';
 import { intelligenceReportService } from '@/services/intelligence-report.service';

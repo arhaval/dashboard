@@ -189,7 +189,7 @@ All UI elements MUST use components from `src/components/ui/`:
 | Pagination | `Pager` | `ui/pager.tsx` | ✅ |
 | Confirm prompts | `ConfirmDialog` | `ui/confirm-dialog.tsx` | ✅ |
 | Avatars | `Avatar`, `initials` | `ui/avatar.tsx` | ✅ |
-| Tables | `DataTable` | `ui/data-table.tsx` | ⚠️ exists, used nowhere — 21 tables are hand-written |
+| Tables | — | — | ❌ tablolar elle yazılı (`surface-card` içinde) |
 | Modals | `Dialog` | `ui/dialog.tsx` | ✅ controlled; bottom sheet on phone, centered card on wide screens |
 | Page / link tabs | `Tabs`, `SegmentedControl`, `LinkTabs` | `ui/tabs.tsx`, `ui/link-tabs.tsx` | ✅ navigation between URLs |
 | In-page tabs | `PanelTabs`, `TabPanel` | `ui/panel-tabs.tsx` | ✅ WAI-ARIA tabs, arrow/Home/End keys; same look as `Tabs` |
@@ -783,25 +783,13 @@ YOUTUBE_API_KEY=
 
 ## Key Business Logic
 
-### CS2 Tournament — Player Statistics Rule (MANDATORY)
+### Kaldırılan modüller (2026-12-16)
 
-Every player stat record MUST include `maps_played` — the number of maps that player actually played in that match/series. This applies to ALL data sources (DatHost API, MatchZy CSV, manual entry).
+Maçlar/Turnuva (cs2, DatHost), OBS Overlay, Haftalık Program ve Nakit Akışı sayfaları silindi; kod git geçmişinde, tabloları (`cs2_*`, `dathost_*`, `weekly_schedule`, `special_posts`) veritabanında durur. Nakit Akışı'nın işi Finans'taki Borç / Alacak kartlarında: "Alacak ekle" ve "Gider ekle" (`finance/add-entry-modal.tsx`).
 
-**Why:** Players may not play all maps in a series (substitutions, roster changes). ADR and per-map averages MUST be calculated based on the maps they actually played, not the total maps in the series.
+### Menü: konu başına tek satır
 
-**Rules:**
-- `maps_played` column is REQUIRED on `cs2_match_players`
-- When importing stats (API or CSV), count how many maps each player appears in
-- ADR = `total_damage / total_rounds_of_maps_played` (NOT total series rounds)
-- KDA per map = `(kills + assists) / deaths / maps_played`
-- Display: always show maps_played next to player stats (e.g. "3 map", "2 map")
-- A player who played 2 maps with 50 kills ≠ a player who played 3 maps with 50 kills
-
-**Example:**
-```
-Player A: 3 maps, 90K/60D → KDA per map = 0.50
-Player B: 2 maps, 90K/60D → KDA per map = 0.75 (better per-map performance)
-```
+Bir konunun sayfaları menüde tek satırdır, aralarında sekmeyle geçilir. Sekmeler `src/constants/hub-tabs.ts` (`MONEY_TABS`, `TEAM_TABS`, `REPORT_TABS`), menüdeki karşılığı `nav-config.ts`'te `hub`. Ana sayfayı göremeyen rolde sekme kendi satırıyla görünür (yayıncının "Ödemelerim"i). Yeni sayfa önce mevcut bir konunun sekmesi olmalı; yeni menü satırı son çaredir.
 
 ### Görsel Stüdyosu (sosyal medya şablonları)
 

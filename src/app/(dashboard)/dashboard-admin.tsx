@@ -16,7 +16,6 @@ import { KpiRow, type FinancePoint } from '@/components/dashboard/kpi-row';
 import type { DataFreshnessReport } from '@/services/data-freshness.service';
 import { formatCurrency, getWorkTypeLabel } from '@/lib/utils';
 import type { WorkItem, User, WeeklyGoalProgress, ContentPlan } from '@/types';
-import type { DaySchedule } from '@/services/weekly-schedule.utils';
 import { STAGES, voicePending } from '@/lib/content-board';
 import type { ContentQueueItem } from './icerik-plani/content-queue.constants';
 import { WorkloadStrip, BarsChart } from '@/components/dashboard/widgets';
@@ -48,7 +47,6 @@ export interface DashboardAdminProps {
   contentTrend: ContentTrendPoint[];
   teamContentStats: TeamContentEntry[];
   weeklyGoalProgress: WeeklyGoalProgress[];
-  weeklySchedule: DaySchedule[];
   /** Açık planlı yayınlar (yaklaşan + tarihi geçip girilmeyen). */
   streamPlans: ContentPlan[];
   currentMonth: string;

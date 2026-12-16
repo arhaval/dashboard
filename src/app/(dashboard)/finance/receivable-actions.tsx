@@ -13,6 +13,9 @@ import {
   collectClientMonthAction,
   markSponsorDueAction,
   markExpectedIncomeAction,
+  markPlannedExpenseAction,
+  cancelExpectedIncomeAction,
+  cancelPlannedExpenseAction,
 } from './actions';
 import { Button } from '@/components/ui/button';
 
@@ -94,5 +97,19 @@ export function SponsorDueButtons({ paymentId }: { paymentId: string }) {
 }
 
 export function ExpectedIncomeButton({ id }: { id: string }) {
-  return <ConfirmAction label="Tahsil edildi" confirmLabel="Gelir olarak yaz" run={() => markExpectedIncomeAction(id)} />;
+  return (
+    <span className="inline-flex flex-wrap items-center justify-end gap-1">
+      <ConfirmAction label="Tahsil edildi" confirmLabel="Gelir olarak yaz" run={() => markExpectedIncomeAction(id)} />
+      <ConfirmAction label="İptal" confirmLabel="Evet, iptal et" variant="ghost" run={() => cancelExpectedIncomeAction(id)} />
+    </span>
+  );
+}
+
+export function PlannedExpenseButtons({ id }: { id: string }) {
+  return (
+    <span className="inline-flex flex-wrap items-center justify-end gap-1">
+      <ConfirmAction label="Ödendi" confirmLabel="Gider olarak yaz" run={() => markPlannedExpenseAction(id)} />
+      <ConfirmAction label="İptal" confirmLabel="Evet, iptal et" variant="ghost" run={() => cancelPlannedExpenseAction(id)} />
+    </span>
+  );
 }

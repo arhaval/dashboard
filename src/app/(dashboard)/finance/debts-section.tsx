@@ -9,7 +9,8 @@ import { formatCurrency } from '@/lib/utils';
 import { SectionHead } from '@/components/dashboard/widgets';
 import { TR_MONTHS, shortDate } from '@/components/dashboard/utils';
 import type { Payables, Receivables } from '@/services/finance-overview.service';
-import { CollectClientButton, SponsorDueButtons, ExpectedIncomeButton } from './receivable-actions';
+import { CollectClientButton, SponsorDueButtons, ExpectedIncomeButton, PlannedExpenseButtons } from './receivable-actions';
+import { AddEntryButton } from './add-entry-modal';
 
 const CARD = 'overflow-hidden surface-card';
 const ROW = 'flex items-center gap-3 px-4 py-3';
@@ -19,18 +20,23 @@ const monthName = (m: string) => {
   return `${TR_MONTHS[mm - 1]} ${y}`;
 };
 
-function CardHead({ title, total, tone, href, hrefLabel }: { title: string; total: number; tone: string; href?: string; hrefLabel?: string }) {
+function CardHead({ title, total, tone, href, hrefLabel, add }: {
+  title: string; total: number; tone: string; href?: string; hrefLabel?: string; add: 'income' | 'expense';
+}) {
   return (
     <div className="flex items-start justify-between gap-3 border-b border-[var(--color-border)] px-4 py-3.5">
       <div>
         <h3 className="text-sm font-medium text-[var(--color-text-primary)]">{title}</h3>
         <p className="mt-1 text-2xl tabular-nums" style={{ color: tone }}>{formatCurrency(total)}</p>
       </div>
-      {href && (
-        <Link href={href} className="inline-flex items-center gap-1 text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]">
-          {hrefLabel} <ArrowUpRight className="h-3.5 w-3.5" />
-        </Link>
-      )}
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        {href && (
+          <Link href={href} className="inline-flex items-center gap-1 text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]">
+            {hrefLabel} <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
+        )}
+        <AddEntryButton kind={add} />
+      </div>
     </div>
   );
 }
@@ -48,7 +54,7 @@ function PayablesCard({ p }: { p: Payables }) {
   const total = p.totalReady + p.totalAwaiting + p.totalPlanned;
   return (
     <div className={CARD}>
-      <CardHead title="Kime borçluyuz" total={total} tone="var(--color-error)" href="/payments" hrefLabel="Ödemelere git" />
+      <CardHead title="Kime borçluyuz" total={total} tone="var(--color-error)" href="/payments" hrefLabel="Ödemelere git" add="expense" />
       {p.people.length === 0 && p.planned.length === 0 ? (
         <p className="px-4 py-6 text-sm text-[var(--color-text-muted)]">Bekleyen borç yok.</p>
       ) : (
@@ -87,12 +93,13 @@ function PayablesCard({ p }: { p: Payables }) {
               <GroupLabel amount={p.totalPlanned}>Planlanan giderler</GroupLabel>
               <ul className="divide-y divide-[var(--color-border)]">
                 {p.planned.map((e) => (
-                  <li key={e.id} className={ROW}>
+                  <li key={e.id} className={`${ROW} flex-wrap`}>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm text-[var(--color-text-primary)]">{e.title}</p>
                       <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">Vade {shortDate(e.dueDate)}</p>
                     </div>
                     <span className="text-sm tabular-nums text-[var(--color-text-primary)]">{formatCurrency(e.amount)}</span>
+                    <PlannedExpenseButtons id={e.id} />
                   </li>
                 ))}
               </ul>
@@ -108,7 +115,7 @@ function ReceivablesCard({ r }: { r: Receivables }) {
   const total = r.totalClients + r.totalSponsors + r.totalExpected;
   return (
     <div className={CARD}>
-      <CardHead title="Bize kim borçlu" total={total} tone="var(--color-success)" href="/nakit" hrefLabel="Nakit akışı" />
+      <CardHead title="Bize kim borçlu" total={total} tone="var(--color-success)" add="income" />
       {!r.collectionsReady && (
         <p className="border-b border-[var(--color-border)] bg-[var(--color-warning-muted)] px-4 py-2 text-xs text-[var(--color-warning)]">
           Dış ortak tahsilatı için 20261129 migration&apos;ı uygulanmalı.

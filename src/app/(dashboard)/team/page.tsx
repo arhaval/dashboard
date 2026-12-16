@@ -6,6 +6,8 @@
 
 import { redirect } from 'next/navigation';
 import { PageShell } from '@/components/layout';
+import { LinkTabs } from '@/components/ui/link-tabs';
+import { TEAM_TABS } from '@/constants/hub-tabs';
 import { userService } from '@/services';
 import { tr } from '@/lib/i18n';
 import { AddMemberButton } from './add-member-button';
@@ -28,6 +30,7 @@ export default async function TeamPage() {
       description={tr.team.subtitle}
       actions={isAdmin ? <AddMemberButton /> : undefined}
       >
+      {isAdmin && <LinkTabs items={TEAM_TABS} className="mb-6" />}
       {/* Stats Summary (Admin only) */}
       {isAdmin && (
         <div className="mb-6 grid grid-cols-2 gap-2 lg:grid-cols-4">

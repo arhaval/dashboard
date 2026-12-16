@@ -9,7 +9,6 @@ import { redirect } from 'next/navigation';
 import { userService, workItemService, paymentService, financeService } from '@/services';
 import { getCurrentMonth } from '@/services/finance.service';
 import { contentGoalService } from '@/services/content-goal.service';
-import { weeklyScheduleService } from '@/services/weekly-schedule.service';
 import { contentQueueService } from '@/services/content-queue.service';
 import { contentPlanService } from '@/services/content-plan.service';
 import { permissionService } from '@/services/permission.service';
@@ -45,7 +44,6 @@ export default async function DashboardPage() {
       paymentStats,
       monthlyFinanceStats,
       weeklyGoalProgress,
-      weeklySchedule,
       contentQueue,
       streamPlans,
       freshness,
@@ -56,7 +54,6 @@ export default async function DashboardPage() {
       paymentService.getStats(),
       financeService.getStatsByMonth(currentMonth),
       contentGoalService.getWeeklyProgress(),
-      weeklyScheduleService.getAll(),
       // "Bugün" şeridi için: takılan içerik, seslendirmede/kurguda olan,
       // yayına hazır bekleyen.
       contentQueueService.getAll(),
@@ -112,7 +109,6 @@ export default async function DashboardPage() {
         contentTrend={contentTrend}
         teamContentStats={teamContentStats}
         weeklyGoalProgress={weeklyGoalProgress}
-        weeklySchedule={weeklySchedule}
         streamPlans={plansStream}
         currentMonth={currentMonth}
         board={board}

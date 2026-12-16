@@ -15,14 +15,12 @@ export type PageKey =
   | 'finance'
   | 'team'
   | 'sponsors'
-  | 'schedule'
   | 'social'
   | 'content-plan'
   | 'idea-pool'
   | 'content-performance'
   | 'content-engine'
   | 'journal'
-  | 'obs'
   | 'visual-studio'
   | 'reports';
 
@@ -41,14 +39,12 @@ export const PAGE_DEFS: PageDef[] = [
   { key: 'finance',             label: 'Finans',             route: '/finance',           group: 'Yönetim' },
   { key: 'team',                label: 'Ekip',               route: '/team',              group: 'Yönetim' },
   { key: 'sponsors',            label: 'Sponsorluklar',      route: '/sponsorluklar',     group: 'Yönetim' },
-  { key: 'schedule',            label: 'Haftalık Program',   route: '/content/schedule',  group: 'Analitik' },
   { key: 'social',              label: 'Sosyal Medya',       route: '/social',            group: 'Analitik' },
   { key: 'content-plan',        label: 'İçerik Planı',       route: '/icerik-plani',      group: 'Analitik' },
   { key: 'idea-pool',           label: 'Fikir Havuzu',       route: '/fikir-havuzu',      group: 'Analitik' },
   { key: 'content-performance', label: 'İçerik Performansı', route: '/icerik-performansi',group: 'Analitik' },
   { key: 'content-engine',      label: 'İçerik Motoru',      route: '/motor',             group: 'Analitik' },
   { key: 'journal',             label: 'Günlük',             route: '/gunluk',            group: 'Genel' },
-  { key: 'obs',                 label: 'OBS Overlay',        route: '/obs',               group: 'Yayın' },
   { key: 'visual-studio',       label: 'Görsel Stüdyosu',    route: '/gorsel-studyosu',   group: 'Yayın' },
   { key: 'reports',             label: 'Raporlar',           route: '/reports',           group: 'Diğer' },
 ];
@@ -71,11 +67,11 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 /** Defaults = the original hardcoded sidebar behavior. */
 export const DEFAULT_PAGES: Record<UserRole, PageKey[]> = {
   ADMIN: ALL_PAGE_KEYS,
-  PUBLISHER: ['dashboard', 'work-items', 'payments', 'schedule', 'content-plan', 'idea-pool'],
-  YOUTUBER:  ['dashboard', 'work-items', 'payments', 'schedule', 'content-plan', 'idea-pool', 'social'],
-  EDITOR:    ['dashboard', 'work-items', 'payments', 'schedule', 'social', 'content-plan', 'idea-pool'],
-  VOICE:     ['dashboard', 'work-items', 'payments', 'schedule', 'social', 'content-plan', 'idea-pool'],
-  GRAFIKER:  ['dashboard', 'work-items', 'payments', 'schedule', 'social', 'content-plan', 'idea-pool', 'visual-studio'],
+  PUBLISHER: ['dashboard', 'work-items', 'payments', 'content-plan', 'idea-pool'],
+  YOUTUBER:  ['dashboard', 'work-items', 'payments', 'content-plan', 'idea-pool', 'social'],
+  EDITOR:    ['dashboard', 'work-items', 'payments', 'social', 'content-plan', 'idea-pool'],
+  VOICE:     ['dashboard', 'work-items', 'payments', 'social', 'content-plan', 'idea-pool'],
+  GRAFIKER:  ['dashboard', 'work-items', 'payments', 'social', 'content-plan', 'idea-pool', 'visual-studio'],
   TEAM_MEMBER: ['dashboard', 'work-items', 'payments', 'content-plan', 'idea-pool'],
 };
 

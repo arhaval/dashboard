@@ -1,6 +1,7 @@
 /**
  * Cash Flow Service
- * Beklenen gelir/gider ve projeksiyon hesaplamaları
+ * Beklenen gelir ve planlanan gider: ekleme, kapatma, iptal. Finans sayfasındaki
+ * Borç / Alacak kartları kullanır; kapanan kayıt deftere işlenir.
  */
 
 import { createClient } from '@/lib/supabase/server';
@@ -36,74 +37,9 @@ export interface ExpectedExpense {
   created_at: string;
 }
 
-export interface MonthlyPoint {
-  month: string;  // "2026-06"
-  label: string;  // "Haz 2026"
-  income: number;
-  expense: number;
-  net: number;
-}
-
-export interface CashFlowSummary {
-  totalExpectedIncome: number;
-  totalExpectedExpense: number;
-  projectedBalance: number;
-  pendingIncomes: ExpectedIncome[];
-  pendingExpenses: ExpectedExpense[];
-  monthlyProjection: MonthlyPoint[];
-  currentMonthIncome: number;
-  currentMonthExpense: number;
-}
-
 // ── Service ──────────────────────────────────────────────────────────────────
 
 export const cashFlowService = {
-  async getSummary(): Promise<CashFlowSummary> {
-    const supabase = await createClient();
-
-    const [incomeRes, expenseRes, txRes] = await Promise.all([
-      supabase
-        .from('expected_income')
-        .select('*')
-        .eq('status', 'BEKLEMEDE')
-        .order('expected_date', { ascending: true }),
-      supabase
-        .from('expected_expense')
-        .select('*')
-        .eq('status', 'BEKLEMEDE')
-        .order('due_date', { ascending: true }),
-      supabase
-        .from('transactions')
-        .select('type, amount, transaction_date')
-        .gte('transaction_date', currentMonthStart())
-        .lte('transaction_date', currentMonthEnd()),
-    ]);
-
-    const incomes  = (incomeRes.data  ?? []) as ExpectedIncome[];
-    const expenses = (expenseRes.data ?? []) as ExpectedExpense[];
-    const txs      = txRes.data ?? [];
-
-    const totalExpectedIncome  = incomes.reduce((s, r) => s + Number(r.amount), 0);
-    const totalExpectedExpense = expenses.reduce((s, r) => s + Number(r.amount), 0);
-    const projectedBalance     = totalExpectedIncome - totalExpectedExpense;
-
-    const currentMonthIncome  = txs.filter((t) => t.type === 'INCOME').reduce((s, t) => s + Number(t.amount), 0);
-    const currentMonthExpense = txs.filter((t) => t.type === 'EXPENSE').reduce((s, t) => s + Number(t.amount), 0);
-
-    const monthlyProjection = buildProjection(incomes, expenses, 6);
-
-    return {
-      totalExpectedIncome,
-      totalExpectedExpense,
-      projectedBalance,
-      pendingIncomes: incomes,
-      pendingExpenses: expenses,
-      monthlyProjection,
-      currentMonthIncome,
-      currentMonthExpense,
-    };
-  },
-
   async createIncome(data: {
     title: string;
     amount: number;
@@ -209,38 +145,3 @@ export const cashFlowService = {
     return { error: error?.message ?? null };
   },
 };
-
-// ── Yardımcılar ───────────────────────────────────────────────────────────────
-
-function monthKey(dateStr: string): string {
-  return dateStr.slice(0, 7); // "2026-06-15" → "2026-06"
-}
-
-function currentMonthStart(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
-}
-
-function currentMonthEnd(): string {
-  const d = new Date();
-  const last = new Date(d.getFullYear(), d.getMonth() + 1, 0);
-  return last.toISOString().split('T')[0];
-}
-
-function buildProjection(
-  incomes: ExpectedIncome[],
-  expenses: ExpectedExpense[],
-  months: number,
-): MonthlyPoint[] {
-  const now = new Date();
-  return Array.from({ length: months }, (_, i) => {
-    const d     = new Date(now.getFullYear(), now.getMonth() + i, 1);
-    const key   = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-    const label = d.toLocaleDateString('tr-TR', { month: 'short', year: 'numeric' });
-
-    const income  = incomes.filter((r) => monthKey(r.expected_date) === key).reduce((s, r) => s + Number(r.amount), 0);
-    const expense = expenses.filter((r) => monthKey(r.due_date) === key).reduce((s, r) => s + Number(r.amount), 0);
-
-    return { month: key, label, income, expense, net: income - expense };
-  });
-}

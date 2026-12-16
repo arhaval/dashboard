@@ -15,7 +15,7 @@ import { LinkTabs } from '@/components/ui/link-tabs';
 import { PrintButton } from '@/components/ui/print-button';
 import { SectionHeader } from '@/components/ui/section';
 import { TickMeter } from '@/components/ui/tick-meter';
-import { REPORT_TABS } from '@/constants/report-tabs';
+import { REPORT_TABS } from '@/constants/hub-tabs';
 import { cn, formatCurrency } from '@/lib/utils';
 import { userService } from '@/services';
 import { intelligenceReportService, getPrevWeekRange } from '@/services/intelligence-report.service';

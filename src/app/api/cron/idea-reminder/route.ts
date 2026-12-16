@@ -1,5 +1,5 @@
 /**
- * Daily Fikir Havuzu reminder (Vercel Cron).
+ * Weekly Fikir Havuzu reminder (Vercel Cron, Pazartesi).
  * Smart, not spammy: a user is only pinged if there are OPEN ideas they
  * haven't voted on yet. Admins get a "waiting on your decision" wording.
  * If CRON_SECRET is set, the request must carry `Authorization: Bearer <secret>`.

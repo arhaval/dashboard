@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils';
 import { buttonClass } from '@/components/ui/button';
 import { tr } from '@/lib/i18n';
 import type { User } from '@/types';
-import { visibleSections, activeNavHref } from './nav-config';
+import { visibleSections, visiblePages, activeMenuHref } from './nav-config';
 import { OPEN_PALETTE_EVENT, MIN_PAGES_FOR_SEARCH } from './command-palette';
 import { UserMenu } from './user-menu';
 
@@ -52,9 +52,9 @@ export function Sidebar({ user, onSignOut, allowedPages = [], isOpen = false, on
   const pathname = usePathname();
   const sections = visibleSections(user.role, allowedPages);
   const items = sections.flatMap((s) => s.items);
-  const activeHref = activeNavHref(pathname, items);
+  const activeHref = activeMenuHref(pathname, user.role, allowedPages);
   const canCreateWork = items.some((i) => i.href === '/work-items');
-  const canSearch = items.length >= MIN_PAGES_FOR_SEARCH;
+  const canSearch = visiblePages(user.role, allowedPages).length >= MIN_PAGES_FOR_SEARCH;
 
   // Elle açılıp kapatılan gruplar; dokunulmamış grup, içindeysen açıktır.
   const [toggled, setToggled] = React.useState<Record<string, boolean>>({});

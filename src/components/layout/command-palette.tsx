@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, CornerDownLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { visibleSections } from './nav-config';
+import { visiblePages } from './nav-config';
 
 /** Bu kadar sayfası olmayan rollerde arama gösterilmez. */
 export const MIN_PAGES_FOR_SEARCH = 8;
@@ -28,7 +28,7 @@ export function CommandPalette({ userRole, allowedPages }: CommandPaletteProps) 
   const inputRef = React.useRef<HTMLInputElement>(null);
 
   const items = React.useMemo(
-    () => visibleSections(userRole, allowedPages).flatMap((s) => s.items.map((i) => ({ ...i, section: s.label }))),
+    () => visiblePages(userRole, allowedPages),
     [userRole, allowedPages]
   );
 

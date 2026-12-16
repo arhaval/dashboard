@@ -30,7 +30,6 @@ async function adminId(): Promise<string | null> {
 
 function revalidateFinance() {
   revalidatePath('/finance');
-  revalidatePath('/nakit');
   revalidatePath('/sponsorluklar');
   revalidatePath('/');
 }
@@ -82,12 +81,55 @@ export async function markSponsorDueAction(paymentId: string, post: boolean): Pr
 
 /** Beklenen gelir tahsil edildi → gelir kaydı. */
 export async function markExpectedIncomeAction(id: string): Promise<ActionResult> {
-  if (!(await adminId())) return { success: false, error: 'Yetkisiz' };
-  if (!z.string().uuid().safeParse(id).success) return { success: false, error: 'Geçersiz kayıt' };
+  return closeEntry(id, cashFlowService.markIncomeReceived);
+}
 
-  const res = await cashFlowService.markIncomeReceived(id);
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Tarih seç.');
+const entryBase = {
+  title: z.string().trim().min(1, 'Başlık yaz.').max(200),
+  amount: z.number().positive('Tutar sıfırdan büyük olmalı.'),
+  notes: z.string().trim().max(1000).optional(),
+};
+const entrySchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('income'), ...entryBase, category: z.enum(['SPONSORLUK', 'REKLAM', 'TURNUVA', 'DIGER']), date: isoDate }),
+  z.object({ kind: z.literal('expense'), ...entryBase, category: z.string().trim().min(1).max(60), date: isoDate }),
+]);
+
+/** Beklenen gelir ya da planlanan gider ekle (deftere henüz yazılmaz). */
+export async function createPlannedEntryAction(input: unknown): Promise<ActionResult> {
+  if (!(await adminId())) return { success: false, error: 'Yetkisiz' };
+  const parsed = entrySchema.safeParse(input);
+  if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? 'Geçersiz veri' };
+
+  const { title, amount, date } = parsed.data;
+  const notes = parsed.data.notes || undefined;
+  const res = parsed.data.kind === 'income'
+    ? await cashFlowService.createIncome({ title, amount, notes, category: parsed.data.category, expected_date: date })
+    : await cashFlowService.createExpense({ title, amount, notes, category: parsed.data.category, due_date: date });
   if (res.error) return { success: false, error: res.error };
 
   revalidateFinance();
   return { success: true };
+}
+
+async function closeEntry(id: string, run: (id: string) => Promise<{ error: string | null }>): Promise<ActionResult> {
+  if (!(await adminId())) return { success: false, error: 'Yetkisiz' };
+  if (!z.string().uuid().safeParse(id).success) return { success: false, error: 'Geçersiz kayıt' };
+  const res = await run(id);
+  if (res.error) return { success: false, error: res.error };
+  revalidateFinance();
+  return { success: true };
+}
+
+/** Planlanan gider ödendi → gider kaydı. */
+export async function markPlannedExpenseAction(id: string): Promise<ActionResult> {
+  return closeEntry(id, cashFlowService.markExpensePaid);
+}
+
+export async function cancelExpectedIncomeAction(id: string): Promise<ActionResult> {
+  return closeEntry(id, cashFlowService.cancelIncome);
+}
+
+export async function cancelPlannedExpenseAction(id: string): Promise<ActionResult> {
+  return closeEntry(id, cashFlowService.cancelExpense);
 }

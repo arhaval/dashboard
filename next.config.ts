@@ -19,6 +19,15 @@ const nextConfig: NextConfig = {
     ],
     '/api/gorsel/varlik/[...yol]': ['./gorsel/**/*'],
   },
+  // Kaldırılan sayfaların eski adresleri (yer imi, eski bildirim) boşa düşmesin.
+  async redirects() {
+    return [
+      { source: '/nakit', destination: '/finance', permanent: false },
+      { source: '/obs', destination: '/', permanent: false },
+      { source: '/content/schedule', destination: '/', permanent: false },
+      { source: '/matches/:path*', destination: '/', permanent: false },
+    ];
+  },
   experimental: {
     serverActions: {
       // Small server-action payloads (e.g. logo image in the sponsor form).

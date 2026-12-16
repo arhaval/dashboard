@@ -1,9 +1,9 @@
 /**
- * Aylık veri girişi hatırlatması (Vercel Cron) — her gün.
+ * Aylık veri girişi hatırlatması (Vercel Cron) — ayın 1, 5 ve 10'unda.
  *
- * Ay kapanınca (ayın 1'inden itibaren) geçen ayın verisi eksikse admine
- * bildirim gider ve EKSİK DOLANA KADAR her gün tekrarlar. "Bu ay tam giremedim"
- * durumunun tek çözümü tek seferlik bir hatırlatma değil, susmayan bir takip.
+ * Ay kapanınca geçen ayın verisi eksikse admine bildirim gider, ayda en çok üç
+ * kez. Her gün giden bildirim 60 gün boyunca görmezden gelindi: sık çalan uyarı
+ * okunmuyor. Eksik yine Veri Merkezi'nde ve ana sayfada görünür.
  *
  * Kendiliğinden susar: bütün alanlar dolduğunda `isComplete` true olur ve
  * bildirim üretilmez — kapatma düğmesi gerekmez.
@@ -29,18 +29,12 @@ import {
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
-/** Ayın kaçında hatırlatmaya başlanır. */
-const START_DAY_OF_MONTH = 1;
-
 export async function GET(request: Request) {
   const denied = denyCron(request);
   if (denied) return denied;
 
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
-  if (now.getDate() < START_DAY_OF_MONTH) {
-    return Response.json({ sent: 0, reason: 'Hatırlatma penceresi açılmadı' });
-  }
 
   const admin = createAdminClient();
 
@@ -116,7 +110,7 @@ export async function GET(request: Request) {
     // Doğrudan o ayın Veri Merkezi'ne: bildirime dokunan kişi ay seçmek
     // zorunda kalmasın.
     url: `/social/data?month=${month}`,
-    // Ay başına tek etiket: cihazda üst üste yığılmaz, her gün üstüne yazar.
+    // Ay başına tek etiket: cihazda üst üste yığılmaz, yenisi eskisinin üstüne yazar.
     tag: `monthly-entry-${month}`,
   });
 

@@ -16,7 +16,6 @@ import type {
   TransactionType,
   PaymentStatus,
   MetricsPlatform,
-  CS2MatchStatus,
 } from '@/types';
 
 // =============================================================================
@@ -175,64 +174,6 @@ export const GOAL_METRICS_BY_PLATFORM: Record<MetricsPlatform, { key: string; la
     { key: 'avg_session_seconds', label: 'Ort. Oturum (sn)' },
   ],
 } as const;
-
-// =============================================================================
-// CS2 Match System
-// =============================================================================
-
-export const CS2_MAPS = [
-  'de_dust2',
-  'de_mirage',
-  'de_inferno',
-  'de_nuke',
-  'de_overpass',
-  'de_ancient',
-  'de_anubis',
-  'de_vertigo',
-] as const;
-
-export const CS2_MATCH_STATUSES: readonly CS2MatchStatus[] = [
-  'PENDING',
-  'LIVE',
-  'FINISHED',
-  'CANCELLED',
-] as const;
-
-export const CS2_MATCH_STATUS_COLORS: Record<CS2MatchStatus, string> = {
-  PENDING: 'bg-[var(--color-warning-muted)] text-[var(--color-warning)]',
-  LIVE: 'bg-[var(--color-error-muted)] text-[var(--color-error)]',
-  FINISHED: 'bg-[var(--color-success-muted)] text-[var(--color-success)]',
-  CANCELLED: 'bg-neutral-500/15 text-neutral-400',
-} as const;
-
-// DatHost Integration
-export const DATHOST_MAP_STATUSES = [
-  'CREATED',
-  'WAITING_PLAYERS',
-  'LIVE',
-  'FINISHED',
-  'CANCELLED',
-  'FAILED',
-] as const;
-
-export const DATHOST_MAP_STATUS_COLORS: Record<string, string> = {
-  CREATED: 'bg-[var(--color-info-muted)] text-[var(--color-info)]',
-  WAITING_PLAYERS: 'bg-[var(--color-warning-muted)] text-[var(--color-warning)]',
-  LIVE: 'bg-[var(--color-error-muted)] text-[var(--color-error)]',
-  FINISHED: 'bg-[var(--color-success-muted)] text-[var(--color-success)]',
-  CANCELLED: 'bg-neutral-500/15 text-neutral-400',
-  FAILED: 'bg-[var(--color-error-muted)] text-[var(--color-error)]',
-} as const;
-
-export const DATHOST_SERVER_STATUSES = ['IDLE', 'IN_MATCH', 'OFFLINE'] as const;
-
-export const DATHOST_SERVER_STATUS_COLORS: Record<string, string> = {
-  IDLE: 'bg-[var(--color-success-muted)] text-[var(--color-success)]',
-  IN_MATCH: 'bg-[var(--color-error-muted)] text-[var(--color-error)]',
-  OFFLINE: 'bg-neutral-500/15 text-neutral-400',
-} as const;
-
-export const DATHOST_POLL_INTERVAL_MS = 10_000;
 
 // =============================================================================
 // Pagination & Display Limits

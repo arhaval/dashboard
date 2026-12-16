@@ -6,9 +6,9 @@
 
 import {
   LayoutDashboard, Users, FileText, CreditCard, PiggyBank, BarChart3,
-  FileOutput, CalendarDays, ClipboardList, Tv2, PlayCircle, Handshake,
-  Lightbulb, ShieldCheck, Sparkles, NotebookPen, Wallet,
-  Archive, Building2, Coins, Palette, type LucideIcon, ListChecks } from 'lucide-react';
+  FileOutput, ClipboardList, PlayCircle, Handshake, Lightbulb, ShieldCheck,
+  Sparkles, NotebookPen, Wallet, Building2, Coins, Palette, ListChecks, type LucideIcon,
+} from 'lucide-react';
 import { tr } from '@/lib/i18n';
 import type { PageKey } from '@/constants/permissions';
 
@@ -22,6 +22,11 @@ export interface NavItem {
   adminOnly?: boolean;
   /** Sadece admin dışı roller (admin'in tam yetkili karşılığı başka sayfada). */
   memberOnly?: boolean;
+  /**
+   * Bu sayfa başka bir sayfanın sekmesidir (constants/hub-tabs): o sayfayı gören
+   * rolde menüde ayrı satır olmaz, yalnız aramada çıkar.
+   */
+  hub?: string;
   /** Role özel etiket (ör. çalışan için "İş Takibi" → "Yayınlarım"). */
   roleLabels?: Partial<Record<string, string>>;
 }
@@ -36,9 +41,8 @@ export interface NavSection {
 }
 
 /**
- * Menü modüllere göre değil İŞE göre bölünmüş (İÇERİK, PARA, EKİP...).
- * Arşivdekiler son kayıt tarihine bakılarak seçildi — silinmediler, sadece
- * her açılışta göz önünde değiller.
+ * Menü konuya göredir: her konu tek satır, alt sayfaları sekme. Yalnız İçerik
+ * grup olarak açılır; oradaki sayfalar ayrı işlerdir, birbirinin sekmesi değil.
  */
 export const NAV_SECTIONS: NavSection[] = [
   {
@@ -56,59 +60,35 @@ export const NAV_SECTIONS: NavSection[] = [
     icon: ClipboardList,
     items: [
       { label: 'İçerik Takip', href: '/icerik-plani', icon: ClipboardList, perm: 'content-plan' },
-      { label: 'İçerik Motoru', href: '/motor', icon: Sparkles, perm: 'content-engine' },
       { label: 'Fikir Havuzu', href: '/fikir-havuzu', icon: Lightbulb, perm: 'idea-pool' },
-      { label: 'İçerik Performansı', href: '/icerik-performansi', icon: PlayCircle, perm: 'content-performance' },
+      { label: 'İçerik Motoru', href: '/motor', icon: Sparkles, perm: 'content-engine' },
       { label: 'Görsel Stüdyosu', href: '/gorsel-studyosu', icon: Palette, perm: 'visual-studio' },
-      { label: tr.nav.social, href: '/social', icon: BarChart3, perm: 'social' },
+      { label: 'İçerik Performansı', href: '/icerik-performansi', icon: PlayCircle, perm: 'content-performance' },
     ],
   },
   {
-    label: 'Para',
+    label: 'Yönetim',
     icon: Wallet,
+    main: true,
     items: [
+      { label: tr.nav.social, href: '/social', icon: BarChart3, perm: 'social' },
       {
         label: tr.nav.workItems, href: '/work-items', icon: FileText, perm: 'work-items',
         roleLabels: { PUBLISHER: 'Yayınlarım', EDITOR: 'İşlerim', VOICE: 'İşlerim' },
       },
+      { label: tr.nav.finance, href: '/finance', icon: PiggyBank, perm: 'finance' },
       {
-        label: tr.nav.payments, href: '/payments', icon: CreditCard, perm: 'payments',
+        label: tr.nav.payments, href: '/payments', icon: CreditCard, perm: 'payments', hub: '/finance',
         roleLabels: { PUBLISHER: 'Ödemelerim', EDITOR: 'Ödemelerim', VOICE: 'Ödemelerim' },
       },
-      { label: tr.nav.finance, href: '/finance', icon: PiggyBank, perm: 'finance' },
-      { label: 'Ekstra İşler', href: '/ekstra-isler', icon: Building2, adminOnly: true },
-      { label: 'Ücretler', href: '/ucretler', icon: Coins, adminOnly: true },
+      { label: 'Sponsorluklar', href: '/sponsorluklar', icon: Handshake, perm: 'sponsors', hub: '/finance' },
+      { label: 'Ekstra İşler', href: '/ekstra-isler', icon: Building2, adminOnly: true, hub: '/finance' },
+      { label: 'Ücretler', href: '/ucretler', icon: Coins, adminOnly: true, hub: '/finance' },
       { label: 'Ücretlerim', href: '/ucretlerim', icon: Coins, memberOnly: true },
+      { label: tr.nav.team, href: '/team', icon: Users, perm: 'team' },
+      { label: 'Roller & Yetkiler', href: '/ayarlar/yetkiler', icon: ShieldCheck, adminOnly: true, hub: '/team' },
+      { label: 'Raporlar', href: '/reports', icon: FileOutput, perm: 'reports' },
     ],
-  },
-  {
-    label: 'Ekip',
-    icon: Users,
-    items: [{ label: tr.nav.team, href: '/team', icon: Users, perm: 'team' }],
-  },
-  {
-    label: 'Rapor',
-    icon: FileOutput,
-    items: [
-      { label: 'Aylık Rapor', href: '/reports', icon: FileOutput, perm: 'reports' },
-      { label: 'Haftalık Rapor', href: '/reports/weekly', icon: ClipboardList, perm: 'reports' },
-    ],
-  },
-  {
-    label: 'Arşiv',
-    icon: Archive,
-    items: [
-      { label: 'Sponsorluklar', href: '/sponsorluklar', icon: Handshake, perm: 'sponsors' },
-      { label: 'Haftalık Program', href: '/content/schedule', icon: CalendarDays, perm: 'schedule' },
-      { label: 'OBS Overlay', href: '/obs', icon: Tv2, perm: 'obs' },
-      // Maçlar modülü kaldırıldı (matches/layout.tsx her şeyi ana sayfaya yönlendirir).
-      { label: 'Nakit Akışı', href: '/nakit', icon: Wallet, adminOnly: true },
-    ],
-  },
-  {
-    label: 'Ayarlar',
-    icon: ShieldCheck,
-    items: [{ label: 'Roller & Yetkiler', href: '/ayarlar/yetkiler', icon: ShieldCheck, adminOnly: true }],
   },
 ];
 
@@ -120,8 +100,21 @@ export function canSeeItem(item: NavItem, role: string, allowedPages: string[] =
   return true;
 }
 
-/** Bölümleri görünür öğeleriyle döndürür; boş bölümler atlanır. */
+/** Rolün açabildiği bütün sayfalar, sekmeler dahil (arama bunu kullanır). */
+export function visiblePages(role: string, allowedPages: string[] = []) {
+  return pageSections(role, allowedPages).flatMap((s) => s.items.map((i) => ({ ...i, section: s.label })));
+}
+
+/** Menüde görünen bölümler: sekme olan sayfalar, ana sayfası görünüyorsa çıkarılır. */
 export function visibleSections(role: string, allowedPages: string[] = []) {
+  const sections = pageSections(role, allowedPages);
+  const open = new Set(sections.flatMap((s) => s.items.map((i) => i.href)));
+  return sections
+    .map((s) => ({ ...s, items: s.items.filter((i) => !i.hub || !open.has(i.hub)) }))
+    .filter((s) => s.items.length > 0);
+}
+
+function pageSections(role: string, allowedPages: string[] = []) {
   return NAV_SECTIONS
     .map((s) => ({
       ...s,
@@ -142,6 +135,14 @@ export function activeNavHref(pathname: string, items: Pick<NavItem, 'href'>[]):
     .map((i) => i.href)
     .filter((h) => isActivePath(pathname, h))
     .sort((a, b) => b.length - a.length)[0];
+}
+
+/** Menüde yanacak satır: sekme sayfalarında bağlı olduğu ana sayfa. */
+export function activeMenuHref(pathname: string, role: string, allowedPages: string[] = []): string | undefined {
+  const pages = visiblePages(role, allowedPages);
+  const href = activeNavHref(pathname, pages);
+  const hub = pages.find((p) => p.href === href)?.hub;
+  return hub && pages.some((p) => p.href === hub) ? hub : href;
 }
 
 /** Bir bağlantının ait olduğu sayfanın adı ve ikonu ("/icerik-plani?kart=…" → İçerik Takip). */
