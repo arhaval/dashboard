@@ -81,6 +81,8 @@ const shoots = buildMustDo({
 });
 eq('çekimi gelen ve geçen uyarır; ileri tarihli çekim ve metin havuzu uyarmaz', shoots.map((m) => [m.key, m.tone]), [['SHOOT_gecen', 'LATE'], ['SHOOT_bugun', 'WARN']]);
 
+eq('öneri doğrudan kendi kartını açar', [shoots[1].href, shoots[1].assign?.href], ['/icerik-plani?kart=bugun', '/icerik-plani?kart=bugun']);
+
 const withTask = buildMustDo({
   today, now, workItems: [], content: [stuck], streamPlans: [],
   tasks: [task({ source_key: 'content:s1:stuck', due_date: '2026-11-29' })], sponsorOverdue: noOverdue,

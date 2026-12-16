@@ -9,7 +9,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Archive, Columns3, List, Plus, X } from 'lucide-react';
+import { Archive, Clapperboard, Columns3, List, Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Pager } from '@/components/ui/pager';
 import { SegmentedControl } from '@/components/ui/tabs';
@@ -22,6 +22,7 @@ import { ContentDetail } from './content-detail';
 import { ContentFilterBar } from './content-filters';
 import { ContentTable } from './content-table';
 import { NewContentDialog } from './new-content-dialog';
+import { PlanShootsDialog } from './plan-shoots-dialog';
 import { PublishDialog } from './publish-dialog';
 import { ShootDateDialog } from './shoot-date-dialog';
 import { TextPoolBar } from './text-pool-bar';
@@ -41,8 +42,8 @@ interface WorkspaceProps {
 }
 
 type DialogState =
-  | { kind: 'DETAIL'; id: string }
   | { kind: 'NEW' }
+  | { kind: 'PLAN_SHOOTS' }
   | { kind: 'SHOOT'; card: BoardCard }
   | { kind: 'PUBLISH'; card: BoardCard | ContentQueueItem; existing?: PublicationInput[] }
   | null;
@@ -56,6 +57,9 @@ export function ContentWorkspace({ cards, publishedTotal, people, userId, userRo
   const [notice, setNotice] = useState<string | null>(null);
   /** Sunucu cevabı beklenen taşımalar: kart kimliği → hedef + o anki sürüm. */
   const [moving, setMoving] = useState<Record<string, { stage: ContentStage; since: string }>>({});
+
+  /** Açık kart adreste durur (?kart=…): ana sayfadan, bildirimden ve paylaşılan bağlantıdan doğrudan açılır. */
+  const detailId = params.get('kart');
 
   const view = archive ? 'arsiv' : params.get('gorunum') === 'liste' ? 'liste' : 'pano';
   const filters = useMemo(
@@ -72,11 +76,23 @@ export function ContentWorkspace({ cards, publishedTotal, people, userId, userRo
   }), [cards, moving]);
   const shown = useMemo(() => live.filter((c) => matchesFilters(c, filters)), [live, filters]);
 
-  function setQuery(next: Partial<ContentFilters> & { gorunum?: string }) {
-    const query = new URLSearchParams(params.toString());
-    query.delete('sayfa');
-    for (const [k, v] of Object.entries(next)) { if (v) query.set(k, v); else query.delete(k); }
+  const writeQuery = useCallback((edit: (query: URLSearchParams) => void) => {
+    const query = new URLSearchParams(window.location.search);
+    edit(query);
     window.history.replaceState(null, '', query.size ? `?${query}` : window.location.pathname);
+  }, []);
+  const openCard = useCallback((id: string | null) => {
+    setNotice(null);
+    setDialog(null);
+    writeQuery((query) => { if (id) query.set('kart', id); else query.delete('kart'); });
+  }, [writeQuery]);
+  const closeCard = useCallback(() => openCard(null), [openCard]);
+
+  function setQuery(next: Partial<ContentFilters> & { gorunum?: string }) {
+    writeQuery((query) => {
+      query.delete('sayfa');
+      for (const [k, v] of Object.entries(next)) { if (v) query.set(k, v); else query.delete(k); }
+    });
   }
 
   /** Taşımayı dener; bilgi gerekiyorsa pencere açar. true: kart taşındı. */
@@ -85,6 +101,7 @@ export function ContentWorkspace({ cards, publishedTotal, people, userId, userRo
     setNotice(check.kind === 'BLOCKED' ? check.reason : null);
     if (check.kind === 'BLOCKED') return false;
     if (check.kind === 'ASK') {
+      openCard(null);
       setDialog({ kind: check.what === 'SHOOT_DATE' ? 'SHOOT' : 'PUBLISH', card });
       return false;
     }
@@ -97,10 +114,9 @@ export function ContentWorkspace({ cards, publishedTotal, people, userId, userRo
   }
 
   const close = useCallback(() => setDialog(null), []);
-  const open = useCallback((id: string) => { setNotice(null); setDialog({ kind: 'DETAIL', id }); }, []);
   const sorted = [...shown].sort((a, b) => stageIndex(a.stage) - stageIndex(b.stage) || compareCards(a, b));
   const paged = paginate(sorted, parsePage(params.get('sayfa') ?? undefined));
-  const table = { nameOf, today, canEdit, onOpen: open };
+  const table = { nameOf, today, canEdit, onOpen: openCard };
   const alert = notice && (
     <div role="alert" className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-warning)] bg-[var(--color-warning-muted)] px-3 py-2 text-sm text-[var(--color-text-primary)]">
       {notice}
@@ -116,10 +132,15 @@ export function ContentWorkspace({ cards, publishedTotal, people, userId, userRo
           { key: 'liste', label: 'Liste', icon: List, active: view === 'liste', ...(archive ? { href: '/icerik-plani?gorunum=liste' } : { onClick: () => setQuery({ gorunum: 'liste' }) }) },
           { key: 'arsiv', label: 'Arşiv', icon: Archive, active: view === 'arsiv', count: publishedTotal, href: ARCHIVE_HREF },
         ]} />
-        {canEdit && <Button size="sm" onClick={() => setDialog({ kind: 'NEW' })}><Plus className="mr-1.5 h-4 w-4" /> Yeni içerik</Button>}
+        {canEdit && (
+          <div className="flex items-center gap-2">
+            {!archive && <Button size="sm" variant="secondary" onClick={() => setDialog({ kind: 'PLAN_SHOOTS' })}><Clapperboard className="mr-1.5 h-4 w-4" /> Çekim planla</Button>}
+            <Button size="sm" onClick={() => setDialog({ kind: 'NEW' })}><Plus className="mr-1.5 h-4 w-4" /> Yeni içerik</Button>
+          </div>
+        )}
       </div>
 
-      {dialog?.kind !== 'DETAIL' && alert}
+      {!detailId && alert}
 
       {archive ? (
         <>
@@ -132,7 +153,7 @@ export function ContentWorkspace({ cards, publishedTotal, people, userId, userRo
           <TextPoolBar pool={textPool(live)} onPick={(cekim) => setQuery({ ...EMPTY_FILTERS, asama: 'METIN_HAZIR', cekim, gorunum: 'liste' })} />
           <ContentFilterBar value={filters} onChange={setQuery} />
           {view === 'pano' ? (
-            <ContentBoard cards={shown} nameOf={nameOf} today={today} canEdit={canEdit} onOpen={open} onMove={(c, t) => void move(c, t)}
+            <ContentBoard cards={shown} nameOf={nameOf} today={today} canEdit={canEdit} onOpen={openCard} onMove={(c, t) => void move(c, t)}
               archiveLink={<Link href={ARCHIVE_HREF} className="block rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] px-3 py-2 text-center text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]">Arşivde {publishedTotal} içerik</Link>} />
           ) : (
             <>
@@ -143,12 +164,13 @@ export function ContentWorkspace({ cards, publishedTotal, people, userId, userRo
         </>
       )}
 
-      {dialog?.kind === 'DETAIL' && (
-        <ContentDetail key={dialog.id} id={dialog.id} people={people} userId={userId} userRole={userRole} canEdit={canEdit} onClose={close} notice={alert}
+      {detailId && (
+        <ContentDetail key={detailId} id={detailId} people={people} userId={userId} userRole={userRole} canEdit={canEdit} onClose={closeCard} notice={alert}
           onMove={(c, t) => move({ ...c, words: 0, has_body: Boolean(c.content_text?.trim()) }, t)}
-          onEditPublications={(card, existing) => setDialog({ kind: 'PUBLISH', card, existing })} />
+          onEditPublications={(card, existing) => { openCard(null); setDialog({ kind: 'PUBLISH', card, existing }); }} />
       )}
-      {dialog?.kind === 'NEW' && <NewContentDialog people={people} onClose={close} onCreated={open} />}
+      {dialog?.kind === 'NEW' && <NewContentDialog people={people} onClose={close} onCreated={openCard} />}
+      {dialog?.kind === 'PLAN_SHOOTS' && <PlanShootsDialog cards={live} today={today} onClose={close} />}
       {dialog?.kind === 'SHOOT' && <ShootDateDialog card={dialog.card} today={today} onClose={close} />}
       {dialog?.kind === 'PUBLISH' && <PublishDialog card={dialog.card} existing={dialog.existing} nameOf={nameOf} onClose={close} onDone={() => { close(); router.refresh(); }} />}
     </div>

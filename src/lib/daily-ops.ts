@@ -17,7 +17,7 @@ import {
   staleLevel,
   type ContentQueueItem,
 } from '@/app/(dashboard)/icerik-plani/content-queue.constants';
-import { editDue, isShootOverdue, shouldProgress, stageLabel, voicePending } from '@/lib/content-board';
+import { contentHref, editDue, isShootOverdue, shouldProgress, stageLabel, voicePending } from '@/lib/content-board';
 import { taskTiming, type Task } from '@/constants/tasks';
 import { addDaysISO, trDayOf, weekStartOf } from '@/lib/utils/dates';
 
@@ -193,11 +193,11 @@ export function buildMustDo(input: {
         key: `STUCK_${c.id}`,
         title: `“${c.title}” ${days} gündür ilerlemiyor`,
         detail: stageLabel(c.stage),
-        href: '/icerik-plani',
+        href: contentHref(c.id),
         tone: staleLevel(days) === 'LATE' ? 'LATE' : 'WARN',
         assign: {
           title: `“${c.title}” içeriğini ilerlet`,
-          href: '/icerik-plani',
+          href: contentHref(c.id),
           suggestedAssigneeId: ownerOf(c),
           sourceKey: `content:${c.id}:stuck`,
         },
@@ -216,11 +216,11 @@ export function buildMustDo(input: {
         key: `DUE_${c.id}`,
         title: late ? `“${c.title}” yayın tarihi geçti` : `“${c.title}” bugün yayınlanmalı`,
         detail: stageLabel(c.stage),
-        href: '/icerik-plani',
+        href: contentHref(c.id),
         tone: late ? 'LATE' : 'WARN',
         assign: {
           title: `“${c.title}” yayına çıkar`,
-          href: '/icerik-plani',
+          href: contentHref(c.id),
           suggestedAssigneeId: ownerOf(c),
           sourceKey: `content:${c.id}:due`,
         },
@@ -238,9 +238,9 @@ export function buildMustDo(input: {
         key: `SHOOT_${c.id}`,
         title: late ? `“${c.title}” çekim tarihi geçti` : `“${c.title}” çekimi bugün`,
         detail: late ? 'Çekildiyse Kurguda\'ya taşı, çekilmediyse tarihi güncelle' : null,
-        href: '/icerik-plani',
+        href: contentHref(c.id),
         tone: late ? 'LATE' : 'WARN',
-        assign: { title: `“${c.title}” çekimi`, href: '/icerik-plani', suggestedAssigneeId: ownerOf(c), sourceKey: `content:${c.id}:shoot` },
+        assign: { title: `“${c.title}” çekimi`, href: contentHref(c.id), suggestedAssigneeId: ownerOf(c), sourceKey: `content:${c.id}:shoot` },
       });
     });
 
@@ -309,9 +309,9 @@ export function buildCanDo(input: {
       key: `READY_${c.id}`,
       title: `“${c.title}” hazır — yayınlanabilir`,
       detail: c.planned_date ? `Plan: ${c.planned_date.slice(8, 10)}.${c.planned_date.slice(5, 7)}` : 'Yayın tarihi yok',
-      href: '/icerik-plani',
+      href: contentHref(c.id),
       tone: 'OK',
-      assign: { title: `“${c.title}” yayınla`, href: '/icerik-plani', suggestedAssigneeId: ownerOf(c), sourceKey: `content:${c.id}:publish` },
+      assign: { title: `“${c.title}” yayınla`, href: contentHref(c.id), suggestedAssigneeId: ownerOf(c), sourceKey: `content:${c.id}:publish` },
     })
   );
 
@@ -320,9 +320,9 @@ export function buildCanDo(input: {
       key: `VOICE_${c.id}`,
       title: `“${c.title}” seslendirme bekliyor`,
       detail: c.voiced_by ? null : 'Kimseye atanmamış',
-      href: '/icerik-plani',
+      href: contentHref(c.id),
       tone: c.voiced_by ? 'OK' : 'WARN',
-      assign: { title: `“${c.title}” seslendir`, href: '/icerik-plani', suggestedAssigneeId: c.voiced_by, sourceKey: `content:${c.id}:voice` },
+      assign: { title: `“${c.title}” seslendir`, href: contentHref(c.id), suggestedAssigneeId: c.voiced_by, sourceKey: `content:${c.id}:voice` },
     })
   );
 
@@ -331,9 +331,9 @@ export function buildCanDo(input: {
       key: `EDIT_${c.id}`,
       title: `“${c.title}” kurgu bekliyor`,
       detail: c.edited_by ? null : 'Editör atanmamış',
-      href: '/icerik-plani',
+      href: contentHref(c.id),
       tone: c.edited_by ? 'OK' : 'WARN',
-      assign: { title: `“${c.title}” kurgusunu yap`, href: '/icerik-plani', suggestedAssigneeId: c.edited_by, sourceKey: `content:${c.id}:edit` },
+      assign: { title: `“${c.title}” kurgusunu yap`, href: contentHref(c.id), suggestedAssigneeId: c.edited_by, sourceKey: `content:${c.id}:edit` },
     })
   );
 

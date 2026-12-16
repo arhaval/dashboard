@@ -16,11 +16,11 @@ import { permissionService } from '@/services/permission.service';
 import { notificationService } from '@/services/notification.service';
 import { publicationMetricsService } from '@/services/publication-metrics.service';
 import {
-  billingChange, billingPlan, checkMove, editDue, resolvePublishedDate, suggestedVoiceStatus, voiceDue,
+  billingChange, billingPlan, canPlanShoot, checkMove, contentHref, editDue, resolvePublishedDate, suggestedVoiceStatus, voiceDue,
   type ContentStage,
 } from '@/lib/content-board';
 import {
-  contentIdSchema, createContentSchema, publicationsSchema, saveTextSchema, stageSchema, updateContentSchema,
+  contentIdSchema, createContentSchema, planShootsSchema, publicationsSchema, saveTextSchema, stageSchema, updateContentSchema,
   type ContentFieldsInput,
 } from '@/lib/validations/content';
 import { todayTR, trDayOf } from '@/lib/utils/dates';
@@ -60,7 +60,7 @@ const ownsEdit = (u: User, c: ContentQueueItem) =>
 async function notifyNext(beforeRow: ContentQueueItem | null, afterRow: ContentQueueItem, byUserId: string) {
   const before = beforeRow && withBody(beforeRow);
   const after = withBody(afterRow);
-  const base = { url: PATH, tag: `content-${after.id}`, excludeUserId: byUserId };
+  const base = { url: contentHref(after.id), tag: `content-${after.id}`, excludeUserId: byUserId };
   if (voiceDue(after) && after.voiced_by && !(before && voiceDue(before) && before.voiced_by === after.voiced_by)) {
     await notificationService.notify({ ...base, ...voiceRequestNotification(after.title), userIds: [after.voiced_by] });
   }
@@ -227,6 +227,24 @@ export async function moveContent(id: string, target: ContentStage, options: { s
   await notifyNext(card, res.item, user.id);
   revalidatePath(PATH);
   return { card: res.item };
+}
+
+/** Seçilen hazır metinlerin çekimini aynı güne planlar. Biri uygun değilse hiçbiri taşınmaz. */
+export async function planShoots(input: unknown): Promise<Result<{ count: number }>> {
+  const user = await pageUser();
+  if (!user || !isContentEditor(user.role)) return NO_ACCESS;
+  const parsed = planShootsSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const { ids, date } = parsed.data;
+  const cards = await contentQueueService.getByIdsAdmin(ids);
+  const unfit = cards.find((c) => !canPlanShoot(c));
+  if (cards.length !== ids.length || unfit) {
+    return { error: `${unfit ? `“${unfit.title}”` : 'Seçilen bir içerik'} artık "Metin hazır"da değil ya da çekim gerektirmiyor. Listeyi yenileyip tekrar dene.` };
+  }
+  const res = await contentQueueService.planShoots(ids, date);
+  if (res.error) return { error: res.error };
+  revalidatePath(PATH);
+  return { count: ids.length };
 }
 
 // ── Yayın ───────────────────────────────────────────────────────────────────

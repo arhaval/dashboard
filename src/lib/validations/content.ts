@@ -43,6 +43,11 @@ export const saveTextSchema = z.object({
   baseVersion: z.number().int().nonnegative(),
 });
 
+export const planShootsSchema = z.object({
+  ids: z.array(z.uuid()).min(1, 'En az bir metin seç').max(50).refine((v) => new Set(v).size === v.length, 'Aynı içerik iki kez seçilmiş'),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Çekim tarihi geçersiz'),
+});
+
 export const stageSchema = z.enum(STAGE_KEYS);
 
 const count = z.number().int().nonnegative().nullable();

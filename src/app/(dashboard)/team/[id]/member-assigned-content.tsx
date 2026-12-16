@@ -1,4 +1,6 @@
+import Link from 'next/link';
 import { CalendarDays } from 'lucide-react';
+import { contentHref } from '@/lib/content-board';
 import { PLATFORM_LABELS, PLATFORM_COLORS } from '../../icerik-plani/content-queue.constants';
 import type { AssignedContent } from '@/services/content-queue.service';
 
@@ -20,7 +22,7 @@ export function MemberAssignedContent({ items }: { items: AssignedContent[] }) {
   return (
     <div className="space-y-2">
       {items.map((item) => (
-        <div key={item.id} className="flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border p-3" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-bg-secondary)' }}>
+        <Link key={item.id} href={contentHref(item.id)} className="flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border p-3 transition-colors hover:border-[var(--color-border-hover)]" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-bg-secondary)' }}>
           <span className="rounded-full px-2.5 py-1 text-[11px] font-semibold" style={{ backgroundColor: 'var(--color-accent-muted)', color: 'var(--color-accent)' }}>{item.stage_label}</span>
           <span className="flex-1 text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>{item.title}</span>
           <div className="flex items-center gap-1.5">
@@ -31,7 +33,7 @@ export function MemberAssignedContent({ items }: { items: AssignedContent[] }) {
           <span className="flex items-center gap-1 text-xs" style={{ color: 'var(--color-text-muted)' }}>
             <CalendarDays className="h-3.5 w-3.5" /> {formatDate(item.planned_date)}
           </span>
-        </div>
+        </Link>
       ))}
     </div>
   );

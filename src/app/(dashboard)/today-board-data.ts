@@ -4,6 +4,7 @@
  * (kimin ne yaptığı satırları, görev grupları, para şeridi).
  */
 
+import { contentHref } from '@/lib/content-board';
 import {
   buildCanDo,
   buildDayMetrics,
@@ -96,10 +97,10 @@ export function buildTodayBoard(input: TodayBoardInput): TodayBoardProps {
   }
   for (const c of input.content) {
     if (c.status === 'YAYINLANDI' && c.published_date === today) {
-      events.push({ key: `p-${c.id}`, sort: c.updated_at, time: hhmm(c.updated_at), who: null, text: `“${c.title}” yayınlandı`, href: '/icerik-plani' });
+      events.push({ key: `p-${c.id}`, sort: c.updated_at, time: hhmm(c.updated_at), who: null, text: `“${c.title}” yayınlandı`, href: contentHref(c.id) });
     } else if (trDayOf(c.created_at) === today) {
       const who = input.users.find((u) => u.id === c.created_by)?.full_name;
-      events.push({ key: `c-${c.id}`, sort: c.created_at, time: hhmm(c.created_at), who: first(who), text: `“${c.title}” içerik hattına ekledi`, href: '/icerik-plani' });
+      events.push({ key: `c-${c.id}`, sort: c.created_at, time: hhmm(c.created_at), who: first(who), text: `“${c.title}” içerik hattına ekledi`, href: contentHref(c.id) });
     }
   }
   for (const t of input.todayTransactions) {

@@ -6,11 +6,12 @@
  * kendi metnini kopyalayıp güncel metni yükleyebilir.
  */
 
-import { useRef, useState } from 'react';
-import { Check, Copy, History } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, Copy, History, Maximize2, Minimize2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useAutosave } from '@/hooks/use-autosave';
+import { cn } from '@/lib/utils';
 import { WORDS_PER_MINUTE, countWords, speechDuration } from '@/lib/content-board';
 import { SaveState } from './save-state';
 import { TextVersions } from './text-versions';
@@ -33,6 +34,19 @@ export function ScriptEditor({ detail, people, readOnly, onReload, onSaved }: Sc
   const [conflict, setConflict] = useState(false);
   const [showVersions, setShowVersions] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [full, setFull] = useState(false);
+
+  // Tam ekranda Esc yalnız tam ekranı kapatır; kart penceresine ulaşmaz.
+  useEffect(() => {
+    if (!full) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      setFull(false);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [full]);
 
   const save = async (text: string) => {
     const res = await saveContentText({ id: card.id, text, baseVersion: version.current });
@@ -56,7 +70,10 @@ export function ScriptEditor({ detail, people, readOnly, onReload, onSaved }: Sc
   }
 
   return (
-    <div className="space-y-2.5">
+    <div className={cn(full
+      ? 'fixed inset-0 z-50 flex flex-col gap-3 overflow-y-auto bg-[var(--color-bg-primary)] px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-[max(12px,env(safe-area-inset-top))] sm:px-8'
+      : 'space-y-2.5')}>
+      {full && <p className="truncate text-sm font-semibold text-[var(--color-text-primary)]">{card.title}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-[var(--color-text-secondary)]" title={`Dakikada ${WORDS_PER_MINUTE} kelime hızıyla`}>
           <span className="font-mono tabular-nums">{words}</span> kelime
@@ -69,6 +86,9 @@ export function ScriptEditor({ detail, people, readOnly, onReload, onSaved }: Sc
           </Button>
           <Button variant="ghost" size="sm" aria-expanded={showVersions} disabled={versions.length === 0} onClick={() => setShowVersions((v) => !v)}>
             <History className="mr-1.5 h-3.5 w-3.5" /> Sürümler{versions.length > 0 ? ` (${versions.length})` : ''}
+          </Button>
+          <Button variant="ghost" size="sm" aria-pressed={full} onClick={() => setFull((v) => !v)} title={full ? 'Karta dön (Esc)' : 'Metni tam ekranda aç'}>
+            {full ? <Minimize2 className="mr-1.5 h-3.5 w-3.5" /> : <Maximize2 className="mr-1.5 h-3.5 w-3.5" />}{full ? 'Küçült' : 'Tam ekran'}
           </Button>
         </div>
       </div>
@@ -87,7 +107,7 @@ export function ScriptEditor({ detail, people, readOnly, onReload, onSaved }: Sc
 
       <Textarea value={text.value} readOnly={readOnly || conflict} onChange={(e) => text.change(e.target.value)} onBlur={() => void text.flush()}
         aria-label="Seslendirme metni" placeholder={readOnly ? 'Bu kartta metin yok.' : 'Seslendirilecek metni buraya yaz…'}
-        className="min-h-[46dvh] text-[15px] leading-7" />
+        className={full ? 'mx-auto min-h-[50dvh] w-full max-w-4xl flex-1 resize-none px-4 py-4 text-lg leading-9 sm:px-8 sm:py-6' : 'min-h-[46dvh] text-[15px] leading-7'} />
     </div>
   );
 }

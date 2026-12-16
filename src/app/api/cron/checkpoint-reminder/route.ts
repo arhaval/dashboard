@@ -14,6 +14,7 @@
  * başına tek satır, unique index ile veritabanı seviyesinde de garanti.
  */
 
+import { contentHref } from '@/lib/content-board';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { notificationService } from '@/services/notification.service';
 import { denyCron } from '@/lib/cron-auth';
@@ -125,7 +126,7 @@ export async function GET(request: Request) {
         roles: ['ADMIN'],
         title: `📊 ${label} — istatistik zamanı`,
         body,
-        url: pending.length > 0 ? '/icerik-plani' : '/icerik-performansi',
+        url: pending.length > 0 ? contentHref(card.id) : '/icerik-performansi',
         // İçerik+nokta başına tek bildirim; cihazda üst üste yığılmaz.
         tag: `checkpoint-${card.id}-${key}`,
       });

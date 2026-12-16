@@ -9,7 +9,7 @@
  */
 
 import {
-  billingChange, billingPlan, checkMove, compareCards, contentNo, countWords, editDue, formatLabel, matchesFilters,
+  billingChange, billingPlan, canPlanShoot, checkMove, compareCards, contentNo, countWords, editDue, formatLabel, matchesFilters,
   moveTargets, resolvePublishedDate, shouldProgress, speechDuration, suggestedVoiceStatus, textPool, voiceDue,
   EMPTY_FILTERS, type FilterableCard, type StageCard,
 } from '../src/lib/content-board';
@@ -47,6 +47,9 @@ eq('yayınlamak bilgi ister', checkMove(card({ stage: 'YAYINA_HAZIR' }), 'YAYINL
 eq('ses beklerken yayınlanamaz', checkMove(card({ voice_status: 'BEKLENIYOR' }), 'YAYINLANDI').kind, 'BLOCKED');
 eq('yayınlanan kart geri alınamaz', checkMove(card({ stage: 'YAYINLANDI' }), 'KURGUDA').kind, 'BLOCKED');
 eq('yayınlanan kartın menüsü boş', moveTargets(card({ stage: 'YAYINLANDI' })), []);
+
+check('hazır stüdyo metnine toplu çekim planlanır', canPlanShoot({ stage: 'METIN_HAZIR', shoot_type: 'STUDYO' }) && canPlanShoot({ stage: 'METIN_HAZIR', shoot_type: null }));
+check('stok metne ve başka aşamadakine planlanmaz', !canPlanShoot({ stage: 'METIN_HAZIR', shoot_type: 'STOK' }) && !canPlanShoot({ stage: 'KURGUDA', shoot_type: 'STUDYO' }));
 
 // ── Seslendirme ─────────────────────────────────────────────────────────────
 

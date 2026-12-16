@@ -256,6 +256,11 @@ export const contentQueueService = {
     return (data as ContentQueueItem) ?? null;
   },
 
+  async getByIdsAdmin(ids: string[]): Promise<ContentQueueItem[]> {
+    const { data } = await createAdminClient().from('content_queue').select('*').in('id', ids);
+    return (data ?? []) as ContentQueueItem[];
+  },
+
   // Yazma servis anahtarıyla yapılır: yetkiyi queue-actions denetler (rol + iş kimde).
 
   async create(input: CreateContentInput & { created_by: string; stage: ContentStage; platforms?: string[]; notes?: string | null }): Promise<{ item: ContentQueueItem | null; error?: string }> {
@@ -274,6 +279,16 @@ export const contentQueueService = {
       .select()
       .single();
     return error ? { item: null, error: error.message } : { item: data as ContentQueueItem };
+  },
+
+  /** Tek sorguda: ya hepsi taşınır ya hiçbiri. Bu arada ilerlemiş karta dokunmaz. */
+  async planShoots(ids: string[], date: string): Promise<{ error?: string }> {
+    const { error } = await createAdminClient()
+      .from('content_queue')
+      .update({ stage: 'CEKIM_PLANLANDI', shoot_date: date, updated_at: new Date().toISOString() })
+      .in('id', ids)
+      .eq('stage', 'METIN_HAZIR');
+    return error ? { error: error.message } : {};
   },
 
   /**

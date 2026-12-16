@@ -79,6 +79,9 @@ export const formatLabel = (contentType: string | null | undefined): string | nu
 /** 11 → "#0011" */
 export const contentNo = (no: number): string => `#${String(no).padStart(4, '0')}`;
 
+/** Kartı doğrudan açan adres (ana sayfa, görev, bildirim, profil). */
+export const contentHref = (id: string): string => `/icerik-plani?kart=${id}`;
+
 // ── Kart (kuralların ihtiyaç duyduğu alanlar) ───────────────────────────────
 
 export interface StageCard {
@@ -231,6 +234,12 @@ export function textPool(cards: { stage: ContentStage; shoot_type: ShootType | n
   }
   return pool;
 }
+
+// ── Toplu çekim planlama ────────────────────────────────────────────────────
+
+/** Çekimi planlanabilecek hazır metinler: stok görüntülü içerikte çekim yoktur. */
+export const canPlanShoot = (c: { stage: ContentStage; shoot_type: ShootType | null }): boolean =>
+  c.stage === 'METIN_HAZIR' && c.shoot_type !== 'STOK';
 
 // ── Ücret taslağı ───────────────────────────────────────────────────────────
 
