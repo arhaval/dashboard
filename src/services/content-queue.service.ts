@@ -264,7 +264,7 @@ export const contentQueueService = {
 
   // Yazma servis anahtarıyla yapılır: yetkiyi queue-actions denetler (rol + iş kimde).
 
-  async create(input: CreateContentInput & { created_by: string; stage: ContentStage; platforms?: string[]; notes?: string | null }): Promise<{ item: ContentQueueItem | null; error?: string }> {
+  async create(input: CreateContentInput & { created_by: string; stage: ContentStage; platforms?: string[]; text_updated_by?: string; text_updated_at?: string }): Promise<{ item: ContentQueueItem | null; error?: string }> {
     const { data, error } = await createAdminClient().from('content_queue').insert(input).select().single();
     return error ? { item: null, error: error.message } : { item: data as ContentQueueItem };
   },

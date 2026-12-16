@@ -34,9 +34,11 @@ interface ContentFieldsProps {
   people: Person[];
   disabled?: boolean;
   kindRequired?: boolean;
+  /** Yeni içerik penceresi alanları ikiye böler: sınıflandırma açık, planlama kapalı durur. */
+  part?: 'all' | 'class' | 'plan';
 }
 
-export function ContentFieldsForm({ value, onChange, people, disabled, kindRequired }: ContentFieldsProps) {
+export function ContentFieldsForm({ value, onChange, people, disabled, kindRequired, part = 'all' }: ContentFieldsProps) {
   const choice = (key: Keys, label: string, options: readonly Option[], empty: string | null = 'Seçilmedi') => (
     <Field label={label}>{(id) => (
       <Select id={id} disabled={disabled} className="h-9 py-0 text-[13px]" value={value[key] ?? ''}
@@ -58,11 +60,14 @@ export function ContentFieldsForm({ value, onChange, people, disabled, kindRequi
 
   return (
     <div className="grid grid-cols-2 gap-x-3 gap-y-3.5">
+      {part !== 'plan' && <>
       {/* Tür seçildikten sonra değişir ama "Metin hazır"dan itibaren boşaltılamaz (sunucu da reddeder) */}
       {choice('category', 'İçerik türü', KIND_OPTIONS, kindRequired && value.category ? null : 'Seçilmedi')}
       {choice('content_type', 'Format', FORMAT_OPTIONS)}
       {choice('shoot_type', 'Çekim türü', SHOOT_OPTIONS)}
       {choice('timeliness', 'Güncellik', TIMELINESS_OPTIONS)}
+      </>}
+      {part !== 'class' && <>
       {choice('priority', 'Öncelik', PRIORITY_OPTIONS, null)}
       {person('owner_id', 'Sorumlu', ['ADMIN', 'PUBLISHER', 'YOUTUBER'])}
       {date('shoot_date', 'Çekim tarihi')}
@@ -70,6 +75,7 @@ export function ContentFieldsForm({ value, onChange, people, disabled, kindRequi
       {choice('voice_status', 'Seslendirme', VOICE_OPTIONS, null)}
       {person('voiced_by', 'Seslendiren', ['VOICE', 'PUBLISHER'])}
       {person('edited_by', 'Kurgulayan', ['EDITOR'])}
+      </>}
     </div>
   );
 }

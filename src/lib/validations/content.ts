@@ -33,13 +33,15 @@ export const contentFieldsSchema = z.object({
   media_links: z.array(z.object({ label: z.string().trim().max(120), url: link })).max(50),
 }).strict();
 
-/** Yalnız başlık zorunlu; geri kalan her alan sonradan doldurulabilir. */
-export const createContentSchema = contentFieldsSchema.partial().required({ title: true });
+const scriptText = z.string().max(100_000, 'Metin çok uzun');
+
+/** Yalnız başlık zorunlu; geri kalan her alan sonradan doldurulabilir. Metin yalnız burada ve saveText'te yazılır. */
+export const createContentSchema = contentFieldsSchema.partial().required({ title: true }).extend({ content_text: scriptText.nullable().optional() });
 export const updateContentSchema = contentFieldsSchema.partial();
 
 export const saveTextSchema = z.object({
   id: z.uuid(),
-  text: z.string().max(100_000, 'Metin çok uzun'),
+  text: scriptText,
   /** Yazmaya başlarken görülen sürüm; arada başkası yazdıysa kayıt reddedilir. */
   baseVersion: z.number().int().nonnegative(),
 });

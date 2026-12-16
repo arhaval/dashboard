@@ -129,6 +129,10 @@ export type MoveResult =
 /** Bu aşamadan itibaren içerik türü bilinmeli. */
 export const needsKind = (stage: ContentStage): boolean => stageIndex(stage) >= stageIndex('METIN_HAZIR');
 
+/** Yeni kart hangi aşamada açılır: metin + tür varsa doğrudan havuza (stoklama), tür eksikse bir adım geride. */
+export const initialStage = (text: string | null | undefined, kind: string | null | undefined): ContentStage =>
+  !text?.trim() ? 'FIKIR' : isKind(kind ?? null) ? 'METIN_HAZIR' : 'METIN_HAZIRLANIYOR';
+
 /** Kart bu aşamaya taşınabilir mi. Geri taşımak serbest; yayınlanan kart kilitli. */
 export function checkMove(card: StageCard, target: ContentStage): MoveResult {
   if (card.stage === target) return { kind: 'OK' };

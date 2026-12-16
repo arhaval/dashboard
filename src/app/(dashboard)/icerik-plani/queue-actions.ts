@@ -16,7 +16,7 @@ import { permissionService } from '@/services/permission.service';
 import { notificationService } from '@/services/notification.service';
 import { publicationMetricsService } from '@/services/publication-metrics.service';
 import {
-  billingChange, billingPlan, canPlanShoot, checkMove, contentHref, needsKind, notices, resolvePublishedDate, suggestedVoiceStatus,
+  billingChange, billingPlan, canPlanShoot, checkMove, contentHref, initialStage, needsKind, notices, resolvePublishedDate, suggestedVoiceStatus,
   type ContentStage, type Notice,
 } from '@/lib/content-board';
 import {
@@ -102,8 +102,14 @@ export async function createContent(input: unknown): Promise<Result<{ id: string
     voice_status: fields.voice_status ?? 'BEKLENIYOR',
     voiced_by: fields.voiced_by ?? null,
   });
-  const res = await contentQueueService.create({ ...fields, voice_status, stage: 'FIKIR', created_by: user.id });
+  const content_text = fields.content_text?.trim() || null;
+  const res = await contentQueueService.create({
+    ...fields, voice_status, content_text, created_by: user.id,
+    stage: initialStage(content_text, fields.category),
+    ...(content_text && { text_updated_by: user.id, text_updated_at: new Date().toISOString() }),
+  });
   if (res.error || !res.item) return { error: res.error ?? 'İçerik eklenemedi' };
+  await notifyNext(null, res.item, user.id);
   revalidatePath(PATH);
   return { id: res.item.id };
 }

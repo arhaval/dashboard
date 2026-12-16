@@ -9,7 +9,7 @@
  */
 
 import {
-  billingChange, billingPlan, canPlanShoot, checkMove, compareCards, contentNo, countWords, editDue, formatLabel, kindLabel, matchesFilters, notices,
+  billingChange, billingPlan, canPlanShoot, checkMove, compareCards, contentNo, countWords, editDue, formatLabel, initialStage, kindLabel, matchesFilters, notices,
   moveTargets, resolvePublishedDate, shouldProgress, speechDuration, suggestedVoiceStatus, textPool, voiceDue,
   EMPTY_FILTERS, KIND_OPTIONS, type FilterableCard, type StageCard,
 } from '../src/lib/content-board';
@@ -57,6 +57,7 @@ const untyped = (over: Partial<StageCard> = {}) => card({ category: null, ...ove
 eq('"Metin hazır"a geçerken tür sorulur', checkMove(untyped(), 'METIN_HAZIR'), { kind: 'ASK', what: 'KIND' });
 eq('"Metin hazır" atlanınca da sorulur', [checkMove(untyped({ shoot_type: 'STOK' }), 'KURGUDA'), checkMove(untyped(), 'YAYINLANDI')], [{ kind: 'ASK', what: 'KIND' }, { kind: 'ASK', what: 'KIND' }]);
 eq('eski serbest metin tür sayılmaz', checkMove(untyped({ category: 'Gündem Özel' }), 'METIN_HAZIR'), { kind: 'ASK', what: 'KIND' });
+eq('yeni kart: metin ve tür varsa doğrudan havuza', [initialStage('', 'HABER'), initialStage('  ', null), initialStage('metin', null), initialStage('metin', 'HABER')], ['FIKIR', 'FIKIR', 'METIN_HAZIRLANIYOR', 'METIN_HAZIR']);
 eq('metin yazmaya başlamak tür istemez', checkMove(untyped(), 'METIN_HAZIRLANIYOR'), { kind: 'OK' });
 eq('çizgiyi geçmiş eski kart takılmaz', checkMove(untyped({ stage: 'KURGUDA' }), 'YAYINA_HAZIR'), { kind: 'OK' });
 eq('metin boşsa önce o söylenir', checkMove(untyped({ has_body: false }), 'METIN_HAZIR').kind, 'BLOCKED');
