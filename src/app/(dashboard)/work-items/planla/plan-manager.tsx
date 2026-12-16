@@ -54,7 +54,7 @@ export function PlanManager({ publishers, clients, plans }: Props) {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={submit} className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-5">
+      <form onSubmit={submit} className="surface-card p-5">
         <h2 className="mb-4 flex items-center gap-2 text-[15px] font-semibold text-[var(--color-text-primary)]">
           <CalendarPlus className="h-4 w-4 text-[var(--color-text-secondary)]" /> Yeni planlı yayın
         </h2>
@@ -93,11 +93,11 @@ export function PlanManager({ publishers, clients, plans }: Props) {
           <span className="rounded-full bg-[var(--color-bg-tertiary)] px-2 py-0.5 text-xs font-medium tabular-nums text-[var(--color-text-secondary)]">{plans.length}</span>
         </h2>
         {plans.length === 0 ? (
-          <p className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] py-10 text-center text-sm text-[var(--color-text-muted)]">
+          <p className="surface-card py-10 text-center text-sm text-[var(--color-text-muted)]">
             Açık plan yok. Yukarıdan yaklaşan bir yayını planla.
           </p>
         ) : (
-          <ul className="divide-y divide-[var(--color-border)] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)]">
+          <ul className="divide-y divide-[var(--color-border)] overflow-hidden surface-card">
             {plans.map((p) => {
               const late = p.planned_date < today;
               const external = p.client && !p.client.is_internal;

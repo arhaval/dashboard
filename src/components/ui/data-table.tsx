@@ -110,7 +110,7 @@ export function DataTable<T>({
   return (
     <div className={className}>
       {/* Table */}
-      <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)]">
+      <div className="overflow-hidden surface-card">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>

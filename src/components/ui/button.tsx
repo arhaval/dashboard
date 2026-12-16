@@ -28,21 +28,20 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     const baseStyles = [
       'inline-flex items-center justify-center',
-      'font-medium transition-colors',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg-primary)]',
+      'font-medium transition',
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-text-secondary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-bg-primary)]',
       'disabled:pointer-events-none disabled:opacity-50',
     ].join(' ');
 
-    // Tessera dili: ana aksiyon beyaz zemin + koyu yazı; mavi sadece veri/vurgu rengi.
+    // Ana eylem metalik ve renksizdir; yeşil yalnız veri ve durum rengidir.
     const variants = {
       default: [
-        'bg-[var(--color-text-primary)] text-[var(--color-bg-primary)]',
-        'hover:opacity-90',
+        'surface-metal font-semibold',
+        'hover:brightness-110',
       ].join(' '),
       secondary: [
-        'bg-[var(--color-bg-secondary)] text-[var(--color-text-primary)]',
-        'border border-[var(--color-border)]',
-        'hover:bg-[var(--color-bg-tertiary)] hover:border-[var(--color-border-hover)]',
+        'surface-control text-[var(--color-text-primary)]',
+        'hover:border-[var(--color-border-hover)] hover:brightness-125',
       ].join(' '),
       outline: [
         'border border-[var(--color-border)] bg-transparent',
@@ -54,7 +53,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         'hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text-primary)]',
       ].join(' '),
       destructive: [
-        'bg-[var(--color-error)] text-white',
+        'bg-[var(--color-error-solid)] text-white',
         'hover:opacity-90',
       ].join(' '),
     };

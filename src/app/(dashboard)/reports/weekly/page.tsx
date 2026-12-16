@@ -11,10 +11,14 @@ import { intelligenceReportService, getPrevWeekRange } from '@/services/intellig
 import { userService } from '@/services';
 import {
   CheckCircle2, XCircle, AlertCircle,
-  Printer, ChevronLeft,
+  ChevronLeft,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import { DotMeter } from '@/components/ui/dot-meter';
+import { PrintButton } from '@/components/ui/print-button';
+import { LinkTabs } from '@/components/ui/link-tabs';
+import { REPORT_TABS } from '@/constants/report-tabs';
 
 // ─── Helpers ──────────────────────────────────────────
 
@@ -30,17 +34,14 @@ const SUBTYPE_LABEL: Record<string, string> = {
 };
 
 function ScoreBadge({ score }: { score: number }) {
-  const color =
-    score >= 80 ? 'bg-[var(--color-success-muted)] text-[var(--color-success)]' :
-    score >= 60 ? 'bg-[var(--color-warning-muted)] text-[var(--color-warning)]' :
-    'bg-[var(--color-error-muted)] text-[var(--color-error)]';
-  const label = score >= 80 ? 'İYİ' : score >= 60 ? 'ORTA' : 'DİKKAT';
+  const tone = score >= 80 ? undefined : score >= 60 ? 'warning' : 'error';
+  const label = score >= 80 ? 'İyi' : score >= 60 ? 'Orta' : 'Dikkat';
 
   return (
-    <div className={cn('flex flex-col items-center justify-center rounded-[var(--radius-lg)] px-6 py-4', color)}>
-      <p className="text-4xl font-bold tabular-nums">{score}</p>
-      <p className="text-xs font-semibold tracking-widest uppercase mt-1">{label}</p>
-      <p className="text-[10px] opacity-70 mt-0.5">haftalık skor</p>
+    <div className="surface-card surface-glow p-4" data-tone={tone}>
+      <p className="text-xs text-[var(--color-text-muted)]">Haftalık skor</p>
+      <p className="mt-2 text-[34px] leading-none tabular-nums text-[var(--color-text-primary)]">{score}</p>
+      <DotMeter pct={score} label={label} className="mt-5" />
     </div>
   );
 }
@@ -66,21 +67,8 @@ export default async function WeeklyReportPage({ searchParams }: WeeklyReportPag
     >
       {/* ── Nav ── */}
       <div className="mb-6 flex items-center justify-between">
-        <div className="flex gap-1 border-b border-[var(--color-border)] flex-1">
-          <Link href="/reports" className="px-4 py-2 text-sm font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors">
-            Aylık Rapor
-          </Link>
-          <a href="/reports/weekly" className="border-b-2 border-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-[var(--color-accent)]">
-            Haftalık Rapor
-          </a>
-        </div>
-        <button
-          onClick={undefined}
-          className="ml-4 flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-secondary)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] transition-colors print:hidden"
-          id="print-btn"
-        >
-          <Printer className="h-3.5 w-3.5" /> Yazdır / PDF
-        </button>
+        <LinkTabs items={REPORT_TABS} />
+        <PrintButton label="Yazdır / PDF" />
       </div>
 
       {/* ── Üst Özet ── */}
@@ -89,8 +77,8 @@ export default async function WeeklyReportPage({ searchParams }: WeeklyReportPag
 
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">İçerik Üretimi</p>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-[var(--color-text-primary)]">
+            <p className="text-xs text-[var(--color-text-muted)]">İçerik Üretimi</p>
+            <p className="mt-2 text-2xl tabular-nums text-[var(--color-text-primary)]">
               {report.totalDone}
               <span className="text-sm font-normal text-[var(--color-text-muted)]">/{report.totalTarget}</span>
             </p>
@@ -110,8 +98,8 @@ export default async function WeeklyReportPage({ searchParams }: WeeklyReportPag
 
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">Bu Hafta Net</p>
-            <p className={cn('mt-2 text-2xl font-bold tabular-nums',
+            <p className="text-xs text-[var(--color-text-muted)]">Bu Hafta Net</p>
+            <p className={cn('mt-2 text-2xl tabular-nums',
               report.weekNet >= 0 ? 'text-[var(--color-success)]' : 'text-[var(--color-error)]'
             )}>
               {report.weekNet >= 0 ? '+' : '-'}{fmtCurrency(report.weekNet)}
@@ -124,8 +112,8 @@ export default async function WeeklyReportPage({ searchParams }: WeeklyReportPag
 
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">İş Kalemleri</p>
-            <p className="mt-2 text-2xl font-bold tabular-nums text-[var(--color-text-primary)]">
+            <p className="text-xs text-[var(--color-text-muted)]">İş Kalemleri</p>
+            <p className="mt-2 text-2xl tabular-nums text-[var(--color-text-primary)]">
               {report.completedWorkItems}
             </p>
             <p className="mt-1 text-xs text-[var(--color-text-muted)]">
@@ -154,9 +142,9 @@ export default async function WeeklyReportPage({ searchParams }: WeeklyReportPag
                 <div className="overflow-x-auto">
                 <table className="w-full min-w-[420px]">
                   <thead>
-                    <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)]">
+                    <tr className="border-b border-[var(--color-border)]">
                       {['Platform', 'Tür', 'Hedef', 'Yapılan', 'Fark', 'Durum'].map((h) => (
-                        <th key={h} className="px-4 py-2.5 text-left text-[10px] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                        <th key={h} className="px-4 py-2.5 text-left text-xs font-medium text-[var(--color-text-muted)]">
                           {h}
                         </th>
                       ))}
@@ -299,18 +287,13 @@ export default async function WeeklyReportPage({ searchParams }: WeeklyReportPag
           {/* Geçen haftaya git */}
           <Link
             href={`/reports/weekly?week=${prevWeek.start}`}
-            className="flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-2 text-xs font-medium text-[var(--color-text-muted)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] transition-colors"
+            className="flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-2 text-xs font-medium text-[var(--color-text-muted)] hover:border-[var(--color-border-hover)] hover:text-[var(--color-text-primary)] transition-colors"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
             Geçen Haftayı Gör ({prevWeek.label})
           </Link>
         </div>
       </div>
-
-      {/* Print script */}
-      <script dangerouslySetInnerHTML={{
-        __html: `document.getElementById('print-btn')?.addEventListener('click', () => window.print())`
-      }} />
     </PageShell>
   );
 }

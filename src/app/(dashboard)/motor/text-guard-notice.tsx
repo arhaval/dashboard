@@ -20,14 +20,14 @@ export function TextGuardNotice({ report }: { report: TextGuardReport }) {
   const { hook, connectors, clichePayoff } = report;
 
   return (
-    <div className="rounded-[var(--radius-md)] border border-[var(--color-warning)] bg-[var(--color-warning-muted)] px-4 py-3 text-sm text-[var(--color-warning)]">
+    <div className="rounded-[var(--radius-md)] border border-transparent bg-[var(--color-warning-muted)] px-4 py-3 text-sm text-[var(--color-warning)]">
       <p className="font-medium">Kural uyarısı — engelleyici değil, istersen yok say.</p>
 
       {hook.over && (
         <div className="mt-2">
           <p>
             Hook 3 saniye sınırını aşıyor:{' '}
-            <span className="font-mono tabular-nums">{hook.words}</span> kelime
+            <span className="tabular-nums">{hook.words}</span> kelime
           </p>
           <p className="mt-0.5 text-xs text-[var(--color-text-secondary)]">
             Sınır {hook.limit} kelime. {hook.sentence}
@@ -39,8 +39,8 @@ export function TextGuardNotice({ report }: { report: TextGuardReport }) {
         <div className="mt-2">
           <p>
             Konuşma bağlacı / izleyiciye dönüş / kendi kendine itiraz:{' '}
-            <span className="font-mono tabular-nums">{connectors.count}</span> bulundu, eşik{' '}
-            <span className="font-mono tabular-nums">{connectors.limit}</span>.
+            <span className="tabular-nums">{connectors.count}</span> bulundu, eşik{' '}
+            <span className="tabular-nums">{connectors.limit}</span>.
           </p>
           <p className="mt-0.5 text-[var(--color-text-secondary)]">
             Bulunanlar: {labelSummary(connectors.hits)}

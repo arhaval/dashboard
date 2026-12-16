@@ -1,7 +1,7 @@
 /**
  * Card Component
  * Base card primitive following the design system
- * Tessera dili: düz yüzey, gölge yok, 1px --color-border kenar.
+ * Yüzey tanımı tek yerde: globals.css `.surface-card`.
  */
 
 import * as React from 'react';
@@ -14,8 +14,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
     <div
       ref={ref}
       className={cn(
-        'rounded-[var(--radius-lg)] border border-[var(--color-border)]',
-        'bg-[var(--color-bg-secondary)]',
+        'surface-card',
         className
       )}
       {...props}

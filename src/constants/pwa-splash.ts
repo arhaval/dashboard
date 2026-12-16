@@ -34,7 +34,7 @@ export const SPLASH_DEVICES: SplashDevice[] = [
 ];
 
 /** Zemin: globals.css --color-bg-primary (açılış → ilk ekran geçişi dikişsiz). */
-export const SPLASH_BACKGROUND = '#0E0E11';
+export const SPLASH_BACKGROUND = '#060708';
 /** Logonun CSS piksel genişliği. */
 export const SPLASH_LOGO_SIZE = 96;
 

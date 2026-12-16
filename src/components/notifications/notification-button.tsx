@@ -42,11 +42,9 @@ export function NotificationButton() {
         disabled={isLoading || permission === 'denied'}
         aria-label={label}
         className={cn(
-          'flex h-8 w-8 items-center justify-center',
-          'rounded-[var(--radius-md)]',
-          'transition-colors',
-          'hover:bg-[var(--color-bg-tertiary)]',
-          isSubscribed && 'text-[var(--color-accent)]',
+          'surface-control flex h-9 w-9 items-center justify-center transition',
+          'hover:border-[var(--color-border-hover)]',
+          isSubscribed && 'text-[var(--color-text-primary)]',
           !isSubscribed && permission !== 'denied' && 'text-[var(--color-text-muted)]',
           permission === 'denied' && 'cursor-not-allowed opacity-40 text-[var(--color-text-muted)]',
           isLoading && 'cursor-wait'

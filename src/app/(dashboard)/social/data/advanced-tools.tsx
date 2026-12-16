@@ -17,7 +17,7 @@ export function AdvancedTools({ children }: { children: React.ReactNode }) {
   return (
     <section
       className="rounded-[var(--radius-md)]"
-      style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}
+      style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}
     >
       <button
         onClick={() => setOpen((v) => !v)}

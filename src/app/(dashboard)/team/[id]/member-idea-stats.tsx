@@ -46,12 +46,12 @@ export function MemberIdeaStats({ stats }: { stats: AuthorIdeaStat[] }) {
           <div className="flex flex-wrap items-center gap-2">
             <span className="flex-1 text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>{s.title}</span>
             {s.outcome?.label && (
-              <span className="rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ backgroundColor: LABEL_META[s.outcome.label].bg, color: LABEL_META[s.outcome.label].color }}>
+              <span className="rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ backgroundColor: LABEL_META[s.outcome.label].bg, color: LABEL_META[s.outcome.label].color }}>
                 {LABEL_META[s.outcome.label].text}
               </span>
             )}
             {s.outcome && s.outcome.total_views > 0 && (
-              <span className="font-mono text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>
+              <span className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>
                 {fmt(s.outcome.total_views)} izlenme
               </span>
             )}

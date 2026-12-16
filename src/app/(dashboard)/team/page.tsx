@@ -31,27 +31,27 @@ export default async function TeamPage() {
       {/* Stats Summary (Admin only) */}
       {isAdmin && (
         <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+          <div className="surface-control p-4">
             <p className="text-sm text-[var(--color-text-muted)]">{tr.team.totalMembers}</p>
-            <p className="text-2xl font-semibold text-[var(--color-text-primary)]">
+            <p className="text-2xl text-[var(--color-text-primary)]">
               {users.length}
             </p>
           </div>
-          <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+          <div className="surface-control p-4">
             <p className="text-sm text-[var(--color-text-muted)]">{tr.team.active}</p>
-            <p className="text-2xl font-semibold text-[var(--color-success)]">
+            <p className="text-2xl text-[var(--color-success)]">
               {users.filter((u) => u.is_active).length}
             </p>
           </div>
-          <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+          <div className="surface-control p-4">
             <p className="text-sm text-[var(--color-text-muted)]">{tr.team.inactive}</p>
-            <p className="text-2xl font-semibold text-[var(--color-error)]">
+            <p className="text-2xl text-[var(--color-error)]">
               {users.filter((u) => !u.is_active).length}
             </p>
           </div>
-          <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+          <div className="surface-control p-4">
             <p className="text-sm text-[var(--color-text-muted)]">{tr.team.admins}</p>
-            <p className="text-2xl font-semibold text-[var(--color-accent)]">
+            <p className="text-2xl text-[var(--color-text-primary)]">
               {users.filter((u) => u.role === 'ADMIN').length}
             </p>
           </div>

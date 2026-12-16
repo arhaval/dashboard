@@ -30,7 +30,7 @@ export function MyWorkList({ items, emptyText }: { items: WorkItem[]; emptyText:
   }
 
   return (
-    <ul className="divide-y divide-[var(--color-border)] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)]">
+    <ul className="divide-y divide-[var(--color-border)] overflow-hidden surface-card">
       {items.map((item) => {
         const st = MEMBER_STATUS[item.status];
         const external = isExternalWork(item);
@@ -59,7 +59,7 @@ export function MyWorkList({ items, emptyText }: { items: WorkItem[]; emptyText:
                   </span>
                 )}
                 <span
-                  className="rounded-full px-2 py-0.5 text-[10px] font-medium sm:hidden"
+                  className="rounded-full px-2 py-0.5 text-[11px] font-medium sm:hidden"
                   style={{ color: st.color, backgroundColor: st.bg }}
                 >
                   {st.label}
@@ -76,7 +76,7 @@ export function MyWorkList({ items, emptyText }: { items: WorkItem[]; emptyText:
 
             <div className="shrink-0 text-right sm:w-24">
               {item.cost != null ? (
-                <span className="font-mono text-sm tabular-nums text-[var(--color-text-primary)]">
+                <span className="text-sm tabular-nums text-[var(--color-text-primary)]">
                   {formatCurrency(Number(item.cost))}
                 </span>
               ) : (

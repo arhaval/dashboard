@@ -53,7 +53,7 @@ export function MemberWork({ workItems }: MemberWorkProps) {
 
   if (total === 0) {
     return (
-      <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-8 text-center">
+      <div className="surface-control p-8 text-center">
         <p className="text-sm text-[var(--color-text-muted)]">Bu üyeye ait iş kaydı yok.</p>
       </div>
     );
@@ -63,19 +63,19 @@ export function MemberWork({ workItems }: MemberWorkProps) {
     <div className="space-y-6">
       {/* Summary */}
       <div className="grid gap-4 sm:grid-cols-4">
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+        <div className="surface-control p-4">
           <p className="text-sm text-[var(--color-text-muted)]">Toplam İş</p>
-          <p className="text-2xl font-semibold text-[var(--color-text-primary)]">{total}</p>
+          <p className="text-2xl text-[var(--color-text-primary)]">{total}</p>
         </div>
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+        <div className="surface-control p-4">
           <p className="text-sm text-[var(--color-text-muted)]">Bekleyen ({approved.length})</p>
-          <p className="text-2xl font-semibold text-[var(--color-warning)]">{formatCurrency(pendingAmount)}</p>
+          <p className="text-2xl text-[var(--color-warning)]">{formatCurrency(pendingAmount)}</p>
         </div>
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+        <div className="surface-control p-4">
           <p className="text-sm text-[var(--color-text-muted)]">Ödenen ({paid.length})</p>
-          <p className="text-2xl font-semibold text-[var(--color-success)]">{formatCurrency(paidAmount)}</p>
+          <p className="text-2xl text-[var(--color-success)]">{formatCurrency(paidAmount)}</p>
         </div>
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+        <div className="surface-control p-4">
           <p className="mb-2 text-sm text-[var(--color-text-muted)]">Tür Dağılımı</p>
           <div className="flex flex-wrap gap-2">
             {byType.filter((b) => b.count > 0).map((b) => (
@@ -94,11 +94,11 @@ export function MemberWork({ workItems }: MemberWorkProps) {
       <div className="overflow-x-auto rounded-[var(--radius-md)] border border-[var(--color-border)]">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)]">
+            <tr className="border-b border-[var(--color-border)]">
               {['Tarih', 'Tür', 'İş', 'Durum', 'Tutar'].map((h) => (
                 <th
                   key={h}
-                  className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]"
+                  className="px-4 py-3 text-left text-xs font-medium text-[var(--color-text-muted)]"
                 >
                   {h}
                 </th>

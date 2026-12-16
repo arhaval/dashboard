@@ -45,7 +45,7 @@ export function DoneTimeline({ events, tasks }: { events: DoneEvent[]; tasks: Ta
         <ol className="px-4 py-3">
           {rows.map((r, i) => (
             <li key={r.key} className="grid grid-cols-[40px_minmax(0,1fr)]">
-              <span className="pt-px font-mono text-[11px] tabular-nums text-[var(--color-text-muted)]">{r.time}</span>
+              <span className="pt-px text-[11px] tabular-nums text-[var(--color-text-muted)]">{r.time}</span>
               <div className={`relative border-l border-[var(--color-border)] pl-4 ${i === rows.length - 1 ? '' : 'pb-3'}`}>
                 <span
                   className={`absolute -left-[4.5px] top-1.5 h-2 w-2 rounded-full ${r.task ? 'bg-[var(--color-success)]' : 'bg-[var(--color-accent)]'}`}

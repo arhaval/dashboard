@@ -1,23 +1,19 @@
 /**
  * 4 ana KPI — ekranın karar sayıları.
  *
- * Sayfadaki TEK kutulu blok bunlar: her bölüm çerçeveli olunca hiçbiri öne
- * çıkmıyordu. Miktarlar serif + tabular-nums (İçerik Performansı ile aynı
- * sistem), etiketler sans.
- *
  * Eksik veri varsa yüzde GÖSTERİLMEZ; kapsam değişikliğini düşüş gibi sunmak
  * yanıltır. Onun yerine kaç platformdan veri geldiği yazar.
  */
 
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { DeltaMark } from '@/components/ui/trend';
 import { compact, full, type Kpi } from './social-overview.constants';
 import { Amount, MicroLabel } from './social-ui';
 
 export function KpiCards({ kpis }: { kpis: Kpi[] }) {
   return (
     <div
-      className="grid gap-px overflow-hidden rounded-[var(--radius-md)] sm:grid-cols-2 xl:grid-cols-4"
-      style={{ backgroundColor: 'var(--color-border)', border: '1px solid var(--color-border)' }}
+      className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
     >
       {kpis.map((kpi) => <KpiCard key={kpi.key} kpi={kpi} />)}
     </div>
@@ -27,12 +23,11 @@ export function KpiCards({ kpis }: { kpis: Kpi[] }) {
 function KpiCard({ kpi }: { kpi: Kpi }) {
   const positive = (kpi.delta ?? 0) >= 0;
   const Arrow = positive ? ArrowUpRight : ArrowDownRight;
-  const deltaColor = positive ? 'var(--color-success)' : 'var(--color-error)';
   // Takipçi "kaç kişi" sorusudur — kısaltma bilgi kaybettirir.
   const fmtValue = kpi.key === 'followers' ? full : compact;
 
   return (
-    <div className="p-4" style={{ backgroundColor: 'var(--color-bg-secondary)' }}>
+    <div className="surface-card p-4">
       <MicroLabel>{kpi.label}</MicroLabel>
 
       <div className="mt-2">
@@ -43,23 +38,19 @@ function KpiCard({ kpi }: { kpi: Kpi }) {
 
       <div className="mt-2 min-h-[16px]">
         {kpi.delta != null ? (
-          <span
-            className="inline-flex items-center gap-1 text-[11.5px]"
-            style={{ color: deltaColor, fontVariantNumeric: 'tabular-nums' }}
-          >
-            <Arrow className="h-3.5 w-3.5" />
+          <DeltaMark good={positive} icon={Arrow}>
             {positive ? '+' : '−'}{fmtValue(Math.abs(kpi.delta))}
-            {kpi.percent != null && <span style={{ opacity: 0.7 }}>%{Math.abs(kpi.percent)}</span>}
-          </span>
+            {kpi.percent != null && ` · %${Math.abs(kpi.percent)}`}
+          </DeltaMark>
         ) : kpi.value != null ? (
-          <span className="text-[11.5px]" style={{ color: 'var(--color-text-muted)' }}>
+          <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
             {kpi.partialMonth ? 'ay sürüyor · kıyas ay sonunda' : 'kıyas yok'}
           </span>
         ) : null}
       </div>
 
       {kpi.hasGaps && (
-        <p className="mt-1 text-[10.5px]" style={{ color: 'var(--color-warning)' }}>
+        <p className="mt-1 text-xs" style={{ color: 'var(--color-warning)' }}>
           {kpi.reporting}/{kpi.expected} platformdan veri
         </p>
       )}

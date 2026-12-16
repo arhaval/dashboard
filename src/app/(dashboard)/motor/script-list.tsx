@@ -54,7 +54,7 @@ export function ScriptList({
       {showForm && (
         <form
           onSubmit={onSubmit}
-          className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4 space-y-3"
+          className="surface-card p-4 space-y-3"
         >
           <div className="grid gap-3 md:grid-cols-2">
             <div>
@@ -105,7 +105,7 @@ export function ScriptList({
               name="draft_text"
               rows={6}
               placeholder="Tam taslağını buraya yapıştır (300-500 kelime olabilir). AI yalnızca burada ve ek bilgilerde yazanı kullanır."
-              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent)]"
+              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-text-secondary)]"
             />
           </div>
           <div>
@@ -114,7 +114,7 @@ export function ScriptList({
               name="source_facts"
               rows={2}
               placeholder="Yalnızca gerçekten gerekiyorsa: taslakta olmayan doğrulanmış bilgiler (tarih, sayı, isim…)"
-              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent)]"
+              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-text-secondary)]"
             />
           </div>
           {err && <p className="text-sm text-[var(--color-error)]">{err}</p>}
@@ -132,7 +132,7 @@ export function ScriptList({
               <Link
                 key={s.id}
                 href={`/motor/${s.id}`}
-                className="flex items-center justify-between gap-3 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-4 py-3 hover:border-[var(--color-border-hover)] transition-colors"
+                className="flex items-center justify-between gap-3 surface-card px-4 py-3 hover:border-[var(--color-border-hover)] transition-colors"
               >
                 <div className="min-w-0">
                   <div className="truncate text-sm font-semibold text-[var(--color-text-primary)]">

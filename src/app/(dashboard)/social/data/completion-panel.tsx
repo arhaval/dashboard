@@ -53,7 +53,7 @@ export function CompletionPanel({
   return (
     <section
       className="rounded-[var(--radius-md)] p-4"
-      style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}
+      style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -140,7 +140,7 @@ function PlatformLine({ p, inProgress }: { p: PlatformCompleteness; inProgress: 
       <PlatformTag platform={p.platform} strong />
 
       <span
-        className="rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+        className="rounded px-1.5 py-0.5 text-xs font-medium"
         style={automatic
           ? { backgroundColor: 'var(--color-info-muted)', color: 'var(--color-info)' }
           : { backgroundColor: 'var(--color-bg-tertiary)', color: 'var(--color-text-muted)' }}
@@ -148,7 +148,7 @@ function PlatformLine({ p, inProgress }: { p: PlatformCompleteness; inProgress: 
         {automatic ? 'Otomatik' : 'Manuel'}
       </span>
 
-      <span className="font-mono text-[11.5px]" style={{ color: 'var(--color-text-muted)' }}>
+      <span className="text-[11.5px]" style={{ color: 'var(--color-text-muted)' }}>
         {p.filled}/{p.total}
       </span>
 

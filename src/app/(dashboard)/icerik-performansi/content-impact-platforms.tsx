@@ -198,9 +198,9 @@ function CheckpointNav({ checkpoints, active, onSelect }: {
           title={i.hint}
           className="pb-1 text-[11px] font-medium transition-colors disabled:cursor-not-allowed"
           style={{
-            color: active === i.key ? 'var(--color-accent)' : i.enabled ? 'var(--color-text-secondary)' : 'var(--color-text-muted)',
+            color: active === i.key ? 'var(--color-text-primary)' : i.enabled ? 'var(--color-text-secondary)' : 'var(--color-text-muted)',
             opacity: i.enabled ? 1 : 0.4,
-            borderBottom: active === i.key ? '1.5px solid var(--color-accent)' : '1.5px solid transparent',
+            borderBottom: active === i.key ? '1.5px solid var(--color-text-primary)' : '1.5px solid transparent',
           }}
         >
           {i.label}

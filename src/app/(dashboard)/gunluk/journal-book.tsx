@@ -20,7 +20,7 @@ import { dayParts, filterEntries } from './journal.constants';
 import { WeekStats, WeekStrip } from './journal-week';
 import { JournalHistory } from './journal-history';
 
-const CARD = 'rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)]';
+const CARD = 'surface-card';
 
 export function JournalBook({
   today,
@@ -58,15 +58,15 @@ export function JournalBook({
           <header className="mb-4 space-y-4">
             <div className="flex items-end justify-between gap-3">
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
+                <p className="text-xs font-medium text-[var(--color-text-muted)]">
                   {isToday ? `Bugün · ${p.weekday}` : p.weekday}
                 </p>
-                <h2 className="mt-1 text-[28px] font-semibold leading-none tracking-tight text-[var(--color-text-primary)]">
+                <h2 className="mt-1 text-[28px] leading-none text-[var(--color-text-primary)]">
                   {p.dayMonth}
                 </h2>
               </div>
               {!isToday && (
-                <Link href="/gunluk" className="pb-0.5 text-xs font-medium text-[var(--color-accent-light)] hover:text-[var(--color-text-primary)]">
+                <Link href="/gunluk" className="pb-0.5 text-xs font-medium text-[var(--color-text-primary)] hover:text-[var(--color-text-primary)]">
                   Bugüne dön
                 </Link>
               )}

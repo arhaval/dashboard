@@ -107,8 +107,8 @@ function CsvDropZone({
 
   const bgColor = isDragging
     ? 'var(--color-accent-muted)'
-    : status === 'success' ? 'rgba(34,197,94,0.05)'
-    : status === 'error'   ? 'rgba(239,68,68,0.05)'
+    : status === 'success' ? 'var(--color-success-muted)'
+    : status === 'error'   ? 'var(--color-error-muted)'
     : 'var(--color-bg-primary)';
 
   return (
@@ -261,7 +261,7 @@ export function MetricsForm() {
   const hasFollowers = !PLATFORMS_WITHOUT_FOLLOWERS.includes(platform);
 
   return (
-    <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+    <div className="surface-control p-4">
       <h3 className="mb-4 text-sm font-medium text-[var(--color-text-primary)]">
         {tr.metricsForm.title}
       </h3>

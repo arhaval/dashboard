@@ -101,7 +101,7 @@ export default async function FinancePage({ searchParams }: PageProps) {
 
         <section>
           <SectionHead title="Son 6 ay" chip="Gelir / gider" />
-          <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+          <div className="surface-card p-4">
             <MonthlyTrendChart data={trend.map((d) => ({ month: d.label, income: d.income, expense: d.expense }))} />
           </div>
         </section>

@@ -68,7 +68,7 @@ export function IdleServerForm({ serverId, teams }: IdleServerFormProps) {
         </Button>
       </div>
 
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p className="text-xs text-[var(--color-error)]">{error}</p>}
     </form>
   );
 }

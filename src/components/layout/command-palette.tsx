@@ -73,23 +73,21 @@ export function CommandPalette({ userRole, allowedPages }: CommandPaletteProps) 
 
   return (
     <>
-      {/* Üst bardaki arama kutusu */}
       <button
+        type="button"
         onClick={() => setOpen(true)}
-        className="hidden h-9 w-full max-w-[340px] items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-3 text-sm text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-border-hover)] md:flex"
+        className="surface-control flex h-9 items-center gap-2 px-2.5 text-sm text-[var(--color-text-muted)] transition hover:border-[var(--color-border-hover)] hover:text-[var(--color-text-primary)]"
+        aria-label="Sayfa ara"
+        title="Sayfa ara (Ctrl+K)"
       >
         <Search className="h-4 w-4" />
-        <span className="flex-1 text-left">Sayfa ara…</span>
-        <kbd className="rounded-md border border-[var(--color-border)] bg-[var(--color-bg-tertiary)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--color-text-secondary)]">
-          ⌘K
-        </kbd>
+        <kbd className="hidden text-xs xl:inline">Ctrl K</kbd>
       </button>
 
       {open && (
         <div className="fixed inset-0 z-[60] flex items-start justify-center bg-black/60 px-4 pt-[15vh]" onClick={() => setOpen(false)}>
           <div
-            className="w-full max-w-lg overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)]"
-            style={{ boxShadow: '0 20px 50px rgba(0,0,0,0.5)' }}
+            className="w-full max-w-lg overflow-hidden surface-card"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-2 border-b border-[var(--color-border)] px-4">
@@ -102,7 +100,7 @@ export function CommandPalette({ userRole, allowedPages }: CommandPaletteProps) 
                 placeholder="Sayfa ara…"
                 className="h-12 flex-1 bg-transparent text-sm text-[var(--color-text-primary)] outline-none placeholder:text-[var(--color-text-muted)]"
               />
-              <kbd className="rounded-md border border-[var(--color-border)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--color-text-muted)]">esc</kbd>
+              <kbd className="rounded-md border border-[var(--color-border)] px-1.5 py-0.5 text-[10px] text-[var(--color-text-muted)]">esc</kbd>
             </div>
             <ul className="max-h-[50vh] overflow-y-auto p-2">
               {results.length === 0 ? (
@@ -122,7 +120,7 @@ export function CommandPalette({ userRole, allowedPages }: CommandPaletteProps) 
                       >
                         <Icon className="h-4 w-4" />
                         <span className="flex-1">{r.label}</span>
-                        <span className="text-[10px] uppercase tracking-wider text-[var(--color-text-muted)]">{r.section}</span>
+                        <span className="text-xs text-[var(--color-text-muted)]">{r.section}</span>
                         {i === index && <CornerDownLeft className="h-3.5 w-3.5 text-[var(--color-text-muted)]" />}
                       </button>
                     </li>

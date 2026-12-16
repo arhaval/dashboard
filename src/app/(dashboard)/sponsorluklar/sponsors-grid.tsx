@@ -22,7 +22,7 @@ function SponsorCard({ s, onEdit, onDelete }: { s: SponsorWithLogo; onEdit: () =
   return (
     <div
       className="flex flex-col overflow-hidden rounded-[var(--radius-lg)]"
-      style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-card)' }}
+      style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-card)' }}
     >
       <Link href={`/sponsorluklar/${s.id}`} className="block">
         <div className="flex h-32 items-center justify-center p-4" style={{ backgroundColor: 'var(--color-bg-tertiary)' }}>
@@ -40,7 +40,7 @@ function SponsorCard({ s, onEdit, onDelete }: { s: SponsorWithLogo; onEdit: () =
           <Link href={`/sponsorluklar/${s.id}`} className="truncate text-sm font-semibold hover:underline" style={{ color: 'var(--color-text-primary)' }}>
             {s.name}
           </Link>
-          <span className="flex-shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: meta.bg, color: meta.color }}>
+          <span className="flex-shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ backgroundColor: meta.bg, color: meta.color }}>
             {meta.label}
           </span>
         </div>
@@ -59,7 +59,7 @@ function SponsorCard({ s, onEdit, onDelete }: { s: SponsorWithLogo; onEdit: () =
           <button onClick={onEdit} className="rounded p-1.5 transition-colors hover:bg-black/5" title="Düzenle" style={{ color: 'var(--color-text-muted)' }}>
             <Pencil className="h-3.5 w-3.5" />
           </button>
-          <button onClick={onDelete} className="rounded p-1.5 transition-colors hover:bg-red-500/10" title="Sil" style={{ color: 'var(--color-error)' }}>
+          <button onClick={onDelete} className="rounded p-1.5 transition-colors hover:bg-[var(--color-error-muted)]" title="Sil" style={{ color: 'var(--color-error)' }}>
             <Trash2 className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -88,7 +88,7 @@ export function SponsorsGrid({ sponsors }: { sponsors: SponsorWithLogo[] }) {
       </div>
 
       {sponsors.length === 0 ? (
-        <div className="rounded-[var(--radius-md)] p-10 text-center" style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px dashed var(--color-border)' }}>
+        <div className="rounded-[var(--radius-md)] p-10 text-center" style={{ background: 'var(--surface-card)', border: '1px dashed var(--color-border)' }}>
           <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Henüz sponsor yok. “Yeni Sponsor” ile ekle.</p>
         </div>
       ) : (

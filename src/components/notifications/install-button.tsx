@@ -24,11 +24,11 @@ export function InstallButton({ fullLabel = false }: InstallButtonProps = {}) {
         <button
           onClick={() => setShowIosGuide(true)}
           className={cn(
-            'flex h-8 items-center gap-2 rounded-[var(--radius-md)] px-3',
-            'text-xs font-medium',
-            'bg-[var(--color-accent-muted)] text-[var(--color-accent)]',
-            'hover:bg-[var(--color-text-primary)] hover:text-[var(--color-bg-primary)]',
-            'transition-colors'
+            'surface-control flex h-9 items-center gap-2 px-3',
+            'text-[13px]',
+            'text-[var(--color-text-primary)]',
+            'hover:border-[var(--color-border-hover)]',
+            'transition'
           )}
           aria-label="Uygulamayı kur"
         >
@@ -65,7 +65,7 @@ export function InstallButton({ fullLabel = false }: InstallButtonProps = {}) {
 
               <ol className="space-y-3">
                 <li className="flex items-start gap-3">
-                  <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[var(--color-accent)] text-xs font-bold text-white">1</span>
+                  <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full surface-metal text-xs font-semibold">1</span>
                   <span className="text-sm text-[var(--color-text-secondary)]">
                     Alt ortadaki{' '}
                     <Share className="inline h-4 w-4 text-[var(--color-accent)]" />{' '}
@@ -73,13 +73,13 @@ export function InstallButton({ fullLabel = false }: InstallButtonProps = {}) {
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[var(--color-accent)] text-xs font-bold text-white">2</span>
+                  <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full surface-metal text-xs font-semibold">2</span>
                   <span className="text-sm text-[var(--color-text-secondary)]">
                     <strong className="text-[var(--color-text-primary)]">Ana Ekrana Ekle</strong>’ye dokun
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[var(--color-accent)] text-xs font-bold text-white">3</span>
+                  <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full surface-metal text-xs font-semibold">3</span>
                   <span className="text-sm text-[var(--color-text-secondary)]">
                     <strong className="text-[var(--color-text-primary)]">Ekle</strong>’ye dokun
                   </span>
@@ -96,11 +96,11 @@ export function InstallButton({ fullLabel = false }: InstallButtonProps = {}) {
     <button
       onClick={install}
       className={cn(
-        'flex h-8 items-center gap-2 rounded-[var(--radius-md)] px-3',
-        'text-xs font-medium',
-        'bg-[var(--color-accent-muted)] text-[var(--color-accent)]',
-        'hover:bg-[var(--color-text-primary)] hover:text-[var(--color-bg-primary)]',
-        'transition-colors'
+        'surface-control flex h-9 items-center gap-2 px-3',
+        'text-[13px]',
+        'text-[var(--color-text-primary)]',
+        'hover:border-[var(--color-border-hover)]',
+        'transition'
       )}
       aria-label="Uygulamayı kur"
     >

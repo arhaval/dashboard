@@ -63,7 +63,7 @@ export function CompletionWizard({
 
       <div
         className="relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl p-5 sm:rounded-[var(--radius-lg)] sm:p-6"
-        style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}
+        style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>

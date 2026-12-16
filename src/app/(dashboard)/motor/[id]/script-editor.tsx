@@ -220,7 +220,7 @@ export function ScriptEditor({
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* ── Step 1: Source ─────────────────────────────────────────── */}
-        <section className="space-y-3 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+        <section className="space-y-3 surface-card p-4">
           <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">1 · Kaynak</h3>
           <div>
             <label className="text-xs text-[var(--color-text-muted)]">İçerik adı *</label>
@@ -267,7 +267,7 @@ export function ScriptEditor({
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               rows={8}
-              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent)]"
+              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-text-secondary)]"
             />
           </div>
           <div>
@@ -276,7 +276,7 @@ export function ScriptEditor({
               value={facts}
               onChange={(e) => setFacts(e.target.value)}
               rows={3}
-              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent)]"
+              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-text-secondary)]"
             />
           </div>
           <div className="flex items-center gap-2">
@@ -295,7 +295,7 @@ export function ScriptEditor({
         </section>
 
         {/* ── Step 2/3: Generation + Final ───────────────────────────── */}
-        <section className="space-y-3 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+        <section className="space-y-3 surface-card p-4">
           <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
             2 · AI Çıktısı &amp; Final
           </h3>
@@ -327,11 +327,11 @@ export function ScriptEditor({
                       onClick={() => chooseHook(alt)}
                       className={`w-full rounded-[var(--radius-md)] border px-3 py-2 text-left text-sm transition-colors ${
                         active
-                          ? 'border-[var(--color-accent)] bg-[var(--color-accent-muted)]'
+                          ? 'border-[var(--color-text-secondary)] bg-white/[0.06]'
                           : 'border-[var(--color-border)] hover:border-[var(--color-border-hover)]'
                       }`}
                     >
-                      <span className="text-[11px] uppercase tracking-wide text-[var(--color-text-muted)]">
+                      <span className="text-xs text-[var(--color-text-muted)]">
                         {alt.family}
                         {active ? ' · uygulandı' : ''}
                       </span>
@@ -360,7 +360,7 @@ export function ScriptEditor({
               rows={16}
               readOnly={status === 'FINAL'}
               placeholder="Önce ‘Arhavalize Et’e bas ya da doğrudan buraya yaz."
-              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent)] disabled:opacity-60"
+              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-text-secondary)] disabled:opacity-60"
             />
           </div>
 
@@ -406,7 +406,7 @@ export function ScriptEditor({
                     onClick={() => loadGeneration(g)}
                     className={`w-full text-left rounded-[var(--radius-md)] border px-3 py-2 text-xs transition-colors ${
                       basedOn === g.id
-                        ? 'border-[var(--color-accent)] bg-[var(--color-accent-muted)]'
+                        ? 'border-[var(--color-text-secondary)] bg-white/[0.06]'
                         : 'border-[var(--color-border)] hover:border-[var(--color-border-hover)]'
                     }`}
                   >

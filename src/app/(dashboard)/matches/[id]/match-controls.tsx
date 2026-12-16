@@ -69,7 +69,7 @@ export function MatchControls({ matchId, matchStatus, activeMapId }: MatchContro
   return (
     <div className="flex flex-wrap items-center gap-2">
       {error && (
-        <span className="w-full text-xs text-red-400">{error}</span>
+        <span className="w-full text-xs text-[var(--color-error)]">{error}</span>
       )}
 
       {/* Cancel active map */}
@@ -77,7 +77,7 @@ export function MatchControls({ matchId, matchStatus, activeMapId }: MatchContro
         <button
           onClick={handleCancelMap}
           disabled={loading !== null}
-          className="rounded-[var(--radius-sm)] border border-yellow-500/30 bg-yellow-500/10 px-3 py-1.5 text-xs font-medium text-yellow-400 transition-colors hover:bg-yellow-500/20 disabled:opacity-50"
+          className="rounded-[var(--radius-sm)] border border-transparent bg-[var(--color-warning-muted)] px-3 py-1.5 text-xs font-medium text-[var(--color-warning)] transition-colors hover:bg-[var(--color-warning-muted)] disabled:opacity-50"
         >
           {loading === 'cancelMap' ? 'İptal ediliyor...' : 'Map İptal Et'}
         </button>
@@ -88,7 +88,7 @@ export function MatchControls({ matchId, matchStatus, activeMapId }: MatchContro
         <button
           onClick={handleCancelSeries}
           disabled={loading !== null}
-          className="rounded-[var(--radius-sm)] border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-400 transition-colors hover:bg-red-500/20 disabled:opacity-50"
+          className="rounded-[var(--radius-sm)] border border-transparent bg-[var(--color-error-muted)] px-3 py-1.5 text-xs font-medium text-[var(--color-error)] transition-colors hover:bg-[var(--color-error-muted)] disabled:opacity-50"
         >
           {loading === 'cancelSeries' ? 'İptal ediliyor...' : 'Maçı İptal Et'}
         </button>
@@ -99,7 +99,7 @@ export function MatchControls({ matchId, matchStatus, activeMapId }: MatchContro
         <button
           onClick={handleDelete}
           disabled={loading !== null}
-          className="rounded-[var(--radius-sm)] border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-400 transition-colors hover:bg-red-500/20 disabled:opacity-50"
+          className="rounded-[var(--radius-sm)] border border-transparent bg-[var(--color-error-muted)] px-3 py-1.5 text-xs font-medium text-[var(--color-error)] transition-colors hover:bg-[var(--color-error-muted)] disabled:opacity-50"
         >
           {loading === 'delete'
             ? 'Siliniyor...'

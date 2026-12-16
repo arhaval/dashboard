@@ -81,7 +81,7 @@ export default async function MatchesPage({ searchParams }: PageProps) {
             <>
               <Link
                 href="/matches/operations"
-                className="rounded-[var(--radius-md)] bg-[var(--color-text-primary)] px-3 py-2 text-sm font-medium text-[var(--color-bg-primary)] transition-opacity hover:opacity-90"
+                className="rounded-[var(--radius-md)] surface-metal px-3 py-2 text-sm font-medium  transition-opacity hover:opacity-90"
               >
                 Operasyonlar
               </Link>
@@ -103,7 +103,7 @@ export default async function MatchesPage({ searchParams }: PageProps) {
           className={cn(
             'rounded-[var(--radius-md)] px-3 py-1.5 text-sm transition-colors',
             !selectedWeek
-              ? 'bg-[var(--color-text-primary)] text-[var(--color-bg-primary)]'
+              ? 'surface-metal '
               : 'border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-tertiary)]'
           )}
         >
@@ -116,7 +116,7 @@ export default async function MatchesPage({ searchParams }: PageProps) {
             className={cn(
               'rounded-[var(--radius-md)] px-3 py-1.5 text-sm transition-colors',
               selectedWeek === week.date
-                ? 'bg-[var(--color-text-primary)] text-[var(--color-bg-primary)]'
+                ? 'surface-metal '
                 : 'border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-tertiary)]'
             )}
           >
@@ -141,7 +141,7 @@ export default async function MatchesPage({ searchParams }: PageProps) {
               <Link
                 key={match.id}
                 href={`/matches/${match.id}`}
-                className="group rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4 transition-colors hover:border-[var(--color-accent)]"
+                className="group surface-control p-4 transition-colors hover:border-[var(--color-border-hover)]"
               >
                 {/* Status + Maps + Date */}
                 <div className="mb-3 flex items-center justify-between">
@@ -158,7 +158,7 @@ export default async function MatchesPage({ searchParams }: PageProps) {
                 {/* Series Score */}
                 <div className="flex items-center justify-center gap-4">
                   <div className="flex-1 text-right">
-                    <span className="rounded-[var(--radius-sm)] bg-[var(--color-accent-muted)] px-2 py-0.5 font-mono text-sm font-semibold text-[var(--color-accent)]">
+                    <span className="rounded-[var(--radius-sm)] bg-[var(--color-accent-muted)] px-2 py-0.5 text-sm font-semibold text-[var(--color-accent)]">
                       {match.team1?.tag || '???'}
                     </span>
                     <p className="mt-1 text-xs text-[var(--color-text-muted)]">
@@ -169,7 +169,7 @@ export default async function MatchesPage({ searchParams }: PageProps) {
                   <div className="flex items-center gap-2">
                     <span
                       className={cn(
-                        'font-mono text-2xl font-bold',
+                        'text-2xl',
                         isFinished && match.winner_team_id === match.team1_id
                           ? 'text-[var(--color-success)]'
                           : 'text-[var(--color-text-primary)]'
@@ -180,7 +180,7 @@ export default async function MatchesPage({ searchParams }: PageProps) {
                     <span className="text-sm text-[var(--color-text-muted)]">—</span>
                     <span
                       className={cn(
-                        'font-mono text-2xl font-bold',
+                        'text-2xl',
                         isFinished && match.winner_team_id === match.team2_id
                           ? 'text-[var(--color-success)]'
                           : 'text-[var(--color-text-primary)]'
@@ -191,7 +191,7 @@ export default async function MatchesPage({ searchParams }: PageProps) {
                   </div>
 
                   <div className="flex-1">
-                    <span className="rounded-[var(--radius-sm)] bg-[var(--color-accent-muted)] px-2 py-0.5 font-mono text-sm font-semibold text-[var(--color-accent)]">
+                    <span className="rounded-[var(--radius-sm)] bg-[var(--color-accent-muted)] px-2 py-0.5 text-sm font-semibold text-[var(--color-accent)]">
                       {match.team2?.tag || '???'}
                     </span>
                     <p className="mt-1 text-xs text-[var(--color-text-muted)]">

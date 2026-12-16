@@ -29,7 +29,7 @@ export function SocialNav() {
   return (
     <div
       className="mb-5 inline-flex gap-1 rounded-[var(--radius-md)] p-1"
-      style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}
+      style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}
     >
       {TABS.map(({ href, label, icon: Icon }) => {
         // '/social' bütün alt yolların öneki; tam eşleşme gerekiyor.

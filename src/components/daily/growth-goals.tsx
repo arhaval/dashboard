@@ -45,7 +45,7 @@ function GoalCell({ r, ahead }: { r: GrowthGoalRow; ahead: boolean }) {
         <p className="truncate text-sm text-[var(--color-text-primary)]">
           {getPlatformLabel(r.platform)} <span className="text-[var(--color-text-muted)]">· {r.label}</span>
         </p>
-        <span className={cn('font-mono text-xs tabular-nums', s.text)}>%{pct}</span>
+        <span className={cn('text-xs tabular-nums', s.text)}>%{pct}</span>
       </div>
       <div className="relative mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--color-bg-tertiary)]">
         <div className={cn('h-full rounded-full', s.bar)} style={{ width: `${Math.min(pct, 100)}%` }} />
@@ -55,7 +55,7 @@ function GoalCell({ r, ahead }: { r: GrowthGoalRow; ahead: boolean }) {
         )}
       </div>
       <div className="mt-1.5 flex items-baseline justify-between gap-2 text-[11px]">
-        <span className="font-mono tabular-nums text-[var(--color-text-muted)]">{fmt(r.actual)} → {fmt(r.target)}</span>
+        <span className="tabular-nums text-[var(--color-text-muted)]">{fmt(r.actual)} → {fmt(r.target)}</span>
         <span className={cn('truncate', s.text)}>{stateLine(r, ahead)}</span>
       </div>
     </li>
@@ -93,10 +93,10 @@ function SuggestForm({ month, monthName, suggestions }: { month: string; monthNa
             <p className="min-w-0 flex-1 truncate text-sm text-[var(--color-text-primary)]">
               {getPlatformLabel(s.platform)} <span className="text-[var(--color-text-muted)]">· {s.label}</span>
             </p>
-            <span className="hidden font-mono text-xs tabular-nums text-[var(--color-text-muted)] sm:inline">şu an {fmt(s.current)}</span>
+            <span className="hidden text-xs tabular-nums text-[var(--color-text-muted)] sm:inline">şu an {fmt(s.current)}</span>
             <Input type="number" inputMode="numeric" min={1} value={values[i]} aria-label={`${s.label} hedefi`}
               onChange={(e) => setValues((v) => v.map((x, j) => (j === i ? e.target.value : x)))}
-              className="h-8 w-32 font-mono tabular-nums" />
+              className="h-8 w-32 tabular-nums" />
           </li>
         ))}
       </ul>
@@ -131,7 +131,7 @@ export function GrowthGoals({
         <div className="flex items-center gap-3 text-xs">
           {rows.length > 0 && !ahead && (
             <span className="text-[var(--color-text-muted)]">
-              <span className="font-mono tabular-nums text-[var(--color-text-primary)]">{onTrack}/{rows.length}</span> yolunda
+              <span className="tabular-nums text-[var(--color-text-primary)]">{onTrack}/{rows.length}</span> yolunda
             </span>
           )}
           <Link href={`/social/data?month=${month}#hedefler`}

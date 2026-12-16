@@ -67,7 +67,7 @@ function CompletedPaymentsTable({ payments }: PaymentsTableProps) {
         {payments.map((payment) => (
           <div
             key={payment.id}
-            className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-3"
+            className="surface-control p-3"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
@@ -81,7 +81,7 @@ function CompletedPaymentsTable({ payments }: PaymentsTableProps) {
                   {formatDate(payment.payment_date)}
                 </p>
               </div>
-              <span className="shrink-0 font-mono text-sm font-semibold text-[var(--color-text-primary)]">
+              <span className="shrink-0 text-sm font-semibold text-[var(--color-text-primary)]">
                 {formatCurrency(payment.amount)}
               </span>
             </div>
@@ -97,7 +97,7 @@ function CompletedPaymentsTable({ payments }: PaymentsTableProps) {
       <div className="overflow-x-auto">
       <table className="w-full min-w-[460px]">
         <thead>
-          <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)]">
+          <tr className="border-b border-[var(--color-border)]">
             <th className="px-3 py-3 text-left text-xs font-medium text-[var(--color-text-secondary)] sm:px-4">
               {tr.payment.fields.date}
             </th>
@@ -135,7 +135,7 @@ function CompletedPaymentsTable({ payments }: PaymentsTableProps) {
               <td className="hidden px-3 py-3 text-xs text-[var(--color-text-secondary)] sm:table-cell sm:px-4 sm:text-sm">
                 {getWorkItemsSummary(payment)}
               </td>
-              <td className="px-3 py-3 text-right text-xs font-mono text-[var(--color-text-primary)] sm:px-4 sm:text-sm">
+              <td className="px-3 py-3 text-right text-xs text-[var(--color-text-primary)] sm:px-4 sm:text-sm">
                 {formatCurrency(payment.amount)}
               </td>
               <td className="px-3 py-3 text-right sm:px-4">
@@ -378,7 +378,7 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
                         <span className="text-sm font-medium text-[var(--color-text-primary)]">{u.name}</span>
                         <div className="flex items-center gap-3">
                           <span className="text-xs text-[var(--color-text-muted)]">{u.count} ödeme</span>
-                          <span className="font-mono text-sm font-semibold text-[var(--color-text-primary)]">
+                          <span className="text-sm font-semibold text-[var(--color-text-primary)]">
                             {formatCurrency(u.amount)}
                           </span>
                         </div>

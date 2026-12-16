@@ -83,14 +83,14 @@ function FormatPlaybookForm({ format }: { format: FormatDTO }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-base font-semibold text-[var(--color-text-primary)]">{format.label}</h3>
-        <span className="text-xs font-mono text-[var(--color-text-muted)]">v{format.version}</span>
+        <span className="text-xs text-[var(--color-text-muted)]">v{format.version}</span>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         {PLAYBOOK_SECTIONS.map((s) => (
           <div
             key={s.key}
-            className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4"
+            className="surface-card p-4"
           >
             <label className="block text-sm font-semibold text-[var(--color-text-primary)]">
               {s.label}
@@ -103,7 +103,7 @@ function FormatPlaybookForm({ format }: { format: FormatDTO }) {
                 setMsg(null);
               }}
               rows={3}
-              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent)]"
+              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-text-secondary)]"
             />
           </div>
         ))}

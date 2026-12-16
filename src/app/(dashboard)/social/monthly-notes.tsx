@@ -53,7 +53,7 @@ export function MonthlyNotes({ month, initialNotes, isAdmin }: MonthlyNotesProps
   })();
 
   return (
-    <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+    <div className="surface-control p-4">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-medium text-[var(--color-text-primary)]">
           Ay Notu — {monthLabel}
@@ -74,7 +74,7 @@ export function MonthlyNotes({ month, initialNotes, isAdmin }: MonthlyNotesProps
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="Bu ay neler yapıldı? Turnuvalar, kampanyalar, önemli olaylar..."
-          className="w-full resize-none rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-secondary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-accent)] focus:outline-none"
+          className="w-full resize-none rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-secondary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-text-secondary)] focus:outline-none"
           rows={3}
         />
       ) : (

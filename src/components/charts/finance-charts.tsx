@@ -115,10 +115,10 @@ const DONUT_COLORS = [
   'var(--color-info)',
   'var(--color-success)',
   'var(--color-warning)',
-  '#8B5CF6',
-  '#14B8A6',
-  '#F97316',
-  '#EC4899',
+  'var(--color-purple)',
+  '#5FD3C0',
+  '#FF9F5A',
+  '#F58BC0',
 ];
 
 interface CategoryData {

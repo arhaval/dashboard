@@ -65,7 +65,7 @@ export function PaymentActions({ paymentId, status }: PaymentActionsProps) {
         className={cn(
           buttonBaseStyles,
           'bg-[var(--color-success-muted)] text-[var(--color-success)]',
-          'hover:bg-[var(--color-success)] hover:text-white'
+          'hover:bg-[var(--color-success)] hover:text-[var(--color-on-accent)]'
         )}
       >
         {isPending ? '...' : 'Pay'}

@@ -16,7 +16,7 @@ export const STAGES = [
   { key: 'METIN_HAZIRLANIYOR', label: 'Metin hazırlanıyor',  color: 'var(--color-text-secondary)' },
   { key: 'METIN_HAZIR',        label: 'Metin hazır',         color: 'var(--color-info)' },
   { key: 'CEKIM_PLANLANDI',    label: 'Çekim planlandı',     color: 'var(--color-warning)' },
-  { key: 'KURGUDA',            label: 'Kurguda',             color: 'var(--color-accent-light)' },
+  { key: 'KURGUDA',            label: 'Kurguda',             color: 'var(--color-purple)' },
   { key: 'YAYINA_HAZIR',       label: 'Yayına hazır',        color: 'var(--color-success)' },
   { key: 'YAYINLANDI',         label: 'Yayınlandı',          color: 'var(--color-border-hover)' },
 ] as const;

@@ -42,11 +42,11 @@ function StatCard({
         boxShadow: 'var(--shadow-card)',
       }}>
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wider"
+        <span className="text-xs font-medium"
           style={{ color: 'var(--color-text-muted)' }}>{label}</span>
         <div style={{ color }}>{icon}</div>
       </div>
-      <div className="text-3xl font-bold tracking-tight" style={{ color }}>{value}</div>
+      <div className="text-3xl" style={{ color }}>{value}</div>
       {sub && <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{sub}</p>}
     </div>
   );
@@ -230,8 +230,7 @@ export function CashFlowClient({ data }: { data: CashFlowSummary }) {
         {/* Yeni Kayıt butonu — sağ üst (PageShell actions slotuna geçirilecek) */}
         <div className="flex justify-end">
           <button onClick={() => setModal(true)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-[var(--radius-md)] text-sm font-semibold text-white transition-opacity hover:opacity-90"
-            style={{ background: 'var(--color-accent)' }}>
+            className="flex items-center gap-2 px-4 py-2.5 rounded-[var(--radius-md)] surface-metal text-sm font-semibold transition hover:brightness-110">
             <Plus size={15} /> Yeni Kayıt
           </button>
         </div>
@@ -270,7 +269,7 @@ export function CashFlowClient({ data }: { data: CashFlowSummary }) {
             ].map((item) => (
               <div key={item.label}
                 className="rounded-[var(--radius-lg)] border px-4 py-3 flex items-center gap-3"
-                style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)' }}>
+                style={{ background: 'var(--surface-card)', borderColor: 'var(--color-border)' }}>
                 <div style={{ color: item.color }}>{item.icon}</div>
                 <div>
                   <div className="text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>
@@ -287,7 +286,7 @@ export function CashFlowClient({ data }: { data: CashFlowSummary }) {
 
         {/* Aylık projeksiyon */}
         <div className="rounded-[var(--radius-lg)] border p-5"
-          style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)', boxShadow: 'var(--shadow-card)' }}>
+          style={{ background: 'var(--surface-card)', borderColor: 'var(--color-border)', boxShadow: 'var(--shadow-card)' }}>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>
               Aylık Projeksiyon (6 ay)
@@ -314,7 +313,7 @@ export function CashFlowClient({ data }: { data: CashFlowSummary }) {
 
         {/* Listeler */}
         <div className="rounded-[var(--radius-lg)] border overflow-hidden"
-          style={{ background: 'var(--color-bg-secondary)', borderColor: 'var(--color-border)', boxShadow: 'var(--shadow-card)' }}>
+          style={{ background: 'var(--surface-card)', borderColor: 'var(--color-border)', boxShadow: 'var(--shadow-card)' }}>
           {/* Sekme başlıkları */}
           <div className="flex border-b" style={{ borderColor: 'var(--color-border)' }}>
             {tabs.map((t) => (
@@ -322,7 +321,7 @@ export function CashFlowClient({ data }: { data: CashFlowSummary }) {
                 className="flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2"
                 style={{
                   color: tab === t.key ? 'var(--color-text-primary)' : 'var(--color-text-muted)',
-                  borderBottom: tab === t.key ? '2px solid var(--color-accent)' : '2px solid transparent',
+                  borderBottom: tab === t.key ? '2px solid var(--color-text-primary)' : '2px solid transparent',
                   background: 'transparent',
                 }}>
                 <span style={{ color: t.color }}>{t.icon}</span>

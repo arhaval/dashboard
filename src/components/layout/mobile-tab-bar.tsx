@@ -49,7 +49,7 @@ function Tab({ item, active, onPress }: { item: NavItem; active: boolean; onPres
         active ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]'
       )}
     >
-      <Icon className={cn('h-[22px] w-[22px]', active && 'text-[var(--color-accent-light)]')} strokeWidth={active ? 2.2 : 1.8} />
+      <Icon className={cn('h-[22px] w-[22px]', active && 'text-[var(--color-text-primary)]')} strokeWidth={active ? 2.2 : 1.8} />
       <span className="max-w-full truncate">{SHORT_LABEL[item.href] ?? item.label}</span>
     </Link>
   );
@@ -98,7 +98,7 @@ export function MobileTabBar({
               href="/work-items/new"
               aria-label="Yeni iş"
               title="Yeni iş"
-              className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-accent)] text-white active:bg-[var(--color-accent-hover)]"
+              className="flex h-10 w-10 items-center justify-center surface-metal rounded-[14px]"
             >
               <Plus className="h-5 w-5" strokeWidth={2.4} />
             </Link>
@@ -116,7 +116,7 @@ export function MobileTabBar({
             menuOpen ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]'
           )}
         >
-          <Menu className={cn('h-[22px] w-[22px]', menuOpen && 'text-[var(--color-accent-light)]')} strokeWidth={menuOpen ? 2.2 : 1.8} />
+          <Menu className={cn('h-[22px] w-[22px]', menuOpen && 'text-[var(--color-text-primary)]')} strokeWidth={menuOpen ? 2.2 : 1.8} />
           <span>Menü</span>
         </button>
       </div>

@@ -54,7 +54,7 @@ function DeleteButton({ transactionId }: DeleteButtonProps) {
           disabled={isPending}
           className={cn(
             'px-2 py-1 text-xs rounded',
-            'bg-[var(--color-error)] text-white',
+            'bg-[var(--color-error-solid)] text-white',
             'hover:bg-[var(--color-error)]/90',
             isPending && 'opacity-50'
           )}
@@ -105,7 +105,7 @@ export function RealizedTransactionsTable({ transactions }: RealizedTransactions
     <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)]">
       <div className="overflow-x-auto"><table className="w-full">
         <thead>
-          <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)]">
+          <tr className="border-b border-[var(--color-border)]">
             <th className="px-4 py-3 text-left text-sm font-medium text-[var(--color-text-secondary)]">
               {tr.transaction.fields.type}
             </th>
@@ -176,7 +176,7 @@ export function RealizedTransactionsTable({ transactions }: RealizedTransactions
               <td className="px-4 py-3 text-right">
                 <span
                   className={cn(
-                    'font-mono text-sm font-medium',
+                    'text-sm font-medium',
                     transaction.type === 'INCOME'
                       ? 'text-[var(--color-success)]'
                       : 'text-[var(--color-error)]'

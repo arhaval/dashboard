@@ -41,7 +41,7 @@ export default async function GunlukPage({ searchParams }: { searchParams: Promi
       description="Her akşam üç soru: ne yaptık, ne öğrendik, yarın ne yapacağız. Yarının maddeleri sabah ana ekranda plan olur."
     >
       {missingTable ? (
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-warning)] bg-[var(--color-warning-muted)] px-4 py-3 text-sm text-[var(--color-warning)]">
+        <div className="rounded-[var(--radius-md)] border border-transparent bg-[var(--color-warning-muted)] px-4 py-3 text-sm text-[var(--color-warning)]">
           Veritabanı güncellemesi bekliyor: <code>20261201_day_journal.sql</code> çalıştırılmalı.
         </div>
       ) : (

@@ -31,7 +31,7 @@ export default async function OgrenmePage() {
       <MotorTabs />
 
       <section className="mb-6">
-        <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+        <h2 className="mb-2 text-xs font-medium text-[var(--color-text-muted)]">
           Etiketleme
         </h2>
         <p className="mb-2 text-xs text-[var(--color-text-muted)]">
@@ -48,7 +48,7 @@ export default async function OgrenmePage() {
       ) : (
         <div className="space-y-6">
           <section>
-            <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+            <h2 className="mb-2 text-xs font-medium text-[var(--color-text-muted)]">
               Format bazında biriken sinyal
             </h2>
             {counts.length === 0 ? (
@@ -61,7 +61,7 @@ export default async function OgrenmePage() {
                     className="rounded-[var(--radius-md)] border border-[var(--color-border)] px-4 py-3"
                   >
                     <p className="truncate text-xs text-[var(--color-text-secondary)]">{c.label}</p>
-                    <p className="mt-1 font-mono text-2xl tabular-nums text-[var(--color-text-primary)]">
+                    <p className="mt-1 text-2xl tabular-nums text-[var(--color-text-primary)]">
                       {c.count}
                     </p>
                     <p className="text-[11px] text-[var(--color-text-muted)]">
@@ -74,7 +74,7 @@ export default async function OgrenmePage() {
           </section>
 
           <section>
-            <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+            <h2 className="mb-2 text-xs font-medium text-[var(--color-text-muted)]">
               Sinyaller ({signals.length})
             </h2>
             <SignalList signals={signals} />

@@ -99,7 +99,7 @@ export default async function ClientReportPage({
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-[var(--color-border)] text-left text-xs uppercase text-[var(--color-text-muted)]">
+                  <tr className="border-b border-[var(--color-border)] text-left text-xs text-[var(--color-text-muted)]">
                     <th className="pb-2 pr-4 font-medium">Tarih</th>
                     <th className="pb-2 pr-4 font-medium">Yayıncı</th>
                     <th className="pb-2 pr-4 text-center font-medium">Harita Sayısı</th>
@@ -112,12 +112,12 @@ export default async function ClientReportPage({
                       key={idx}
                       className="border-b border-[var(--color-border)] text-[var(--color-text-secondary)]"
                     >
-                      <td className="py-2.5 pr-4 font-mono text-[var(--color-text-primary)]">
+                      <td className="py-2.5 pr-4 text-[var(--color-text-primary)]">
                         {new Date(r.date).toLocaleDateString('tr-TR')}
                       </td>
                       <td className="py-2.5 pr-4 text-[var(--color-text-primary)]">{r.publisher}</td>
                       <td className="py-2.5 pr-4 text-center">{r.maps ?? '—'}</td>
-                      <td className="py-2.5 pr-4 text-right font-mono text-[var(--color-text-primary)]">
+                      <td className="py-2.5 pr-4 text-right text-[var(--color-text-primary)]">
                         {formatCurrency(r.fee)}
                       </td>
                     </tr>
@@ -128,7 +128,7 @@ export default async function ClientReportPage({
                     <td colSpan={3} className="pt-3 text-right text-sm font-semibold text-[var(--color-text-secondary)]">
                       Toplam
                     </td>
-                    <td className="pt-3 text-right font-mono text-base font-bold text-[var(--color-text-primary)]">
+                    <td className="pt-3 text-right text-base font-bold text-[var(--color-text-primary)]">
                       {formatCurrency(total)}
                     </td>
                   </tr>

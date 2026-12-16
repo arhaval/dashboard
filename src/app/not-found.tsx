@@ -19,7 +19,7 @@ export default function NotFound() {
         </p>
         <Link
           href="/"
-          className="rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-accent-light)]"
+          className="rounded-[var(--radius-sm)] surface-metal px-4 py-2 text-sm font-semibold hover:brightness-110"
         >
           Ana Sayfaya Dön
         </Link>

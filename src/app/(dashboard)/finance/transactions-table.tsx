@@ -24,7 +24,7 @@ export function TransactionsTable({ transactions }: { transactions: Transaction[
         {transactions.map((transaction) => (
           <div
             key={transaction.id}
-            className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-3"
+            className="surface-control p-3"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
@@ -44,7 +44,7 @@ export function TransactionsTable({ transactions }: { transactions: Transaction[
                 <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', getTransactionTypeBadgeClass(transaction.type))}>
                   {getTransactionTypeLabel(transaction.type)}
                 </span>
-                <span className={cn('font-mono text-sm font-semibold', transaction.type === 'INCOME' ? 'text-[var(--color-success)]' : 'text-[var(--color-error)]')}>
+                <span className={cn('text-sm font-semibold', transaction.type === 'INCOME' ? 'text-[var(--color-success)]' : 'text-[var(--color-error)]')}>
                   {transaction.type === 'INCOME' ? '+' : '-'}{formatCurrency(transaction.amount)}
                 </span>
               </div>
@@ -63,23 +63,23 @@ export function TransactionsTable({ transactions }: { transactions: Transaction[
       <div className="overflow-x-auto">
         <table className="w-full min-w-[520px]">
           <thead>
-            <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)]">
-              <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)] sm:px-4">
+            <tr className="border-b border-[var(--color-border)]">
+              <th className="px-3 py-3 text-left text-xs font-medium text-[var(--color-text-muted)] sm:px-4">
                 {tr.transaction.fields.date}
               </th>
-              <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)] sm:px-4">
+              <th className="px-3 py-3 text-left text-xs font-medium text-[var(--color-text-muted)] sm:px-4">
                 {tr.transaction.fields.type}
               </th>
-              <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)] sm:px-4">
+              <th className="px-3 py-3 text-left text-xs font-medium text-[var(--color-text-muted)] sm:px-4">
                 {tr.transaction.fields.category}
               </th>
-              <th className="hidden px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)] sm:table-cell sm:px-4">
+              <th className="hidden px-3 py-3 text-left text-xs font-medium text-[var(--color-text-muted)] sm:table-cell sm:px-4">
                 {tr.transaction.fields.description}
               </th>
-              <th className="px-3 py-3 text-right text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)] sm:px-4">
+              <th className="px-3 py-3 text-right text-xs font-medium text-[var(--color-text-muted)] sm:px-4">
                 {tr.transaction.fields.amount}
               </th>
-              <th className="px-3 py-3 text-right text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)] sm:px-4">
+              <th className="px-3 py-3 text-right text-xs font-medium text-[var(--color-text-muted)] sm:px-4">
                 {tr.table.actions}
               </th>
             </tr>
@@ -88,7 +88,7 @@ export function TransactionsTable({ transactions }: { transactions: Transaction[
             {transactions.map((transaction) => (
               <tr
                 key={transaction.id}
-                className="border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)] transition-colors last:border-b-0 hover:bg-[var(--color-bg-tertiary)]"
+                className="border-b border-[var(--color-border)] transition-colors last:border-b-0 even:bg-[var(--color-table-row-even)] hover:bg-[var(--color-bg-tertiary)]"
               >
                 <td className="px-3 py-3 text-xs text-[var(--color-text-muted)] sm:px-4 sm:text-sm">
                   {formatDate(transaction.transaction_date)}
@@ -104,7 +104,7 @@ export function TransactionsTable({ transactions }: { transactions: Transaction[
                 <td className="hidden px-3 py-3 text-xs text-[var(--color-text-secondary)] sm:table-cell sm:px-4 sm:text-sm">
                   {transaction.description || '—'}
                 </td>
-                <td className={cn('px-3 py-3 text-right font-mono text-xs font-semibold sm:px-4 sm:text-sm', transaction.type === 'INCOME' ? 'text-[var(--color-success)]' : 'text-[var(--color-error)]')}>
+                <td className={cn('px-3 py-3 text-right text-xs font-semibold sm:px-4 sm:text-sm', transaction.type === 'INCOME' ? 'text-[var(--color-success)]' : 'text-[var(--color-error)]')}>
                   {transaction.type === 'INCOME' ? '+' : '-'}{formatCurrency(transaction.amount)}
                 </td>
                 <td className="px-3 py-3 text-right sm:px-4">

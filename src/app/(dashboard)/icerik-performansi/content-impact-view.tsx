@@ -150,7 +150,7 @@ export function ContentImpactView({ initialPage }: Props) {
         {data.items.length === 0 ? (
           <div
             className="rounded-[var(--radius-md)] p-10 text-center"
-            style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}
+            style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}
           >
             <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
               {data.grandTotal === 0
@@ -366,7 +366,7 @@ function Pagination({ page, onPage, disabled }: {
   return (
     <div
       className="mt-3 flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] px-4 py-2.5 text-xs"
-      style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', color: 'var(--color-text-secondary)' }}
+      style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)', color: 'var(--color-text-secondary)' }}
     >
       <span>
         <b style={{ color: 'var(--color-text-primary)' }}>{first}–{last}</b> / {page.total}
@@ -376,7 +376,7 @@ function Pagination({ page, onPage, disabled }: {
         <PageButton disabled={disabled || page.page <= 1} onClick={() => onPage(page.page - 1)} label="Önceki">
           <ChevronLeft className="h-3.5 w-3.5" />
         </PageButton>
-        <span className="font-mono text-[11px]">{page.page} / {page.pageCount}</span>
+        <span className="text-[11px]">{page.page} / {page.pageCount}</span>
         <PageButton disabled={disabled || page.page >= page.pageCount} onClick={() => onPage(page.page + 1)} label="Sonraki">
           <ChevronRight className="h-3.5 w-3.5" />
         </PageButton>
@@ -457,7 +457,7 @@ function StrongestCell({ impact }: { impact: ContentImpact }) {
     <span className="inline-flex items-center gap-1.5" title={s.explanation}>
       <TrendingUp className="h-3 w-3" style={{ color: 'var(--color-success)' }} />
       <span className="text-[11.5px] font-semibold" style={{ color: c.color }}>{PLATFORM_LABELS[s.platform]}</span>
-      <span className="font-mono text-[10.5px]" style={{ color: 'var(--color-text-muted)' }}>{fmtRatio(s.score)}x</span>
+      <span className="text-[10.5px]" style={{ color: 'var(--color-text-muted)' }}>{fmtRatio(s.score)}x</span>
     </span>
   );
 }
@@ -466,7 +466,7 @@ function StrongestCell({ impact }: { impact: ContentImpact }) {
 function TotalCell({ value, available, total }: { value: number | null; available: number; total: number }) {
   return (
     <span className="inline-flex flex-col items-end">
-      <span className="font-mono text-[12.5px]" style={{ color: value == null ? 'var(--color-text-muted)' : 'var(--color-text-primary)' }}>
+      <span className="text-[12.5px]" style={{ color: value == null ? 'var(--color-text-muted)' : 'var(--color-text-primary)' }}>
         {value == null ? '—' : fmtInt(value)}
       </span>
       {value != null && available < total && (
@@ -487,8 +487,8 @@ function SortHeader({ label, active, dir, onClick, align }: {
   return (
     <th
       onClick={onClick}
-      className="cursor-pointer select-none px-3.5 py-3 text-[11px] font-bold uppercase tracking-wider"
-      style={{ color: active ? 'var(--color-accent)' : 'var(--color-text-muted)', textAlign: align ?? 'left', whiteSpace: 'nowrap' }}
+      className="cursor-pointer select-none px-3.5 py-3 text-xs font-medium"
+      style={{ color: active ? 'var(--color-text-primary)' : 'var(--color-text-muted)', textAlign: align ?? 'left', whiteSpace: 'nowrap' }}
     >
       <span className="inline-flex items-center gap-1" style={{ flexDirection: align === 'right' ? 'row-reverse' : 'row' }}>
         {label} <Chev className="h-3 w-3" style={{ opacity: active ? 1 : 0.35 }} />
@@ -507,20 +507,20 @@ function TableList({ impacts, sort, toggleSort, onOpen }: {
   return (
     <div
       className="overflow-hidden rounded-[var(--radius-lg)]"
-      style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-card)' }}
+      style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-card)' }}
     >
       <div className="overflow-x-auto">
         <table className="w-full border-collapse" style={{ minWidth: 980 }}>
           <thead>
             <tr style={{ borderBottom: '1px solid var(--color-border)' }}>
               <th style={{ width: 74 }} />
-              <th className="px-3.5 py-3 text-left text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>
+              <th className="px-3.5 py-3 text-left text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
                 İçerik
               </th>
               <SortHeader label="Platformlar" active={sort === 'PLATFORMS'} dir="desc" onClick={() => toggleSort('PLATFORMS')} />
               <SortHeader label="Toplam Erişim" active={sort === 'EXPOSURE'} dir="desc" onClick={() => toggleSort('EXPOSURE')} align="right" />
               <SortHeader label="Toplam Etkileşim" active={sort === 'ENGAGEMENT'} dir="desc" onClick={() => toggleSort('ENGAGEMENT')} align="right" />
-              <th className="px-3.5 py-3 text-left text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>
+              <th className="px-3.5 py-3 text-left text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
                 En Güçlü
               </th>
               <SortHeader label="Genel Durum" active={sort === 'STATUS'} dir="desc" onClick={() => toggleSort('STATUS')} />
@@ -550,7 +550,7 @@ function TableList({ impacts, sort, toggleSort, onOpen }: {
                 <td className="px-3.5 py-2">
                   <p className="max-w-[300px] truncate text-[13px] font-semibold" style={{ color: 'var(--color-text-primary)' }}>{i.title}</p>
                   <span className="flex items-center gap-1.5">
-                    <code className="font-mono text-[10px]" style={{ color: 'var(--color-text-muted)' }}>#{i.code}</code>
+                    <code className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>#{i.code}</code>
                     {i.contentType && (
                       <span className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>· {i.contentType}</span>
                     )}
@@ -568,7 +568,7 @@ function TableList({ impacts, sort, toggleSort, onOpen }: {
                 </td>
                 <td className="px-3.5 py-2"><StrongestCell impact={i} /></td>
                 <td className="px-3.5 py-2"><StatusBadge impact={i} /></td>
-                <td className="px-3.5 py-2 text-right font-mono text-[12px]" style={{ color: 'var(--color-text-muted)', whiteSpace: 'nowrap' }}>
+                <td className="px-3.5 py-2 text-right text-[12px]" style={{ color: 'var(--color-text-muted)', whiteSpace: 'nowrap' }}>
                   {fmtDate(i.firstPublishedAt)}
                 </td>
                 <td className="px-3.5 py-2 text-right">
@@ -593,7 +593,7 @@ function CardList({ impacts, onOpen }: { impacts: ContentImpact[]; onOpen: (id: 
           key={i.cardId}
           onClick={() => onOpen(i.cardId)}
           className="flex flex-col gap-2 rounded-[var(--radius-lg)] p-3 text-left"
-          style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-card)' }}
+          style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-card)' }}
         >
           <div className="flex items-start gap-2.5">
             {i.thumbnail ? (
@@ -604,7 +604,7 @@ function CardList({ impacts, onOpen }: { impacts: ContentImpact[]; onOpen: (id: 
             )}
             <div className="min-w-0 flex-1">
               <p className="line-clamp-2 text-[12.5px] font-semibold leading-snug" style={{ color: 'var(--color-text-primary)' }}>{i.title}</p>
-              <code className="font-mono text-[10px]" style={{ color: 'var(--color-text-muted)' }}>#{i.code}</code>
+              <code className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>#{i.code}</code>
             </div>
             <StatusBadge impact={i} />
           </div>
@@ -624,7 +624,7 @@ function CardList({ impacts, onOpen }: { impacts: ContentImpact[]; onOpen: (id: 
                 {i.totals.engagements.value == null ? '—' : fmtCompact(i.totals.engagements.value)}
               </b>
             </span>
-            <span className="ml-auto font-mono text-[10px]" style={{ color: 'var(--color-text-muted)' }}>{fmtDate(i.firstPublishedAt)}</span>
+            <span className="ml-auto text-[10px]" style={{ color: 'var(--color-text-muted)' }}>{fmtDate(i.firstPublishedAt)}</span>
           </div>
 
           <StrongestCell impact={i} />

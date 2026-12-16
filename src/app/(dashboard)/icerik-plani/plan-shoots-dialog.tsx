@@ -59,7 +59,7 @@ export function PlanShootsDialog({ cards, today, onClose }: { cards: BoardCard[]
                       onChange={(e) => setChosen((prev) => (e.target.checked ? [...prev, c.id] : prev.filter((id) => id !== c.id)))} />
                     <span className="min-w-0 flex-1 space-y-1">
                       <span className="block text-sm text-[var(--color-text-primary)]">
-                        <span className="mr-2 font-mono text-xs text-[var(--color-text-muted)]">{contentNo(c.content_no)}</span>{c.title}
+                        <span className="mr-2 text-xs text-[var(--color-text-muted)]">{contentNo(c.content_no)}</span>{c.title}
                       </span>
                       <ContentTags card={c} />
                     </span>

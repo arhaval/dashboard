@@ -93,30 +93,30 @@ export const CATEGORIES_BY_TYPE: Record<TransactionType, readonly string[]> = {
 // =============================================================================
 
 export const WORK_STATUS_COLORS: Record<WorkStatus, string> = {
-  DRAFT: 'bg-yellow-500/15 text-yellow-400',
-  APPROVED: 'bg-blue-500/15 text-blue-400',
-  PAID: 'bg-green-500/15 text-green-400',
+  DRAFT: 'bg-[var(--color-warning-muted)] text-[var(--color-warning)]',
+  APPROVED: 'bg-[var(--color-info-muted)] text-[var(--color-info)]',
+  PAID: 'bg-[var(--color-success-muted)] text-[var(--color-success)]',
 } as const;
 
 export const PAYMENT_STATUS_COLORS: Record<PaymentStatus, string> = {
-  PENDING: 'bg-yellow-500/15 text-yellow-400',
-  PAID: 'bg-green-500/15 text-green-400',
-  CANCELLED: 'bg-red-500/15 text-red-400',
+  PENDING: 'bg-[var(--color-warning-muted)] text-[var(--color-warning)]',
+  PAID: 'bg-[var(--color-success-muted)] text-[var(--color-success)]',
+  CANCELLED: 'bg-[var(--color-error-muted)] text-[var(--color-error)]',
 } as const;
 
 export const ROLE_COLORS: Record<UserRole, string> = {
-  ADMIN:       'bg-red-500/15 text-red-400',
-  PUBLISHER:   'bg-blue-500/15 text-blue-400',
-  YOUTUBER:    'bg-rose-500/15 text-rose-400',
-  EDITOR:      'bg-purple-500/15 text-purple-400',
-  VOICE:       'bg-green-500/15 text-green-400',
-  GRAFIKER:    'bg-orange-500/15 text-orange-400',
-  TEAM_MEMBER: 'bg-slate-500/15 text-slate-400',
+  ADMIN:       'bg-[var(--color-error-muted)] text-[var(--color-error)]',
+  PUBLISHER:   'bg-[var(--color-info-muted)] text-[var(--color-info)]',
+  YOUTUBER:    'bg-[var(--color-error-muted)] text-[var(--color-error)]',
+  EDITOR:      'bg-[var(--color-purple-muted)] text-[var(--color-purple)]',
+  VOICE:       'bg-[var(--color-success-muted)] text-[var(--color-success)]',
+  GRAFIKER:    'bg-[var(--color-purple-muted)] text-[var(--color-purple)]',
+  TEAM_MEMBER: 'bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]',
 } as const;
 
 export const TRANSACTION_TYPE_COLORS: Record<TransactionType, string> = {
-  INCOME: 'bg-green-500/15 text-green-400',
-  EXPENSE: 'bg-red-500/15 text-red-400',
+  INCOME: 'bg-[var(--color-success-muted)] text-[var(--color-success)]',
+  EXPENSE: 'bg-[var(--color-error-muted)] text-[var(--color-error)]',
 } as const;
 
 // =============================================================================
@@ -199,9 +199,9 @@ export const CS2_MATCH_STATUSES: readonly CS2MatchStatus[] = [
 ] as const;
 
 export const CS2_MATCH_STATUS_COLORS: Record<CS2MatchStatus, string> = {
-  PENDING: 'bg-yellow-500/15 text-yellow-400',
-  LIVE: 'bg-red-500/15 text-red-400',
-  FINISHED: 'bg-green-500/15 text-green-400',
+  PENDING: 'bg-[var(--color-warning-muted)] text-[var(--color-warning)]',
+  LIVE: 'bg-[var(--color-error-muted)] text-[var(--color-error)]',
+  FINISHED: 'bg-[var(--color-success-muted)] text-[var(--color-success)]',
   CANCELLED: 'bg-neutral-500/15 text-neutral-400',
 } as const;
 
@@ -216,19 +216,19 @@ export const DATHOST_MAP_STATUSES = [
 ] as const;
 
 export const DATHOST_MAP_STATUS_COLORS: Record<string, string> = {
-  CREATED: 'bg-blue-500/15 text-blue-400',
-  WAITING_PLAYERS: 'bg-yellow-500/15 text-yellow-400',
-  LIVE: 'bg-red-500/15 text-red-400',
-  FINISHED: 'bg-green-500/15 text-green-400',
+  CREATED: 'bg-[var(--color-info-muted)] text-[var(--color-info)]',
+  WAITING_PLAYERS: 'bg-[var(--color-warning-muted)] text-[var(--color-warning)]',
+  LIVE: 'bg-[var(--color-error-muted)] text-[var(--color-error)]',
+  FINISHED: 'bg-[var(--color-success-muted)] text-[var(--color-success)]',
   CANCELLED: 'bg-neutral-500/15 text-neutral-400',
-  FAILED: 'bg-red-500/15 text-red-300',
+  FAILED: 'bg-[var(--color-error-muted)] text-[var(--color-error)]',
 } as const;
 
 export const DATHOST_SERVER_STATUSES = ['IDLE', 'IN_MATCH', 'OFFLINE'] as const;
 
 export const DATHOST_SERVER_STATUS_COLORS: Record<string, string> = {
-  IDLE: 'bg-green-500/15 text-green-400',
-  IN_MATCH: 'bg-red-500/15 text-red-400',
+  IDLE: 'bg-[var(--color-success-muted)] text-[var(--color-success)]',
+  IN_MATCH: 'bg-[var(--color-error-muted)] text-[var(--color-error)]',
   OFFLINE: 'bg-neutral-500/15 text-neutral-400',
 } as const;
 

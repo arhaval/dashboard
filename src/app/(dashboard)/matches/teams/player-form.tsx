@@ -21,7 +21,7 @@ export function PlayerForm({ teamId }: { teamId: string }) {
           name="name"
           required
           placeholder={tr.cs2.playerName}
-          className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-1.5 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-accent)] focus:outline-none"
+          className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-1.5 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-text-secondary)] focus:outline-none"
         />
       </div>
       <div className="flex-1">
@@ -29,7 +29,7 @@ export function PlayerForm({ teamId }: { teamId: string }) {
           name="steam_id"
           required
           placeholder={tr.cs2.steamIdPlaceholder}
-          className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-1.5 font-mono text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-accent)] focus:outline-none"
+          className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-1.5 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-text-secondary)] focus:outline-none"
         />
       </div>
       <button

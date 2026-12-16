@@ -26,12 +26,12 @@ export const PLATFORM_DOT: Record<MonthlyPlatform, string> = {
   WEBSITE: '#A1A1A1',
 };
 
-/** Küçük başlık — büyük harf, seyrek harf aralığı. */
+/** Küçük soluk etiket. */
 export function MicroLabel({ children }: { children: React.ReactNode }) {
   return (
     <p
-      className="text-[10px] font-semibold uppercase"
-      style={{ color: 'var(--color-text-muted)', letterSpacing: '0.11em' }}
+      className="text-xs font-medium"
+      style={{ color: 'var(--color-text-muted)' }}
     >
       {children}
     </p>
@@ -59,8 +59,7 @@ export function Amount({
         color: tone ?? 'var(--color-text-primary)',
         fontFamily: 'var(--font-mono)',
         fontSize: size === 'lg' ? 'clamp(26px, 3.4vw, 34px)' : '17px',
-        fontWeight: 600,
-        letterSpacing: '-0.02em',
+        fontWeight: 500,
         fontVariantNumeric: 'tabular-nums lining-nums',
       }}
     >
@@ -73,7 +72,7 @@ export function Amount({
 export function Figure({ children, tone }: { children: React.ReactNode; tone?: string }) {
   return (
     <span
-      className="font-mono text-[12.5px]"
+      className="text-[12.5px]"
       style={{ color: tone ?? 'var(--color-text-primary)', fontVariantNumeric: 'tabular-nums' }}
     >
       {children}
@@ -121,30 +120,25 @@ export function PlatformTag({
   );
 }
 
-/**
- * Bölüm başlığı + içerik. Çerçeve YOK: Genel Bakış'ta altı ayrı çerçeveli
- * kutu üst üste binince hiçbiri öne çıkmıyordu. Yalnızca KPI kartları kutulu
- * kalır; yardımcı bölümler ince bir çizgiyle ayrılır.
- */
+/** Başlıklı kart. `flush`: tablo gibi kenara kadar uzanan içerik için iç boşluksuz. */
 export function Section({
   title,
   action,
+  flush,
   children,
 }: {
   title: string;
   action?: React.ReactNode;
+  flush?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <section>
-      <div
-        className="mb-3 flex items-center justify-between gap-2 pb-2"
-        style={{ borderBottom: '1px solid var(--color-border)' }}
-      >
-        <MicroLabel>{title}</MicroLabel>
+    <section className="surface-card overflow-hidden">
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--color-border)] px-4 py-3">
+        <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">{title}</h2>
         {action}
       </div>
-      {children}
+      <div className={flush ? undefined : 'p-4'}>{children}</div>
     </section>
   );
 }

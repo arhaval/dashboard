@@ -17,7 +17,7 @@ export function NewTaskButton({ users, today }: { users: AssignableUser[]; today
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="inline-flex h-7 items-center gap-1 rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-2.5 text-xs font-medium text-white hover:bg-[var(--color-accent-hover)]"
+        className="inline-flex h-7 items-center gap-1 rounded-[var(--radius-sm)] surface-metal px-2.5 text-xs font-semibold hover:brightness-110"
       >
         <Plus className="h-3.5 w-3.5" /> Görev ver
       </button>

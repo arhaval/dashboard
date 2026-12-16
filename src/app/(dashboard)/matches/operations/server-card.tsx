@@ -42,20 +42,20 @@ export function ServerCard({ server, teams }: ServerCardProps) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium text-[var(--color-text-primary)]">{server.name}</span>
-        {isIdle && <span className="rounded-full px-2 py-0.5 text-xs bg-green-500/15 text-green-400">IDLE</span>}
-        {isLive && <span className="rounded-full px-2 py-0.5 text-xs bg-red-500/15 text-red-400">LIVE</span>}
-        {isBetweenMaps && <span className="rounded-full px-2 py-0.5 text-xs bg-yellow-500/15 text-yellow-400">Seri: {team1Wins}-{team2Wins}</span>}
-        {isSeriesComplete && <span className="rounded-full px-2 py-0.5 text-xs bg-green-500/15 text-green-400">BITTI</span>}
+        {isIdle && <span className="rounded-full px-2 py-0.5 text-xs bg-[var(--color-success-muted)] text-[var(--color-success)]">IDLE</span>}
+        {isLive && <span className="rounded-full px-2 py-0.5 text-xs bg-[var(--color-error-muted)] text-[var(--color-error)]">LIVE</span>}
+        {isBetweenMaps && <span className="rounded-full px-2 py-0.5 text-xs bg-[var(--color-warning-muted)] text-[var(--color-warning)]">Seri: {team1Wins}-{team2Wins}</span>}
+        {isSeriesComplete && <span className="rounded-full px-2 py-0.5 text-xs bg-[var(--color-success-muted)] text-[var(--color-success)]">BITTI</span>}
       </div>
 
       {/* Match header for active/finished series */}
       {match && (
         <Link
           href={`/matches/${match.id}`}
-          className="block text-center text-sm text-[var(--color-text-secondary)] transition-colors hover:text-[var(--color-accent)]"
+          className="block text-center text-sm text-[var(--color-text-secondary)] transition-colors hover:text-[var(--color-text-primary)]"
         >
           <span className="text-[var(--color-text-primary)]">{match.team1?.name}</span>
-          {isSeriesComplete && <span className="font-mono text-[var(--color-accent)]"> {team1Wins}-{team2Wins} </span>}
+          {isSeriesComplete && <span className="text-[var(--color-accent)]"> {team1Wins}-{team2Wins} </span>}
           {!isSeriesComplete && <span className="text-[var(--color-text-muted)]"> vs </span>}
           <span className="text-[var(--color-text-primary)]">{match.team2?.name}</span>
         </Link>
@@ -131,7 +131,7 @@ function NextMapForm({ serverId }: { serverId: string }) {
       <Button type="submit" disabled={pending} size="sm">
         {pending ? '...' : 'Sonraki Map'}
       </Button>
-      {error && <span className="text-xs text-red-400">{error}</span>}
+      {error && <span className="text-xs text-[var(--color-error)]">{error}</span>}
     </form>
   );
 }
@@ -153,7 +153,7 @@ function ResetButton({ serverId }: { serverId: string }) {
       <Button type="button" onClick={handleClick} disabled={pending} variant="outline" size="sm" className="w-full">
         {pending ? '...' : 'Yeni Mac Baslat'}
       </Button>
-      {error && <p className="text-xs text-red-400 mt-1">{error}</p>}
+      {error && <p className="text-xs text-[var(--color-error)] mt-1">{error}</p>}
     </div>
   );
 }

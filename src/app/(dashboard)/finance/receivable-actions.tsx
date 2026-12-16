@@ -69,7 +69,7 @@ function ConfirmAction({
             router.refresh();
           })
         }
-        className={cn(base, 'bg-[var(--color-text-primary)] text-[var(--color-bg-primary)] hover:opacity-90')}
+        className={cn(base, 'surface-metal  hover:opacity-90')}
       >
         <Check className="h-3.5 w-3.5" />
         {pending ? 'Kaydediliyor…' : confirmLabel}

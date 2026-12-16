@@ -85,7 +85,7 @@ export function ContentTrendChart({ data }: { data: ContentTrendPoint[] }) {
         <Line
           type="monotone"
           dataKey="voice"
-          stroke="var(--color-info)"
+          stroke="var(--color-warning)"
           strokeWidth={1.5}
           strokeDasharray="4 2"
           dot={false}
@@ -93,7 +93,7 @@ export function ContentTrendChart({ data }: { data: ContentTrendPoint[] }) {
         <Line
           type="monotone"
           dataKey="edit"
-          stroke="var(--color-success)"
+          stroke="var(--color-info)"
           strokeWidth={1.5}
           strokeDasharray="4 2"
           dot={false}
@@ -199,7 +199,7 @@ export function TeamContentChart({ data }: { data: TeamContentEntry[] }) {
             <div className="mb-1 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span
-                  className="flex h-5 w-5 items-center justify-center rounded-full text-[9px] font-bold text-white"
+                  className="flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold text-[var(--color-on-accent)]"
                   style={{ background: idx === 0 ? 'var(--color-accent)' : 'var(--color-text-muted)' }}
                 >
                   {idx + 1}

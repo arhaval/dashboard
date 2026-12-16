@@ -136,7 +136,7 @@ export function DashboardPersonal(props: DashboardPersonalProps) {
 
           {/* Yöneticinin verdiği görevler — varsa her şeyden önce görünsün */}
           {props.myTasks.length > 0 && (
-            <section className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)]">
+            <section className="overflow-hidden surface-card">
               <div className="flex items-center justify-between border-b border-[var(--color-border)] px-4 py-3">
                 <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">Görevlerim</h2>
                 <span className="text-xs text-[var(--color-text-muted)]">

@@ -30,7 +30,7 @@ export function TodayPanel({
       <h2 className="mb-3 text-sm font-semibold text-[var(--color-text-primary)]">Bugün</h2>
 
       {signals.length === 0 ? (
-        <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-4 py-3">
+        <div className="surface-card px-4 py-3">
           <p className="text-sm text-[var(--color-text-secondary)]">
             Bekleyen iş yok. Takılan içerik, onay bekleyen iş ve ödenecek bir şey görünmüyor.
           </p>
@@ -47,7 +47,7 @@ export function TodayPanel({
                 style={{ backgroundColor: tone.bg, border: `1px solid ${tone.border}` }}
               >
                 <div className="flex items-baseline gap-2">
-                  <span className="text-mono text-xl font-semibold" style={{ color: tone.color }}>
+                  <span className="text-xl" style={{ color: tone.color }}>
                     {s.count}
                   </span>
                   <span className="text-sm font-medium" style={{ color: tone.color }}>

@@ -26,7 +26,7 @@ export default async function MotorPage() {
     >
       <MotorTabs />
       {!keyReady && (
-        <div className="mb-4 rounded-[var(--radius-md)] border border-[var(--color-warning)] bg-[var(--color-warning-muted)] px-4 py-2.5 text-sm text-[var(--color-warning)]">
+        <div className="mb-4 rounded-[var(--radius-md)] border border-transparent bg-[var(--color-warning-muted)] px-4 py-2.5 text-sm text-[var(--color-warning)]">
           OPENAI_API_KEY tanımlı değil — metin yazıp saklayabilirsin, ama “Arhavalize Et” anahtar eklenene kadar çalışmaz.
         </div>
       )}

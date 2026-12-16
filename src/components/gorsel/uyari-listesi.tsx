@@ -49,7 +49,7 @@ export function UyariListesi({ baslik, maddeler, ton, cevir = true, cumleler = [
       {ayrinti && (
         <details className="mt-3 text-xs text-[var(--color-text-muted)]">
           <summary className="cursor-pointer select-none hover:text-[var(--color-text-secondary)]">Ayrıntı</summary>
-          <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap font-mono [overflow-wrap:anywhere]">{ayrinti}</pre>
+          <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap [overflow-wrap:anywhere]">{ayrinti}</pre>
         </details>
       )}
     </div>

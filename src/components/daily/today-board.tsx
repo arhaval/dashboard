@@ -63,14 +63,14 @@ export function TodayBoard(p: TodayBoardProps) {
         {!p.reportsMissing && p.streak.missedYesterday && (
           <Link
             href={`/gunluk?gun=${p.yesterday.date}`}
-            className="mb-3 flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-warning)] bg-[var(--color-warning-muted)] px-3 py-2 text-xs text-[var(--color-warning)] hover:border-[var(--color-text-secondary)]"
+            className="mb-3 flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-transparent bg-[var(--color-warning-muted)] px-3 py-2 text-xs text-[var(--color-warning)] hover:border-[var(--color-text-secondary)]"
           >
             Dünün notu yazılmadı. Hatırlarken iki satır yaz.
             <span className="inline-flex items-center gap-1 font-medium">Şimdi yaz <ArrowUpRight className="h-3.5 w-3.5" /></span>
           </Link>
         )}
         {p.tasksMissing && (
-          <p className="mb-3 rounded-[var(--radius-md)] border border-[var(--color-warning)] bg-[var(--color-warning-muted)] px-3 py-2 text-xs text-[var(--color-warning)]">
+          <p className="mb-3 rounded-[var(--radius-md)] border border-transparent bg-[var(--color-warning-muted)] px-3 py-2 text-xs text-[var(--color-warning)]">
             Görev sistemi için 20261130 migration&apos;ı uygulanmalı. Öneriler yine de görünüyor.
           </p>
         )}

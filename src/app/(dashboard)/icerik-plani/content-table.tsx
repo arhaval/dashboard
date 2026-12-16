@@ -21,12 +21,12 @@ interface ContentTableProps {
   emptyText: string;
 }
 
-const TH = 'px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]';
+const TH = 'px-4 py-3 text-left text-xs font-medium text-[var(--color-text-muted)]';
 const TD = 'whitespace-nowrap px-4 py-3 text-xs text-[var(--color-text-secondary)]';
 
 export function ContentTable({ cards, nameOf, today, canEdit, onOpen, archive = false, emptyText }: ContentTableProps) {
   if (cards.length === 0) {
-    return <p className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-4 py-12 text-center text-sm text-[var(--color-text-muted)]">{emptyText}</p>;
+    return <p className="surface-card px-4 py-12 text-center text-sm text-[var(--color-text-muted)]">{emptyText}</p>;
   }
   const headers = archive
     ? ['İçerik', 'Tür', 'Yayınlandığı platformlar', 'Seslendiren', 'Kurgulayan', 'Yayın tarihi']
@@ -46,11 +46,11 @@ export function ContentTable({ cards, nameOf, today, canEdit, onOpen, archive = 
             const wait = waiting(card, today);
             return (
               <tr key={card.id} onClick={() => onOpen(card.id)}
-                className="cursor-pointer odd:bg-[var(--color-bg-secondary)] even:bg-[var(--color-surface-sunken)] hover:bg-[var(--color-bg-tertiary)]">
+                className="cursor-pointer even:bg-[var(--color-table-row-even)] hover:bg-white/[0.05]">
                 <td className="min-w-64 max-w-md px-4 py-3">
                   <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(card.id); }}
                     className="mb-1.5 block text-left font-medium text-[var(--color-text-primary)] hover:underline">
-                    <span className="mr-2 font-mono text-xs font-normal text-[var(--color-text-muted)]">{contentNo(card.content_no)}</span>
+                    <span className="mr-2 text-xs font-normal text-[var(--color-text-muted)]">{contentNo(card.content_no)}</span>
                     {card.title}
                   </button>
                   <ContentTags card={card} />

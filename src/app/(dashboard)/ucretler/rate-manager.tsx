@@ -13,7 +13,7 @@ import { upsertRateAction, deleteRateAction } from './actions';
 
 const WORK_TYPES: WorkType[] = ['STREAM', 'VOICE', 'EDIT'];
 const selectClass = cn(
-  'flex h-10 w-full rounded-[var(--radius-md)] border bg-[var(--color-bg-secondary)]',
+  'flex h-10 w-full rounded-[var(--radius-md)] border bg-[var(--color-surface-sunken)]',
   'px-3 py-2 text-sm text-[var(--color-text-primary)]',
   'border-[var(--color-border)] hover:border-[var(--color-border-hover)]',
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]'
@@ -259,7 +259,7 @@ export function RateManager({
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-[var(--color-border)] text-left text-xs uppercase text-[var(--color-text-muted)]">
+                  <tr className="border-b border-[var(--color-border)] text-left text-xs text-[var(--color-text-muted)]">
                     <th className="pb-2 pr-4 font-medium">Müşteri</th>
                     <th className="pb-2 pr-4 font-medium">İş türü</th>
                     <th className="pb-2 pr-4 font-medium">Uzunluk / Harita</th>
@@ -286,7 +286,7 @@ export function RateManager({
                         </td>
                         <td className="py-2.5 pr-4">{tr.workItem.type[r.work_type]}</td>
                         <td className="py-2.5 pr-4">{variantLabel(r)}</td>
-                        <td className="py-2.5 pr-4 text-right font-mono text-[var(--color-text-primary)]">
+                        <td className="py-2.5 pr-4 text-right text-[var(--color-text-primary)]">
                           {formatCurrency(r.pay_amount)}
                           {suffix}
                         </td>

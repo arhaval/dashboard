@@ -39,7 +39,7 @@ export function CostEditor({ workItemId, currentCost, canEdit }: CostEditorProps
 
   if (!canEdit) {
     return (
-      <span className="text-sm font-mono text-[var(--color-text-primary)]">
+      <span className="text-sm text-[var(--color-text-primary)]">
         {formatCurrency(currentCost)}
       </span>
     );
@@ -111,7 +111,7 @@ export function CostEditor({ workItemId, currentCost, canEdit }: CostEditorProps
         disabled={isPending}
         className={cn(
           'w-24 h-7 px-2 rounded-[var(--radius-sm)]',
-          'text-sm font-mono text-right',
+          'text-sm text-right',
           'bg-[var(--color-bg-tertiary)] border border-[var(--color-border)]',
           'focus:outline-none focus:ring-1 focus:ring-[var(--color-accent)]',
           'disabled:opacity-50'

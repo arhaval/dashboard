@@ -119,7 +119,7 @@ export function AnalyticsExplorer({ rows, currentYear }: { rows: MetricRow[]; cu
       {/* Tek büyük grafik */}
       <section
         className="rounded-[var(--radius-md)] p-4"
-        style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}
+        style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}
       >
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -222,14 +222,14 @@ function ComparisonTable({
   return (
     <section
       className="overflow-hidden rounded-[var(--radius-md)]"
-      style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}
+      style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}
     >
       <div className="overflow-x-auto">
         <table className="w-full border-collapse" style={{ minWidth: 560 }}>
           <thead>
             <tr style={{ borderBottom: '1px solid var(--color-border)' }}>
               <th
-                className="px-3.5 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider"
+                className="px-3.5 py-2.5 text-left text-xs font-medium"
                 style={{ color: 'var(--color-text-muted)' }}
               >
                 Ay
@@ -237,7 +237,7 @@ function ComparisonTable({
               {metrics.map((m) => (
                 <th
                   key={m.key}
-                  className="px-3.5 py-2.5 text-right text-[11px] font-bold uppercase tracking-wider"
+                  className="px-3.5 py-2.5 text-right text-xs font-medium"
                   style={{ color: 'var(--color-text-muted)', whiteSpace: 'nowrap' }}
                 >
                   {m.label}
@@ -290,7 +290,7 @@ function Segmented({
   return (
     <div
       className="inline-flex flex-wrap gap-0.5 rounded-[var(--radius-md)] p-0.5"
-      style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}
+      style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}
     >
       {options.map((o) => {
         const active = o.id === value;

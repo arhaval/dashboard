@@ -33,7 +33,7 @@ export function TeamStandings({ data }: TeamStandingsProps) {
     <div className="overflow-x-auto rounded-[var(--radius-md)] border border-[var(--color-border)]">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)]">
+          <tr className="border-b border-[var(--color-border)]">
             <th className="px-4 py-3 text-left text-xs font-medium text-[var(--color-text-muted)]">
               #
             </th>
@@ -66,7 +66,7 @@ export function TeamStandings({ data }: TeamStandingsProps) {
                     : 'bg-[var(--color-bg-secondary)]'
                 }
               >
-                <td className="px-4 py-3 font-mono text-sm font-bold">
+                <td className="px-4 py-3 text-sm font-bold">
                   <span
                     className={
                       index === 0
@@ -84,7 +84,7 @@ export function TeamStandings({ data }: TeamStandingsProps) {
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
                     <span
-                      className={`rounded px-2 py-0.5 font-mono text-xs font-bold ${color.bg} ${color.text}`}
+                      className={`rounded px-2 py-0.5 text-xs font-bold ${color.bg} ${color.text}`}
                     >
                       {team.team_tag}
                     </span>
@@ -93,16 +93,16 @@ export function TeamStandings({ data }: TeamStandingsProps) {
                     </span>
                   </div>
                 </td>
-                <td className="px-4 py-3 text-center font-mono text-sm text-[var(--color-text-secondary)]">
+                <td className="px-4 py-3 text-center text-sm text-[var(--color-text-secondary)]">
                   {team.matches_played}
                 </td>
-                <td className="px-4 py-3 text-center font-mono text-sm text-[var(--color-text-primary)]">
+                <td className="px-4 py-3 text-center text-sm text-[var(--color-text-primary)]">
                   {team.matches_won}
                 </td>
-                <td className="px-4 py-3 text-center font-mono text-sm text-[var(--color-text-primary)]">
+                <td className="px-4 py-3 text-center text-sm text-[var(--color-text-primary)]">
                   {team.maps_won}
                 </td>
-                <td className="px-4 py-3 text-center font-mono text-lg font-bold text-[var(--color-accent)]">
+                <td className="px-4 py-3 text-center text-lg font-bold text-[var(--color-accent)]">
                   {team.points}
                 </td>
               </tr>

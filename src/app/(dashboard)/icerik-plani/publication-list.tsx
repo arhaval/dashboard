@@ -18,7 +18,7 @@ export function PublicationList({ card, publications, onEdit }: { card: ContentQ
         {publications.map((p) => (
           <li key={p.platform} className="flex items-center justify-between gap-3 px-3 py-2 text-xs">
             {p.url ? (
-              <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[var(--color-accent-light)] hover:underline">
+              <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[var(--color-text-primary)] hover:underline">
                 {PLATFORM_LABELS[p.platform]} <ExternalLink className="h-3 w-3" />
               </a>
             ) : <span className="text-[var(--color-text-secondary)]">{PLATFORM_LABELS[p.platform]}</span>}

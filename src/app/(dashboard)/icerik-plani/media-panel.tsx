@@ -17,7 +17,7 @@ interface MediaPanelProps {
 }
 
 const OpenLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
-  <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-w-0 items-center gap-1.5 text-sm text-[var(--color-accent-light)] hover:underline">
+  <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-w-0 items-center gap-1.5 text-sm text-[var(--color-text-primary)] hover:underline">
     <span className="truncate">{children}</span><ExternalLink className="h-3.5 w-3.5 shrink-0" />
   </a>
 );

@@ -94,7 +94,7 @@ export function RealizedTransactionForm({ users }: RealizedTransactionFormProps)
   }
 
   return (
-    <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+    <div className="surface-control p-4">
       <div className="mb-4 flex items-center justify-between">
         <h3 className="text-lg font-medium text-[var(--color-text-primary)]">
           {tr.payment.realized.addTransaction}

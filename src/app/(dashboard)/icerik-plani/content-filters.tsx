@@ -40,7 +40,7 @@ export function ContentFilterBar({ value, onChange }: { value: ContentFilters; o
         {GROUPS.map((g) => (
           <Select key={g.key} value={value[g.key]} aria-label={g.label}
             onChange={(e) => onChange({ ...value, [g.key]: e.target.value })}
-            className={cn('h-9 py-0 text-[13px] lg:w-auto', value[g.key] && 'border-[var(--color-accent)]')}>
+            className={cn('h-9 py-0 text-[13px] lg:w-auto', value[g.key] && 'border-[var(--color-text-secondary)]')}>
             <option value="">{g.label}</option>
             {g.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </Select>

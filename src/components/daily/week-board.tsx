@@ -57,13 +57,13 @@ function DayCard({ day, index, onAdd, selected }: { day: WeekDay; index: number;
       'flex w-[200px] flex-shrink-0 snap-start flex-col rounded-[var(--radius-lg)] border xl:w-auto',
       // Boş gün geri çekilir; dolu günler öne çıksın.
       items.length ? 'bg-[var(--color-bg-secondary)]' : 'bg-transparent',
-      selected ? 'border-[var(--color-accent)]' : index === 0 ? 'border-[var(--color-border-hover)]' : 'border-[var(--color-border)]'
+      selected ? 'border-[var(--color-text-secondary)]' : index === 0 ? 'border-[var(--color-border-hover)]' : 'border-[var(--color-border)]'
     )}>
       <div className="flex items-start justify-between gap-2 px-3 pt-3">
         <div>
-          <p className={cn('text-[11px] font-medium uppercase tracking-wide',
-            index < 2 ? 'text-[var(--color-accent-light)]' : 'text-[var(--color-text-muted)]')}>{tag}</p>
-          <p className="font-mono text-xl font-semibold leading-tight tabular-nums text-[var(--color-text-primary)]">{p.day}</p>
+          <p className={cn('text-xs font-medium',
+            index < 2 ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]')}>{tag}</p>
+          <p className="text-xl leading-tight tabular-nums text-[var(--color-text-primary)]">{p.day}</p>
         </div>
         <button type="button" onClick={onAdd} title={`${p.dayMonth} için görev ver`} aria-label={`${p.dayMonth} için görev ver`}
           className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-muted)] hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text-primary)]">
@@ -133,7 +133,7 @@ export function WeekBoard({
             className={cn('inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-md)] px-3 text-xs font-medium',
               summary.tomorrowPlanned
                 ? 'border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
-                : 'bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)]')}>
+                : 'surface-metal font-semibold hover:brightness-110')}>
             <NotebookPen className="h-3.5 w-3.5" /> {summary.tomorrowPlanned ? 'Yarının planı yazıldı' : 'Yarını planla'}
           </Link>
           <Link href="/work-items/planla"
@@ -151,7 +151,7 @@ export function WeekBoard({
       </div>
 
       {addFor && !tasksMissing && (
-        <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+        <div className="surface-card p-4">
           <p className="mb-3 text-sm font-semibold text-[var(--color-text-primary)]">
             {dayParts(addFor).dayMonth} için görev
           </p>

@@ -25,7 +25,7 @@ function roleAccent(role: string): string {
     case 'PUBLISHER': return 'var(--color-info)';
     case 'EDITOR':    return 'var(--color-success)';
     case 'VOICE':     return 'var(--color-warning)';
-    case 'GRAFIKER':  return '#F97316';
+    case 'GRAFIKER':  return 'var(--color-purple)';
     default:          return 'var(--color-text-muted)';
   }
 }
@@ -36,7 +36,7 @@ function roleBadgeClass(role: string): string {
     case 'PUBLISHER': return 'bg-[var(--color-info-muted)] text-[var(--color-info)]';
     case 'EDITOR':    return 'bg-[var(--color-success-muted)] text-[var(--color-success)]';
     case 'VOICE':     return 'bg-[var(--color-warning-muted)] text-[var(--color-warning)]';
-    case 'GRAFIKER':  return 'bg-orange-500/15 text-orange-500';
+    case 'GRAFIKER':  return 'bg-[var(--color-purple-muted)] text-[var(--color-purple)]';
     default:          return 'bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]';
   }
 }
@@ -81,7 +81,6 @@ function DeleteMemberModal({
         style={{
           backgroundColor: 'var(--color-bg-secondary)',
           border: '1px solid var(--color-border)',
-          boxShadow: '0 20px 60px rgba(11,20,55,0.25)',
         }}
       >
         <div className="mb-4 flex items-center gap-3">
@@ -109,7 +108,7 @@ function DeleteMemberModal({
           <button
             onClick={handleDelete}
             disabled={isPending}
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--color-error)] px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--color-error-solid)] px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             <Trash2 className="h-4 w-4" />
             {isPending ? 'Siliniyor…' : 'Kalıcı Sil'}
@@ -143,7 +142,6 @@ function MemberCard({ user, isCurrentUser, isAdmin, onEdit, onDelete }: MemberCa
       }}
     >
       {/* Accent strip */}
-      <div className="h-1 w-full" style={{ backgroundColor: accent }} />
 
       <div className="flex flex-1 flex-col p-4">
         {/* Header */}
@@ -168,7 +166,7 @@ function MemberCard({ user, isCurrentUser, isAdmin, onEdit, onDelete }: MemberCa
         {/* Role + Status controls */}
         <div className="mt-4 grid grid-cols-2 gap-2">
           <div>
-            <p className="mb-1 text-[10px] font-medium uppercase tracking-wider text-[var(--color-text-muted)]">Rol</p>
+            <p className="mb-1 text-xs font-medium text-[var(--color-text-muted)]">Rol</p>
             <span
               className={cn(
                 'inline-block rounded-full px-2.5 py-1 text-xs font-semibold',
@@ -179,7 +177,7 @@ function MemberCard({ user, isCurrentUser, isAdmin, onEdit, onDelete }: MemberCa
             </span>
           </div>
           <div>
-            <p className="mb-1 text-[10px] font-medium uppercase tracking-wider text-[var(--color-text-muted)]">Durum</p>
+            <p className="mb-1 text-xs font-medium text-[var(--color-text-muted)]">Durum</p>
             {isAdmin ? (
               <StatusControl userId={user.id} isActive={user.is_active} isCurrentUser={isCurrentUser} />
             ) : (

@@ -72,7 +72,7 @@ export function PublishDialog({ card, existing, nameOf, onClose, onDone }: Publi
                       <div className="grid grid-cols-3 gap-2 sm:col-span-2">
                         {metricsFor(row.platform).map((f) => (
                           <Input key={f.key} type="number" min={0} value={row.metrics[f.key]} title={f.hint ?? f.label} placeholder={f.label} aria-label={`${meta?.label} ${f.label}`}
-                            onChange={(e) => patch(row.platform, { metrics: { ...row.metrics, [f.key]: e.target.value } })} className="h-9 font-mono text-[13px]" />
+                            onChange={(e) => patch(row.platform, { metrics: { ...row.metrics, [f.key]: e.target.value } })} className="h-9 text-[13px]" />
                         ))}
                       </div>
                     )}

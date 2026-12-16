@@ -12,7 +12,7 @@ export function RowIndex({ n, toneClass }: { n?: number | null; toneClass?: stri
   return (
     <span
       className={cn(
-        'mt-[3px] w-5 flex-shrink-0 font-mono text-xs tabular-nums',
+        'mt-[3px] w-5 flex-shrink-0 text-xs tabular-nums',
         toneClass ?? 'text-[var(--color-text-muted)]'
       )}
       aria-hidden

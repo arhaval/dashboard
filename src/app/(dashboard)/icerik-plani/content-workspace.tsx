@@ -120,7 +120,7 @@ export function ContentWorkspace({ cards, publishedTotal, people, userId, userRo
   const paged = paginate(sorted, parsePage(params.get('sayfa') ?? undefined));
   const table = { nameOf, today, canEdit, onOpen: openCard };
   const alert = notice && (
-    <div role="alert" className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--color-warning)] bg-[var(--color-warning-muted)] px-3 py-2 text-sm text-[var(--color-text-primary)]">
+    <div role="alert" className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-transparent bg-[var(--color-warning-muted)] px-3 py-2 text-sm text-[var(--color-text-primary)]">
       {notice}
       <button type="button" onClick={() => setNotice(null)} aria-label="Uyarıyı kapat" title="Kapat"><X className="h-4 w-4" /></button>
     </div>

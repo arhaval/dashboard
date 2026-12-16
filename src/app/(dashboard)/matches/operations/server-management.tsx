@@ -75,17 +75,17 @@ export function ServerManagement({ servers }: ServerManagementProps) {
             <button
               type="submit"
               disabled={isAdding}
-              className="rounded bg-[var(--color-text-primary)] px-4 py-2 text-sm font-medium text-[var(--color-bg-primary)] hover:opacity-90 disabled:opacity-50"
+              className="rounded surface-metal px-4 py-2 text-sm font-medium  hover:opacity-90 disabled:opacity-50"
             >
               {isAdding ? '...' : t.addServer}
             </button>
           </form>
 
           {addState?.error && typeof addState.error === 'string' && (
-            <p className="text-sm text-red-400">{addState.error}</p>
+            <p className="text-sm text-[var(--color-error)]">{addState.error}</p>
           )}
           {addState?.success && (
-            <p className="text-sm text-green-400">Sunucu eklendi</p>
+            <p className="text-sm text-[var(--color-success)]">Sunucu eklendi</p>
           )}
 
           {/* Server List */}
@@ -109,7 +109,7 @@ export function ServerManagement({ servers }: ServerManagementProps) {
                     <button
                       onClick={() => handleRemove(server.id)}
                       disabled={server.server_status === 'IN_MATCH'}
-                      className="text-xs text-[var(--color-text-muted)] hover:text-red-400 disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-error)] disabled:opacity-30 disabled:cursor-not-allowed"
                     >
                       Sil
                     </button>
@@ -120,7 +120,7 @@ export function ServerManagement({ servers }: ServerManagementProps) {
           )}
 
           {removeState?.error && (
-            <p className="text-sm text-red-400">{removeState.error}</p>
+            <p className="text-sm text-[var(--color-error)]">{removeState.error}</p>
           )}
         </div>
       )}

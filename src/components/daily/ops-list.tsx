@@ -51,7 +51,7 @@ export function OpsRow({
           {(item.detail || item.taskOpen) && (
             <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">
               {item.taskOpen ? (
-                <span className="text-[var(--color-accent-light)]">
+                <span className="text-[var(--color-text-primary)]">
                   Görevde: {item.taskOpen.assigneeName} · {item.taskOpen.dueDate.slice(8, 10)}.{item.taskOpen.dueDate.slice(5, 7)}
                 </span>
               ) : (

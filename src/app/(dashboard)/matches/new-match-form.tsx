@@ -21,7 +21,7 @@ export function NewMatchForm({ teams }: { teams: CS2Team[] }) {
     return (
       <button
         onClick={() => setIsOpen(true)}
-        className="rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] px-4 py-3 text-sm text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+        className="rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] px-4 py-3 text-sm text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-border-hover)] hover:text-[var(--color-text-primary)]"
       >
         + {tr.cs2.addMatch}
       </button>
@@ -31,7 +31,7 @@ export function NewMatchForm({ teams }: { teams: CS2Team[] }) {
   return (
     <form
       action={formAction}
-      className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4"
+      className="surface-control p-4"
     >
       <h3 className="mb-3 text-sm font-medium text-[var(--color-text-primary)]">
         {tr.cs2.addMatch}
@@ -42,7 +42,7 @@ export function NewMatchForm({ teams }: { teams: CS2Team[] }) {
           <select
             name="team1_id"
             required
-            className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:border-[var(--color-accent)] focus:outline-none"
+            className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:border-[var(--color-text-secondary)] focus:outline-none"
           >
             <option value="">{tr.cs2.selectTeam}</option>
             {teams.map((t) => (
@@ -57,7 +57,7 @@ export function NewMatchForm({ teams }: { teams: CS2Team[] }) {
           <select
             name="team2_id"
             required
-            className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:border-[var(--color-accent)] focus:outline-none"
+            className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:border-[var(--color-text-secondary)] focus:outline-none"
           >
             <option value="">{tr.cs2.selectTeam}</option>
             {teams.map((t) => (
@@ -72,7 +72,7 @@ export function NewMatchForm({ teams }: { teams: CS2Team[] }) {
           <input
             name="match_date"
             type="datetime-local"
-            className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:border-[var(--color-accent)] focus:outline-none"
+            className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:border-[var(--color-text-secondary)] focus:outline-none"
           />
         </div>
       </div>
@@ -80,7 +80,7 @@ export function NewMatchForm({ teams }: { teams: CS2Team[] }) {
         <button
           type="submit"
           disabled={isPending}
-          className="rounded-[var(--radius-sm)] bg-[var(--color-text-primary)] px-4 py-2 text-sm font-medium text-[var(--color-bg-primary)] transition-opacity hover:opacity-90 disabled:opacity-50"
+          className="rounded-[var(--radius-sm)] surface-metal px-4 py-2 text-sm font-medium  transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {isPending ? tr.team.saving : tr.cs2.addMatch}
         </button>

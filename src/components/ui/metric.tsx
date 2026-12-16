@@ -41,10 +41,10 @@ export function Metric({
 }) {
   return (
     <div className={cn('min-w-0', className)}>
-      <p className="truncate text-[11px] font-medium uppercase tracking-wider text-[var(--color-text-muted)]">
+      <p className="truncate text-xs font-medium text-[var(--color-text-muted)]">
         {label}
       </p>
-      <p className={cn('text-mono mt-1.5 text-2xl font-semibold tabular-nums', VALUE_COLOR[tone])}>
+      <p className={cn('mt-1.5 text-[26px] leading-tight tabular-nums', VALUE_COLOR[tone])}>
         {value}
       </p>
       {hint && (
@@ -78,7 +78,7 @@ export function MetricRow({
         'grid',
         inset
           ? 'border-b border-[var(--color-border)]'
-          : 'rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)]',
+          : 'surface-card',
         // Tek kolondan doğrudan dört kolona geçiyor. Araya iki kolonlu bir
         // kırılım koymak bölücüleri yanlış yere çiziyordu: ikinci satırın ilk
         // hücresi de dikey çizgi alıyor, panelin ortasında kopuk bir çizgi

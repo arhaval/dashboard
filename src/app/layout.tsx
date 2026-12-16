@@ -4,26 +4,18 @@
  */
 
 import type { Metadata, Viewport } from 'next';
-import { Geist_Mono, Inter } from 'next/font/google';
+import { Urbanist } from 'next/font/google';
 import './globals.css';
 import { ServiceWorkerRegister } from '@/components/notifications/service-worker-register';
 import { AppGestures } from '@/components/layout/app-gestures';
 import { SPLASH_DEVICES, splashFileName, splashMedia } from '@/constants/pwa-splash';
 
-// Tek tip tipografi: gövde + başlıklar Inter, rakamlar/tablolar Geist Mono.
-// Profesyonel panel standardı (Vercel, Linear, Supabase, Stripe). Eski
-// IBM Plex / DM Sans / Source Serif kaldırıldı — tüm site bu iki fontta.
-const inter = Inter({
-  subsets: ['latin'],
+// Tek aile: Urbanist (geometrik, ince). latin-ext şart: ğ, ş, İ, ı orada.
+// Rakamlar da bu yazıyla; hizayı `tabular-nums` sağlar.
+const urbanist = Urbanist({
+  subsets: ['latin', 'latin-ext'],
   weight: ['400', '500', '600', '700'],
-  variable: '--font-inter',
-  display: 'swap',
-});
-
-const geistMono = Geist_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-geist-mono',
+  variable: '--font-urbanist',
   display: 'swap',
 });
 
@@ -59,7 +51,7 @@ export const viewport: Viewport = {
   minimumScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: '#0E0E11',
+  themeColor: '#060708',
   colorScheme: 'dark',
   viewportFit: 'cover', // iOS notch support
 };
@@ -72,7 +64,7 @@ export default function RootLayout({
   return (
     <html
       lang="tr"
-      className={`${inter.variable} ${geistMono.variable}`}
+      className={urbanist.variable}
     >
       <body className="min-h-dvh antialiased">
         <ServiceWorkerRegister />

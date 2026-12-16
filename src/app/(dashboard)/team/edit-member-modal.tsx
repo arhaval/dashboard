@@ -145,7 +145,7 @@ export function EditMemberModal({ isOpen, onClose, user, isSelf = false }: EditM
       />
 
       {/* Modal */}
-      <div className="relative my-8 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-6">
+      <div className="relative my-8 max-h-[90vh] w-full max-w-lg overflow-y-auto surface-control p-6">
         {/* Header */}
         <div className="mb-6 flex items-center justify-between">
           <div>
@@ -293,7 +293,7 @@ export function EditMemberModal({ isOpen, onClose, user, isSelf = false }: EditM
                   placeholder={tr.team.addressPlaceholder}
                   disabled={isPending}
                   rows={2}
-                  className="flex w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-3 py-2 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] hover:border-[var(--color-border-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] resize-none"
+                  className="flex w-full surface-control px-3 py-2 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] hover:border-[var(--color-border-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] resize-none"
                 />
               </div>
             </div>
@@ -345,7 +345,7 @@ export function EditMemberModal({ isOpen, onClose, user, isSelf = false }: EditM
               placeholder={tr.team.notesPlaceholder}
               disabled={isPending}
               rows={3}
-              className="flex w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-3 py-2 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] hover:border-[var(--color-border-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] resize-none"
+              className="flex w-full surface-control px-3 py-2 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] hover:border-[var(--color-border-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] resize-none"
             />
           </div>
 

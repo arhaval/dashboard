@@ -30,19 +30,19 @@ function PlayerRow({ player }: { player: CS2MatchPlayer }) {
       <td className="px-4 py-2 text-sm font-medium text-[var(--color-text-primary)]">
         {player.player?.name || player.player_name}
       </td>
-      <td className="px-2 py-2 text-center font-mono text-sm text-[var(--color-text-primary)]">
+      <td className="px-2 py-2 text-center text-sm text-[var(--color-text-primary)]">
         {player.kills}
       </td>
-      <td className="px-2 py-2 text-center font-mono text-sm text-[var(--color-text-primary)]">
+      <td className="px-2 py-2 text-center text-sm text-[var(--color-text-primary)]">
         {player.deaths}
       </td>
-      <td className="px-2 py-2 text-center font-mono text-sm text-[var(--color-text-primary)]">
+      <td className="px-2 py-2 text-center text-sm text-[var(--color-text-primary)]">
         {player.assists}
       </td>
       <td className="px-2 py-2 text-center">
         <span
           className={cn(
-            'font-mono text-sm',
+            'text-sm',
             player.adr >= 80
               ? 'text-[var(--color-success)]'
               : player.adr >= 60
@@ -53,7 +53,7 @@ function PlayerRow({ player }: { player: CS2MatchPlayer }) {
           {player.adr.toFixed(1)}
         </span>
       </td>
-      <td className="px-2 py-2 text-center font-mono text-sm text-[var(--color-accent)]">
+      <td className="px-2 py-2 text-center text-sm text-[var(--color-accent)]">
         {kda}
       </td>
     </tr>
@@ -79,11 +79,11 @@ function TeamStatsTable({
         className={cn(
           'flex items-center gap-2 px-4 py-2 border-b',
           isWinner
-            ? 'bg-green-500/10 border-green-500/20'
+            ? 'bg-[var(--color-success-muted)] border-transparent'
             : 'bg-[var(--color-bg-secondary)] border-[var(--color-border)]'
         )}
       >
-        <span className="rounded-[var(--radius-sm)] bg-[var(--color-accent-muted)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--color-accent)]">
+        <span className="rounded-[var(--radius-sm)] bg-[var(--color-accent-muted)] px-2 py-0.5 text-xs font-semibold text-[var(--color-accent)]">
           {teamTag}
         </span>
         {isWinner && (
@@ -93,7 +93,7 @@ function TeamStatsTable({
 
       <div className="overflow-x-auto"><table className="w-full">
         <thead>
-          <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)]">
+          <tr className="border-b border-[var(--color-border)]">
             <th className="px-4 py-2 text-left text-xs font-medium text-[var(--color-text-muted)]">Oyuncu</th>
             <th className="px-2 py-2 text-center text-xs font-medium text-[var(--color-text-muted)]">K</th>
             <th className="px-2 py-2 text-center text-xs font-medium text-[var(--color-text-muted)]">D</th>
@@ -143,16 +143,16 @@ export function MapTabs({ maps, team1Id, team2Id, team1Tag, team2Tag }: MapTabsP
       />
 
       {/* Map header with score */}
-      <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+      <div className="surface-control p-4">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium text-[var(--color-text-primary)]">
             {activeMap.map}
           </span>
           <div className="flex items-center gap-3">
-            <span className="font-mono text-xs text-[var(--color-text-muted)]">{team1Tag}</span>
+            <span className="text-xs text-[var(--color-text-muted)]">{team1Tag}</span>
             <span
               className={cn(
-                'font-mono text-xl font-bold',
+                'text-xl',
                 mapWinner === team1Id
                   ? 'text-[var(--color-success)]'
                   : 'text-[var(--color-text-primary)]'
@@ -163,7 +163,7 @@ export function MapTabs({ maps, team1Id, team2Id, team1Tag, team2Tag }: MapTabsP
             <span className="text-xs text-[var(--color-text-muted)]">—</span>
             <span
               className={cn(
-                'font-mono text-xl font-bold',
+                'text-xl',
                 mapWinner === team2Id
                   ? 'text-[var(--color-success)]'
                   : 'text-[var(--color-text-primary)]'
@@ -171,7 +171,7 @@ export function MapTabs({ maps, team1Id, team2Id, team1Tag, team2Tag }: MapTabsP
             >
               {activeMap.team2_score}
             </span>
-            <span className="font-mono text-xs text-[var(--color-text-muted)]">{team2Tag}</span>
+            <span className="text-xs text-[var(--color-text-muted)]">{team2Tag}</span>
           </div>
           {activeMap.rounds_played > 0 && (
             <span className="text-xs text-[var(--color-text-muted)]">

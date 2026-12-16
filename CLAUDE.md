@@ -39,59 +39,56 @@ Before writing any code, ask:
 
 ### Visual Identity
 
-**Aesthetic:** Corporate Minimalism with Swiss Design influences  
-**Theme:** Dark navy, high contrast  
+**Aesthetic:** Grafit yüzeyler, metalik ana eylem, tek parlak yeşil vurgu (referans: "AI CFO Platform", Behance 257402813; kullanıcı kararı 2026-12-16)
+**Theme:** Yalnız koyu tema
 **Status:** LOCKED - Do not modify without explicit instruction
 
 > The single source of truth is `src/app/globals.css`. The values below mirror
 > it; if they ever disagree, the CSS wins and this block is the thing to fix.
-> (They did disagree once: this file described the pre-November black/orange
-> theme for weeks after the code moved to navy/blue, so work was done against
-> a palette that no longer existed.)
 
 ```
-Primary Background:    #101828 (navy base)
-Secondary Background:  #1A2234 (cards, inputs)
-Tertiary Background:   #212B3E (modals, elevated panels)
-Sunken Surface:        #141C2B (nested wells inside cards)
-Border:                #2A3446 (subtle dividers)
-Border Hover:          #3A4660
+Backdrop:              #060708 (kabuk zemini)
+Card:                  --surface-card (degrade #191B1D → #0D0F10), düz karşılığı #121416
+Raised:                #1D1F22 (seçili öğe, iç kutu)
+Sunken:                #0C0E0F (form alanı, kart içindeki çukur)
+Border / Hover:        #202326 / #3A3E43
 
-Text Primary:          #F9FAFB (headings, emphasis)
-Text Secondary:        #98A2B3 (body text)
-Text Muted:            #667085 (labels, hints)
+Text:                  #F6F6F7 / #ABADB5 / #80828B
 
-Arhaval Accent:        #465FFF (primary actions, highlights)
-Arhaval Accent Light:  #7592FF (hover states)
-Arhaval Accent Muted:  rgba(70, 95, 255, 0.16) (backgrounds)
-
-Success:               #12B76A
-Warning:               #F79009
-Error:                 #F04438
-Info:                  #5CC8FF
+Accent (yeşil):        #62EA5A — veri ve durum; üstündeki yazı --color-on-accent
+Success / Warning:     #4FE046 / #F5E31C
+Error / solid:         #F23D58 / #D61C3C
+Info (mavi):           #7C9BFF — sürüyor, otomatik, bilgi
 ```
+
+Yüzey sınıfları (`globals.css`, `@layer components`):
+
+| Sınıf | Kullanım |
+|-------|----------|
+| `surface-card` | Her kart ve panel |
+| `surface-control` | Kart içi kutu, ikincil düğme, sekme çerçevesi |
+| `surface-metal` | Ana düğme, seçili filtre, baş harf kutusu |
+| `surface-glow` | Sayfada en çok BİR kart; `data-tone` durumu söyler |
+| `dot-meter` | Noktalı ölçek, `ui/dot-meter.tsx` üzerinden |
 
 ### Typography
 
-Single typeface for everything readable, monospace only for figures.
-
-```
-Headings + Body:   "Inter" (next/font/google, weight 400-700)
-Monospace/Data:    "Geist Mono" (tables, numbers, currency, IDs)
-```
+Tek aile: **Urbanist** (next/font/google, `latin` + `latin-ext`, 400-700). Rakamlar da
+aynı yazıyla, `tabular-nums`. `--font-mono` da Urbanist'e bağlıdır. ₺ işareti
+sistem yazısından gelir ('Lira' @font-face): Urbanist'inki kalın yazıda topaklanıyor.
 
 ### Design Rules
 
-- NO game aesthetics, playful elements, or entertainment-style UI
-- NO gradients except subtle surface elevation
-- NO rounded corners beyond 8px (prefer 4px-6px)
-- NO decorative shadows (use border or elevation only)
-- NO hardcoded colors - always use CSS variables or Tailwind config
-- Cards: 1px border with `#2A2A2A`, no shadow
+- Ana düğme metalik ve renksizdir; yeşil düğme yoktur. Sayfa başına bir ana eylem.
+- Renk anlam taşır: yeşil iyi / öne çıkan, sarı dikkat, kırmızı sorun, mavi sürüyor. Bağlantı ve seçili öğe beyazdır.
+- İş türü renkleri: Yayın mavi, Seslendirme sarı, Kurgu yeşil.
+- Büyük rakamlar ince (500), etiketler cümle düzeninde ve soluk; BÜYÜK HARF etiket yok.
+- Sütun grafikte yalnız öne çıkan sütun doludur, kalanı taralıdır (`BarsChart`).
+- Değişim her yerde `Trend` / `DeltaMark` ile gösterilir.
+- Durum rozetleri: hap, soluk zemin, kenarsız. Uyarı kutuları da kenarsız.
+- Yarıçap: kart 16px, kontrol 10px, küçük öğe 7px. Gölge yok (yalnız üstte tek çizgi ışık).
+- Hardcoded renk yok; Tailwind palet sınıfı (`bg-red-500` gibi) da yok. CSS değişkeni kullan.
 - Spacing: 4px base unit (4, 8, 12, 16, 24, 32, 48, 64)
-- Data hierarchy through typography weight and color, not decoration
-- Tables: zebra striping with `#141414` / `#0F0F0F`
-- Status badges: pill shape, muted backgrounds, no borders
 
 ---
 
@@ -102,9 +99,7 @@ Monospace/Data:    "Geist Mono" (tables, numbers, currency, IDs)
 All pages MUST use the shared dashboard layout. No exceptions.
 
 ```
-┌─────────────────────────────────────────────────────┐
-│                     Header                          │
-├──────────┬──────────────────────────────────────────┤
+┌──────────┬──────────────────────────────────────────┐
 │          │                                          │
 │          │                                          │
 │ Sidebar  │              Content                     │
@@ -114,7 +109,7 @@ All pages MUST use the shared dashboard layout. No exceptions.
 ```
 
 **Layout Rules:**
-- Layout structure is FIXED: Sidebar → Header → Content
+- Layout structure is FIXED: Sidebar (kart) → Content. Masaüstünde ayrı üst çubuk yok; `PageShell` başlık satırı arama ve bildirimi taşır. Telefonda `Header` + alt sekme çubuğu
 - Pages must NOT create custom layouts
 - All layout components live in `src/components/layout/`
 - Content area has consistent padding: `p-6` (24px)
@@ -202,7 +197,7 @@ When reaching for a missing primitive, write it here first, then use it.
 | Rule | Requirement |
 |------|-------------|
 | Colors | Use CSS variables only (`var(--color-*)`) |
-| Border Radius | Maximum 8px, prefer 4px-6px |
+| Border Radius | `--radius-lg` kart, `--radius-md` kontrol, `--radius-sm` küçük öğe |
 | Spacing | 4px scale only (4, 8, 12, 16, 24, 32, 48, 64) |
 | Shadows | NONE - use borders for elevation |
 | Theme Changes | PROHIBITED without explicit instruction |
@@ -214,7 +209,7 @@ When reaching for a missing primitive, write it here first, then use it.
 - ❌ Playful or game-like visuals
 - ❌ Animated backgrounds or decorative elements
 - ❌ Custom scrollbars
-- ❌ Gradient text or buttons
+- ❌ Gradient text; `surface-metal` dışında gradient düğme
 - ❌ Icon-only buttons without tooltips
 - ❌ Inconsistent spacing between pages
 

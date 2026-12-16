@@ -46,9 +46,12 @@ function degisim(seri: number[]): number | null {
 export function KpiRow({
   content,
   finance,
+  goals,
 }: {
   content: ContentPoint[];
   finance: FinancePoint[];
+  /** Ayın büyüme hedefleri: kaçı yolunda. Hedef girilmediyse kart çizilmez. */
+  goals?: { onTrack: number; total: number; monthName: string };
 }) {
   const icerikSerisi = content.map((p) => p.total);
   const gelirSerisi = finance.map((p) => p.income);
@@ -58,8 +61,23 @@ export function KpiRow({
   const sonAy = content[content.length - 1]?.label ?? '';
   const oncekiIcerik = sonIki(icerikSerisi).onceki;
 
+  const hedef = goals && goals.total > 0 ? Math.round((goals.onTrack / goals.total) * 100) : null;
+
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className={`grid grid-cols-2 gap-3 lg:grid-cols-3 ${hedef === null ? 'xl:grid-cols-4' : 'xl:grid-cols-5'}`}>
+      {goals && hedef !== null && (
+        <KpiCard
+          id="hedef"
+          className="max-lg:col-span-2"
+          label={`${goals.monthName} hedefleri`}
+          value={`${goals.onTrack}/${goals.total}`}
+          change={null}
+          series={[]}
+          hint="hedef yolunda"
+          featured={{ pct: hedef, label: hedef < 40 ? 'Geride' : hedef < 75 ? 'Orta' : 'İyi' }}
+          href="/social"
+        />
+      )}
       <KpiCard
         id="icerik"
         label="Aylık içerik"

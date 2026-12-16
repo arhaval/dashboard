@@ -65,7 +65,7 @@ export default async function SponsorDetailPage({ params }: PageProps) {
         </div>
         <div className="flex-1">
           <div className="flex items-center gap-3">
-            <h2 className="text-xl font-semibold" style={{ color: 'var(--color-text-primary)' }}>{sponsor.name}</h2>
+            <h2 className="text-xl" style={{ color: 'var(--color-text-primary)' }}>{sponsor.name}</h2>
             <span className="rounded-full px-2.5 py-1 text-xs font-semibold" style={{ backgroundColor: meta.bg, color: meta.color }}>{meta.label}</span>
           </div>
           <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm" style={{ color: 'var(--color-text-secondary)' }}>
@@ -85,7 +85,7 @@ export default async function SponsorDetailPage({ params }: PageProps) {
       )}
       {sponsor.notes && (
         <div className="mb-6 rounded-[var(--radius-md)] border p-4" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-bg-secondary)' }}>
-          <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Not</p>
+          <p className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Not</p>
           <p className="mt-1 text-sm" style={{ color: 'var(--color-text-secondary)' }}>{sponsor.notes}</p>
         </div>
       )}

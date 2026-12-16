@@ -23,11 +23,11 @@ interface ContentCardProps {
 export function ContentCard({ card, ownerName, today, onOpen, onMove, className }: ContentCardProps) {
   const wait = waiting(card, today);
   return (
-    <article className={cn('rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] transition-colors hover:border-[var(--color-border-hover)]', className)}>
+    <article className={cn('surface-control transition-colors hover:border-[var(--color-border-hover)]', className)}>
       <button type="button" onClick={onOpen} className="block w-full space-y-2 rounded-[var(--radius-md)] p-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]">
         <span className="flex items-center justify-between gap-2 text-[11px]">
           <span className="min-w-0 truncate text-[var(--color-text-secondary)]">
-            <span className="font-mono tabular-nums text-[var(--color-text-muted)]">{contentNo(card.content_no)}</span>
+            <span className="tabular-nums text-[var(--color-text-muted)]">{contentNo(card.content_no)}</span>
             {card.category && <> · {kindLabel(card.category)}</>}
           </span>
           {wait && <span className={cn('shrink-0 tabular-nums', wait.className)} title="Bu aşamada geçen süre">{wait.text}</span>}

@@ -18,14 +18,16 @@ interface StatusControlProps {
   isOwnItem: boolean;
 }
 
+const STATUS_LABEL: Record<WorkStatus, string> = { DRAFT: 'Taslak', APPROVED: 'Onaylı', PAID: 'Ödendi' };
+
 function getStatusStyles(status: WorkStatus) {
   switch (status) {
     case 'DRAFT':
-      return 'bg-[var(--color-warning-muted)] text-[var(--color-warning)] border-[var(--color-warning)]';
+      return 'bg-[var(--color-warning-muted)] text-[var(--color-warning)]';
     case 'APPROVED':
-      return 'bg-[var(--color-info-muted)] text-[var(--color-info)] border-[var(--color-info)]';
+      return 'bg-[var(--color-info-muted)] text-[var(--color-info)]';
     case 'PAID':
-      return 'bg-[var(--color-success-muted)] text-[var(--color-success)] border-[var(--color-success)]';
+      return 'bg-[var(--color-success-muted)] text-[var(--color-success)]';
   }
 }
 
@@ -63,7 +65,7 @@ export function StatusControl({
     setIsPending(false);
 
     if (!result.success) {
-      setError(result.error || 'Update failed');
+      setError(result.error || 'Güncellenemedi');
     }
   };
 
@@ -77,7 +79,7 @@ export function StatusControl({
           getStatusStyles(currentStatus)
         )}
       >
-        {currentStatus}
+        {STATUS_LABEL[currentStatus]}
       </span>
     );
   }
@@ -91,17 +93,16 @@ export function StatusControl({
         className={cn(
           'inline-flex items-center gap-1 rounded-full px-2 py-0.5',
           'text-xs font-medium',
-          'border',
           'transition-all hover:opacity-80',
           'disabled:opacity-50 disabled:cursor-not-allowed',
           getStatusStyles(currentStatus)
         )}
-        title={`Click to change to ${nextStatus}`}
+        title={`Tıkla: ${STATUS_LABEL[nextStatus]} yap`}
       >
         {isPending ? (
           <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent" />
         ) : (
-          currentStatus
+          STATUS_LABEL[currentStatus]
         )}
         {!isPending && <span className="text-[10px]">→</span>}
       </button>

@@ -24,7 +24,7 @@ export function DeliveryBar({ kind, currentUrl, onDeliver }: DeliveryBarProps) {
   const copy = COPY[kind];
   return (
     <form onSubmit={(e) => { e.preventDefault(); start(async () => setError((await onDeliver(url.trim() || null)).error ?? null)); }}
-      className="rounded-[var(--radius-md)] border border-[var(--color-accent)] bg-[var(--color-accent-muted)] p-3">
+      className="rounded-[var(--radius-md)] border border-[var(--color-text-secondary)] bg-white/[0.06] p-3">
       <p className="text-sm font-semibold text-[var(--color-text-primary)]">{copy.title}</p>
       <p className="mb-2.5 text-xs text-[var(--color-text-secondary)]">{copy.hint}</p>
       <div className="flex flex-col gap-2 sm:flex-row">

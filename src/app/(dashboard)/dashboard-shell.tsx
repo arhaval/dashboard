@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { Sidebar, Header } from '@/components/layout';
+import { NavAccessProvider } from '@/components/layout/topbar-tools';
 import { MobileTabBar } from '@/components/layout/mobile-tab-bar';
 import { createClient } from '@/lib/supabase/client';
 import type { User } from '@/types';
@@ -14,10 +15,9 @@ interface DashboardShellProps {
 }
 
 /**
- * Tessera tarzı uygulama çerçevesi:
- *   koyu zemin → yuvarlak çerçeve → [sidebar | (üst bar + kayan içerik)]
- * Navigasyon tek yerde: sidebar (ikon şeridi tekrar ettiği için kaldırıldı).
- * Mobilde çerçeve kalkar: altta sekme çubuğu (uygulama gibi), tüm menü
+ * Uygulama kabuğu: koyu zemin üstünde [yan menü kartı | kayan içerik].
+ * Masaüstünde ayrı üst çubuk yok; sayfa başlığı o işi görür (PageShell).
+ * Telefonda üstte ince çubuk, altta sekme çubuğu (uygulama gibi), tüm menü
  * "Menü" sekmesinden soldan kayan çekmece olarak açılır.
  */
 export function DashboardShell({ user, allowedPages, children }: DashboardShellProps) {
@@ -39,6 +39,8 @@ export function DashboardShell({ user, allowedPages, children }: DashboardShellP
     return () => document.body.classList.remove('sidebar-open');
   }, [sidebarOpen]);
 
+  const access = React.useMemo(() => ({ role: user.role, allowedPages }), [user.role, allowedPages]);
+
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     router.push('/login');
@@ -49,34 +51,33 @@ export function DashboardShell({ user, allowedPages, children }: DashboardShellP
     // fixed inset-0: kabuk ekranı tam kaplar (dvh/klavye/adres çubuğu derdi
     // yok), belge kaymaz. Yalnız <main> kayar; yatay taşma orada kesilir,
     // geniş tablo ve ızgaralar kendi kaplarında kayar.
-    <div className="app-shell px-safe fixed inset-0 bg-[var(--color-backdrop)] lg:p-3">
-      <div className="flex h-full overflow-hidden bg-[var(--color-bg-primary)] lg:rounded-[18px] lg:border lg:border-[var(--color-border)]">
-        <Sidebar
-          userRole={user.role}
-          allowedPages={allowedPages}
-          isOpen={sidebarOpen}
-          onClose={() => setSidebarOpen(false)}
-        />
-
-        {sidebarOpen && (
-          <div className="fixed inset-0 z-30 bg-black/60 lg:hidden" onClick={() => setSidebarOpen(false)} />
-        )}
-
-        <div className="flex min-w-0 flex-1 flex-col">
-          <Header
+    <NavAccessProvider value={access}>
+      <div className="app-shell fixed inset-0 bg-[var(--color-backdrop)] bg-[image:radial-gradient(60%_45%_at_60%_0%,#121416_0%,transparent_100%)] lg:p-2">
+        <div className="px-safe flex h-full overflow-hidden">
+          <Sidebar
             user={user}
-            allowedPages={allowedPages}
             onSignOut={handleSignOut}
-          />
-          <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">{children}</main>
-          <MobileTabBar
-            role={user.role}
             allowedPages={allowedPages}
-            menuOpen={sidebarOpen}
-            onMenu={() => setSidebarOpen((prev) => !prev)}
+            isOpen={sidebarOpen}
+            onClose={() => setSidebarOpen(false)}
           />
+
+          {sidebarOpen && (
+            <div className="fixed inset-0 z-30 bg-black/70 lg:hidden" onClick={() => setSidebarOpen(false)} />
+          )}
+
+          <div className="flex min-w-0 flex-1 flex-col">
+            <Header user={user} onSignOut={handleSignOut} />
+            <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">{children}</main>
+            <MobileTabBar
+              role={user.role}
+              allowedPages={allowedPages}
+              menuOpen={sidebarOpen}
+              onMenu={() => setSidebarOpen((prev) => !prev)}
+            />
+          </div>
         </div>
       </div>
-    </div>
+    </NavAccessProvider>
   );
 }

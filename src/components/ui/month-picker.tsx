@@ -32,7 +32,7 @@ export function MonthPicker({ month, param = 'ay', label = 'Ay' }: MonthPickerPr
           params.delete('sayfa');
           router.push(`${pathname}?${params.toString()}`);
         }}
-        className="h-9 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-3 text-sm text-[var(--color-text-primary)] hover:border-[var(--color-border-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+        className="h-9 surface-control px-3 text-sm text-[var(--color-text-primary)] hover:border-[var(--color-border-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
       />
     </label>
   );

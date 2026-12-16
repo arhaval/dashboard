@@ -91,16 +91,16 @@ function StudioReconcile({ data }: { data: ReconcileResult }) {
       </p>
       <p className="mt-1">
         YouTube toplam görüntülenme:{' '}
-        <span className="font-mono font-semibold tabular-nums">{n(data.total)}</span>
+        <span className="font-semibold tabular-nums">{n(data.total)}</span>
       </p>
       <p>
         Video {n(data.byType.video_views)} · Shorts {n(data.byType.shorts_views)} · Canlı{' '}
         {n(data.byType.live_views)} ={' '}
-        <span className="font-mono tabular-nums">{n(counted)}</span>
+        <span className="tabular-nums">{n(counted)}</span>
       </p>
       <p>
         Diğer türler (gönderi, hikâye, sınıflandırılmamış):{' '}
-        <span className="font-mono tabular-nums">{n(data.byType.other_views)}</span>
+        <span className="tabular-nums">{n(data.byType.other_views)}</span>
       </p>
     </div>
   );

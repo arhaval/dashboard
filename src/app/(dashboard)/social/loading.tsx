@@ -16,7 +16,7 @@ export default function SocialLoading() {
         {Array.from({ length: 4 }).map((_, i) => (
           <div
             key={i}
-            className="h-32 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)]"
+            className="h-32 surface-control"
           />
         ))}
       </div>

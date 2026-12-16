@@ -32,7 +32,7 @@ import { currentMonthTR } from '@/lib/utils/dates';
 function getTypeBadgeStyles(type: string) {
   switch (type) {
     case 'STREAM':
-      return 'bg-[var(--color-accent-muted)] text-[var(--color-accent)]';
+      return 'bg-[var(--color-info-muted)] text-[var(--color-info)]';
     case 'VOICE':
       return 'bg-[var(--color-info-muted)] text-[var(--color-info)]';
     case 'EDIT':
@@ -98,7 +98,7 @@ function WorkItemsTable({ items, currentUserId, isAdmin, paymentStatuses }: Work
         {items.map((item) => (
           <div
             key={item.id}
-            className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-3"
+            className="surface-control p-3"
           >
             <div className="mb-2 flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
@@ -150,7 +150,7 @@ function WorkItemsTable({ items, currentUserId, isAdmin, paymentStatuses }: Work
       <div className="overflow-x-auto">
         <table className="w-full min-w-[600px]">
           <thead>
-            <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)]">
+            <tr className="border-b border-[var(--color-border)]">
               <th className="px-3 py-3 text-left text-xs font-medium text-[var(--color-text-secondary)] sm:px-4">
                 {tr.workItem.fields.date}
               </th>
@@ -419,7 +419,7 @@ export default async function WorkItemsPage({ searchParams }: PageProps) {
           totalLabel="iş"
           format={String}
           segments={[
-            { label: 'Yayın', amount: streamCount, color: 'var(--color-accent)' },
+            { label: 'Yayın', amount: streamCount, color: 'var(--color-info)' },
             { label: 'Seslendirme', amount: voiceCount, color: 'var(--color-warning)' },
             { label: 'Kurgu', amount: editCount, color: 'var(--color-success)' },
           ]}

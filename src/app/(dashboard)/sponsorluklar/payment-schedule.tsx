@@ -137,7 +137,7 @@ export function PaymentSchedule({ sponsor, payments }: Props) {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr style={{ color: 'var(--color-text-muted)' }} className="text-left text-xs uppercase tracking-wider">
+                <tr style={{ color: 'var(--color-text-muted)' }} className="text-left text-xs">
                   <th className="px-2 py-2 font-medium">Dönem / Açıklama</th>
                   <th className="px-2 py-2 font-medium">Vade</th>
                   <th className="px-2 py-2 text-right font-medium">Tutar</th>
@@ -199,7 +199,7 @@ export function PaymentSchedule({ sponsor, payments }: Props) {
                           <button
                             onClick={() => { if (confirm('Bu ödeme kaydını sil? Ödendiyse gelir kaydı da silinir.')) run(() => deleteSponsorPayment(p.id, sponsor.id)); }}
                             disabled={isPending}
-                            className="rounded p-1 transition-colors hover:bg-red-500/10 disabled:opacity-50"
+                            className="rounded p-1 transition-colors hover:bg-[var(--color-error-muted)] disabled:opacity-50"
                             title="Sil" style={{ color: 'var(--color-error)' }}
                           >
                             <Trash2 className="h-3.5 w-3.5" />

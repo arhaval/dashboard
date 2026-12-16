@@ -45,7 +45,7 @@ export function SponsorFormModal({ open, onClose, sponsor }: Props) {
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => !isPending && onClose()} />
       <div
         className="relative z-10 flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-[var(--radius-lg)]"
-        style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', boxShadow: '0 20px 60px rgba(11,20,55,0.25)' }}
+        style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}
       >
         <div className="flex-shrink-0 border-b px-6 py-4" style={{ borderColor: 'var(--color-border)' }}>
           <h3 className="text-base font-semibold" style={{ color: 'var(--color-text-primary)' }}>
@@ -121,7 +121,7 @@ export function SponsorFormModal({ open, onClose, sponsor }: Props) {
               <textarea name="terms" defaultValue={sponsor?.terms ?? ''} rows={5}
                 placeholder="Logo kullanımı, süre, yükümlülükler, ödeme koşulları…"
                 className="w-full resize-y rounded-[var(--radius-sm)] px-3 py-2.5 text-sm leading-relaxed outline-none"
-                style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', color: 'var(--color-text-primary)' }} />
+                style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)', color: 'var(--color-text-primary)' }} />
             </div>
 
             <div>

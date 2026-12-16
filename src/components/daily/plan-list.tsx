@@ -74,7 +74,7 @@ function PlanRow({
             'mt-[3px] flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-[5px] border transition-colors',
             done
               ? 'border-[var(--color-success)] bg-[var(--color-success)] text-[var(--color-bg-primary)]'
-              : 'border-[var(--color-border-hover)] hover:border-[var(--color-accent-light)]'
+              : 'border-[var(--color-border-hover)] hover:border-[var(--color-border-hover)]'
           )}
         >
           {done && <Check className="h-3 w-3" strokeWidth={3} />}
@@ -85,7 +85,7 @@ function PlanRow({
             {item.text}
           </p>
           {meta && (
-            <p className={cn('text-xs', taskOpen ? 'text-[var(--color-accent-light)]' : 'text-[var(--color-warning)]')}>{meta}</p>
+            <p className={cn('text-xs', taskOpen ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-warning)]')}>{meta}</p>
           )}
           {error && <p className="text-xs text-[var(--color-error)]">{error}</p>}
         </div>

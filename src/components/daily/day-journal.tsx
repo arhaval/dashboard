@@ -45,7 +45,7 @@ function Question({
 }) {
   return (
     <div className="group relative grid grid-cols-[28px_minmax(0,1fr)] gap-x-3 py-4 sm:grid-cols-[36px_minmax(0,1fr)]">
-      <span className="pt-0.5 font-mono text-xs tabular-nums text-[var(--color-text-muted)] group-focus-within:text-[var(--color-accent-light)]">
+      <span className="pt-0.5 text-xs tabular-nums text-[var(--color-text-muted)] group-focus-within:text-[var(--color-text-primary)]">
         {n}
       </span>
       <div className="min-w-0">
@@ -148,7 +148,7 @@ export function DayJournal({
           label={isToday ? 'Bugün ne yaptık?' : 'Ne yaptık?'}
           aside={draft ? (
             <button type="button" onClick={() => edit('note')(note.trim() ? `${note.trimEnd()}\n${draft}` : draft)}
-              className="text-xs font-medium text-[var(--color-accent-light)] hover:text-[var(--color-text-primary)]">
+              className="text-xs font-medium text-[var(--color-text-primary)] hover:text-[var(--color-text-primary)]">
               Panelin gördüklerini ekle
             </button>
           ) : null}
@@ -168,7 +168,7 @@ export function DayJournal({
           n="03"
           id={`${id}-plan`}
           label={isToday ? 'Yarın ne yapacağız?' : 'Ertesi gün ne yapacağız?'}
-          aside={<span className="font-mono text-[11px] tabular-nums text-[var(--color-text-muted)]">{planCount}/{JOURNAL_LIMITS.planItems}</span>}
+          aside={<span className="text-[11px] tabular-nums text-[var(--color-text-muted)]">{planCount}/{JOURNAL_LIMITS.planItems}</span>}
         >
           <textarea id={`${id}-plan`} value={plan} onChange={(e) => edit('plan')(e.target.value)}
             rows={3} className={cn(AREA, 'min-h-[84px]')}

@@ -60,7 +60,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
         {/* Error Message */}
         {errorMessage && (
-          <div className="mb-6 rounded-[var(--radius-md)] border border-[var(--color-error)] bg-[var(--color-error-muted)] px-4 py-3 text-sm text-[var(--color-error)]">
+          <div className="mb-6 rounded-[var(--radius-md)] border border-transparent bg-[var(--color-error-muted)] px-4 py-3 text-sm text-[var(--color-error)]">
             {errorMessage}
           </div>
         )}

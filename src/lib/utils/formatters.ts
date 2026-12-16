@@ -119,13 +119,13 @@ export function getTransactionTypeBadgeClass(type: TransactionType): string {
 /** Badge classes for social platform */
 export function getPlatformBadgeClass(platform: MetricsPlatform): string {
   const map: Record<MetricsPlatform, string> = {
-    TWITCH:    'bg-purple-500/10 text-purple-400',
-    KICK:      'bg-green-500/10 text-green-400',
-    YOUTUBE:   'bg-red-500/10 text-red-400',
-    INSTAGRAM: 'bg-pink-500/10 text-pink-400',
-    X:         'bg-blue-500/10 text-blue-400',
-    TIKTOK:    'bg-cyan-500/10 text-cyan-400',
-    WEBSITE:   'bg-amber-500/10 text-amber-400',
+    TWITCH:    'bg-[var(--color-purple-muted)] text-[var(--color-purple)]',
+    KICK:      'bg-[var(--color-success-muted)] text-[var(--color-success)]',
+    YOUTUBE:   'bg-[var(--color-error-muted)] text-[var(--color-error)]',
+    INSTAGRAM: 'bg-[var(--color-purple-muted)] text-[var(--color-purple)]',
+    X:         'bg-[var(--color-info-muted)] text-[var(--color-info)]',
+    TIKTOK:    'bg-[var(--color-info-muted)] text-[var(--color-info)]',
+    WEBSITE:   'bg-[var(--color-warning-muted)] text-[var(--color-warning)]',
   };
   return map[platform];
 }

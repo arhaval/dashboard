@@ -14,7 +14,7 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { TAB_SATIRI, TabAltCizgi, TabInner, tabSinifi } from './tabs';
+import { TAB_SATIRI, TabInner, tabSinifi } from './tabs';
 
 export interface PanelTabItem {
   key: string;
@@ -69,7 +69,6 @@ export function PanelTabs({ items, value, onChange, idPrefix, label, className }
             className={tabSinifi(active)}
           >
             <TabInner item={item} />
-            {active && <TabAltCizgi />}
           </button>
         );
       })}

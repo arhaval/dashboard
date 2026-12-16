@@ -207,7 +207,7 @@ export function WorkItemForm({ clients, prefill, edit }: WorkItemFormProps) {
               disabled={isLoading}
               className={cn(
                 'flex h-10 w-full',
-                'rounded-[var(--radius-md)] border bg-[var(--color-bg-secondary)]',
+                'rounded-[var(--radius-md)] border bg-[var(--color-surface-sunken)]',
                 'px-3 py-2 text-sm',
                 'text-[var(--color-text-primary)]',
                 'border-[var(--color-border)] hover:border-[var(--color-border-hover)]',
@@ -362,7 +362,7 @@ export function WorkItemForm({ clients, prefill, edit }: WorkItemFormProps) {
                   disabled={isLoading}
                   className={cn(
                     'flex h-10 w-full',
-                    'rounded-[var(--radius-md)] border bg-[var(--color-bg-secondary)]',
+                    'rounded-[var(--radius-md)] border bg-[var(--color-surface-sunken)]',
                     'px-3 py-2 text-sm',
                     'text-[var(--color-text-primary)]',
                     errors.content_length
@@ -406,7 +406,7 @@ export function WorkItemForm({ clients, prefill, edit }: WorkItemFormProps) {
               disabled={isLoading}
               className={cn(
                 'flex w-full',
-                'rounded-[var(--radius-md)] border bg-[var(--color-bg-secondary)]',
+                'rounded-[var(--radius-md)] border bg-[var(--color-surface-sunken)]',
                 'px-3 py-2 text-sm',
                 'text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)]',
                 'border-[var(--color-border)] hover:border-[var(--color-border-hover)]',

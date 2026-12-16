@@ -59,15 +59,15 @@ export function LiveMapBanner({
   }, [poll, finished]);
 
   return (
-    <div className="rounded-[var(--radius-md)] border border-red-500/30 bg-red-500/5 p-4">
+    <div className="rounded-[var(--radius-md)] border border-transparent bg-[var(--color-error-muted)] p-4">
       <div className="flex items-center justify-between">
         {/* Live indicator */}
         <div className="flex items-center gap-2">
           <span className="relative flex h-2.5 w-2.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-500" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--color-error)] opacity-75" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[var(--color-error)]" />
           </span>
-          <span className="text-xs font-semibold uppercase text-red-400">
+          <span className="text-xs font-medium text-[var(--color-error)]">
             {finished ? 'Bitti' : 'Canlı'}
           </span>
         </div>
@@ -85,15 +85,15 @@ export function LiveMapBanner({
 
       {/* Score */}
       <div className="mt-3 flex items-center justify-center gap-4">
-        <span className="font-mono text-xs text-[var(--color-text-muted)]">{team1Tag}</span>
-        <span className="font-mono text-3xl font-bold text-[var(--color-text-primary)]">
+        <span className="text-xs text-[var(--color-text-muted)]">{team1Tag}</span>
+        <span className="text-3xl text-[var(--color-text-primary)]">
           {score.team1}
         </span>
         <span className="text-lg text-[var(--color-text-muted)]">—</span>
-        <span className="font-mono text-3xl font-bold text-[var(--color-text-primary)]">
+        <span className="text-3xl text-[var(--color-text-primary)]">
           {score.team2}
         </span>
-        <span className="font-mono text-xs text-[var(--color-text-muted)]">{team2Tag}</span>
+        <span className="text-xs text-[var(--color-text-muted)]">{team2Tag}</span>
       </div>
     </div>
   );

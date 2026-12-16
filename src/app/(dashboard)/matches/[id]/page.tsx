@@ -92,7 +92,7 @@ export default async function MatchDetailPage({ params }: PageProps) {
       }
     >
       {/* Series Score Card */}
-      <div className="mb-6 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-6">
+      <div className="mb-6 surface-control p-6">
         <div className="mb-2 flex items-center justify-center gap-2">
           <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', statusColor)}>
             {tr.cs2.status[match.status as CS2MatchStatus]}
@@ -106,7 +106,7 @@ export default async function MatchDetailPage({ params }: PageProps) {
 
         <div className="flex items-center justify-center gap-8">
           <div className="text-center">
-            <span className="rounded-[var(--radius-sm)] bg-[var(--color-accent-muted)] px-3 py-1 font-mono text-lg font-bold text-[var(--color-accent)]">
+            <span className="rounded-[var(--radius-sm)] bg-[var(--color-accent-muted)] px-3 py-1 text-lg font-bold text-[var(--color-accent)]">
               {team1Tag}
             </span>
             <p className="mt-1 text-xs text-[var(--color-text-muted)]">{match.team1?.name}</p>
@@ -115,7 +115,7 @@ export default async function MatchDetailPage({ params }: PageProps) {
           <div className="flex items-center gap-4">
             <span
               className={cn(
-                'font-mono text-4xl font-bold',
+                'text-4xl font-bold',
                 isFinished && match.winner_team_id === match.team1_id
                   ? 'text-[var(--color-success)]'
                   : 'text-[var(--color-text-primary)]'
@@ -126,7 +126,7 @@ export default async function MatchDetailPage({ params }: PageProps) {
             <span className="text-lg text-[var(--color-text-muted)]">—</span>
             <span
               className={cn(
-                'font-mono text-4xl font-bold',
+                'text-4xl font-bold',
                 isFinished && match.winner_team_id === match.team2_id
                   ? 'text-[var(--color-success)]'
                   : 'text-[var(--color-text-primary)]'
@@ -137,7 +137,7 @@ export default async function MatchDetailPage({ params }: PageProps) {
           </div>
 
           <div className="text-center">
-            <span className="rounded-[var(--radius-sm)] bg-[var(--color-accent-muted)] px-3 py-1 font-mono text-lg font-bold text-[var(--color-accent)]">
+            <span className="rounded-[var(--radius-sm)] bg-[var(--color-accent-muted)] px-3 py-1 text-lg font-bold text-[var(--color-accent)]">
               {team2Tag}
             </span>
             <p className="mt-1 text-xs text-[var(--color-text-muted)]">{match.team2?.name}</p>
@@ -150,7 +150,7 @@ export default async function MatchDetailPage({ params }: PageProps) {
             {maps.map((map) => (
               <span
                 key={map.id}
-                className="rounded-[var(--radius-sm)] bg-[var(--color-bg-primary)] px-2 py-0.5 font-mono text-xs text-[var(--color-text-muted)]"
+                className="rounded-[var(--radius-sm)] bg-[var(--color-bg-primary)] px-2 py-0.5 text-xs text-[var(--color-text-muted)]"
               >
                 {map.map.replace('de_', '')} {map.team1_score}:{map.team2_score}
               </span>
@@ -194,7 +194,7 @@ export default async function MatchDetailPage({ params }: PageProps) {
 
       {/* Match Controls (admin only) */}
       {isAdmin && (
-        <div className="mt-6 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+        <div className="mt-6 surface-control p-4">
           <h3 className="mb-3 text-xs font-medium text-[var(--color-text-muted)]">Maç Kontrolü</h3>
           <MatchControls
             matchId={match.id}
@@ -206,7 +206,7 @@ export default async function MatchDetailPage({ params }: PageProps) {
 
       {/* Notes */}
       {match.notes && (
-        <div className="mt-6 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+        <div className="mt-6 surface-control p-4">
           <h3 className="mb-2 text-xs font-medium text-[var(--color-text-muted)]">Notlar</h3>
           <p className="text-sm text-[var(--color-text-secondary)]">{match.notes}</p>
         </div>

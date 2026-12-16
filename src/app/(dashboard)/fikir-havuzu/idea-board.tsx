@@ -24,7 +24,7 @@ const VOTE_BUTTONS: { type: VoteType; icon: typeof ThumbsUp }[] = [
   { type: 'UNSURE', icon: HelpCircle },
 ];
 
-const card = { backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-card)' };
+const card = { background: 'var(--surface-card)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-card)' };
 
 function fmtViews(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
@@ -86,7 +86,7 @@ function IdeaFormModal({ idea, onClose }: { idea?: IdeaDTO | null; onClose: () =
           <label className={labelCls} style={labelStyle}>Özet / Metin</label>
           <textarea name="summary" rows={8} defaultValue={idea?.summary ?? ''} placeholder="Fikri özetle ya da tam metni yaz..."
             className="max-h-[40vh] w-full resize-y rounded-[var(--radius-sm)] px-3 py-2.5 text-sm leading-relaxed outline-none"
-            style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', color: 'var(--color-text-primary)', minHeight: 140 }} />
+            style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)', color: 'var(--color-text-primary)', minHeight: 140 }} />
           <p className="mt-1 text-[11px]" style={{ color: 'var(--color-text-muted)' }}>Tek cümle de olur, detaylı senaryo da — sınır yok.</p>
         </div>
         <div>
@@ -113,7 +113,7 @@ function IdeaFormModal({ idea, onClose }: { idea?: IdeaDTO | null; onClose: () =
           <div className="mb-2 flex flex-wrap gap-2">
             {SUGGEST_PLATFORM_OPTIONS.map((p) => (
               <label key={p.value} className="flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-xs"
-                style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', color: 'var(--color-text-primary)' }}>
+                style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)', color: 'var(--color-text-primary)' }}>
                 <input type="checkbox" name="suggested_platforms" value={p.value} defaultChecked={idea?.suggested_platforms.includes(p.value) ?? false} className="accent-[var(--color-accent)]" /> {p.label}
               </label>
             ))}
@@ -144,7 +144,7 @@ function IdeaFormModal({ idea, onClose }: { idea?: IdeaDTO | null; onClose: () =
 function VoteSelector({ idea, disabled, onVote }: { idea: IdeaDTO; disabled: boolean; onVote: (v: VoteType) => void }) {
   return (
     <div>
-      <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>
+      <p className="mb-2 text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
         Oyunu ver
       </p>
       <div className="grid grid-cols-3 gap-2">
@@ -169,7 +169,7 @@ function VoteSelector({ idea, disabled, onVote }: { idea: IdeaDTO; disabled: boo
               )}
               <Icon className="h-5 w-5" />
               <span className="text-center leading-tight">{m.label}</span>
-              <span className="font-mono text-[11px]" style={{ opacity: 0.85 }}>{countFor(idea, type)}</span>
+              <span className="text-[11px]" style={{ opacity: 0.85 }}>{countFor(idea, type)}</span>
             </button>
           );
         })}
@@ -212,25 +212,25 @@ function IdeaCard({ idea, onOpen }: { idea: IdeaDTO; onOpen: () => void }) {
       style={card}
     >
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: cat.bg, color: cat.color }}>{cat.label}</span>
+        <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ backgroundColor: cat.bg, color: cat.color }}>{cat.label}</span>
         {idea.hook_type && <HookBadge hook={idea.hook_type} />}
         {idea.is_mine && (
-          <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: 'var(--color-bg-tertiary)', color: 'var(--color-text-secondary)' }}>senin</span>
+          <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ backgroundColor: 'var(--color-bg-tertiary)', color: 'var(--color-text-secondary)' }}>senin</span>
         )}
         {idea.status !== 'OPEN' && (
-          <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: STATUS_META[idea.status].bg, color: STATUS_META[idea.status].color }}>{STATUS_META[idea.status].label}</span>
+          <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ backgroundColor: STATUS_META[idea.status].bg, color: STATUS_META[idea.status].color }}>{STATUS_META[idea.status].label}</span>
         )}
         {idea.outcome?.label ? (
-          <span className="ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold"
+          <span className="ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold"
             style={{ backgroundColor: LABEL_META[idea.outcome.label].bg, color: LABEL_META[idea.outcome.label].color }}>
             {LABEL_META[idea.outcome.label].text}
           </span>
         ) : idea.outcome && idea.outcome.total_views > 0 ? (
-          <span className="ml-auto rounded-full px-2 py-0.5 font-mono text-[10px] font-bold" style={{ backgroundColor: 'var(--color-bg-tertiary)', color: 'var(--color-text-secondary)' }}>
+          <span className="ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ backgroundColor: 'var(--color-bg-tertiary)', color: 'var(--color-text-secondary)' }}>
             {fmtViews(idea.outcome.total_views)}
           </span>
         ) : idea.ai_score != null ? (
-          <span className="ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ backgroundColor: 'var(--color-accent-muted)', color: 'var(--color-accent)' }}>%{idea.ai_score}</span>
+          <span className="ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ backgroundColor: 'var(--color-accent-muted)', color: 'var(--color-accent)' }}>%{idea.ai_score}</span>
         ) : null}
       </div>
 
@@ -250,7 +250,7 @@ function IdeaCard({ idea, onOpen }: { idea: IdeaDTO; onOpen: () => void }) {
             </span>
           );
         })}
-        <span className="ml-auto text-[11px] font-medium" style={{ color: 'var(--color-accent)' }}>Detay →</span>
+        <span className="ml-auto text-[11px] font-medium text-[var(--color-text-secondary)]">Detay →</span>
       </div>
     </button>
   );
@@ -316,7 +316,7 @@ function IdeaDetail({ idea, isAdmin, commentsEnabled, onClose, onEdit }: {
 
       {idea.why_it_works && (
         <p className="mt-3 text-[12.5px] leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
-          <span className="mr-1.5 text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Neden tutar</span>
+          <span className="mr-1.5 text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Neden tutar</span>
           {idea.why_it_works}
         </p>
       )}
@@ -336,7 +336,7 @@ function IdeaDetail({ idea, isAdmin, commentsEnabled, onClose, onEdit }: {
               </span>
             )}
             {idea.outcome.total_views > 0 && (
-              <span className="font-mono text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>
+              <span className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>
                 {fmtViews(idea.outcome.total_views)} toplam izlenme
               </span>
             )}
@@ -367,12 +367,12 @@ function IdeaDetail({ idea, isAdmin, commentsEnabled, onClose, onEdit }: {
               return pl.url ? (
                 <a key={pl.platform} href={pl.url} target="_blank" rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 transition-opacity hover:opacity-80"
-                  style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}>
+                  style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}>
                   {body}
                 </a>
               ) : (
                 <span key={pl.platform} className="inline-flex items-center gap-1.5 rounded-full px-2 py-1"
-                  style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}>
+                  style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}>
                   {body}
                 </span>
               );
@@ -383,12 +383,12 @@ function IdeaDetail({ idea, isAdmin, commentsEnabled, onClose, onEdit }: {
 
       {(idea.suggested_platforms.length > 0 || idea.suggested_format) && (
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Öneri</span>
+          <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Öneri</span>
           {idea.suggested_platforms.map((p) => (
-            <span key={p} className="rounded-full px-2 py-0.5 text-[10px] font-medium" style={{ backgroundColor: 'var(--color-bg-tertiary)', color: 'var(--color-text-secondary)' }}>{SUGGEST_PLATFORM_LABELS[p]}</span>
+            <span key={p} className="rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ backgroundColor: 'var(--color-bg-tertiary)', color: 'var(--color-text-secondary)' }}>{SUGGEST_PLATFORM_LABELS[p]}</span>
           ))}
           {idea.suggested_format && (
-            <span className="rounded-full px-2 py-0.5 text-[10px] font-medium" style={{ backgroundColor: 'var(--color-accent-muted)', color: 'var(--color-accent)' }}>{idea.suggested_format}</span>
+            <span className="rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ backgroundColor: 'var(--color-accent-muted)', color: 'var(--color-accent)' }}>{idea.suggested_format}</span>
           )}
         </div>
       )}
@@ -408,7 +408,7 @@ function IdeaDetail({ idea, isAdmin, commentsEnabled, onClose, onEdit }: {
               {idea.voters.length === 0
                 ? <span className="text-[11px]" style={{ color: 'var(--color-text-muted)' }}>Henüz oy yok</span>
                 : idea.voters.map((v, i) => (
-                    <span key={i} className="rounded-full px-2 py-0.5 text-[10px] font-medium" style={{ backgroundColor: VOTE_META[v.vote].bg, color: VOTE_META[v.vote].color }}>{v.name}: {VOTE_META[v.vote].label}</span>
+                    <span key={i} className="rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ backgroundColor: VOTE_META[v.vote].bg, color: VOTE_META[v.vote].color }}>{v.name}: {VOTE_META[v.vote].label}</span>
                   ))}
             </div>
           )}
@@ -420,8 +420,8 @@ function IdeaDetail({ idea, isAdmin, commentsEnabled, onClose, onEdit }: {
         {comment ? (
           <div className="rounded-[var(--radius-sm)] p-3" style={{ backgroundColor: 'var(--color-bg-tertiary)' }}>
             <div className="mb-1 flex flex-wrap items-center gap-2">
-              <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--color-accent)' }}><Sparkles className="h-3 w-3" /> AI değerlendirme</span>
-              {score != null && <span className="rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ backgroundColor: 'var(--color-accent-muted)', color: 'var(--color-accent)' }}>Tahmini tutma %{score}</span>}
+              <span className="flex items-center gap-1 text-xs font-medium" style={{ color: 'var(--color-accent)' }}><Sparkles className="h-3 w-3" /> AI değerlendirme</span>
+              {score != null && <span className="rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ backgroundColor: 'var(--color-accent-muted)', color: 'var(--color-accent)' }}>Tahmini tutma %{score}</span>}
             </div>
             <p className="whitespace-pre-wrap text-[12px] leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>{comment}</p>
           </div>
@@ -499,7 +499,7 @@ export function IdeaBoard({ ideas, isAdmin, commentsEnabled }: { ideas: IdeaDTO[
 
   const chip = (active: boolean) =>
     active
-      ? { backgroundColor: 'var(--color-text-primary)', color: 'var(--color-bg-primary)' }
+      ? { background: 'var(--surface-metal)', color: 'var(--color-bg-primary)' }
       : { backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' };
 
   return (

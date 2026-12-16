@@ -31,11 +31,11 @@ export const ACTIVITY_LABELS: Record<WeekActivity, string> = {
 
 export const ACTIVITY_COLORS: Record<WeekActivity, string> = {
   STREAM: 'bg-[var(--color-accent-muted)] text-[var(--color-accent)] border-[var(--color-accent)]/20',
-  YOUTUBE_VIDEO: 'bg-red-50 text-red-600 border-red-200',
-  YOUTUBE_SHORTS: 'bg-red-50 text-red-500 border-red-100',
-  INSTAGRAM_REELS: 'bg-pink-50 text-pink-600 border-pink-200',
-  INSTAGRAM_POST: 'bg-purple-50 text-purple-600 border-purple-200',
-  TWEET: 'bg-sky-50 text-sky-600 border-sky-200',
+  YOUTUBE_VIDEO: 'bg-[var(--color-error-muted)] text-[var(--color-error)] border-transparent',
+  YOUTUBE_SHORTS: 'bg-[var(--color-error-muted)] text-[var(--color-error)] border-transparent',
+  INSTAGRAM_REELS: 'bg-[var(--color-purple-muted)] text-[var(--color-purple)] border-transparent',
+  INSTAGRAM_POST: 'bg-[var(--color-purple-muted)] text-[var(--color-purple)] border-transparent',
+  TWEET: 'bg-[var(--color-info-muted)] text-[var(--color-info)] border-transparent',
   REST: 'bg-[var(--color-bg-tertiary)] text-[var(--color-text-muted)] border-[var(--color-border)]',
 };
 

@@ -53,7 +53,7 @@ export function FinanceFilters({ currentType, currentCategory, currentMonth, cat
   const hasActiveFilters = currentType || currentCategory;
 
   const selectClassName = cn(
-    'h-9 rounded-[var(--radius-md)] border bg-[var(--color-bg-secondary)]',
+    'h-9 rounded-[var(--radius-md)] border bg-[var(--color-surface-sunken)]',
     'px-3 text-sm',
     'text-[var(--color-text-primary)]',
     'border-[var(--color-border)] hover:border-[var(--color-border-hover)]',

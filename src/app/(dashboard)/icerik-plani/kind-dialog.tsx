@@ -37,7 +37,7 @@ export function KindDialog({ card, onClose, onSaved }: KindDialogProps) {
         <div role="radiogroup" aria-label="İçerik türü" className="grid grid-cols-2 gap-2">
           {KIND_OPTIONS.map((o) => (
             <label key={o.value} className={cn('flex cursor-pointer items-center gap-2.5 rounded-[var(--radius-md)] border px-3 py-2.5 text-sm transition-colors',
-              kind === o.value ? 'border-[var(--color-accent)] text-[var(--color-text-primary)]' : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-[var(--color-border-hover)]')}>
+              kind === o.value ? 'border-[var(--color-text-secondary)] text-[var(--color-text-primary)]' : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-[var(--color-border-hover)]')}>
               <input type="radio" name="tur" value={o.value} checked={kind === o.value} onChange={() => setKind(o.value)} className="accent-[var(--color-accent)]" />
               {o.label}
             </label>

@@ -175,7 +175,7 @@ export function LeaderboardTable({ data }: { data: CS2PlayerLeaderboardEntry[] }
     <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)]">
       <div className="overflow-x-auto"><table className="w-full">
         <thead>
-          <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)]">
+          <tr className="border-b border-[var(--color-border)]">
             <th className="px-3 py-2 text-center text-xs font-medium text-[var(--color-text-muted)]">
               {tr.cs2.rank}
             </th>
@@ -187,7 +187,7 @@ export function LeaderboardTable({ data }: { data: CS2PlayerLeaderboardEntry[] }
                 key={col.key}
                 onClick={() => handleSort(col.key)}
                 className={cn(
-                  'cursor-pointer select-none px-2 py-2 text-center text-xs font-medium transition-colors hover:text-[var(--color-accent)]',
+                  'cursor-pointer select-none px-2 py-2 text-center text-xs font-medium transition-colors hover:text-[var(--color-text-primary)]',
                   sortKey === col.key
                     ? 'text-[var(--color-accent)]'
                     : 'text-[var(--color-text-muted)]'
@@ -216,7 +216,7 @@ export function LeaderboardTable({ data }: { data: CS2PlayerLeaderboardEntry[] }
               <td className="px-3 py-2 text-center">
                 <span
                   className={cn(
-                    'font-mono text-sm font-bold',
+                    'text-sm font-bold',
                     index === 0
                       ? 'text-yellow-400'
                       : index === 1
@@ -235,7 +235,7 @@ export function LeaderboardTable({ data }: { data: CS2PlayerLeaderboardEntry[] }
                 <div className="flex items-center gap-2">
                   <span
                     className={cn(
-                      'rounded px-1.5 py-0.5 font-mono text-xs font-semibold',
+                      'rounded px-1.5 py-0.5 text-xs font-semibold',
                       TEAM_COLORS[entry.team_tag]?.bg || 'bg-[var(--color-accent-muted)]',
                       TEAM_COLORS[entry.team_tag]?.text || 'text-[var(--color-accent)]'
                     )}
@@ -259,7 +259,7 @@ export function LeaderboardTable({ data }: { data: CS2PlayerLeaderboardEntry[] }
                   <td
                     key={col.key}
                     className={cn(
-                      'px-2 py-2 text-center font-mono text-sm',
+                      'px-2 py-2 text-center text-sm',
                       colorClass,
                       sortKey === col.key && 'font-semibold'
                     )}

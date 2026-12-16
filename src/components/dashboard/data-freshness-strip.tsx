@@ -75,7 +75,7 @@ function Chip({ item, hideWhenNarrow }: { item: PlatformFreshness; hideWhenNarro
       >
         {getPlatformLabel(item.platform)}
       </span>
-      <span className={cn('font-mono text-xs', AGE_CLASS[item.severity])}>{item.age}</span>
+      <span className={cn('text-xs', AGE_CLASS[item.severity])}>{item.age}</span>
     </span>
   );
 }
@@ -115,7 +115,7 @@ function WarningLine({
         {summary.needsAction && (
           <Link
             href="/social"
-            className="ml-1 font-medium text-[var(--color-accent)] hover:underline"
+            className="ml-1 font-medium text-[var(--color-text-primary)] hover:underline"
           >
             Bağlantıları aç
           </Link>
@@ -143,7 +143,7 @@ export function DataFreshnessStrip({
   return (
     <Card className={cn('px-4 py-3', className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-        <h2 className="text-[11px] font-semibold uppercase tracking-widest text-[var(--color-text-muted)]">
+        <h2 className="text-xs font-medium text-[var(--color-text-muted)]">
           Veri Akışı
           {idleCount > 0 && (
             <span className="ml-2 font-normal normal-case tracking-normal">
@@ -153,7 +153,7 @@ export function DataFreshnessStrip({
         </h2>
         <Link
           href="/social"
-          className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-accent)]"
+          className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text-primary)]"
         >
           Sosyal medya
           <ArrowRight className="h-3 w-3" aria-hidden />

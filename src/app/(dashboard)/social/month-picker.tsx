@@ -33,7 +33,7 @@ export function MonthPicker({ month, available }: { month: string; available: st
   return (
     <div
       className="inline-flex items-center gap-1 rounded-[var(--radius-md)] p-0.5"
-      style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}
+      style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}
     >
       <Arrow onClick={() => go(older)} disabled={!older} label="Önceki ay">
         <ChevronLeft className="h-4 w-4" />

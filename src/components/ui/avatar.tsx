@@ -55,13 +55,13 @@ export function Avatar({
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full',
-        'bg-[var(--color-accent-muted)] font-semibold text-[var(--color-accent)]',
+        'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[28%]',
+        'surface-metal font-semibold',
         'select-none',
         SIZE_CLASS[size],
         className
       )}
-      style={ringColor ? { border: `1.5px solid ${ringColor}`, color: ringColor } : undefined}
+      style={ringColor ? { border: `1.5px solid ${ringColor}` } : undefined}
       // Resim yüklenemezse baş harfler görünmez kalmasın diye başlık her zaman var.
       title={label}
     >

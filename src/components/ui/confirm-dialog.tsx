@@ -55,7 +55,7 @@ export function ConfirmDialog({
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           {/* Backdrop */}
           <div
-            className="absolute inset-0 bg-black/60"
+            className="absolute inset-0 bg-black/65 backdrop-blur-sm"
             onClick={() => !isPending && setIsOpen(false)}
           />
 
@@ -64,7 +64,7 @@ export function ConfirmDialog({
             className={cn(
               'relative z-10 w-full max-w-sm',
               'rounded-lg border border-[var(--color-border)]',
-              'bg-[var(--color-bg-secondary)] p-6',
+              'surface-card p-6',
               'shadow-lg'
             )}
           >
@@ -106,7 +106,7 @@ export function ConfirmDialog({
                 disabled={isPending}
                 className={cn(
                   'rounded-md px-4 py-2 text-sm font-medium',
-                  'bg-[var(--color-error)] text-white',
+                  'bg-[var(--color-error-solid)] text-white',
                   'hover:bg-[var(--color-error)]/90',
                   'transition-colors',
                   'disabled:opacity-50'

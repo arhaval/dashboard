@@ -73,12 +73,12 @@ export function FocusPanel(p: FocusPanelProps) {
         </div>
         <div className="flex items-end justify-between gap-4">
           <p className="flex items-baseline gap-2">
-            <span className="font-mono text-[32px] font-semibold leading-none tabular-nums text-[var(--color-text-primary)]">{open}</span>
+            <span className="text-[32px] leading-none tabular-nums text-[var(--color-text-primary)]">{open}</span>
             <span className="text-sm text-[var(--color-text-secondary)]">{open === 0 ? 'açık iş yok' : 'iş kaldı'}</span>
           </p>
           {done + open > 0 && (
             <p className="text-right text-xs text-[var(--color-text-muted)]">
-              <span className="font-mono tabular-nums text-[var(--color-success)]">{done}</span> / <span className="font-mono tabular-nums">{done + open}</span> tamam
+              <span className="tabular-nums text-[var(--color-success)]">{done}</span> / <span className="tabular-nums">{done + open}</span> tamam
             </p>
           )}
         </div>

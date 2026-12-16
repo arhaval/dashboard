@@ -103,7 +103,7 @@ export function StatusControl({ userId, isActive, isCurrentUser }: StatusControl
             : 'bg-[var(--color-error-muted)] text-[var(--color-error)]'
         )}
       >
-        {isActive ? 'Active' : 'Inactive'}
+        {isActive ? 'Aktif' : 'Pasif'}
       </span>
     );
   }
@@ -133,7 +133,7 @@ export function StatusControl({ userId, isActive, isCurrentUser }: StatusControl
             : 'bg-[var(--color-error-muted)] text-[var(--color-error)]'
         )}
       >
-        {isPending ? '...' : isActive ? 'Active' : 'Inactive'}
+        {isPending ? '...' : isActive ? 'Aktif' : 'Pasif'}
       </button>
       {error && (
         <span className="text-xs text-[var(--color-error)]" title={error}>
@@ -150,8 +150,8 @@ function getRoleBadgeStyles(role: string) {
     case 'PUBLISHER':   return 'bg-[var(--color-info-muted)] text-[var(--color-info)]';
     case 'EDITOR':      return 'bg-[var(--color-success-muted)] text-[var(--color-success)]';
     case 'VOICE':       return 'bg-[var(--color-warning-muted)] text-[var(--color-warning)]';
-    case 'GRAFIKER':    return 'bg-orange-500/15 text-orange-400';
-    case 'TEAM_MEMBER': return 'bg-slate-500/15 text-slate-400';
+    case 'GRAFIKER':    return 'bg-[var(--color-purple-muted)] text-[var(--color-purple)]';
+    case 'TEAM_MEMBER': return 'bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]';
     default:            return 'bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]';
   }
 }

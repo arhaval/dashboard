@@ -19,7 +19,7 @@ export function ReportBanner({ completeness }: { completeness: MonthCompleteness
   return (
     <div
       className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[var(--radius-md)] px-4 py-3"
-      style={{ backgroundColor: 'var(--color-warning-muted)', border: '1px solid var(--color-border)' }}
+      style={{ backgroundColor: 'var(--color-warning-muted)', border: '1px solid transparent' }}
     >
       <FileWarning className="h-4 w-4 flex-shrink-0" style={{ color: 'var(--color-warning)' }} />
       <div className="min-w-0 flex-1">
@@ -33,7 +33,7 @@ export function ReportBanner({ completeness }: { completeness: MonthCompleteness
       <Link
         href={`/social/data?month=${completeness.month}`}
         className="rounded-[var(--radius-sm)] px-3 py-1.5 text-[12px] font-semibold"
-        style={{ backgroundColor: 'var(--color-text-primary)', color: 'var(--color-bg-primary)' }}
+        style={{ background: 'var(--surface-metal)', color: 'var(--color-bg-primary)' }}
       >
         Raporu Tamamla
       </Link>

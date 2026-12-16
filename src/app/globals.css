@@ -2,72 +2,80 @@
 
 /* ==========================================================================
    Arhaval Dashboard - Design System
-   Theme: Corporate Minimalism with Swiss Design influences
-   Status: LOCKED - Do not modify without explicit instruction
+   Dil: grafit yüzeyler + metalik ana eylem + tek parlak yeşil vurgu
+   (referans: "AI CFO Platform", Behance 257402813). Kullanıcı kararı, 2026-12-16.
+   Renk anlam taşır: yeşil = iyi / öne çıkan, sarı = dikkat, kırmızı = sorun,
+   mavi = sürüyor / bilgi. Süs için renk yok; ana düğme renksiz ve metaliktir.
    ========================================================================== */
 
 :root {
-  /* Background — nötr near-black (Tessera/Linear tarzı, zinc) */
-  --color-backdrop: #050506;     /* uygulama çerçevesinin dışındaki zemin */
-  --color-bg-primary: #0E0E11;   /* içerik alanı */
-  --color-bg-secondary: #18181B; /* kartlar */
-  --color-bg-tertiary: #212125;  /* iç kutular */
-  --color-border: #27272A;
-  --color-border-hover: #3F3F46;
+  /* Zemin: neredeyse siyah, hafif yeşile çalan grafit */
+  --color-backdrop: #060708;     /* uygulama kabuğunun zemini */
+  --color-bg-primary: #08090A;   /* içerik alanı */
+  --color-bg-secondary: #121416; /* kartların düz karşılığı (yapışkan başlık, açılır menü) */
+  --color-bg-tertiary: #1D1F22;  /* iç kutular, seçili öğe */
+  --color-border: #202326;
+  --color-border-hover: #3A3E43;
 
-  /* Surface Colors - elevation aliases */
-  --color-surface-1: #18181B;   /* subtle container / tracks */
-  --color-surface-2: #18181B;   /* cards, inputs */
-  --color-surface-3: #212125;   /* modals, elevated panels */
-  --color-surface-sunken: #141417; /* nested wells inside cards */
+  --color-surface-1: #121416;
+  --color-surface-2: #121416;
+  --color-surface-3: #1D1F22;
+  --color-surface-sunken: #0C0E0F; /* kart içindeki çukur alan, form alanı */
 
-  /* Sidebar — içerikten biraz daha koyu */
-  --color-sidebar-bg: #0A0A0C;
-  --color-sidebar-bg-hover: rgba(255, 255, 255, 0.05);
+  /* Yüzeyler: ışık sol üstten gelir */
+  --surface-card: linear-gradient(165deg, #191B1D 0%, #111315 42%, #0D0F10 100%);
+  --surface-raised: linear-gradient(165deg, #26282B 0%, #1A1C1F 100%);
+  --surface-sidebar: linear-gradient(190deg, #212325 0%, #151718 38%, #101213 100%);
+  --surface-metal: radial-gradient(130% 190% at 22% 8%, #FFFFFF 0%, #E4E4E4 38%, #A6A7A9 100%);
+  --edge-light: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  /* Sidebar */
+  --color-sidebar-bg: #131516;
+  --color-sidebar-bg-hover: rgba(255, 255, 255, 0.04);
   --color-sidebar-bg-active: rgba(255, 255, 255, 0.07);
-  --color-sidebar-text: #A1A1AA;
+  --color-sidebar-text: #8E9097;
   --color-sidebar-text-active: #FFFFFF;
-  --color-sidebar-label: #71717A;
+  --color-sidebar-label: #6F7178;
   --color-sidebar-border: rgba(255, 255, 255, 0.06);
 
   /* Text Colors */
-  --color-text-primary: #FAFAFA;
-  --color-text-secondary: #A1A1AA;
-  --color-text-muted: #71717A;
+  --color-text-primary: #F6F6F7;
+  --color-text-secondary: #ABADB5;
+  --color-text-muted: #80828B;
 
-  /* Brand / accent — canlı mavi */
-  --color-accent: #4F7DFF;
-  --color-accent-light: #7B9DFF;
-  --color-accent-muted: rgba(79, 125, 255, 0.16);
-  --color-accent-hover: #6B92FF;
+  /* Vurgu — parlak yeşil. Üstündeki yazı her zaman koyu (--color-on-accent). */
+  --color-accent: #62EA5A;
+  --color-accent-light: #8CF286;
+  --color-accent-muted: rgba(98, 234, 90, 0.13);
+  --color-accent-hover: #7BEF74;
+  --color-on-accent: #071207;
 
-  /* Semantic Colors — canlı */
-  --color-success: #22C55E;
-  --color-success-muted: rgba(34, 197, 94, 0.15);
-  --color-warning: #F59E0B;
-  --color-warning-muted: rgba(245, 158, 11, 0.15);
-  --color-error: #EF4444;
-  --color-error-muted: rgba(239, 68, 68, 0.15);
-  --color-info: #38BDF8;
-  --color-info-muted: rgba(56, 189, 248, 0.15);
+  /* Semantic Colors */
+  --color-success: #4FE046;
+  --color-success-muted: rgba(79, 224, 70, 0.13);
+  --color-warning: #F5E31C;
+  --color-warning-muted: rgba(245, 227, 28, 0.13);
+  --color-error: #F23D58;
+  --color-error-solid: #D61C3C;
+  --color-error-muted: rgba(229, 40, 72, 0.17);
+  --color-info: #7C9BFF;
+  --color-info-muted: rgba(92, 128, 255, 0.17);
 
-  /* Ek vurgu — veri görselleri için mor */
-  --color-purple: #A855F7;
-  --color-purple-muted: rgba(168, 85, 247, 0.15);
+  /* Ek seri rengi — yalnız çok serili grafiklerde */
+  --color-purple: #B69CFF;
+  --color-purple-muted: rgba(182, 156, 255, 0.15);
 
-  /* Gradyanlar — profil banner'ı ve ilerleme çubuğu (Tessera tarzı) */
   --gradient-banner:
-    radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.55), transparent 45%),
-    linear-gradient(120deg, #6D5BFF 0%, #C084FC 30%, #F0ABFC 52%, #FBCFE8 68%, #93C5FD 100%);
-  --gradient-progress: linear-gradient(90deg, #F472B6 0%, #A855F7 50%, #4F7DFF 100%);
+    radial-gradient(90% 160% at 100% 100%, rgba(98, 234, 90, 0.55) 0%, rgba(98, 234, 90, 0.12) 38%, transparent 62%),
+    linear-gradient(165deg, #26282B 0%, #111315 100%);
+  --gradient-progress: linear-gradient(90deg, #F23D58 0%, #F5E31C 48%, #62EA5A 100%);
+  /* Grafiklerde öne çıkmayan sütun */
+  --hatch: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.20) 0 1px, transparent 1px 6px);
 
-  /* Table Colors — Tessera dili: zebra yok, satırlar kart yüzeyiyle aynı,
-     ayrım sadece ince kenar çizgisiyle. */
-  --color-table-row-odd: #18181B;
-  --color-table-row-even: #18181B;
+  --color-table-row-odd: transparent;
+  --color-table-row-even: rgba(255, 255, 255, 0.022);
 
-  /* Card Shadow — yumuşak derinlik */
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 
   /* Spacing Scale (4px base) */
   --spacing-1: 4px;
@@ -79,15 +87,15 @@
   --spacing-12: 48px;
   --spacing-16: 64px;
 
-  /* Border Radius — Tessera tarzı yuvarlak */
-  --radius-sm: 6px;
+  /* Border Radius */
+  --radius-sm: 7px;
   --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-lg: 16px;
 
-  /* Typography - Using Next.js font variables */
-  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: var(--font-inter), var(--font-sans);
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
+  /* Typography — tek aile. Rakamlar da aynı yazıyla, eşit genişlikte (tabular). */
+  --font-sans: 'Lira', var(--font-urbanist), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: var(--font-sans);
 
   /* Font Weights */
   --font-weight-normal: 400;
@@ -96,7 +104,7 @@
   --font-weight-bold: 700;
 
   /* Layout */
-  --sidebar-width: 256px;
+  --sidebar-width: 248px;
   --header-height: 64px;
 }
 
@@ -150,7 +158,9 @@ body {
   background-color: var(--color-bg-primary);
   color: var(--color-text-primary);
   font-family: var(--font-sans);
-  font-weight: var(--font-weight-normal);
+  /* Urbanist ince çizilir; koyu zeminde gövde metni 500 ile okunur */
+  font-weight: var(--font-weight-medium);
+  font-feature-settings: 'tnum' 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   /* Prevent text size adjustment on orientation change (iOS) */
@@ -211,8 +221,8 @@ input, select, textarea {
 }
 
 /* Focus Styles */
-:focus-visible {
-  outline: 2px solid var(--color-accent);
+:focus-visible:not(input, textarea, select) {
+  outline: 2px solid var(--color-text-secondary);
   outline-offset: 2px;
 }
 
@@ -229,7 +239,7 @@ input, select, textarea {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-bg-primary);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -239,6 +249,64 @@ input, select, textarea {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-text-muted);
+}
+
+/* Yüzeyler. @layer components: Tailwind yardımcıları (p-4, bg-…) her zaman ezer. */
+/* Urbanist'in ₺ işareti kalın yazıda topaklanıyor; yalnız o işaret sistem yazısından. */
+@font-face {
+  font-family: 'Lira';
+  src: local('Segoe UI'), local('Roboto'), local('Helvetica Neue'), local('Arial');
+  font-weight: 100 900;
+  unicode-range: U+20BA;
+}
+
+@layer components {
+  /* Kart: hafif degrade, ince kenar, üstte tek çizgi ışık */
+  .surface-card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-bg-secondary);
+    background-image: var(--surface-card);
+    box-shadow: var(--edge-light);
+  }
+  /* Kart içindeki kutu, ikincil düğme */
+  .surface-control {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg-secondary);
+    background-image: linear-gradient(165deg, #1B1D20 0%, #131517 100%);
+    box-shadow: var(--edge-light);
+  }
+  /* Metalik yüzey: ana düğme, seçili filtre, baş harf kutusu */
+  .surface-metal {
+    background-color: #DADADA;
+    background-image: var(--surface-metal);
+    color: #0B0C0D;
+    box-shadow: inset 0 1px 0 #FFFFFF, inset 0 -1px 0 rgba(0, 0, 0, 0.22), 0 1px 2px rgba(0, 0, 0, 0.5);
+  }
+  /* Öne çıkan tek kart: sağ alt köşeden yayılan ışık. Ton, durumu söyler. */
+  .surface-glow {
+    --glow: 98, 234, 90;
+    background-image:
+      radial-gradient(34% 62% at 100% 100%, rgba(var(--glow), 0.85) 0%, rgba(var(--glow), 0.28) 42%, transparent 100%),
+      radial-gradient(75% 42% at 88% 106%, rgba(var(--glow), 0.42) 0%, transparent 100%),
+      var(--surface-card);
+  }
+  .surface-glow[data-tone='warning'] { --glow: 245, 227, 28; }
+  .surface-glow[data-tone='error'] { --glow: 229, 40, 72; }
+  .surface-glow[data-tone='muted'] { --glow: 150, 156, 165; }
+
+  /* Noktalı ölçek: kırmızıdan yeşile; --pct kadarı yanar */
+  .dot-meter {
+    height: 9px;
+    -webkit-mask-image: radial-gradient(circle at center, #000 1.15px, transparent 1.5px);
+    mask-image: radial-gradient(circle at center, #000 1.15px, transparent 1.5px);
+    -webkit-mask-size: 4px 4.5px;
+    mask-size: 4px 4.5px;
+    background-image:
+      linear-gradient(90deg, transparent var(--pct), #2E3236 var(--pct)),
+      var(--gradient-progress);
+  }
 }
 
 /* Typography Classes */

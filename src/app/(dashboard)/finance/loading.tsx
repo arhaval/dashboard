@@ -19,7 +19,7 @@ export default function FinanceLoading() {
         {Array.from({ length: 3 }).map((_, i) => (
           <div
             key={i}
-            className="h-20 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)]"
+            className="h-20 surface-control"
           />
         ))}
       </div>

@@ -18,7 +18,7 @@ import { cn } from '@/lib/utils';
 export function Panel({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
   return (
     <section
-      className={cn('relative overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)]', className)}
+      className={cn('relative overflow-hidden surface-card', className)}
       {...props}
     />
   );
@@ -42,7 +42,7 @@ export function PanelHeader({ title, count, hint, actions, as: Baslik = 'h3' }: 
       <div className="min-w-0">
         <Baslik className="truncate text-sm font-semibold text-[var(--color-text-primary)]">
           {title}
-          {count != null && count > 0 && <span className="ml-2 font-mono text-xs font-normal text-[var(--color-text-muted)]">{count}</span>}
+          {count != null && count > 0 && <span className="ml-2 text-xs font-normal text-[var(--color-text-muted)]">{count}</span>}
         </Baslik>
         {hint && <p className="mt-0.5 truncate text-xs text-[var(--color-text-muted)]">{hint}</p>}
       </div>
@@ -54,7 +54,7 @@ export function PanelHeader({ title, count, hint, actions, as: Baslik = 'h3' }: 
 /** Panel içinde grup etiketi (soluk, küçük, büyük harf). */
 export function PanelLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="px-4 pb-2 pt-4 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
+    <p className="px-4 pb-2 pt-4 text-xs font-medium text-[var(--color-text-muted)]">
       {children}
     </p>
   );

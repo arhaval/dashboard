@@ -37,13 +37,13 @@ export function WeekStrip({
             <span className={cn(
               'flex h-11 flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] border text-center',
               selected
-                ? 'border-[var(--color-accent)] bg-[var(--color-accent-muted)]'
+                ? 'border-[var(--color-text-secondary)] bg-white/[0.06]'
                 : 'border-transparent',
               !future && !selected && 'hover:bg-[var(--color-bg-tertiary)]'
             )}>
-              <span className={cn('text-[10px] uppercase tracking-wide',
-                d === today ? 'text-[var(--color-accent-light)]' : 'text-[var(--color-text-muted)]')}>{p.weekdayShort}</span>
-              <span className={cn('font-mono text-sm tabular-nums',
+              <span className={cn('text-xs',
+                d === today ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]')}>{p.weekdayShort}</span>
+              <span className={cn('text-sm tabular-nums',
                 future ? 'text-[var(--color-border-hover)]' : 'text-[var(--color-text-primary)]')}>{p.day}</span>
               <span className={cn('h-1 w-1 rounded-full',
                 written.has(d) ? 'bg-[var(--color-success)]' : 'bg-transparent')} aria-hidden />
@@ -73,7 +73,7 @@ function Row({ label, value, tone }: { label: string; value: string; tone?: stri
   return (
     <div className="flex items-baseline justify-between gap-3 py-2">
       <dt className="text-sm text-[var(--color-text-secondary)]">{label}</dt>
-      <dd className="font-mono text-sm tabular-nums" style={{ color: tone ?? 'var(--color-text-primary)' }}>{value}</dd>
+      <dd className="text-sm tabular-nums" style={{ color: tone ?? 'var(--color-text-primary)' }}>{value}</dd>
     </div>
   );
 }
@@ -83,8 +83,8 @@ export function WeekStats({ totals, streak }: { totals: WeekTotals; streak: Jour
     <div>
       <div className="flex items-end justify-between gap-3 pb-4">
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-wide text-[var(--color-text-muted)]">Seri</p>
-          <p className="mt-1 font-mono text-[32px] font-semibold leading-none tabular-nums text-[var(--color-text-primary)]">
+          <p className="text-xs font-medium text-[var(--color-text-muted)]">Seri</p>
+          <p className="mt-1 text-[32px] leading-none tabular-nums text-[var(--color-text-primary)]">
             {streak.streak}
             <span className="ml-1.5 font-sans text-sm font-normal text-[var(--color-text-muted)]">gün</span>
           </p>
@@ -93,7 +93,7 @@ export function WeekStats({ totals, streak }: { totals: WeekTotals; streak: Jour
           {streak.writtenToday ? 'Bugün yazıldı' : 'Bugünün notu bekliyor'}
         </p>
       </div>
-      <p className="border-t border-[var(--color-border)] pt-4 text-[11px] font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
+      <p className="border-t border-[var(--color-border)] pt-4 text-xs font-medium text-[var(--color-text-muted)]">
         Bu hafta
       </p>
       <dl className="divide-y divide-[var(--color-border)]">

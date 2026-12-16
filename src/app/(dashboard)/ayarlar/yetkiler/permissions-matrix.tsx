@@ -60,7 +60,7 @@ export function PermissionsMatrix({ matrix }: { matrix: Record<string, PageKey[]
         aria-pressed={on}
         className="mx-auto flex h-6 w-6 items-center justify-center rounded-[var(--radius-sm)] text-xs font-bold transition-colors disabled:opacity-50"
         style={on
-          ? { backgroundColor: 'var(--color-accent)', color: '#fff' }
+          ? { backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }
           : { backgroundColor: 'var(--color-bg-tertiary)', color: 'var(--color-text-muted)', border: '1px solid var(--color-border)' }}
       >
         {on ? '✓' : ''}
@@ -78,13 +78,13 @@ export function PermissionsMatrix({ matrix }: { matrix: Record<string, PageKey[]
         {err && <span className="text-sm" style={{ color: 'var(--color-error)' }}>{err}</span>}
       </div>
 
-      <div className="overflow-x-auto rounded-[var(--radius-lg)]" style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-card)' }}>
+      <div className="overflow-x-auto rounded-[var(--radius-lg)]" style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-card)' }}>
         <table className="w-full border-collapse text-sm" style={{ minWidth: 640 }}>
           <thead>
             <tr style={{ borderBottom: '1px solid var(--color-border)' }}>
-              <th className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>Sayfa</th>
+              <th className="px-4 py-3 text-left text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Sayfa</th>
               {EDITABLE_ROLES.map((role) => (
-                <th key={role} className="px-3 py-3 text-center text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--color-text-muted)' }}>{ROLE_LABELS[role]}</th>
+                <th key={role} className="px-3 py-3 text-center text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>{ROLE_LABELS[role]}</th>
               ))}
             </tr>
           </thead>
@@ -109,7 +109,7 @@ function FragmentRows({ group, pages, cols, cellBtn }: {
   return (
     <>
       <tr>
-        <td colSpan={cols + 1} className="px-4 pt-4 pb-1 text-[10px] font-bold uppercase tracking-widest" style={{ color: 'var(--color-accent)' }}>{group}</td>
+        <td colSpan={cols + 1} className="px-4 pt-4 pb-1 text-xs font-medium text-[var(--color-text-muted)]">{group}</td>
       </tr>
       {pages.map((p, i) => (
         <tr key={p.key} style={{ backgroundColor: i % 2 ? 'var(--color-table-row-even)' : 'transparent', borderBottom: '1px solid var(--color-border)' }}>

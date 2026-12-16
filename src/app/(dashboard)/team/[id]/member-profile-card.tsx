@@ -29,7 +29,7 @@ interface InfoCardProps {
 
 function InfoCard({ icon, label, value, emptyText }: InfoCardProps) {
   return (
-    <div className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+    <div className="flex items-start gap-3 surface-control p-4">
       <div className="text-[var(--color-text-muted)]">{icon}</div>
       <div className="flex-1">
         <p className="text-sm text-[var(--color-text-muted)]">{label}</p>
@@ -75,23 +75,22 @@ export function MemberProfileCard({ member, stats }: MemberProfileCardProps) {
   return (
     <>
       {/* Profile Header */}
-      <div className="mb-6 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-6">
-        <div className="flex items-start gap-6">
+      <div className="surface-card mb-6 p-5">
+        <div className="flex items-start gap-4 sm:gap-6">
           {/* Avatar */}
           <div
             className={cn(
-              'flex h-20 w-20 items-center justify-center',
-              'rounded-full bg-[var(--color-bg-tertiary)]',
-              'text-2xl font-semibold text-[var(--color-text-primary)]'
+              'surface-metal flex h-16 w-16 flex-shrink-0 items-center justify-center sm:h-20 sm:w-20',
+              'rounded-[var(--radius-lg)] text-2xl font-semibold'
             )}
           >
             {initials}
           </div>
 
           {/* Info */}
-          <div className="flex-1">
-            <div className="flex items-center gap-3">
-              <h2 className="text-2xl font-semibold text-[var(--color-text-primary)]">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <h2 className="text-2xl text-[var(--color-text-primary)]">
                 {member.full_name}
               </h2>
               <span
@@ -125,28 +124,28 @@ export function MemberProfileCard({ member, stats }: MemberProfileCardProps) {
 
       {/* Stats Summary */}
       <div className="mb-6 grid gap-4 sm:grid-cols-4">
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+        <div className="surface-control p-4">
           <p className="text-sm text-[var(--color-text-muted)]">Toplam İşlem</p>
-          <p className="text-2xl font-semibold text-[var(--color-text-primary)]">
+          <p className="text-2xl text-[var(--color-text-primary)]">
             {stats.transactionCount}
           </p>
         </div>
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+        <div className="surface-control p-4">
           <p className="text-sm text-[var(--color-text-muted)]">{tr.transaction.type.INCOME}</p>
-          <p className="text-2xl font-semibold text-[var(--color-success)]">
+          <p className="text-2xl text-[var(--color-success)]">
             {formatCurrency(stats.totalIncome)}
           </p>
         </div>
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+        <div className="surface-control p-4">
           <p className="text-sm text-[var(--color-text-muted)]">{tr.transaction.type.EXPENSE}</p>
-          <p className="text-2xl font-semibold text-[var(--color-error)]">
+          <p className="text-2xl text-[var(--color-error)]">
             {formatCurrency(stats.totalExpenses)}
           </p>
         </div>
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+        <div className="surface-control p-4">
           <p className="text-sm text-[var(--color-text-muted)]">Net Bakiye</p>
           <p className={cn(
-            'text-2xl font-semibold',
+            'text-2xl',
             stats.netBalance >= 0 ? 'text-[var(--color-success)]' : 'text-[var(--color-error)]'
           )}>
             {formatCurrency(stats.netBalance)}

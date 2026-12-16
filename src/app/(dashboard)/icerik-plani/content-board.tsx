@@ -87,7 +87,7 @@ export function ContentBoard({ cards, nameOf, today, canEdit, onOpen, onMove, ar
                 <header className="flex items-center gap-2 border-b border-[var(--color-border)] px-3 py-2.5">
                   <StageDot stage={col.key} />
                   <h2 className="truncate text-[13px] font-semibold text-[var(--color-text-primary)]">{col.label}</h2>
-                  <span className="ml-auto font-mono text-xs tabular-nums text-[var(--color-text-muted)]">{col.cards.length}</span>
+                  <span className="ml-auto text-xs tabular-nums text-[var(--color-text-muted)]">{col.cards.length}</span>
                 </header>
                 <Column stage={col.key} dragged={dragged}>
                   {col.key === 'FIKIR' && canEdit && <QuickAdd />}
@@ -103,7 +103,7 @@ export function ContentBoard({ cards, nameOf, today, canEdit, onOpen, onMove, ar
             ))}
           </div>
           <DragOverlay dropAnimation={null}>
-            {dragged && <ContentCard {...cardProps(dragged)} className="cursor-grabbing border-[var(--color-accent)]" />}
+            {dragged && <ContentCard {...cardProps(dragged)} className="cursor-grabbing border-[var(--color-text-secondary)]" />}
           </DragOverlay>
         </DndContext>
       </div>
@@ -117,7 +117,7 @@ export function ContentBoard({ cards, nameOf, today, canEdit, onOpen, onMove, ar
                   ? 'border-[var(--color-border-hover)] bg-[var(--color-bg-tertiary)] font-medium text-[var(--color-text-primary)]'
                   : 'border-[var(--color-border)] text-[var(--color-text-muted)]')}>
               <StageDot stage={col.key} /> {col.label}
-              <span className="font-mono tabular-nums">{col.cards.length}</span>
+              <span className="tabular-nums">{col.cards.length}</span>
             </button>
           ))}
         </div>

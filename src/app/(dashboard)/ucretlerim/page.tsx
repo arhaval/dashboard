@@ -53,7 +53,7 @@ export default async function MyRatesPage() {
   return (
     <PageShell icon={PageIcon} title="Ücretlerim" description="İş başına hak edişin">
       <div className="space-y-6">
-        <div className="flex items-start gap-3 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+        <div className="flex items-start gap-3 surface-card p-4">
           <Info className="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--color-accent)]" />
           <p className="text-sm text-[var(--color-text-secondary)]">
             Girdiğin işlerin ücreti bu fiyatlardan <b className="text-[var(--color-text-primary)]">otomatik</b> hesaplanır.
@@ -62,7 +62,7 @@ export default async function MyRatesPage() {
         </div>
 
         {ordered.length === 0 ? (
-          <p className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] py-10 text-center text-sm text-[var(--color-text-muted)]">
+          <p className="surface-card py-10 text-center text-sm text-[var(--color-text-muted)]">
             Henüz senin için tanımlı bir fiyat yok. Yöneticin fiyatlarını girince burada görünecek.
           </p>
         ) : (

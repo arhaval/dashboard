@@ -24,7 +24,7 @@ export default function OfflinePage() {
       </div>
 
       <h1
-        className="text-2xl font-bold mb-2"
+        className="text-2xl mb-2"
         style={{ color: 'var(--color-text-primary)', fontFamily: 'var(--font-display)' }}
       >
         Bağlantı Yok
@@ -37,8 +37,7 @@ export default function OfflinePage() {
 
       <Link
         href="/"
-        className="inline-flex items-center justify-center h-12 px-6 rounded-[var(--radius-md)] text-sm font-semibold text-white"
-        style={{ background: 'var(--color-accent)' }}
+        className="inline-flex items-center justify-center h-12 px-6 rounded-[var(--radius-md)] surface-metal text-sm font-semibold"
       >
         Tekrar Dene
       </Link>

@@ -70,7 +70,7 @@ export function ProductionPanel({
         actions={
           <Link
             href="/icerik-performansi"
-            className="flex items-center gap-1 text-xs text-[var(--color-accent)] hover:underline"
+            className="flex items-center gap-1 text-xs text-[var(--color-text-primary)] hover:underline"
           >
             İçerik performansı
             <ArrowRight className="h-3 w-3" />

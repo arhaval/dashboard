@@ -90,7 +90,7 @@ export function LiveMatchCard({ match }: LiveMatchCardProps) {
             {statusBadge && (
               <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${statusColor}`}>
                 {statusBadge === 'LIVE' && (
-                  <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-red-400 animate-pulse" />
+                  <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-[var(--color-error)] animate-pulse" />
                 )}
                 {statusLabel}
               </span>

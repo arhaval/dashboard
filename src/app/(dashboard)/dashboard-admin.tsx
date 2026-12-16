@@ -104,7 +104,10 @@ function buildAdminView(p: DashboardAdminProps) {
       };
     });
 
+  const onTrack = p.growth.rows.filter((r) => r.state === 'done' || r.state === 'onTrack').length;
+
   return {
+    goals: { onTrack, total: p.growth.rows.length, monthName: TR_MONTHS[Number(p.growth.month.slice(5, 7)) - 1] },
     today, monthName: TR_MONTHS[cm - 1], pipeline, active, events,
     // İçerik üreten ekip: yönetici kendi üretmiyor, pasif üye de sayılmaz.
     activeMembers: p.allUsers.filter((u) => u.is_active && u.role !== 'ADMIN').length,
@@ -123,12 +126,12 @@ export function DashboardAdmin(props: DashboardAdminProps) {
       icon={LayoutGrid}
     >
       <div className="space-y-6">
-        <TodayBoard {...props.board}
-          growth={<GrowthGoals {...props.growth} monthName={TR_MONTHS[Number(props.growth.month.slice(5, 7)) - 1]} />} />
-
         {/* Rakam şeridi: her sayının yanında değişim ve altı aylık seyir.
             Değer tek başına bilgi değil — iyi mi kötü mü, bu şerit söyler. */}
-        <KpiRow content={props.contentTrend} finance={props.financeTrend} />
+        <KpiRow content={props.contentTrend} finance={props.financeTrend} goals={v.goals} />
+
+        <TodayBoard {...props.board}
+          growth={<GrowthGoals {...props.growth} monthName={TR_MONTHS[Number(props.growth.month.slice(5, 7)) - 1]} />} />
 
         {/* Aşağıdaki her sayının geçerlilik şartı: veri hâlâ akıyor mu. */}
         <DataFreshnessStrip platforms={props.freshness.platforms} summary={props.freshness.summary} />
@@ -146,7 +149,7 @@ export function DashboardAdmin(props: DashboardAdminProps) {
 
         {/* İşler ve maliyet: kendi sayfaları var (İş Takibi, Finans). Ana sayfa
             planlamaya ayrıldı; bunlar istenince açılır. */}
-        <details className="group rounded-[var(--radius-lg)] border border-[var(--color-border)]">
+        <details className="surface-card group">
           <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold text-[var(--color-text-primary)]">
             İşler ve ekip
             <span className="text-xs font-normal text-[var(--color-text-muted)]">

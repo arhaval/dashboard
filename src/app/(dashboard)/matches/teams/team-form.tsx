@@ -16,7 +16,7 @@ export function TeamForm() {
   return (
     <form
       action={formAction}
-      className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4"
+      className="surface-control p-4"
     >
       <h3 className="mb-3 text-sm font-medium text-[var(--color-text-primary)]">
         {tr.cs2.addTeam}
@@ -30,7 +30,7 @@ export function TeamForm() {
             name="name"
             required
             placeholder="örn: Faze Clan"
-            className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-accent)] focus:outline-none"
+            className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-text-secondary)] focus:outline-none"
           />
         </div>
         <div className="w-32">
@@ -42,13 +42,13 @@ export function TeamForm() {
             required
             maxLength={5}
             placeholder={tr.cs2.teamTagPlaceholder}
-            className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm uppercase text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-accent)] focus:outline-none"
+            className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-text-secondary)] focus:outline-none"
           />
         </div>
         <button
           type="submit"
           disabled={isPending}
-          className="rounded-[var(--radius-sm)] bg-[var(--color-text-primary)] px-4 py-2 text-sm font-medium text-[var(--color-bg-primary)] transition-opacity hover:opacity-90 disabled:opacity-50"
+          className="rounded-[var(--radius-sm)] surface-metal px-4 py-2 text-sm font-medium  transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {isPending ? tr.team.saving : tr.actions.add}
         </button>

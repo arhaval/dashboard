@@ -25,7 +25,7 @@ function Field({ label, required, children }: {
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-semibold uppercase tracking-wide"
+      <label className="text-xs font-medium"
         style={{ color: 'var(--color-text-secondary)' }}>
         {label} {required && <span style={{ color: 'var(--color-error)' }}>*</span>}
       </label>
@@ -177,21 +177,21 @@ export function AddEntryModal({ open, onClose }: { open: boolean; onClose: () =>
 
             {error && (
               <p className="text-xs rounded-[var(--radius-md)] px-3 py-2"
-                style={{ color: 'var(--color-error)', background: 'rgba(238,93,80,0.08)', border: '1px solid rgba(238,93,80,0.2)' }}>
+                style={{ color: 'var(--color-error)', background: 'var(--color-error-muted)', border: '1px solid var(--color-error-muted)' }}>
                 {error}
               </p>
             )}
 
             {done && (
               <p className="text-xs rounded-[var(--radius-md)] px-3 py-2 text-center font-semibold"
-                style={{ color: 'var(--color-success)', background: 'rgba(1,181,116,0.08)', border: '1px solid rgba(1,181,116,0.2)' }}>
+                style={{ color: 'var(--color-success)', background: 'var(--color-success-muted)', border: '1px solid var(--color-success-muted)' }}>
                 ✓ Kaydedildi
               </p>
             )}
 
             <button type="submit" disabled={pending || done}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-[var(--radius-md)] text-sm font-bold text-white transition-opacity disabled:opacity-60"
-              style={{ background: tab === 'income' ? 'var(--color-success)' : 'var(--color-error)' }}>
+              className="w-full flex items-center justify-center gap-2 py-3 rounded-[var(--radius-md)] text-sm font-semibold transition-opacity disabled:opacity-60"
+              style={tab === 'income' ? { background: 'var(--color-accent)', color: 'var(--color-on-accent)' } : { background: 'var(--color-error-solid)', color: '#FFFFFF' }}>
               {pending
                 ? <><Loader2 size={15} className="animate-spin" /> Kaydediliyor…</>
                 : done ? '✓ Kaydedildi'

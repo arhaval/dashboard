@@ -7,11 +7,11 @@ import { cn } from '@/lib/utils';
  * Bölüm başlığı.
  *
  * Panelde iki ayrı başlık deseni yan yana yaşıyordu: sayfa ortasında elle
- * yazılmış `<p class="uppercase tracking-widest">` kopyaları ve kart içinde
+ * elle yazılmış küçük etiket kopyaları ve kart içinde
  * CardTitle. Aynı sayfada iki farklı başlık dili olunca bölümler birbirinin
  * devamı gibi okunmuyor.
  *
- * Tek desen: soluk küçük büyük-harf etiket, sağda isteğe bağlı bağlantı.
+ * Tek desen: beyaz kısa başlık, yanında soluk ipucu, sağda isteğe bağlı bağlantı.
  */
 export function SectionHeader({
   title,
@@ -27,10 +27,10 @@ export function SectionHeader({
 }) {
   return (
     <div className={cn('mb-3 flex items-baseline justify-between gap-4', className)}>
-      <h2 className="text-[11px] font-semibold uppercase tracking-widest text-[var(--color-text-muted)]">
+      <h2 className="text-[15px] font-semibold text-[var(--color-text-primary)]">
         {title}
         {hint && (
-          <span className="ml-2 font-normal normal-case tracking-normal text-[var(--color-text-muted)]">
+          <span className="ml-2 text-xs font-medium text-[var(--color-text-muted)]">
             {hint}
           </span>
         )}
@@ -38,7 +38,7 @@ export function SectionHeader({
       {action && (
         <Link
           href={action.href}
-          className="flex shrink-0 items-center gap-1 text-xs text-[var(--color-accent)] hover:underline"
+          className="flex shrink-0 items-center gap-1 text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
         >
           {action.label}
           <ArrowRight className="h-3 w-3" />

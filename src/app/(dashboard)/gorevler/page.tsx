@@ -50,7 +50,7 @@ export default async function GorevlerPage({ searchParams }: PageProps) {
   return (
     <PageShell icon={PageIcon} title="Görevler" description="Ekibe verilen işler: kim, ne, ne zamana kadar">
       {missingTable ? (
-        <p className="rounded-[var(--radius-md)] border border-[var(--color-warning)] bg-[var(--color-warning-muted)] px-3 py-2 text-sm text-[var(--color-warning)]">
+        <p className="rounded-[var(--radius-md)] border border-transparent bg-[var(--color-warning-muted)] px-3 py-2 text-sm text-[var(--color-warning)]">
           Görevler için 20261130 migration&apos;ı uygulanmalı.
         </p>
       ) : (

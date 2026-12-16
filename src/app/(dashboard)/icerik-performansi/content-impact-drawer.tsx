@@ -202,11 +202,10 @@ export function ContentImpactDrawer({ impact, onClose }: { impact: ContentImpact
                   <button
                     key={p.id}
                     onClick={() => setPane(p.id)}
-                    className="-mb-px py-3 text-[11px] font-semibold uppercase transition-colors"
+                    className="-mb-px py-3 text-xs font-medium transition-colors"
                     style={{
                       color: active ? 'var(--color-text-primary)' : 'var(--color-text-muted)',
-                      letterSpacing: '0.09em',
-                      borderBottom: active ? '2px solid var(--color-accent)' : '2px solid transparent',
+                      borderBottom: active ? '2px solid var(--color-text-primary)' : '2px solid transparent',
                     }}
                   >
                     {p.label}
@@ -267,7 +266,7 @@ function RankRow({ kind, rank }: {
   const color = PLATFORM_COLORS[rank.platform];
   return (
     <div className="flex items-baseline gap-2 py-1.5" style={{ borderTop: '1px solid var(--color-border)' }} title={rank.explanation}>
-      <span className="w-[56px] flex-shrink-0 text-[10px] uppercase" style={{ color: 'var(--color-text-muted)', letterSpacing: '0.07em' }}>
+      <span className="w-[56px] flex-shrink-0 text-xs" style={{ color: 'var(--color-text-muted)' }}>
         {kind}
       </span>
       <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold" style={{ color: color.color }}>
@@ -356,7 +355,7 @@ function SummaryRow({ label, value, available, total, sub, hint }: {
         <dt className="text-[13px]" style={{ color: 'var(--color-text-secondary)' }}>{label}</dt>
         <dd className="flex items-baseline gap-2">
           {partial && (
-            <span className="font-mono text-[10px]" style={{ color: 'var(--color-warning)' }} title="Bazı platformların verisi yok">
+            <span className="text-[10px]" style={{ color: 'var(--color-warning)' }} title="Bazı platformların verisi yok">
               {available}/{total}
             </span>
           )}
@@ -435,7 +434,7 @@ function VerdictPane({ impact }: { impact: ContentImpact }) {
             {triggeredRules.map((r) => (
               <code
                 key={r}
-                className="px-1.5 py-0.5 font-mono text-[10px]"
+                className="px-1.5 py-0.5 text-[10px]"
                 style={{ backgroundColor: 'var(--color-surface-sunken)', color: 'var(--color-text-secondary)', borderRadius: 'var(--radius-sm)' }}
               >
                 {r}
@@ -471,7 +470,7 @@ function Prose({ title, items }: { title: string; items: string[] }) {
 
 function MicroLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-[10px] font-semibold uppercase" style={{ color: 'var(--color-text-muted)', letterSpacing: '0.11em' }}>
+    <p className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
       {children}
     </p>
   );

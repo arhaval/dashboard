@@ -31,7 +31,7 @@ export function FinishedMapAccordion({ map, team1Name, team2Name, team1Id }: Fin
         </span>
         <span className="flex items-center gap-2">
           <span className="text-[var(--color-text-primary)] font-mono">{map.team1_score} - {map.team2_score}</span>
-          <span className="text-green-400 text-xs">&#10003;</span>
+          <span className="text-[var(--color-success)] text-xs">&#10003;</span>
         </span>
       </button>
 

@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Minus, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
@@ -49,20 +49,23 @@ export function Trend({
   const direction = directionOf(change);
   const good = isGood(direction, goodWhen);
 
-  const color =
-    good === null ? 'var(--color-text-muted)'
-    : good ? 'var(--color-success)'
-    : 'var(--color-error)';
-
   const Icon = direction === 'up' ? ArrowUpRight : direction === 'down' ? ArrowDownRight : Minus;
 
+  return <DeltaMark good={good} icon={Icon} className={className}>{change === null ? emptyLabel : `${change > 0 ? '+' : ''}${change}%`}</DeltaMark>;
+}
+
+/** Değişim işareti: dolu küçük kutuda ok + renkli değer. Renk iyiye/kötüye göredir. */
+export function DeltaMark({ good, icon: Icon, children, className }: {
+  good: boolean | null; icon: LucideIcon; children: React.ReactNode; className?: string;
+}) {
   return (
-    <span
-      className={cn('text-mono inline-flex items-center gap-0.5 text-xs font-semibold tabular-nums', className)}
-      style={{ color }}
-    >
-      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-      {change === null ? emptyLabel : `${Math.abs(change)}%`}
+    <span className={cn('inline-flex items-center gap-1.5 text-xs tabular-nums',
+      good === null ? 'text-[var(--color-text-muted)]' : good ? 'text-[var(--color-success)]' : 'text-[var(--color-error)]', className)}>
+      <span className={cn('flex h-[15px] w-[15px] flex-shrink-0 items-center justify-center rounded-[4px]',
+        good === null ? 'bg-[var(--color-bg-tertiary)]' : good ? 'bg-[var(--color-accent)] text-[var(--color-on-accent)]' : 'bg-[var(--color-error-solid)] text-white')}>
+        <Icon className="h-3 w-3" strokeWidth={2.6} aria-hidden="true" />
+      </span>
+      {children}
     </span>
   );
 }

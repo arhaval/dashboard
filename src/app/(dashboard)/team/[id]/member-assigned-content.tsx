@@ -27,7 +27,7 @@ export function MemberAssignedContent({ items }: { items: AssignedContent[] }) {
           <span className="flex-1 text-sm font-medium" style={{ color: 'var(--color-text-primary)' }}>{item.title}</span>
           <div className="flex items-center gap-1.5">
             {item.platforms.map((p) => (
-              <span key={p} className="rounded-full px-2 py-0.5 text-[10px] font-medium" style={{ backgroundColor: PLATFORM_COLORS[p].bg, color: PLATFORM_COLORS[p].color }}>{PLATFORM_LABELS[p]}</span>
+              <span key={p} className="rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ backgroundColor: PLATFORM_COLORS[p].bg, color: PLATFORM_COLORS[p].color }}>{PLATFORM_LABELS[p]}</span>
             ))}
           </div>
           <span className="flex items-center gap-1 text-xs" style={{ color: 'var(--color-text-muted)' }}>

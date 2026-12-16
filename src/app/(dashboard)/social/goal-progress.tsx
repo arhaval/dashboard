@@ -92,7 +92,7 @@ function GoalForm({
         <select
           value={platform}
           onChange={(e) => handlePlatformChange(e.target.value as MetricsPlatform)}
-          className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-2 py-1.5 text-sm text-[var(--color-text-primary)]"
+          className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)] px-2 py-1.5 text-sm text-[var(--color-text-primary)]"
         >
           {METRICS_PLATFORMS.map((p) => (
             <option key={p} value={p}>{getPlatformLabel(p)}</option>
@@ -105,7 +105,7 @@ function GoalForm({
         <select
           value={metricKey}
           onChange={(e) => setMetricKey(e.target.value)}
-          className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-2 py-1.5 text-sm text-[var(--color-text-primary)]"
+          className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)] px-2 py-1.5 text-sm text-[var(--color-text-primary)]"
         >
           {metrics.map((m) => (
             <option key={m.key} value={m.key}>{m.label}</option>
@@ -121,7 +121,7 @@ function GoalForm({
           onChange={(e) => setTargetValue(e.target.value)}
           placeholder="ör. 50000"
           min="1"
-          className="w-32 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-2 py-1.5 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)]"
+          className="w-32 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)] px-2 py-1.5 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)]"
         />
       </div>
 
@@ -143,7 +143,7 @@ export function GoalProgress({ month, goals, isAdmin }: GoalProgressProps) {
   const [showForm, setShowForm] = useState(false);
 
   return (
-    <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+    <div className="surface-control p-4">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-medium text-[var(--color-text-primary)]">
           Aylık Hedefler
@@ -180,7 +180,7 @@ export function GoalProgress({ month, goals, isAdmin }: GoalProgressProps) {
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs text-[var(--color-text-secondary)]">
+                  <span className="text-xs text-[var(--color-text-secondary)]">
                     {formatNumber(goal.actual)} / {formatNumber(goal.target)}
                   </span>
                   <span

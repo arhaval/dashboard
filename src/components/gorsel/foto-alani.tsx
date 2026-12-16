@@ -86,7 +86,7 @@ export function FotoAlani({ foto, hata, odak, onFoto, onOdak, alan = GORSEL_KAPA
         className={cn(
           'relative flex min-h-24 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-dashed p-4 text-center transition-colors',
           'focus-within:ring-2 focus-within:ring-[var(--color-accent)]',
-          ustunde ? 'border-[var(--color-accent)] bg-[var(--color-accent-muted)]' : 'border-[var(--color-border-hover)] bg-[var(--color-surface-sunken)] hover:border-[var(--color-text-muted)]',
+          ustunde ? 'border-[var(--color-text-secondary)] bg-white/[0.06]' : 'border-[var(--color-border-hover)] bg-[var(--color-surface-sunken)] hover:border-[var(--color-text-muted)]',
         )}
       >
         <ImageUp className="h-5 w-5 text-[var(--color-text-muted)]" />

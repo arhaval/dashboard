@@ -29,7 +29,7 @@ export function QuickEntry({ isStream, plans, today, unpricedCount }: QuickEntry
     <section className="space-y-3">
       <Link
         href="/work-items/new"
-        className="flex h-14 w-full items-center justify-center gap-2 rounded-[var(--radius-lg)] bg-[var(--color-text-primary)] text-base font-semibold text-[var(--color-bg-primary)] transition-opacity hover:opacity-90 sm:h-12 sm:w-auto sm:justify-start sm:px-5 sm:text-sm md:inline-flex"
+        className="flex h-14 w-full items-center justify-center gap-2 rounded-[var(--radius-lg)] surface-metal text-base font-semibold  transition-opacity hover:opacity-90 sm:h-12 sm:w-auto sm:justify-start sm:px-5 sm:text-sm md:inline-flex"
       >
         <Plus className="h-5 w-5 sm:h-4 sm:w-4" />
         {isStream ? 'Yayın gir' : 'İş gir'}
@@ -38,7 +38,7 @@ export function QuickEntry({ isStream, plans, today, unpricedCount }: QuickEntry
       {unpricedCount > 0 && (
         <Link
           href="/work-items"
-          className="flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--color-warning)]/40 bg-[var(--color-warning-muted)] px-3.5 py-3 text-sm text-[var(--color-warning)]"
+          className="flex items-center gap-2.5 rounded-[var(--radius-md)] border border-transparent bg-[var(--color-warning-muted)] px-3.5 py-3 text-sm text-[var(--color-warning)]"
         >
           <AlertTriangle className="h-4 w-4 flex-shrink-0" />
           <span className="min-w-0 flex-1">
@@ -49,7 +49,7 @@ export function QuickEntry({ isStream, plans, today, unpricedCount }: QuickEntry
       )}
 
       {shown.length > 0 && (
-        <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)]">
+        <div className="overflow-hidden surface-card">
           <div className="flex items-center justify-between border-b border-[var(--color-border)] px-4 py-2.5">
             <span className="flex items-center gap-2 text-sm font-semibold text-[var(--color-text-primary)]">
               <CalendarClock className="h-4 w-4 text-[var(--color-accent)]" />

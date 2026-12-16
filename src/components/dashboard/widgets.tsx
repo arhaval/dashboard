@@ -1,14 +1,14 @@
 /**
- * Dashboard görsel parçaları (Tessera dili) — yayıncı, admin ve diğer roller
+ * Dashboard görsel parçaları — yayıncı, admin ve diğer roller
  * aynı parçaları kullanır: OverviewCard · WorkloadStrip · CapacityCard · BarsChart
  */
 
 import { Info, TrendingUp, TrendingDown, Cloud, Clock, type LucideIcon } from 'lucide-react';
 
 /** İnce çapraz tarama — iz/boş alan dokusu */
-const HATCH = 'repeating-linear-gradient(135deg, var(--color-border) 0 1.5px, transparent 1.5px 7px)';
+const HATCH = 'var(--hatch)';
 
-const CARD = 'rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)]';
+const CARD = 'surface-card';
 
 export function shortTL(n: number): string {
   if (Math.abs(n) >= 1000) return `₺${(n / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} bin`;
@@ -16,7 +16,7 @@ export function shortTL(n: number): string {
 }
 
 /** Kart başlığı + sağda küçük etiket (chip) */
-function Head({ title, subtitle, chip, chipInverted }: { title: string; subtitle?: string; chip?: string; chipInverted?: boolean }) {
+function Head({ title, subtitle, chip }: { title: string; subtitle?: string; chip?: string }) {
   return (
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
@@ -24,15 +24,9 @@ function Head({ title, subtitle, chip, chipInverted }: { title: string; subtitle
         {subtitle && <p className="mt-0.5 truncate text-xs text-[var(--color-text-muted)]">{subtitle}</p>}
       </div>
       {chip && (
-        chipInverted ? (
-          <span className="flex-shrink-0 rounded-[var(--radius-md)] bg-[var(--color-text-primary)] px-2.5 py-1 text-xs font-medium text-[var(--color-bg-primary)]">
-            {chip}
-          </span>
-        ) : (
-          <span className="flex flex-shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] px-2.5 py-1 text-xs text-[var(--color-text-secondary)]">
+        <span className="flex flex-shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] px-2.5 py-1 text-xs text-[var(--color-text-secondary)]">
             <Clock className="h-3.5 w-3.5" /> {chip}
           </span>
-        )
       )}
     </div>
   );
@@ -75,7 +69,7 @@ export function OverviewCard({
         </p>
         <Icon className="h-5 w-5 flex-shrink-0" style={{ color: iconColor }} />
       </div>
-      <p className="mt-5 truncate text-[28px] font-semibold leading-none tracking-tight tabular-nums text-[var(--color-text-primary)]">
+      <p className="mt-5 truncate text-[28px] leading-none tabular-nums text-[var(--color-text-primary)]">
         {value}
       </p>
       <p className="mt-2.5 flex items-center gap-1.5 truncate text-xs" style={{ color: trendColor }}>
@@ -109,8 +103,8 @@ export function PeriodStatCard({
         <p className="truncate text-xs text-[var(--color-text-secondary)] sm:text-sm">{label}</p>
         <Icon className="h-4 w-4 flex-shrink-0 sm:h-5 sm:w-5" style={{ color: iconColor }} />
       </div>
-      <p className="mt-2 text-[10px] uppercase tracking-wide text-[var(--color-text-muted)] sm:mt-3">{monthLabel}</p>
-      <p className="truncate text-xl font-semibold leading-tight tracking-tight tabular-nums text-[var(--color-text-primary)] sm:text-[26px]">
+      <p className="mt-2 text-xs text-[var(--color-text-muted)] sm:mt-3">{monthLabel}</p>
+      <p className="truncate text-xl leading-tight tabular-nums text-[var(--color-text-primary)] sm:text-[26px]">
         {month}
       </p>
       {note && (
@@ -145,7 +139,7 @@ export function WorkloadStrip({
       {/* gap-px + kenar rengi zemin = her kolon sayısında 1px iç ayraç */}
       <div className={`grid gap-px overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-border)] ${items.length === 3 ? 'sm:grid-cols-3' : items.length === 5 ? 'lg:grid-cols-5' : 'sm:grid-cols-2 2xl:grid-cols-4'}`}>
         {items.map((it) => (
-          <div key={it.label} className="flex items-center gap-3 bg-[var(--color-bg-secondary)] px-4 py-3">
+          <div key={it.label} className="flex items-center gap-3 bg-[var(--color-bg-secondary)] bg-[image:var(--surface-card)] px-4 py-3">
             <div className="relative h-9 w-9 flex-shrink-0">
               <svg viewBox="0 0 36 36" className="h-9 w-9 -rotate-90">
                 <circle cx="18" cy="18" r="14" fill="none" strokeWidth="3" style={{ stroke: 'var(--color-bg-tertiary)' }} />
@@ -193,7 +187,7 @@ export function CapacityCard({
     <div className={`${CARD} flex flex-col p-5`}>
       <Head title={title} subtitle={subtitle} chip={chip} />
       <p className="mt-5 flex items-baseline gap-2">
-        <span className="text-[30px] font-semibold leading-none tracking-tight tabular-nums text-[var(--color-text-primary)]">{format(total)}</span>
+        <span className="text-[34px] leading-none tabular-nums text-[var(--color-text-primary)]">{format(total)}</span>
         <span className="text-sm text-[var(--color-text-muted)]">{totalLabel}</span>
       </p>
       <div className="mt-6 flex h-32 gap-1.5">
@@ -224,72 +218,71 @@ export function CapacityCard({
   );
 }
 
-/* ── Çubuk grafik (taralı izler, hedef çizgisi, vurgu balonu) ──── */
+/* ── Sütun grafik: taralı sütunlar, yalnız öne çıkan dolu ve renkli ── */
+
+/** Izgara çizgilerinin yerleri (grafik yüksekliğinin yüzdesi). */
+const GRID_LINES = [0, 25, 50, 75];
 
 export function BarsChart({
   title, subtitle, chip, data, highlightIndex, callout, avgPrefix = 'Ort.', emptyText = 'Henüz veri yok', format = String,
 }: {
   title: string; subtitle: string; chip: string;
   data: { label: string; value: number }[];
-  /** Vurgulanan çubuk (mavi + balon). Varsayılan: son çubuk. */
+  /** Öne çıkan sütun. Varsayılan: son sütun. */
   highlightIndex?: number;
+  /** Öne çıkan sütunun balonunda değerin önüne yazılır (ör. "Lider"). */
   callout?: string | null;
   avgPrefix?: string;
   emptyText?: string;
-  /** Çubuk içi ve ortalama değer biçimi — varsayılan sade sayı */
+  /** Değer biçimi — varsayılan sade sayı */
   format?: (n: number) => string;
 }) {
   const hi = highlightIndex ?? data.length - 1;
   const active = data.filter((d) => d.value > 0);
   const avg = active.length ? active.reduce((s, d) => s + d.value, 0) / active.length : 0;
   const top = Math.max(...data.map((d) => d.value), avg, 1) * 1.25;
-  const colorFor = (v: number, i: number) =>
-    i === hi ? 'var(--color-accent)'
-      : v === 0 ? 'var(--color-border-hover)'
-        : v >= avg ? 'var(--color-success)' : 'var(--color-warning)';
 
   return (
     <div className={`${CARD} flex flex-col p-5`}>
-      <Head title={title} subtitle={subtitle} chip={chip} chipInverted />
+      <Head title={title} subtitle={subtitle} chip={chip} />
       {data.length === 0 ? (
         <p className="flex flex-1 items-center justify-center py-16 text-sm text-[var(--color-text-muted)]">{emptyText}</p>
       ) : (
         <>
-          <div className="relative mt-6 flex h-52 gap-2.5">
+          <div className="relative mt-6 flex h-52 gap-3 sm:gap-4">
+            {GRID_LINES.map((y) => (
+              <div key={y} className="pointer-events-none absolute inset-x-0 border-t border-dashed border-[var(--color-border)]" style={{ bottom: `${y}%` }} />
+            ))}
             {avg > 0 && (
               <div className="pointer-events-none absolute inset-x-0 z-10 border-t border-dashed border-[var(--color-text-muted)]" style={{ bottom: `${(avg / top) * 100}%` }}>
-                <span className="absolute right-0 -translate-y-1/2 rounded-md border border-[var(--color-border-hover)] bg-[var(--color-bg-secondary)] px-1.5 py-0.5 text-[10px] text-[var(--color-text-secondary)]">
+                <span className="absolute right-0 -translate-y-1/2 rounded-full border border-[var(--color-border-hover)] bg-[var(--color-bg-tertiary)] px-2 py-0.5 text-[11px] text-[var(--color-text-secondary)]">
                   {avgPrefix} {format === String ? avg.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) : format(avg)}
                 </span>
               </div>
             )}
             {data.map((d, i) => {
-              const h = (d.value / top) * 100;
+              const height = `max(${(d.value / top) * 100}%, 14px)`;
+              const lead = i === hi;
               return (
-                <div key={i} className="relative h-full flex-1 rounded-lg" style={{ backgroundImage: HATCH, backgroundColor: 'var(--color-surface-sunken)' }}>
+                <div key={i} className="relative h-full flex-1" title={`${d.label}: ${format(d.value)}`}>
                   {d.value > 0 && (
-                    <div className="absolute inset-x-0 bottom-0 rounded-lg" style={{ height: `${h}%`, minHeight: 24, background: colorFor(d.value, i) }}>
-                      <span className="absolute bottom-1.5 left-2 text-[11px] font-semibold tabular-nums text-white">{format(d.value)}</span>
-                    </div>
-                  )}
-                  {i === hi && d.value > 0 && callout && (
-                    <span className="absolute left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-md bg-[var(--color-text-primary)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--color-bg-primary)]"
-                      style={{ bottom: `calc(max(${h}%, 24px) + 8px)` }}>
-                      {callout}
-                    </span>
+                    <>
+                      <div className={`absolute inset-x-0 bottom-0 mx-auto max-w-[72px] rounded-[10px] ${lead ? 'bg-[var(--color-accent)]' : ''}`}
+                        style={{ height, ...(lead ? {} : { backgroundImage: HATCH }) }} />
+                      <i className="absolute left-1/2 z-20 h-2.5 w-2.5 -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-white bg-[var(--color-bg-primary)]" style={{ bottom: height }} />
+                      <span className={`absolute left-1/2 z-20 -translate-x-1/2 whitespace-nowrap text-xs tabular-nums ${lead ? 'rounded-full bg-[var(--color-bg-tertiary)] px-2 py-0.5 text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)]'}`}
+                        style={{ bottom: `calc(${height} + 10px)` }}>
+                        {lead && callout ? `${callout} · ` : ''}{format(d.value)}
+                      </span>
+                    </>
                   )}
                 </div>
               );
             })}
           </div>
-          <div className="mt-3 flex gap-2.5">
+          <div className="mt-3 flex gap-3 sm:gap-4">
             {data.map((d, i) => (
-              <div key={i} className="flex min-w-0 flex-1 items-center justify-center gap-1.5">
-                <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-[9px] font-semibold text-white" style={{ background: colorFor(d.value, i) }}>
-                  {d.label.charAt(0).toUpperCase()}
-                </span>
-                <span className="truncate text-[11px] text-[var(--color-text-secondary)]">{d.label}</span>
-              </div>
+              <span key={i} className={`min-w-0 flex-1 truncate text-center text-xs ${i === hi ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]'}`}>{d.label}</span>
             ))}
           </div>
         </>

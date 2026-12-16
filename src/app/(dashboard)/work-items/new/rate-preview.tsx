@@ -91,11 +91,11 @@ export function RatePreview({ workType, clientId, clientName, mapCount, contentL
   return (
     <Box tone="success" icon={<Coins className="h-4 w-4" />}>
       <span className="text-[var(--color-text-secondary)]">Bu iş için alacağın: </span>
-      <span className="font-mono text-[15px] font-semibold tabular-nums text-[var(--color-text-primary)]">
+      <span className="text-[15px] font-semibold tabular-nums text-[var(--color-text-primary)]">
         {formatCurrency(preview.amount)}
       </span>
       {workType === 'STREAM' && preview.perMap != null && mapCount && (
-        <span className="ml-1.5 font-mono text-xs tabular-nums text-[var(--color-text-muted)]">
+        <span className="ml-1.5 text-xs tabular-nums text-[var(--color-text-muted)]">
           ({mapCount} harita × {formatCurrency(preview.perMap)})
         </span>
       )}
@@ -108,7 +108,7 @@ export function RatePreview({ workType, clientId, clientName, mapCount, contentL
 
 const TONES = {
   muted: 'border-[var(--color-border)] bg-[var(--color-bg-tertiary)] text-[var(--color-text-muted)]',
-  warning: 'border-[var(--color-warning)]/40 bg-[var(--color-warning-muted)] text-[var(--color-warning)]',
+  warning: 'border-transparent bg-[var(--color-warning-muted)] text-[var(--color-warning)]',
   success: 'border-[var(--color-border)] bg-[var(--color-bg-tertiary)] text-[var(--color-success)]',
 } as const;
 

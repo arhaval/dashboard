@@ -76,8 +76,8 @@ export function ScriptEditor({ detail, people, readOnly, onReload, onSaved }: Sc
       {full && <p className="truncate text-sm font-semibold text-[var(--color-text-primary)]">{card.title}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-[var(--color-text-secondary)]" title={`Dakikada ${WORDS_PER_MINUTE} kelime hızıyla`}>
-          <span className="font-mono tabular-nums">{words}</span> kelime
-          {words > 0 && <> · yaklaşık <span className="font-mono tabular-nums">{speechDuration(words)}</span></>}
+          <span className="tabular-nums">{words}</span> kelime
+          {words > 0 && <> · yaklaşık <span className="tabular-nums">{speechDuration(words)}</span></>}
         </p>
         <div className="flex items-center gap-1">
           {!readOnly && !conflict && <SaveState status={text.status} error={text.error} onRetry={() => void text.flush()} />}
@@ -94,7 +94,7 @@ export function ScriptEditor({ detail, people, readOnly, onReload, onSaved }: Sc
       </div>
 
       {conflict && (
-        <div role="alert" className="space-y-2 rounded-[var(--radius-md)] border border-[var(--color-warning)] bg-[var(--color-warning-muted)] p-3 text-xs text-[var(--color-text-primary)]">
+        <div role="alert" className="space-y-2 rounded-[var(--radius-md)] border border-transparent bg-[var(--color-warning-muted)] p-3 text-xs text-[var(--color-text-primary)]">
           <p>Bu metni sen yazarken başka biri değiştirdi. Onun yazdığını ezmemek için kayıt durdu.</p>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" onClick={copy}>{copied ? 'Kopyalandı' : 'Benim metnimi kopyala'}</Button>

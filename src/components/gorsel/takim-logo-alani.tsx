@@ -51,7 +51,7 @@ export function TakimLogoAlani({ yer, ad, logo, koken, sorun, onYukle, onKaydiSi
   };
   const src = logo && !logo.startsWith('data:') ? `/api/gorsel/varlik/${logo}` : logo;
   return (
-    <div className={cn('flex min-w-0 flex-col gap-2', sorun && 'rounded-[var(--radius-sm)] border border-[var(--color-warning)] bg-[var(--color-warning-muted)] p-3')}>
+    <div className={cn('flex min-w-0 flex-col gap-2', sorun && 'rounded-[var(--radius-sm)] border border-transparent bg-[var(--color-warning-muted)] p-3')}>
       <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-[var(--color-text-primary)]">
         {ad} logosu
         {koken && <Badge tone={KOKEN[koken].ton} size="sm">{KOKEN[koken].etiket}</Badge>}

@@ -56,11 +56,11 @@ export function LedgerList({
       </div>
 
       {rows.length === 0 ? (
-        <p className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] py-10 text-center text-sm text-[var(--color-text-muted)]">
+        <p className="surface-card py-10 text-center text-sm text-[var(--color-text-muted)]">
           {emptyText}
         </p>
       ) : (
-        <ul className="divide-y divide-[var(--color-border)] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)]">
+        <ul className="divide-y divide-[var(--color-border)] overflow-hidden surface-card">
           {rows.map((r) => {
             const Icon = r.icon;
             const t = TONE[r.tone];

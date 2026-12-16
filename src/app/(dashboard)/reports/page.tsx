@@ -10,13 +10,15 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { intelligenceReportService } from '@/services/intelligence-report.service';
 import { userService } from '@/services';
 import { MonthPicker } from './month-picker';
-import Link from 'next/link';
 import {
   TrendingUp, TrendingDown, Minus,
   Youtube, Instagram, Tv2,
-  BarChart3, Printer,
+  BarChart3,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { PrintButton } from '@/components/ui/print-button';
+import { LinkTabs } from '@/components/ui/link-tabs';
+import { REPORT_TABS } from '@/constants/report-tabs';
 
 // ─── Helpers ──────────────────────────────────────────
 
@@ -98,23 +100,10 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
     >
       {/* ── Nav ── */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <div className="flex gap-1 border-b border-[var(--color-border)] flex-1">
-          <a href="/reports" className="border-b-2 border-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-[var(--color-accent)]">
-            Aylık Rapor
-          </a>
-          <Link href="/reports/weekly" className="px-4 py-2 text-sm font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] transition-colors">
-            Haftalık Rapor
-          </Link>
-        </div>
+        <LinkTabs items={REPORT_TABS} />
         <div className="flex items-center gap-2">
           <MonthPicker months={months} currentMonth={month} />
-          <button
-            onClick={undefined}
-            id="print-btn"
-            className="flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-secondary)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] transition-colors"
-          >
-            <Printer className="h-3.5 w-3.5" /> PDF
-          </button>
+          <PrintButton label="PDF" />
         </div>
       </div>
 
@@ -144,8 +133,8 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
         ].map((card) => (
           <Card key={card.label}>
             <CardContent className="p-4">
-              <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">{card.label}</p>
-              <p className={cn('mt-2 text-2xl font-bold tabular-nums', card.color ?? 'text-[var(--color-text-primary)]')}>
+              <p className="text-xs text-[var(--color-text-muted)]">{card.label}</p>
+              <p className={cn('mt-2 text-2xl tabular-nums', card.color ?? 'text-[var(--color-text-primary)]')}>
                 {card.value}
               </p>
               <div className="mt-1.5 flex items-center gap-2">
@@ -166,7 +155,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
           <Card>
             <CardHeader className="border-b border-[var(--color-border)] pb-3">
               <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-red-500">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--color-error)]">
                   <Youtube className="h-4 w-4 text-white" />
                 </div>
                 <CardTitle className="text-sm font-semibold text-[var(--color-text-primary)]">YouTube</CardTitle>
@@ -175,7 +164,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
             <CardContent className="p-4">
               <div className="mb-3 flex items-end justify-between">
                 <div>
-                  <p className="text-3xl font-bold tabular-nums text-[var(--color-text-primary)]">
+                  <p className="text-3xl tabular-nums text-[var(--color-text-primary)]">
                     {fmt(report.youtube.videoViews + report.youtube.shortsViews)}
                   </p>
                   <p className="text-xs text-[var(--color-text-muted)]">toplam görüntüleme</p>
@@ -207,7 +196,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
             <CardContent className="p-4">
               <div className="mb-3 flex items-end justify-between">
                 <div>
-                  <p className="text-3xl font-bold tabular-nums text-[var(--color-text-primary)]">
+                  <p className="text-3xl tabular-nums text-[var(--color-text-primary)]">
                     {fmt(report.instagram.views)}
                   </p>
                   <p className="text-xs text-[var(--color-text-muted)]">görüntüleme</p>
@@ -229,7 +218,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
           <Card>
             <CardHeader className="border-b border-[var(--color-border)] pb-3">
               <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-purple-600">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--color-purple)]">
                   <Tv2 className="h-4 w-4 text-white" />
                 </div>
                 <CardTitle className="text-sm font-semibold text-[var(--color-text-primary)]">Twitch</CardTitle>
@@ -238,7 +227,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
             <CardContent className="p-4">
               <div className="mb-3 flex items-end justify-between">
                 <div>
-                  <p className="text-3xl font-bold tabular-nums text-[var(--color-text-primary)]">
+                  <p className="text-3xl tabular-nums text-[var(--color-text-primary)]">
                     {fmt(report.twitch.liveViews)}
                   </p>
                   <p className="text-xs text-[var(--color-text-muted)]">canlı izlenme</p>
@@ -290,9 +279,9 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
             </CardHeader>
             <CardContent className="p-4 space-y-3">
               {[
-                { label: 'Kurgu (EDIT)', value: report.byType.EDIT, color: 'bg-[var(--color-success)]' },
-                { label: 'Seslendirme (VOICE)', value: report.byType.VOICE, color: 'bg-[var(--color-info)]' },
-                { label: 'Yayın (STREAM)', value: report.byType.STREAM, color: 'bg-[var(--color-accent)]' },
+                { label: 'Kurgu', value: report.byType.EDIT, color: 'bg-[var(--color-success)]' },
+                { label: 'Seslendirme', value: report.byType.VOICE, color: 'bg-[var(--color-warning)]' },
+                { label: 'Yayın', value: report.byType.STREAM, color: 'bg-[var(--color-info)]' },
               ].map((row) => {
                 const pct = report.contentTotal > 0 ? Math.round((row.value / report.contentTotal) * 100) : 0;
                 return (
@@ -341,10 +330,6 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
           </Card>
         </div>
       </div>
-
-      <script dangerouslySetInnerHTML={{
-        __html: `document.getElementById('print-btn')?.addEventListener('click', () => window.print())`
-      }} />
     </PageShell>
   );
 }

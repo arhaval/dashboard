@@ -23,8 +23,8 @@ export default function DashboardError({
   return (
     <div className="flex min-h-[60vh] items-center justify-center p-6">
       <div className="flex max-w-md flex-col items-center text-center">
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-500/15">
-          <AlertTriangle className="h-6 w-6 text-red-400" />
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-error-muted)]">
+          <AlertTriangle className="h-6 w-6 text-[var(--color-error)]" />
         </div>
         <h2 className="mb-2 text-lg font-semibold text-[var(--color-text-primary)]">
           Bir hata oluştu

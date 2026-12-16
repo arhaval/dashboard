@@ -63,19 +63,19 @@ export function LiveMapDisplay({
       <div className="flex items-center gap-2">
         {isLive && (
           <span className="inline-flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-            <span className="text-xs text-red-400 font-medium">LIVE</span>
+            <span className="w-2 h-2 rounded-full bg-[var(--color-error)] animate-pulse" />
+            <span className="text-xs text-[var(--color-error)] font-medium">LIVE</span>
           </span>
         )}
         {isWaiting && (
-          <span className="text-xs text-yellow-400">Oyuncular bekleniyor...</span>
+          <span className="text-xs text-[var(--color-warning)]">Oyuncular bekleniyor...</span>
         )}
         <span className="text-xs text-[var(--color-text-muted)]">{mapName.replace('de_', '')}</span>
       </div>
 
       <div className="flex items-center justify-center gap-4">
         <span className="text-sm text-[var(--color-text-primary)] font-medium truncate max-w-[100px]">{team1Name}</span>
-        <span className="text-2xl font-mono text-[var(--color-text-primary)] font-bold">
+        <span className="text-2xl text-[var(--color-text-primary)]">
           {score.team1} <span className="text-[var(--color-text-muted)]">-</span> {score.team2}
         </span>
         <span className="text-sm text-[var(--color-text-primary)] font-medium truncate max-w-[100px]">{team2Name}</span>

@@ -39,7 +39,7 @@ export function DnaEditor({
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-mono text-[var(--color-text-muted)]">
+        <span className="text-xs text-[var(--color-text-muted)]">
           Aktif versiyon: v{version}
         </span>
       </div>
@@ -48,7 +48,7 @@ export function DnaEditor({
         {DNA_SECTIONS.map((s) => (
           <div
             key={s.key}
-            className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4"
+            className="surface-card p-4"
           >
             <label className="block text-sm font-semibold text-[var(--color-text-primary)]">
               {s.label}
@@ -58,7 +58,7 @@ export function DnaEditor({
               value={sections[s.key]}
               onChange={(e) => set(s.key, e.target.value)}
               rows={4}
-              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent)]"
+              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-text-secondary)]"
               placeholder="…"
             />
           </div>

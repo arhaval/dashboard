@@ -29,7 +29,7 @@ export function StartNextMap({ matchId }: StartNextMapProps) {
   }
 
   return (
-    <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+    <div className="surface-control p-4">
       <h3 className="mb-3 text-sm font-medium text-[var(--color-text-primary)]">
         Sonraki Map
       </h3>

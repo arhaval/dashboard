@@ -54,7 +54,7 @@ export function ReferenceManager({
         <form
           ref={formRef}
           onSubmit={onSubmit}
-          className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4 space-y-3"
+          className="surface-card p-4 space-y-3"
         >
           <div className="grid gap-3 md:grid-cols-3">
             <div className="md:col-span-1">
@@ -98,7 +98,7 @@ export function ReferenceManager({
               required
               rows={8}
               placeholder="SRT dosyasının içeriğini ya da düz metni buraya yapıştır…"
-              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent)]"
+              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-text-secondary)]"
             />
           </div>
           <div>
@@ -125,7 +125,7 @@ export function ReferenceManager({
           {references.map((r) => (
             <div
               key={r.id}
-              className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4"
+              className="surface-card p-4"
             >
               <div className="flex items-start justify-between gap-2">
                 <h4 className="text-sm font-semibold text-[var(--color-text-primary)]">{r.title}</h4>

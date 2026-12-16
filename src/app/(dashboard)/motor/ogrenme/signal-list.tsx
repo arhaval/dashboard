@@ -18,7 +18,7 @@ function when(iso: string): string {
 function Column({ title, text, empty }: { title: string; text: string | null; empty: string }) {
   return (
     <div className="min-w-0 flex-1">
-      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+      <p className="mb-1.5 text-xs font-medium text-[var(--color-text-muted)]">
         {title}
       </p>
       <div className="max-h-96 overflow-y-auto whitespace-pre-wrap rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] p-3 text-sm leading-relaxed text-[var(--color-text-secondary)]">
@@ -58,7 +58,7 @@ function SignalRow({ signal }: { signal: EditSignalDTO }) {
           )}
         </div>
         <div className="shrink-0 text-right">
-          <p className="font-mono text-sm tabular-nums text-[var(--color-text-primary)]">
+          <p className="text-sm tabular-nums text-[var(--color-text-primary)]">
             {deltaLabel ?? '—'}
           </p>
           <p className="text-[11px] text-[var(--color-text-muted)]">

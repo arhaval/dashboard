@@ -49,7 +49,7 @@ export function ProfilePanel(p: ProfilePanelProps) {
           </Link>
         </div>
         <div className="px-3">
-          <div className="relative z-10 -mt-10 flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-4 border-[var(--color-bg-primary)] bg-[var(--color-accent-muted)] text-2xl font-bold text-[var(--color-accent)]">
+          <div className="relative z-10 -mt-10 flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-4 border-[var(--color-bg-primary)] bg-[var(--color-accent-muted)] text-2xl text-[var(--color-accent)]">
             {p.avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={p.avatarUrl} alt={p.fullName} className="h-full w-full object-cover" />
@@ -121,7 +121,7 @@ export function ProfilePanel(p: ProfilePanelProps) {
       </div>
       )}
 
-      <div className="relative mt-auto overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
+      <div className="relative mt-auto overflow-hidden surface-card p-4">
         <div className="pointer-events-none absolute inset-0" style={{
           backgroundImage: 'radial-gradient(var(--color-border-hover) 1px, transparent 1px)', backgroundSize: '10px 10px',
           WebkitMaskImage: 'linear-gradient(225deg, black, transparent 60%)', maskImage: 'linear-gradient(225deg, black, transparent 60%)',
@@ -133,7 +133,7 @@ export function ProfilePanel(p: ProfilePanelProps) {
           <p className="mt-4 text-base font-semibold text-[var(--color-text-primary)]">{p.summary.title}</p>
           <p className="mt-1 text-xs leading-relaxed text-[var(--color-text-secondary)]">{p.summary.text}</p>
           <div className="mt-4">
-            <Link href={p.summary.primary.href} className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--color-text-primary)] px-3 py-2 text-xs font-semibold text-[var(--color-bg-primary)] transition-opacity hover:opacity-90">
+            <Link href={p.summary.primary.href} className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] surface-metal px-3 py-2 text-xs font-semibold  transition-opacity hover:opacity-90">
               <Sparkles className="h-3.5 w-3.5" /> {p.summary.primary.label}
             </Link>
           </div>

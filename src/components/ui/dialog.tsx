@@ -42,14 +42,14 @@ export function Dialog({ open, onClose, title, description, children, className 
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
-      <div className="absolute inset-0 bg-black/60" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 bg-black/65 backdrop-blur-sm" onClick={onClose} aria-hidden />
       <div
         ref={kutu}
         role="dialog"
         aria-modal="true"
         aria-labelledby={baslikId}
         className={cn(
-          'relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden border border-[var(--color-border)] bg-[var(--color-bg-secondary)]',
+          'relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden border border-[var(--color-border)] bg-[var(--color-bg-secondary)] bg-[image:var(--surface-card)]',
           'rounded-t-[var(--radius-lg)] sm:max-w-lg sm:rounded-[var(--radius-lg)]',
           className,
         )}

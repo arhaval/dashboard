@@ -39,7 +39,7 @@ export default async function IcerikPlaniPage({ searchParams }: { searchParams: 
   if (board.missingSchema) {
     return (
       <PageShell {...shell}>
-        <p className="rounded-[var(--radius-lg)] border border-[var(--color-warning)] bg-[var(--color-warning-muted)] px-4 py-3 text-sm text-[var(--color-text-primary)]">
+        <p className="rounded-[var(--radius-lg)] border border-transparent bg-[var(--color-warning-muted)] px-4 py-3 text-sm text-[var(--color-text-primary)]">
           İçerik panosunun veritabanı güncellemesi bekleniyor: <code className="font-mono">20261217_content_board.sql</code>
         </p>
       </PageShell>

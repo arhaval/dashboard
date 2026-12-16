@@ -15,6 +15,9 @@ const sb = createClient(
 );
 const CHANNEL = 'obs-overlay';
 
+/** Rengin saydam hali (değişkenlerle de çalışır). */
+const soft = (color: string, percent: number) => `color-mix(in srgb, ${color} ${percent}%, transparent)`;
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
 // ─────────────────────────────────────────────────────────────────────────────
@@ -34,20 +37,20 @@ const CS2_MAPS = ['MIRAGE', 'INFERNO', 'DUST2', 'NUKE', 'ANCIENT', 'ANUBIS', 'VE
 // ─────────────────────────────────────────────────────────────────────────────
 const PRESETS: Preset[] = [
   {
-    id: 'match_start', label: 'Maç Başlıyor', desc: 'Geri sayım → skor tabelası', icon: '🎮', color: '#14B8A6',
+    id: 'match_start', label: 'Maç Başlıyor', desc: 'Geri sayım → skor tabelası', icon: '🎮', color: 'var(--color-success)',
     sequence: [
       { overlay: 'countdown', data: { from: 5, text: 'Maç Başlıyor' }, delay: 0 },
     ],
   },
   {
-    id: 'clutch', label: 'Clutch Anı', desc: 'Alert + Hype zincirleme', icon: '💥', color: '#EAB308',
+    id: 'clutch', label: 'Clutch Anı', desc: 'Alert + Hype zincirleme', icon: '💥', color: 'var(--color-warning)',
     sequence: [
       { overlay: 'alert', data: { text: 'CLUTCH!', duration: 3 }, delay: 0 },
       { overlay: 'hype',  data: { duration: 3 }, delay: 1400 },
     ],
   },
   {
-    id: 'ace', label: 'ACE!', desc: 'Alert + Hype + Clip', icon: '🔫', color: '#EF4444',
+    id: 'ace', label: 'ACE!', desc: 'Alert + Hype + Clip', icon: '🔫', color: 'var(--color-error)',
     sequence: [
       { overlay: 'alert', data: { text: 'A C E !', duration: 3 }, delay: 0 },
       { overlay: 'hype',  data: { duration: 3 }, delay: 1200 },
@@ -55,32 +58,32 @@ const PRESETS: Preset[] = [
     ],
   },
   {
-    id: 'round_win', label: 'Round Kazanıldı', desc: 'Alert bildirimi', icon: '✅', color: '#22C55E',
+    id: 'round_win', label: 'Round Kazanıldı', desc: 'Alert bildirimi', icon: '✅', color: 'var(--color-success)',
     sequence: [
       { overlay: 'alert', data: { text: 'ROUND KAZANILDI!', duration: 3 }, delay: 0 },
     ],
   },
   {
-    id: 'match_end', label: 'Maç Bitti', desc: 'GG konfeti', icon: '🏆', color: '#F5C842',
+    id: 'match_end', label: 'Maç Bitti', desc: 'GG konfeti', icon: '🏆', color: 'var(--color-warning)',
     sequence: [
       { overlay: 'gg', data: { duration: 6 }, delay: 0 },
     ],
   },
   {
-    id: 'break', label: 'Mola / BRB', desc: 'Banner + BRB ekranı', icon: '⏸️', color: '#6B7280',
+    id: 'break', label: 'Mola / BRB', desc: 'Banner + BRB ekranı', icon: '⏸️', color: 'var(--color-text-muted)',
     sequence: [
       { overlay: 'banner', data: { text: 'Kısa bir mola veriyoruz, hemen döneceğiz!', duration: 6 }, delay: 0 },
       { overlay: 'brb',    data: { text: 'Hemen Geri Dönüyorum' }, delay: 800 },
     ],
   },
   {
-    id: 'stream_start', label: 'Yayın Açılışı', desc: 'Geri sayım 10sn', icon: '🎬', color: '#8B5CF6',
+    id: 'stream_start', label: 'Yayın Açılışı', desc: 'Geri sayım 10sn', icon: '🎬', color: 'var(--color-purple)',
     sequence: [
       { overlay: 'countdown', data: { from: 10, text: 'Yayın Başlıyor' }, delay: 0 },
     ],
   },
   {
-    id: 'ad_break', label: 'Reklam Arası', desc: '15sn reklam overlay', icon: '📢', color: '#FF4D00',
+    id: 'ad_break', label: 'Reklam Arası', desc: '15sn reklam overlay', icon: '📢', color: 'var(--color-accent)',
     sequence: [
       { overlay: 'ad', data: { duration: 15, title: 'Arhaval', subtitle: 'İzlediğin için teşekkürler!' }, delay: 0 },
     ],
@@ -253,14 +256,14 @@ export default function OBSPage() {
 
   // ─────────────────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-dvh bg-[#0A0A0A] p-6 space-y-5">
+    <div className="min-h-dvh bg-[var(--color-surface-sunken)] p-6 space-y-5">
       <div className="max-w-[1400px] mx-auto space-y-5">
 
         {/* ── Header ──────────────────────────────────────────────────────── */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-[#FAFAFA] tracking-tight">OBS Overlay Kontrol</h1>
-            <p className="text-[#4A4A4A] text-xs mt-0.5 font-mono">
+            <h1 className="text-2xl font-medium text-[var(--color-text-primary)] tracking-tight">OBS Overlay Kontrol</h1>
+            <p className="text-[var(--color-text-muted)] text-xs mt-0.5 font-mono">
               GSAP · Web Audio API · Supabase Realtime
             </p>
           </div>
@@ -269,22 +272,22 @@ export default function OBSPage() {
             <button
               onClick={() => { quickFire('kill_all', {}, 'Tüm overlay\'ler temizlendi'); setTsVisible(false); setScore(s => ({ ...s, visible: false })); }}
               disabled={!ready}
-              className="flex items-center gap-2 px-3 py-1.5 rounded border border-[#EF444440] bg-[#EF444410] text-xs text-[#EF4444] hover:bg-[#EF444420] hover:border-[#EF4444] transition-all font-mono disabled:opacity-30"
+              className="flex items-center gap-2 px-3 py-1.5 rounded border border-[var(--color-error-muted)] bg-[var(--color-error-muted)] text-xs text-[var(--color-error)] hover:bg-[var(--color-error-muted)] hover:border-[var(--color-error)] transition-all tabular-nums disabled:opacity-30"
             >
               ✕ Tümünü Kapat
             </button>
             {/* OBS URL copy */}
             <button
               onClick={copyUrl}
-              className="flex items-center gap-2 px-3 py-1.5 rounded border border-[#2A2A2A] bg-[#141414] text-xs text-[#6B6B6B] hover:text-[#A1A1A1] hover:border-[#3A3A3A] transition-all font-mono"
+              className="flex items-center gap-2 px-3 py-1.5 rounded border border-[var(--color-border)] bg-[var(--color-bg-secondary)] text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] hover:border-[var(--color-border-hover)] transition-all font-mono"
             >
               {urlCopied ? '✓ Kopyalandı' : '⎘ OBS URL'}
             </button>
             {/* Status */}
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded border bg-[#141414] transition-all"
-              style={{ borderColor: ready ? '#22C55E30' : '#EF444430' }}>
-              <div className={`w-2 h-2 rounded-full ${ready ? 'bg-[#22C55E] shadow-[0_0_8px_#22C55E]' : 'bg-[#EF4444] animate-pulse'}`} />
-              <span className="text-xs font-mono" style={{ color: ready ? '#22C55E' : '#EF4444' }}>
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded border bg-[var(--color-bg-secondary)] transition-all"
+              style={{ borderColor: ready ? 'var(--color-success-muted)' : 'var(--color-error-muted)' }}>
+              <div className={`w-2 h-2 rounded-full ${ready ? 'bg-[var(--color-success)] shadow-[0_0_8px_var(--color-success)]' : 'bg-[var(--color-error)] animate-pulse'}`} />
+              <span className="text-xs font-mono" style={{ color: ready ? 'var(--color-success)' : 'var(--color-error)' }}>
                 {ready ? 'CANLI' : 'BAĞLANIYOR'}
               </span>
             </div>
@@ -292,8 +295,8 @@ export default function OBSPage() {
         </div>
 
         {/* ── Hazır Senaryolar ─────────────────────────────────────────────── */}
-        <div className="bg-[#141414] border border-[#2A2A2A] rounded-lg p-4">
-          <p className="text-[10px] font-semibold text-[#4A4A4A] uppercase tracking-widest mb-3">
+        <div className="surface-card p-4">
+          <p className="text-xs font-semibold text-[var(--color-text-muted)] mb-3">
             Hazır Senaryolar
           </p>
           <div className="grid grid-cols-4 gap-2">
@@ -306,9 +309,9 @@ export default function OBSPage() {
                   disabled={!ready}
                   className="relative flex flex-col gap-1 p-3 rounded-lg border text-left transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed overflow-hidden group"
                   style={{
-                    borderColor : isActive ? preset.color + 'AA' : '#2A2A2A',
-                    background  : isActive ? preset.color + '18' : '#1A1A1A',
-                    boxShadow   : isActive ? `0 0 20px ${preset.color}30` : 'none',
+                    borderColor : isActive ? soft(preset.color, 66) : 'var(--color-border)',
+                    background  : isActive ? soft(preset.color, 10) : 'var(--color-bg-tertiary)',
+                    boxShadow   : isActive ? `0 0 20px ${soft(preset.color, 19)}` : 'none',
                   }}
                 >
                   {/* Active pulse bar */}
@@ -319,14 +322,14 @@ export default function OBSPage() {
                   <div className="flex items-center justify-between">
                     <span className="text-xl leading-none">{preset.icon}</span>
                     {preset.sequence.length > 1 && (
-                      <span className="text-[9px] font-mono px-1.5 py-0.5 rounded"
-                        style={{ background: preset.color + '20', color: preset.color }}>
+                      <span className="text-[11px] tabular-nums px-1.5 py-0.5 rounded"
+                        style={{ background: soft(preset.color, 13), color: preset.color }}>
                         {preset.sequence.length} adım
                       </span>
                     )}
                   </div>
-                  <p className="text-sm font-bold text-[#FAFAFA] leading-tight">{preset.label}</p>
-                  <p className="text-[10px] text-[#4A4A4A] leading-tight">{preset.desc}</p>
+                  <p className="text-sm font-medium text-[var(--color-text-primary)] leading-tight">{preset.label}</p>
+                  <p className="text-xs text-[var(--color-text-muted)] leading-tight">{preset.desc}</p>
                 </button>
               );
             })}
@@ -340,11 +343,11 @@ export default function OBSPage() {
           <div className="space-y-4">
 
             {/* CS2 Score Panel */}
-            <div className="bg-[#141414] border border-[#2A2A2A] rounded-lg overflow-hidden">
-              <div className="px-4 py-3 border-b border-[#2A2A2A] flex items-center justify-between">
-                <p className="text-[10px] font-semibold text-[#4A4A4A] uppercase tracking-widest">Skor Tabelası</p>
+            <div className="surface-card overflow-hidden">
+              <div className="px-4 py-3 border-b border-[var(--color-border)] flex items-center justify-between">
+                <p className="text-xs font-semibold text-[var(--color-text-muted)]">Skor Tabelası</p>
                 <div className="flex items-center gap-2">
-                  <span className={`text-[9px] font-mono px-2 py-0.5 rounded ${score.visible ? 'bg-[#22C55E20] text-[#22C55E]' : 'bg-[#2A2A2A] text-[#4A4A4A]'}`}>
+                  <span className={`text-[11px] tabular-nums px-2 py-0.5 rounded ${score.visible ? 'bg-[var(--color-success-muted)] text-[var(--color-success)]' : 'bg-[var(--color-border)] text-[var(--color-text-muted)]'}`}>
                     {score.visible ? '● EKRANDA' : '○ GİZLİ'}
                   </span>
                 </div>
@@ -352,15 +355,15 @@ export default function OBSPage() {
               <div className="p-4 space-y-4">
                 {/* Map */}
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] text-[#4A4A4A] uppercase tracking-widest w-12">Harita</span>
+                  <span className="text-xs text-[var(--color-text-muted)] w-12">Harita</span>
                   <div className="flex gap-1 flex-wrap">
                     {CS2_MAPS.map((m) => (
                       <button key={m} onClick={() => setScore((s) => ({ ...s, map: m }))}
-                        className="text-[10px] px-2 py-0.5 rounded transition-all"
+                        className="text-xs px-2 py-0.5 rounded transition-all"
                         style={{
-                          background: score.map === m ? '#FF4D00' : '#1F1F1F',
-                          color     : score.map === m ? '#fff' : '#6B6B6B',
-                          border    : `1px solid ${score.map === m ? '#FF4D00' : '#2A2A2A'}`,
+                          background: score.map === m ? 'var(--color-accent)' : 'var(--color-bg-tertiary)',
+                          color     : score.map === m ? 'var(--color-on-accent)' : 'var(--color-text-muted)',
+                          border    : `1px solid ${score.map === m ? 'var(--color-accent)' : 'var(--color-border)'}`,
                         }}>
                         {m}
                       </button>
@@ -374,19 +377,19 @@ export default function OBSPage() {
                   <div className="space-y-2">
                     <input value={score.team1}
                       onChange={(e) => setScore((s) => ({ ...s, team1: e.target.value.toUpperCase() }))}
-                      className="w-full bg-[#0F0F0F] border border-[#2A2A2A] rounded px-3 py-1.5 text-sm font-bold text-[#EF4444] placeholder:text-[#3A3A3A] focus:outline-none focus:border-[#EF4444] uppercase tracking-wide"
+                      className="w-full bg-[var(--color-surface-sunken)] border border-[var(--color-border)] rounded px-3 py-1.5 text-sm font-medium text-[var(--color-error)] placeholder:text-[var(--color-border-hover)] focus:outline-none focus:border-[var(--color-error)]"
                       placeholder="TAKIM 1"
                     />
                     <div className="flex items-center gap-2">
                       <button onClick={() => adjustScore(1, -1)}
-                        className="flex-1 py-1.5 rounded border border-[#2A2A2A] text-[#6B6B6B] text-lg font-bold hover:bg-[#1F1F1F] hover:text-[#FAFAFA] transition-all">
+                        className="flex-1 py-1.5 rounded border border-[var(--color-border)] text-[var(--color-text-muted)] text-lg font-medium hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text-primary)] transition-all">
                         −
                       </button>
-                      <span className="text-4xl font-black text-[#EF4444] font-mono w-14 text-center tabular-nums">
+                      <span className="text-4xl font-medium text-[var(--color-error)] tabular-nums w-14 text-center tabular-nums">
                         {score.score1}
                       </span>
                       <button onClick={() => adjustScore(1, +1)}
-                        className="flex-1 py-1.5 rounded border border-[#2A2A2A] text-[#6B6B6B] text-lg font-bold hover:bg-[#1F1F1F] hover:text-[#FAFAFA] transition-all">
+                        className="flex-1 py-1.5 rounded border border-[var(--color-border)] text-[var(--color-text-muted)] text-lg font-medium hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text-primary)] transition-all">
                         +
                       </button>
                     </div>
@@ -394,27 +397,27 @@ export default function OBSPage() {
 
                   {/* Divider */}
                   <div className="text-center">
-                    <div className="text-2xl font-black text-[#3A3A3A]">:</div>
-                    <div className="text-[9px] text-[#3A3A3A] font-mono mt-0.5">{score.map}</div>
+                    <div className="text-2xl font-medium text-[var(--color-border-hover)]">:</div>
+                    <div className="text-[11px] text-[var(--color-border-hover)] tabular-nums mt-0.5">{score.map}</div>
                   </div>
 
                   {/* Team 2 */}
                   <div className="space-y-2">
                     <input value={score.team2}
                       onChange={(e) => setScore((s) => ({ ...s, team2: e.target.value.toUpperCase() }))}
-                      className="w-full bg-[#0F0F0F] border border-[#2A2A2A] rounded px-3 py-1.5 text-sm font-bold text-[#3B82F6] placeholder:text-[#3A3A3A] focus:outline-none focus:border-[#3B82F6] uppercase tracking-wide text-right"
+                      className="w-full bg-[var(--color-surface-sunken)] border border-[var(--color-border)] rounded px-3 py-1.5 text-sm font-medium text-[var(--color-info)] placeholder:text-[var(--color-border-hover)] focus:outline-none focus:border-[var(--color-info)] text-right"
                       placeholder="TAKIM 2"
                     />
                     <div className="flex items-center gap-2">
                       <button onClick={() => adjustScore(2, -1)}
-                        className="flex-1 py-1.5 rounded border border-[#2A2A2A] text-[#6B6B6B] text-lg font-bold hover:bg-[#1F1F1F] hover:text-[#FAFAFA] transition-all">
+                        className="flex-1 py-1.5 rounded border border-[var(--color-border)] text-[var(--color-text-muted)] text-lg font-medium hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text-primary)] transition-all">
                         −
                       </button>
-                      <span className="text-4xl font-black text-[#3B82F6] font-mono w-14 text-center tabular-nums">
+                      <span className="text-4xl font-medium text-[var(--color-info)] tabular-nums w-14 text-center tabular-nums">
                         {score.score2}
                       </span>
                       <button onClick={() => adjustScore(2, +1)}
-                        className="flex-1 py-1.5 rounded border border-[#2A2A2A] text-[#6B6B6B] text-lg font-bold hover:bg-[#1F1F1F] hover:text-[#FAFAFA] transition-all">
+                        className="flex-1 py-1.5 rounded border border-[var(--color-border)] text-[var(--color-text-muted)] text-lg font-medium hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text-primary)] transition-all">
                         +
                       </button>
                     </div>
@@ -424,16 +427,16 @@ export default function OBSPage() {
                 {/* Score Actions */}
                 <div className="grid grid-cols-3 gap-2">
                   <button onClick={() => sendScore(score)} disabled={!ready}
-                    className="py-2.5 rounded text-sm font-bold bg-[#FF4D00] text-white hover:bg-[#FF6B2C] transition-all disabled:opacity-30">
+                    className="py-2.5 rounded text-sm font-medium surface-metal hover:brightness-110 transition-all disabled:opacity-30">
                     {score.visible ? 'Güncelle' : 'Göster'}
                   </button>
                   <button onClick={hideScore} disabled={!ready || !score.visible}
-                    className="py-2.5 rounded text-sm font-bold border border-[#2A2A2A] text-[#6B6B6B] hover:bg-[#1F1F1F] hover:text-[#FAFAFA] transition-all disabled:opacity-30">
+                    className="py-2.5 rounded text-sm font-medium border border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text-primary)] transition-all disabled:opacity-30">
                     Gizle
                   </button>
                   <button
                     onClick={() => setScore((s) => ({ ...s, score1: 0, score2: 0 }))}
-                    className="py-2.5 rounded text-sm font-bold border border-[#2A2A2A] text-[#6B6B6B] hover:bg-[#1F1F1F] hover:text-[#FAFAFA] transition-all">
+                    className="py-2.5 rounded text-sm font-medium border border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text-primary)] transition-all">
                     Sıfırla
                   </button>
                 </div>
@@ -441,26 +444,26 @@ export default function OBSPage() {
             </div>
 
             {/* Hızlı Aksiyonlar */}
-            <div className="bg-[#141414] border border-[#2A2A2A] rounded-lg p-4">
-              <p className="text-[10px] font-semibold text-[#4A4A4A] uppercase tracking-widest mb-3">Hızlı Aksiyon</p>
+            <div className="surface-card p-4">
+              <p className="text-xs font-semibold text-[var(--color-text-muted)] mb-3">Hızlı Aksiyon</p>
               <div className="grid grid-cols-2 gap-2">
                 {[
-                  { overlay: 'hype',  label: 'HYPE!',   icon: '🔥', color: '#F97316' },
-                  { overlay: 'clip',  label: 'Clip It!', icon: '🎬', color: '#EC4899' },
-                  { overlay: 'gg',    label: 'GG!',      icon: '🏆', color: '#22C55E' },
-                  { overlay: 'brb',   label: 'BRB',      icon: '⏸️', color: '#6B7280' },
+                  { overlay: 'hype',  label: 'HYPE!',   icon: '🔥', color: 'var(--color-warning)' },
+                  { overlay: 'clip',  label: 'Clip It!', icon: '🎬', color: 'var(--color-purple)' },
+                  { overlay: 'gg',    label: 'GG!',      icon: '🏆', color: 'var(--color-success)' },
+                  { overlay: 'brb',   label: 'BRB',      icon: '⏸️', color: 'var(--color-text-muted)' },
                 ].map((q) => {
                   const isActive = activeQuick === q.overlay;
                   return (
                     <button key={q.overlay}
                       onClick={() => quickFire(q.overlay, {}, `${q.label} tetiklendi`)}
                       disabled={!ready}
-                      className="flex items-center justify-center gap-2 py-4 rounded-lg border font-bold text-base transition-all duration-150 disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="flex items-center justify-center gap-2 py-4 rounded-lg border font-medium text-base transition-all duration-150 disabled:opacity-30 disabled:cursor-not-allowed"
                       style={{
-                        borderColor: isActive ? q.color : '#2A2A2A',
-                        background : isActive ? q.color + '20' : '#1A1A1A',
-                        color      : isActive ? q.color : '#A1A1A1',
-                        boxShadow  : isActive ? `0 0 24px ${q.color}40` : 'none',
+                        borderColor: isActive ? q.color : 'var(--color-border)',
+                        background : isActive ? soft(q.color, 13) : 'var(--color-bg-tertiary)',
+                        color      : isActive ? q.color : 'var(--color-text-secondary)',
+                        boxShadow  : isActive ? `0 0 24px ${soft(q.color, 25)}` : 'none',
                       }}>
                       <span className="text-xl">{q.icon}</span>
                       <span>{isActive ? '✓' : q.label}</span>
@@ -475,124 +478,124 @@ export default function OBSPage() {
           <div className="space-y-3">
 
             {/* Lower Third */}
-            <div className="bg-[#141414] border border-[#2A2A2A] rounded-lg p-4 space-y-3">
+            <div className="surface-card p-4 space-y-3">
               <div className="flex items-center gap-2">
                 <span className="text-lg">🎤</span>
-                <p className="text-xs font-semibold text-[#FAFAFA]">Lower Third</p>
-                <span className="text-[9px] font-mono text-[#4A4A4A] ml-auto">lower</span>
+                <p className="text-xs font-semibold text-[var(--color-text-primary)]">Lower Third</p>
+                <span className="text-[11px] tabular-nums text-[var(--color-text-muted)] ml-auto">lower</span>
               </div>
               <input value={lowerName} onChange={(e) => setLowerName(e.target.value)}
                 placeholder="İsim (örn: Arhaval)"
                 onKeyDown={(e) => e.key === 'Enter' && quickFire('lower', { name: lowerName, sub: lowerSub, tag: 'ARHAVAL', duration: 6 }, `Lower: ${lowerName}`)}
-                className="w-full bg-[#0A0A0A] border border-[#2A2A2A] rounded px-3 py-2 text-sm text-[#FAFAFA] placeholder:text-[#4A4A4A] focus:outline-none focus:border-[#8B5CF6] transition-colors"
+                className="w-full bg-[var(--color-surface-sunken)] border border-[var(--color-border)] rounded px-3 py-2 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-purple)] transition-colors"
               />
               <input value={lowerSub} onChange={(e) => setLowerSub(e.target.value)}
                 placeholder="Alt başlık (örn: CS2 · Hafta 9)"
                 onKeyDown={(e) => e.key === 'Enter' && quickFire('lower', { name: lowerName, sub: lowerSub, tag: 'ARHAVAL', duration: 6 }, `Lower: ${lowerName}`)}
-                className="w-full bg-[#0A0A0A] border border-[#2A2A2A] rounded px-3 py-2 text-sm text-[#FAFAFA] placeholder:text-[#4A4A4A] focus:outline-none focus:border-[#8B5CF6] transition-colors"
+                className="w-full bg-[var(--color-surface-sunken)] border border-[var(--color-border)] rounded px-3 py-2 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-purple)] transition-colors"
               />
               <button onClick={() => quickFire('lower', { name: lowerName, sub: lowerSub, tag: 'ARHAVAL', duration: 6 }, `Lower: ${lowerName}`)}
                 disabled={!ready || !lowerName}
-                className="w-full py-2 rounded text-sm font-bold transition-all border border-[#8B5CF6] text-[#8B5CF6] hover:bg-[#8B5CF620] disabled:opacity-30 disabled:cursor-not-allowed">
+                className="w-full py-2 rounded text-sm font-medium transition-all border border-[var(--color-purple)] text-[var(--color-purple)] hover:bg-[var(--color-purple-muted)] disabled:opacity-30 disabled:cursor-not-allowed">
                 Ekrana Gönder
               </button>
             </div>
 
             {/* Alert */}
-            <div className="bg-[#141414] border border-[#2A2A2A] rounded-lg p-4 space-y-3">
+            <div className="surface-card p-4 space-y-3">
               <div className="flex items-center gap-2">
                 <span className="text-lg">⚡</span>
-                <p className="text-xs font-semibold text-[#FAFAFA]">Merkez Alert</p>
-                <span className="text-[9px] font-mono text-[#4A4A4A] ml-auto">alert</span>
+                <p className="text-xs font-semibold text-[var(--color-text-primary)]">Merkez Alert</p>
+                <span className="text-[11px] tabular-nums text-[var(--color-text-muted)] ml-auto">alert</span>
               </div>
               <input value={alertText} onChange={(e) => setAlertText(e.target.value)}
                 placeholder="Alert metni (BÜYÜK harf önerilir)"
                 onKeyDown={(e) => e.key === 'Enter' && quickFire('alert', { text: alertText, duration: 4 }, `Alert: ${alertText}`)}
-                className="w-full bg-[#0A0A0A] border border-[#2A2A2A] rounded px-3 py-2 text-sm text-[#FAFAFA] placeholder:text-[#4A4A4A] focus:outline-none focus:border-[#EAB308] transition-colors"
+                className="w-full bg-[var(--color-surface-sunken)] border border-[var(--color-border)] rounded px-3 py-2 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-warning)] transition-colors"
               />
               <div className="grid grid-cols-3 gap-2">
                 {['CLUTCH!', 'ROUND!', 'NICE SHOT!'].map((t) => (
                   <button key={t} onClick={() => { setAlertText(t); quickFire('alert', { text: t, duration: 4 }, `Alert: ${t}`); }}
                     disabled={!ready}
-                    className="py-1.5 rounded text-xs font-bold border border-[#2A2A2A] text-[#6B6B6B] hover:border-[#EAB308] hover:text-[#EAB308] transition-all disabled:opacity-30">
+                    className="py-1.5 rounded text-xs font-medium border border-[var(--color-border)] text-[var(--color-text-muted)] hover:border-[var(--color-warning)] hover:text-[var(--color-warning)] transition-all disabled:opacity-30">
                     {t}
                   </button>
                 ))}
               </div>
               <button onClick={() => quickFire('alert', { text: alertText, duration: 4 }, `Alert: ${alertText}`)}
                 disabled={!ready || !alertText}
-                className="w-full py-2 rounded text-sm font-bold transition-all border border-[#EAB308] text-[#EAB308] hover:bg-[#EAB30820] disabled:opacity-30 disabled:cursor-not-allowed">
+                className="w-full py-2 rounded text-sm font-medium transition-all border border-[var(--color-warning)] text-[var(--color-warning)] hover:bg-[var(--color-warning-muted)] disabled:opacity-30 disabled:cursor-not-allowed">
                 Gönder
               </button>
             </div>
 
             {/* Banner */}
-            <div className="bg-[#141414] border border-[#2A2A2A] rounded-lg p-4 space-y-3">
+            <div className="surface-card p-4 space-y-3">
               <div className="flex items-center gap-2">
                 <span className="text-lg">🎯</span>
-                <p className="text-xs font-semibold text-[#FAFAFA]">Alt Banner</p>
-                <span className="text-[9px] font-mono text-[#4A4A4A] ml-auto">banner</span>
+                <p className="text-xs font-semibold text-[var(--color-text-primary)]">Alt Banner</p>
+                <span className="text-[11px] tabular-nums text-[var(--color-text-muted)] ml-auto">banner</span>
               </div>
               <input value={bannerText} onChange={(e) => setBannerText(e.target.value)}
                 placeholder="Banner metni..."
                 onKeyDown={(e) => e.key === 'Enter' && quickFire('banner', { text: bannerText, duration: 8 }, `Banner: ${bannerText}`)}
-                className="w-full bg-[#0A0A0A] border border-[#2A2A2A] rounded px-3 py-2 text-sm text-[#FAFAFA] placeholder:text-[#4A4A4A] focus:outline-none focus:border-[#3B82F6] transition-colors"
+                className="w-full bg-[var(--color-surface-sunken)] border border-[var(--color-border)] rounded px-3 py-2 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-info)] transition-colors"
               />
               <div className="grid grid-cols-2 gap-2">
                 {['Arhaval ile CS2 izliyorsunuz!', 'Discord: discord.gg/arhaval'].map((t) => (
                   <button key={t} onClick={() => { setBannerText(t); quickFire('banner', { text: t, duration: 8 }, `Banner: ${t}`); }}
                     disabled={!ready}
-                    className="py-1.5 rounded text-[10px] border border-[#2A2A2A] text-[#4A4A4A] hover:border-[#3B82F6] hover:text-[#3B82F6] transition-all text-left px-2 disabled:opacity-30 truncate">
+                    className="py-1.5 rounded text-xs border border-[var(--color-border)] text-[var(--color-text-muted)] hover:border-[var(--color-info)] hover:text-[var(--color-info)] transition-all text-left px-2 disabled:opacity-30 truncate">
                     {t}
                   </button>
                 ))}
               </div>
               <button onClick={() => quickFire('banner', { text: bannerText, duration: 8 }, `Banner: ${bannerText}`)}
                 disabled={!ready || !bannerText}
-                className="w-full py-2 rounded text-sm font-bold transition-all border border-[#3B82F6] text-[#3B82F6] hover:bg-[#3B82F620] disabled:opacity-30 disabled:cursor-not-allowed">
+                className="w-full py-2 rounded text-sm font-medium transition-all border border-[var(--color-info)] text-[var(--color-info)] hover:bg-[var(--color-info-muted)] disabled:opacity-30 disabled:cursor-not-allowed">
                 Gönder
               </button>
             </div>
 
             {/* Popup */}
-            <div className="bg-[#141414] border border-[#2A2A2A] rounded-lg p-4 space-y-3">
+            <div className="surface-card p-4 space-y-3">
               <div className="flex items-center gap-2">
                 <span className="text-lg">🔔</span>
-                <p className="text-xs font-semibold text-[#FAFAFA]">Köşe Pop-up</p>
-                <span className="text-[9px] font-mono text-[#4A4A4A] ml-auto">popup</span>
+                <p className="text-xs font-semibold text-[var(--color-text-primary)]">Köşe Pop-up</p>
+                <span className="text-[11px] tabular-nums text-[var(--color-text-muted)] ml-auto">popup</span>
               </div>
               <input value={popupText} onChange={(e) => setPopupText(e.target.value)}
                 placeholder="Pop-up metni..."
                 onKeyDown={(e) => e.key === 'Enter' && quickFire('popup', { text: popupText, title: 'BİLDİRİM', duration: 6 }, `Popup: ${popupText}`)}
-                className="w-full bg-[#0A0A0A] border border-[#2A2A2A] rounded px-3 py-2 text-sm text-[#FAFAFA] placeholder:text-[#4A4A4A] focus:outline-none focus:border-[#6366F1] transition-colors"
+                className="w-full bg-[var(--color-surface-sunken)] border border-[var(--color-border)] rounded px-3 py-2 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-info)] transition-colors"
               />
               <button onClick={() => quickFire('popup', { text: popupText, title: 'BİLDİRİM', duration: 6 }, `Popup: ${popupText}`)}
                 disabled={!ready || !popupText}
-                className="w-full py-2 rounded text-sm font-bold transition-all border border-[#6366F1] text-[#6366F1] hover:bg-[#6366F120] disabled:opacity-30 disabled:cursor-not-allowed">
+                className="w-full py-2 rounded text-sm font-medium transition-all border border-[var(--color-info)] text-[var(--color-info)] hover:bg-[var(--color-info-muted)] disabled:opacity-30 disabled:cursor-not-allowed">
                 Gönder
               </button>
             </div>
 
             {/* Countdown */}
-            <div className="bg-[#141414] border border-[#2A2A2A] rounded-lg p-4 space-y-3">
+            <div className="surface-card p-4 space-y-3">
               <div className="flex items-center gap-2">
                 <span className="text-lg">⏱️</span>
-                <p className="text-xs font-semibold text-[#FAFAFA]">Geri Sayım</p>
-                <span className="text-[9px] font-mono text-[#4A4A4A] ml-auto">countdown</span>
+                <p className="text-xs font-semibold text-[var(--color-text-primary)]">Geri Sayım</p>
+                <span className="text-[11px] tabular-nums text-[var(--color-text-muted)] ml-auto">countdown</span>
               </div>
               <div className="flex gap-2">
                 <input value={cdText} onChange={(e) => setCdText(e.target.value)}
                   placeholder="Başlık"
-                  className="flex-1 bg-[#0A0A0A] border border-[#2A2A2A] rounded px-3 py-2 text-sm text-[#FAFAFA] placeholder:text-[#4A4A4A] focus:outline-none focus:border-[#14B8A6] transition-colors"
+                  className="flex-1 bg-[var(--color-surface-sunken)] border border-[var(--color-border)] rounded px-3 py-2 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-success)] transition-colors"
                 />
                 <select value={cdFrom} onChange={(e) => setCdFrom(Number(e.target.value))}
-                  className="bg-[#0A0A0A] border border-[#2A2A2A] rounded px-2 py-2 text-sm text-[#FAFAFA] focus:outline-none focus:border-[#14B8A6] transition-colors">
+                  className="bg-[var(--color-surface-sunken)] border border-[var(--color-border)] rounded px-2 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-success)] transition-colors">
                   {[3, 5, 10, 15, 30].map((n) => <option key={n} value={n}>{n}sn</option>)}
                 </select>
               </div>
               <button onClick={() => quickFire('countdown', { from: cdFrom, text: cdText }, `Geri sayım ${cdFrom}sn`)}
                 disabled={!ready}
-                className="w-full py-2 rounded text-sm font-bold transition-all border border-[#14B8A6] text-[#14B8A6] hover:bg-[#14B8A620] disabled:opacity-30 disabled:cursor-not-allowed">
+                className="w-full py-2 rounded text-sm font-medium transition-all border border-[var(--color-success)] text-[var(--color-success)] hover:bg-[var(--color-success-muted)] disabled:opacity-30 disabled:cursor-not-allowed">
                 Başlat
               </button>
             </div>
@@ -600,29 +603,29 @@ export default function OBSPage() {
 
           {/* ── Col 3: Log ── */}
           <div className="space-y-3">
-            <div className="bg-[#141414] border border-[#2A2A2A] rounded-lg flex flex-col" style={{ height: '780px' }}>
-              <div className="px-4 py-3 border-b border-[#2A2A2A] flex items-center justify-between">
-                <p className="text-[10px] font-semibold text-[#4A4A4A] uppercase tracking-widest">Canlı Log</p>
+            <div className="surface-card flex flex-col" style={{ height: '780px' }}>
+              <div className="px-4 py-3 border-b border-[var(--color-border)] flex items-center justify-between">
+                <p className="text-xs font-semibold text-[var(--color-text-muted)]">Canlı Log</p>
                 <button onClick={() => setLogs([])}
-                  className="text-[10px] text-[#3A3A3A] hover:text-[#6B6B6B] transition-colors font-mono">
+                  className="text-xs text-[var(--color-border-hover)] hover:text-[var(--color-text-muted)] transition-colors font-mono">
                   TEMİZLE
                 </button>
               </div>
               <div ref={logRef} className="flex-1 overflow-y-auto p-3 space-y-1.5">
                 {logs.length === 0 && (
-                  <p className="text-[11px] text-[#3A3A3A] text-center mt-16 font-mono">
+                  <p className="text-[11px] text-[var(--color-border-hover)] text-center mt-16 font-mono">
                     — log boş —
                   </p>
                 )}
                 {logs.map((l) => (
                   <div key={l.id} className="flex gap-2 items-start text-[11px]">
-                    <span className="text-[#3A3A3A] shrink-0 font-mono tabular-nums pt-px">
+                    <span className="text-[var(--color-border-hover)] shrink-0 tabular-nums tabular-nums pt-px">
                       {new Date(l.ts).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                     </span>
                     <span className={
-                      l.type === 'warn' ? 'text-[#EAB308]' :
-                      l.type === 'info' ? 'text-[#3B82F6]' :
-                      'text-[#A1A1A1]'
+                      l.type === 'warn' ? 'text-[var(--color-warning)]' :
+                      l.type === 'info' ? 'text-[var(--color-info)]' :
+                      'text-[var(--color-text-secondary)]'
                     }>{l.text}</span>
                   </div>
                 ))}
@@ -630,42 +633,42 @@ export default function OBSPage() {
             </div>
 
             {/* OBS URL Box */}
-            <div className="bg-[#141414] border border-[#2A2A2A] rounded-lg p-3 space-y-2">
-              <p className="text-[10px] font-semibold text-[#4A4A4A] uppercase tracking-widest">OBS Browser Source URL</p>
-              <div className="bg-[#0A0A0A] border border-[#2A2A2A] rounded p-2 flex items-center gap-2">
-                <code className="text-[10px] text-[#22C55E] flex-1 break-all font-mono">{obsUrl}</code>
+            <div className="surface-card p-3 space-y-2">
+              <p className="text-xs font-semibold text-[var(--color-text-muted)]">OBS Browser Source URL</p>
+              <div className="bg-[var(--color-surface-sunken)] border border-[var(--color-border)] rounded p-2 flex items-center gap-2">
+                <code className="text-xs text-[var(--color-success)] flex-1 break-all font-mono">{obsUrl}</code>
                 <button onClick={copyUrl}
-                  className="shrink-0 text-[10px] px-2 py-1 rounded border border-[#2A2A2A] text-[#4A4A4A] hover:text-[#A1A1A1] transition-colors font-mono">
+                  className="shrink-0 text-xs px-2 py-1 rounded border border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] transition-colors font-mono">
                   {urlCopied ? '✓' : '⎘'}
                 </button>
               </div>
-              <p className="text-[10px] text-[#3A3A3A]">1920×1080 · Şeffaf arka plan · Custom CSS boş</p>
+              <p className="text-xs text-[var(--color-border-hover)]">1920×1080 · Şeffaf arka plan · Custom CSS boş</p>
             </div>
           </div>
 
         </div>
 
         {/* ── Lig Durumu Overlay ───────────────────────────────────────────────── */}
-        <div className="bg-[#141414] border border-[#2A2A2A] rounded-lg p-4 space-y-3">
+        <div className="surface-card p-4 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="text-lg">📊</span>
-              <p className="text-xs font-semibold text-[#FAFAFA]">Lig Durumu Overlay</p>
-              <span className={`text-[9px] font-mono px-2 py-0.5 rounded ${tsVisible ? 'bg-[#22C55E20] text-[#22C55E]' : 'bg-[#2A2A2A] text-[#4A4A4A]'}`}>
+              <p className="text-xs font-semibold text-[var(--color-text-primary)]">Lig Durumu Overlay</p>
+              <span className={`text-[11px] tabular-nums px-2 py-0.5 rounded ${tsVisible ? 'bg-[var(--color-success-muted)] text-[var(--color-success)]' : 'bg-[var(--color-border)] text-[var(--color-text-muted)]'}`}>
                 {tsVisible ? '● EKRANDA' : '○ GİZLİ'}
               </span>
             </div>
-            <span className="text-[9px] font-mono text-[#4A4A4A]">team_stats</span>
+            <span className="text-[11px] tabular-nums text-[var(--color-text-muted)]">team_stats</span>
           </div>
 
           <div className="grid grid-cols-[1fr_1fr_1fr_auto_auto] gap-3 items-end">
             {/* Team 1 */}
             <div className="space-y-1">
-              <p className="text-[10px] text-[#4A4A4A] uppercase tracking-widest">Takım 1</p>
+              <p className="text-xs text-[var(--color-text-muted)]">Takım 1</p>
               <select
                 value={tsTeam1Id}
                 onChange={(e) => setTsTeam1Id(e.target.value)}
-                className="w-full bg-[#0A0A0A] border border-[#2A2A2A] rounded px-3 py-2 text-sm text-[#FAFAFA] focus:outline-none focus:border-[#FF4D00] transition-colors"
+                className="w-full bg-[var(--color-surface-sunken)] border border-[var(--color-border)] rounded px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent)] transition-colors"
               >
                 <option value="">Seç...</option>
                 {standings.map(s => (
@@ -678,11 +681,11 @@ export default function OBSPage() {
 
             {/* Team 2 */}
             <div className="space-y-1">
-              <p className="text-[10px] text-[#4A4A4A] uppercase tracking-widest">Takım 2</p>
+              <p className="text-xs text-[var(--color-text-muted)]">Takım 2</p>
               <select
                 value={tsTeam2Id}
                 onChange={(e) => setTsTeam2Id(e.target.value)}
-                className="w-full bg-[#0A0A0A] border border-[#2A2A2A] rounded px-3 py-2 text-sm text-[#FAFAFA] focus:outline-none focus:border-[#FF4D00] transition-colors"
+                className="w-full bg-[var(--color-surface-sunken)] border border-[var(--color-border)] rounded px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent)] transition-colors"
               >
                 <option value="">Seç...</option>
                 {standings.map(s => (
@@ -695,19 +698,19 @@ export default function OBSPage() {
 
             {/* Başlık */}
             <div className="space-y-1">
-              <p className="text-[10px] text-[#4A4A4A] uppercase tracking-widest">Başlık</p>
+              <p className="text-xs text-[var(--color-text-muted)]">Başlık</p>
               <input
                 value={tsLabel}
                 onChange={(e) => setTsLabel(e.target.value)}
                 placeholder="LİG DURUMU"
-                className="w-full bg-[#0A0A0A] border border-[#2A2A2A] rounded px-3 py-2 text-sm text-[#FAFAFA] placeholder:text-[#4A4A4A] focus:outline-none focus:border-[#FF4D00] transition-colors"
+                className="w-full bg-[var(--color-surface-sunken)] border border-[var(--color-border)] rounded px-3 py-2 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:border-[var(--color-accent)] transition-colors"
               />
             </div>
 
             <button
               onClick={sendTeamStats}
               disabled={!ready || !tsTeam1Id || !tsTeam2Id}
-              className="py-2 px-5 rounded text-sm font-bold bg-[#FF4D00] text-white hover:bg-[#FF6B2C] transition-all disabled:opacity-30 disabled:cursor-not-allowed whitespace-nowrap"
+              className="py-2 px-5 rounded text-sm font-medium surface-metal hover:brightness-110 transition-all disabled:opacity-30 disabled:cursor-not-allowed whitespace-nowrap"
             >
               {tsVisible ? 'Güncelle' : 'Göster'}
             </button>
@@ -715,7 +718,7 @@ export default function OBSPage() {
             <button
               onClick={hideTeamStats}
               disabled={!ready || !tsVisible}
-              className="py-2 px-5 rounded text-sm font-bold border border-[#2A2A2A] text-[#6B6B6B] hover:bg-[#1F1F1F] hover:text-[#FAFAFA] transition-all disabled:opacity-30 whitespace-nowrap"
+              className="py-2 px-5 rounded text-sm font-medium border border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text-primary)] transition-all disabled:opacity-30 whitespace-nowrap"
             >
               Gizle
             </button>
@@ -723,24 +726,24 @@ export default function OBSPage() {
 
           {/* Mini önizleme */}
           {(tsTeam1Id || tsTeam2Id) && (
-            <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[#1F1F1F]">
+            <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[var(--color-bg-tertiary)]">
               {[tsTeam1Id, tsTeam2Id].map((id, i) => {
                 const t = standings.find(s => s.team_id === id);
                 if (!t) return (
-                  <div key={i} className="bg-[#0F0F0F] rounded border border-[#1F1F1F] p-3 flex items-center justify-center">
-                    <span className="text-[11px] text-[#3A3A3A]">— seçilmedi —</span>
+                  <div key={i} className="bg-[var(--color-surface-sunken)] rounded border border-[var(--color-bg-tertiary)] p-3 flex items-center justify-center">
+                    <span className="text-[11px] text-[var(--color-border-hover)]">— seçilmedi —</span>
                   </div>
                 );
                 return (
-                  <div key={i} className="bg-[#0F0F0F] rounded border border-[#1F1F1F] p-3 flex items-center gap-3">
-                    <span className="text-2xl font-black text-[#FF4D00] font-mono w-9 text-center leading-none">#{t.rank}</span>
+                  <div key={i} className="bg-[var(--color-surface-sunken)] rounded border border-[var(--color-bg-tertiary)] p-3 flex items-center gap-3">
+                    <span className="text-2xl font-medium text-[var(--color-accent)] tabular-nums w-9 text-center leading-none">#{t.rank}</span>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-bold text-[#FAFAFA] truncate">{t.team_name}</p>
-                      <p className="text-[10px] text-[#4A4A4A] font-mono mt-0.5">{t.wins}G · {t.losses}M</p>
+                      <p className="text-xs font-medium text-[var(--color-text-primary)] truncate">{t.team_name}</p>
+                      <p className="text-xs text-[var(--color-text-muted)] tabular-nums mt-0.5">{t.wins}G · {t.losses}M</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-2xl font-black text-[#FF4D00] font-mono leading-none">{t.points}</p>
-                      <p className="text-[9px] text-[#4A4A4A] uppercase tracking-wider">puan</p>
+                      <p className="text-2xl font-medium text-[var(--color-accent)] tabular-nums leading-none">{t.points}</p>
+                      <p className="text-[11px] text-[var(--color-text-muted)]">puan</p>
                     </div>
                   </div>
                 );

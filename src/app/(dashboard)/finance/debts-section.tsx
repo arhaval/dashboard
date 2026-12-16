@@ -11,7 +11,7 @@ import { TR_MONTHS, shortDate } from '@/components/dashboard/utils';
 import type { Payables, Receivables } from '@/services/finance-overview.service';
 import { CollectClientButton, SponsorDueButtons, ExpectedIncomeButton } from './receivable-actions';
 
-const CARD = 'overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)]';
+const CARD = 'overflow-hidden surface-card';
 const ROW = 'flex items-center gap-3 px-4 py-3';
 
 const monthName = (m: string) => {
@@ -24,7 +24,7 @@ function CardHead({ title, total, tone, href, hrefLabel }: { title: string; tota
     <div className="flex items-start justify-between gap-3 border-b border-[var(--color-border)] px-4 py-3.5">
       <div>
         <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">{title}</h3>
-        <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums" style={{ color: tone }}>{formatCurrency(total)}</p>
+        <p className="mt-1 text-2xl tabular-nums" style={{ color: tone }}>{formatCurrency(total)}</p>
       </div>
       {href && (
         <Link href={href} className="inline-flex items-center gap-1 text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]">
@@ -37,7 +37,7 @@ function CardHead({ title, total, tone, href, hrefLabel }: { title: string; tota
 
 function GroupLabel({ children, amount }: { children: React.ReactNode; amount?: number }) {
   return (
-    <div className="flex items-center justify-between bg-[var(--color-bg-tertiary)]/50 px-4 py-1.5 text-[11px] font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
+    <div className="flex items-center justify-between bg-[var(--color-bg-tertiary)]/50 px-4 py-1.5 text-xs font-medium text-[var(--color-text-muted)]">
       <span>{children}</span>
       {amount != null && <span className="tabular-nums">{formatCurrency(amount)}</span>}
     </div>

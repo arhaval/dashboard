@@ -42,7 +42,7 @@ export interface NavSection {
  */
 export const NAV_SECTIONS: NavSection[] = [
   {
-    label: 'ANA MENÜ',
+    label: 'Ana menü',
     icon: LayoutDashboard,
     items: [
       { label: tr.nav.dashboard, href: '/', icon: LayoutDashboard, perm: 'dashboard' },
@@ -51,7 +51,7 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    label: 'İÇERİK',
+    label: 'İçerik',
     icon: ClipboardList,
     items: [
       { label: 'İçerik Takip', href: '/icerik-plani', icon: ClipboardList, perm: 'content-plan' },
@@ -63,7 +63,7 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    label: 'PARA',
+    label: 'Para',
     icon: Wallet,
     items: [
       {
@@ -81,12 +81,12 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    label: 'EKİP',
+    label: 'Ekip',
     icon: Users,
     items: [{ label: tr.nav.team, href: '/team', icon: Users, perm: 'team' }],
   },
   {
-    label: 'RAPOR',
+    label: 'Rapor',
     icon: FileOutput,
     items: [
       { label: 'Aylık Rapor', href: '/reports', icon: FileOutput, perm: 'reports' },
@@ -94,7 +94,7 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    label: 'ARŞİV',
+    label: 'Arşiv',
     icon: Handshake,
     archive: true,
     items: [
@@ -106,7 +106,7 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    label: 'AYARLAR',
+    label: 'Ayarlar',
     icon: ShieldCheck,
     items: [{ label: 'Roller & Yetkiler', href: '/ayarlar/yetkiler', icon: ShieldCheck, adminOnly: true }],
   },

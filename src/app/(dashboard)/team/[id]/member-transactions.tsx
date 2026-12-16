@@ -27,7 +27,7 @@ export function MemberTransactions({ transactions }: MemberTransactionsProps) {
     <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)]">
       <div className="overflow-x-auto"><table className="w-full">
         <thead>
-          <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)]">
+          <tr className="border-b border-[var(--color-border)]">
             <th className="px-4 py-3 text-left text-sm font-medium text-[var(--color-text-secondary)]">
               {tr.transaction.fields.type}
             </th>
@@ -89,7 +89,7 @@ export function MemberTransactions({ transactions }: MemberTransactionsProps) {
               <td className="px-4 py-3 text-right">
                 <span
                   className={cn(
-                    'font-mono text-sm font-medium',
+                    'text-sm font-medium',
                     transaction.type === 'INCOME'
                       ? 'text-[var(--color-success)]'
                       : 'text-[var(--color-error)]'

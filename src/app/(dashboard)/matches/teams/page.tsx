@@ -49,12 +49,12 @@ export default async function TeamsPage() {
           {teams.map((team) => (
             <div
               key={team.id}
-              className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4"
+              className="surface-control p-4"
             >
               {/* Team Header */}
               <div className="mb-3 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <span className="rounded-[var(--radius-sm)] bg-[var(--color-accent-muted)] px-2 py-1 font-mono text-sm font-semibold text-[var(--color-accent)]">
+                  <span className="rounded-[var(--radius-sm)] bg-[var(--color-accent-muted)] px-2 py-1 text-sm font-semibold text-[var(--color-accent)]">
                     {team.tag}
                   </span>
                   <span className="text-sm font-medium text-[var(--color-text-primary)]">
@@ -82,11 +82,11 @@ export default async function TeamsPage() {
                         <span className="text-sm text-[var(--color-text-primary)]">
                           {player.name}
                         </span>
-                        <span className="font-mono text-xs text-[var(--color-text-muted)]">
+                        <span className="text-xs text-[var(--color-text-muted)]">
                           {player.steam_id}
                         </span>
                         {!player.is_active && (
-                          <span className="rounded-full bg-red-500/15 px-1.5 py-0.5 text-xs text-red-400">
+                          <span className="rounded-full bg-[var(--color-error-muted)] px-1.5 py-0.5 text-xs text-[var(--color-error)]">
                             {tr.cs2.inactive}
                           </span>
                         )}

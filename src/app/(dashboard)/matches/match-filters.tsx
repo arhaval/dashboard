@@ -23,7 +23,7 @@ export function MatchFilters() {
       <select
         value={searchParams.get('status') || ''}
         onChange={(e) => updateFilter('status', e.target.value)}
-        className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:border-[var(--color-accent)] focus:outline-none"
+        className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:border-[var(--color-text-secondary)] focus:outline-none"
       >
         <option value="">{tr.cs2.allStatuses}</option>
         {CS2_MATCH_STATUSES.map((s) => (

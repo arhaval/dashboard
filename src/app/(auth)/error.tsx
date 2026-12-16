@@ -22,8 +22,8 @@ export default function AuthError({
   return (
     <div className="flex min-h-dvh items-center justify-center bg-[var(--color-bg-primary)] p-6">
       <div className="flex max-w-sm flex-col items-center text-center">
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-500/15">
-          <AlertTriangle className="h-6 w-6 text-red-400" />
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-error-muted)]">
+          <AlertTriangle className="h-6 w-6 text-[var(--color-error)]" />
         </div>
         <h2 className="mb-2 text-lg font-semibold text-[var(--color-text-primary)]">
           Giriş hatası
@@ -33,7 +33,7 @@ export default function AuthError({
         </p>
         <button
           onClick={reset}
-          className="rounded-[var(--radius-sm)] bg-[var(--color-accent)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-accent-light)]"
+          className="rounded-[var(--radius-sm)] surface-metal px-4 py-2 text-sm font-semibold hover:brightness-110"
         >
           Tekrar Dene
         </button>

@@ -35,7 +35,7 @@ export function DataSources({ statuses }: { statuses: SourceStatus[] }) {
   return (
     <section
       className="rounded-[var(--radius-md)] p-4"
-      style={{ backgroundColor: 'var(--color-bg-secondary)', border: '1px solid var(--color-border)' }}
+      style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}
     >
       <h3 className="mb-3 text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>
         Veri Kaynakları
@@ -62,7 +62,7 @@ export function DataSources({ statuses }: { statuses: SourceStatus[] }) {
                       className="text-[11.5px] font-semibold"
                       style={{ color: connected ? 'var(--color-success)' : 'var(--color-error)' }}
                     >
-                      {connected ? '🟢 Bağlı' : '🔴 Bağlı değil'}
+                      {connected ? '● Bağlı' : '● Bağlı değil'}
                     </span>
                     <p className="text-[10.5px]" style={{ color: 'var(--color-text-muted)' }}>
                       {status?.detail ?? fmtWhen(status?.lastSyncAt ?? null)}
@@ -70,7 +70,7 @@ export function DataSources({ statuses }: { statuses: SourceStatus[] }) {
                   </>
                 ) : (
                   <span className="text-[11.5px]" style={{ color: 'var(--color-text-muted)' }}>
-                    ⚪ Manuel
+                    Manuel
                   </span>
                 )}
               </div>

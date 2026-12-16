@@ -122,7 +122,7 @@ function Section({ sponsorId, category, icon: Icon, accept, files }: {
               <button onClick={() => handleDownload(f)} disabled={isPending} className="rounded p-1 transition-colors hover:bg-black/5 disabled:opacity-50" title="İndir" style={{ color: 'var(--color-info)' }}>
                 <Download className="h-3.5 w-3.5" />
               </button>
-              <button onClick={() => handleDelete(f.id)} disabled={isPending} className="rounded p-1 transition-colors hover:bg-red-500/10 disabled:opacity-50" title="Sil" style={{ color: 'var(--color-error)' }}>
+              <button onClick={() => handleDelete(f.id)} disabled={isPending} className="rounded p-1 transition-colors hover:bg-[var(--color-error-muted)] disabled:opacity-50" title="Sil" style={{ color: 'var(--color-error)' }}>
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
             </li>

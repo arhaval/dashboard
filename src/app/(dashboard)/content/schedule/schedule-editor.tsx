@@ -119,7 +119,7 @@ function DayRow({
           <div className="relative">
             <button
               onClick={() => setShowPicker(!showPicker)}
-              className="inline-flex items-center gap-1 rounded-full border border-dashed border-[var(--color-border)] px-2.5 py-1 text-xs text-[var(--color-text-muted)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] transition-colors"
+              className="inline-flex items-center gap-1 rounded-full border border-dashed border-[var(--color-border)] px-2.5 py-1 text-xs text-[var(--color-text-muted)] hover:border-[var(--color-border-hover)] hover:text-[var(--color-text-primary)] transition-colors"
             >
               <Plus className="h-3 w-3" />
               Ekle
@@ -164,7 +164,7 @@ function DayRow({
           onChange={(e) => setNotes(e.target.value)}
           onBlur={() => save(activities)}
           placeholder="Not ekle..."
-          className="w-36 flex-shrink-0 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)] px-2 py-1 text-xs text-[var(--color-text-secondary)] placeholder:text-[var(--color-text-muted)] outline-none focus:border-[var(--color-accent)] transition-colors"
+          className="w-36 flex-shrink-0 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)] px-2 py-1 text-xs text-[var(--color-text-secondary)] placeholder:text-[var(--color-text-muted)] outline-none focus:border-[var(--color-text-secondary)] transition-colors"
         />
       )}
       {!isAdmin && notes && (
@@ -212,7 +212,7 @@ export function ScheduleEditor({ schedule, isAdmin }: ScheduleEditorProps) {
               'flex items-center gap-1.5 rounded-[var(--radius-md)] border px-3 py-1.5 text-xs font-medium transition-colors',
               copied
                 ? 'border-[var(--color-success)] bg-[var(--color-success-muted)] text-[var(--color-success)]'
-                : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]'
+                : 'border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-[var(--color-border-hover)] hover:text-[var(--color-text-primary)]'
             )}
           >
             {copied ? (
@@ -223,7 +223,7 @@ export function ScheduleEditor({ schedule, isAdmin }: ScheduleEditorProps) {
           </button>
           <button
             onClick={handlePrint}
-            className="flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-secondary)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] transition-colors"
+            className="flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-secondary)] hover:border-[var(--color-border-hover)] hover:text-[var(--color-text-primary)] transition-colors"
           >
             <Printer className="h-3.5 w-3.5" /> Yazdır / PDF
           </button>
@@ -239,10 +239,10 @@ export function ScheduleEditor({ schedule, isAdmin }: ScheduleEditorProps) {
 
       {/* Share preview */}
       <div className="mt-6 rounded-[var(--radius-lg)] border border-dashed border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-4">
-        <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+        <p className="mb-2 text-xs font-medium text-[var(--color-text-muted)]">
           Paylaşım Önizlemesi (WhatsApp / Telegram)
         </p>
-        <pre className="whitespace-pre-wrap font-mono text-xs text-[var(--color-text-secondary)] leading-relaxed">
+        <pre className="whitespace-pre-wrap text-xs text-[var(--color-text-secondary)] leading-relaxed">
           {formatScheduleForSharing(schedule)}
         </pre>
       </div>

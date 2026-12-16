@@ -9,7 +9,7 @@ import { formatCurrency } from '@/lib/utils';
 import { SectionHead } from '@/components/dashboard/widgets';
 import type { PnlSummary, CategoryAmount } from '@/services/finance-overview.service';
 
-const CARD = 'rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-bg-secondary)]';
+const CARD = 'surface-card';
 
 function delta(current: number, previous: number, invert = false) {
   const diff = current - previous;
@@ -35,7 +35,7 @@ function Stat({
         <Icon className="h-4 w-4 flex-shrink-0 sm:h-5 sm:w-5" style={{ color: iconColor }} />
       </div>
       <p
-        className="mt-2 truncate text-xl font-semibold tracking-tight tabular-nums sm:mt-3 sm:text-[26px]"
+        className="mt-2 truncate text-xl tabular-nums sm:mt-3 sm:text-[26px]"
         style={{ color: valueTone ?? 'var(--color-text-primary)' }}
       >
         {value}
