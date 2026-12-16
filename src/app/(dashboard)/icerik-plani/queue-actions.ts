@@ -16,8 +16,8 @@ import { permissionService } from '@/services/permission.service';
 import { notificationService } from '@/services/notification.service';
 import { publicationMetricsService } from '@/services/publication-metrics.service';
 import {
-  billingChange, billingPlan, canPlanShoot, checkMove, contentHref, editDue, resolvePublishedDate, suggestedVoiceStatus, voiceDue,
-  type ContentStage,
+  billingChange, billingPlan, canPlanShoot, checkMove, contentHref, notices, resolvePublishedDate, suggestedVoiceStatus,
+  type ContentStage, type Notice,
 } from '@/lib/content-board';
 import {
   contentIdSchema, createContentSchema, planShootsSchema, publicationsSchema, saveTextSchema, stageSchema, updateContentSchema,
@@ -56,25 +56,21 @@ const ownsVoice = (u: User, c: ContentQueueItem) => c.voiced_by === u.id && c.st
 const ownsEdit = (u: User, c: ContentQueueItem) =>
   c.stage === 'KURGUDA' && (c.edited_by === u.id || (!c.edited_by && u.role === 'EDITOR'));
 
-/** Sıra kime geçtiyse ona haber verir. Aynı kişiye aynı iş için ikinci bildirim gitmez. */
-async function notifyNext(beforeRow: ContentQueueItem | null, afterRow: ContentQueueItem, byUserId: string) {
-  const before = beforeRow && withBody(beforeRow);
-  const after = withBody(afterRow);
-  const base = { url: contentHref(after.id), tag: `content-${after.id}`, excludeUserId: byUserId };
-  if (voiceDue(after) && after.voiced_by && !(before && voiceDue(before) && before.voiced_by === after.voiced_by)) {
-    await notificationService.notify({ ...base, ...voiceRequestNotification(after.title), userIds: [after.voiced_by] });
-  }
-  if (editDue(after) && !(before && editDue(before) && before.edited_by === after.edited_by)) {
+const NOTICE_TEXT: Record<Exclude<Notice['kind'], 'VOICE'>, (title: string) => { title: string; body: string }> = {
+  VOICE_DONE: (t) => ({ title: '🎙 Ses geldi', body: `"${t}" seslendirildi. Kurguda'ya taşıyabilirsin.` }),
+  EDIT: (t) => ({ title: '🎬 Kurgu senden bekleniyor', body: `"${t}" için her şey hazır, kurguya başlayabilirsin.` }),
+  READY: (t) => ({ title: '✅ Yayına hazır', body: `"${t}" yayınlanmayı bekliyor.` }),
+};
+
+/** Sıra kime geçtiyse ona haber verir (kural: content-board notices). İşlemi yapana gitmez. */
+async function notifyNext(before: ContentQueueItem | null, after: ContentQueueItem, byUserId: string) {
+  for (const { kind, to } of notices(before && withBody(before), withBody(after))) {
     await notificationService.notify({
-      ...base,
-      ...(after.edited_by ? { userIds: [after.edited_by] } : { roles: ['EDITOR'] }),
-      title: '🎬 Kurgu senden bekleniyor',
-      body: `"${after.title}" için her şey hazır, kurguya başlayabilirsin.`,
-    });
-  }
-  if (after.stage === 'YAYINA_HAZIR' && before?.stage !== 'YAYINA_HAZIR') {
-    await notificationService.notify({
-      ...base, roles: ['ADMIN'], title: '✅ Yayına hazır', body: `"${after.title}" yayınlanmayı bekliyor.`,
+      ...(kind === 'VOICE' ? voiceRequestNotification(after.title) : NOTICE_TEXT[kind](after.title)),
+      ...('userId' in to ? { userIds: [to.userId] } : { roles: [to.role] }),
+      url: contentHref(after.id),
+      tag: `content-${after.id}`,
+      excludeUserId: byUserId,
     });
   }
 }

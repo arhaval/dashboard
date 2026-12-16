@@ -151,6 +151,34 @@ export const voiceDue = (c: StageCard & { voiced_by: string | null }): boolean =
 /** Kurguda ve sesi de hazır (ya da gereksiz): top kurgucuda. */
 export const editDue = (c: { stage: ContentStage; voice_status: VoiceStatus }): boolean => c.stage === 'KURGUDA' && c.voice_status !== 'BEKLENIYOR';
 
+// ── Bildirim: sıra kime geçti ───────────────────────────────────────────────
+
+type NoticeCard = StageCard & { voiced_by: string | null; edited_by: string | null; owner_id: string | null; created_by: string | null };
+
+/** `to` kişi kimliği ya da rol. */
+export interface Notice { kind: 'VOICE' | 'VOICE_DONE' | 'EDIT' | 'READY'; to: { userId: string } | { role: 'EDITOR' | 'ADMIN' } }
+
+/**
+ * Değişiklikten sonra kime haber gitmeli. Sıra zaten o kişideyse tekrar gitmez.
+ * Ses, kart kurguya geçmeden teslim edilirse kartın sorumlusuna haber verilir:
+ * aksi halde biten iş "Metin hazır"da fark edilmeden beklerdi.
+ */
+export function notices(before: NoticeCard | null, after: NoticeCard): Notice[] {
+  const out: Notice[] = [];
+  if (voiceDue(after) && after.voiced_by && !(before && voiceDue(before) && before.voiced_by === after.voiced_by)) {
+    out.push({ kind: 'VOICE', to: { userId: after.voiced_by } });
+  }
+  if (before && voiceDue(before) && after.voice_status === 'TAMAMLANDI' && stageIndex(after.stage) < stageIndex('KURGUDA')) {
+    const owner = after.owner_id ?? after.created_by;
+    out.push({ kind: 'VOICE_DONE', to: owner ? { userId: owner } : { role: 'ADMIN' } });
+  }
+  if (editDue(after) && !(before && editDue(before) && before.edited_by === after.edited_by)) {
+    out.push({ kind: 'EDIT', to: after.edited_by ? { userId: after.edited_by } : { role: 'EDITOR' } });
+  }
+  if (after.stage === 'YAYINA_HAZIR' && before?.stage !== 'YAYINA_HAZIR') out.push({ kind: 'READY', to: { role: 'ADMIN' } });
+  return out;
+}
+
 // ── Bekleme ve gecikme ──────────────────────────────────────────────────────
 
 /** Bu aşamalarda beklemek normaldir: fikir havuzu, metin havuzu, yayınlanan. */

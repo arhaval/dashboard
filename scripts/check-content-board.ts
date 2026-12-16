@@ -9,7 +9,7 @@
  */
 
 import {
-  billingChange, billingPlan, canPlanShoot, checkMove, compareCards, contentNo, countWords, editDue, formatLabel, matchesFilters,
+  billingChange, billingPlan, canPlanShoot, checkMove, compareCards, contentNo, countWords, editDue, formatLabel, matchesFilters, notices,
   moveTargets, resolvePublishedDate, shouldProgress, speechDuration, suggestedVoiceStatus, textPool, voiceDue,
   EMPTY_FILTERS, type FilterableCard, type StageCard,
 } from '../src/lib/content-board';
@@ -66,6 +66,24 @@ check('metin yazılırken seslendiren uyandırılmaz', !voiceDue({ ...voice, sta
 check('metin boşsa seslendiren uyandırılmaz', !voiceDue({ ...voice, has_body: false }));
 check('kurgu, ses gelince kurgucuda', editDue(card({ stage: 'KURGUDA', voice_status: 'TAMAMLANDI' })));
 check('ses beklerken kurgu başlamaz', !editDue(card({ stage: 'KURGUDA', voice_status: 'BEKLENIYOR' })));
+
+// ── Bildirimler ─────────────────────────────────────────────────────────────
+
+type N = Parameters<typeof notices>[1];
+const n = (over: Partial<N> = {}): N => ({ ...card(), voiced_by: 'ses', edited_by: 'kurgu', owner_id: 'sahip', created_by: 'ekleyen', ...over });
+const who = (before: N | null, after: N) => notices(before, after).map((x) => `${x.kind}>${'userId' in x.to ? x.to.userId : x.to.role}`);
+const text = n({ stage: 'METIN_HAZIR', voice_status: 'BEKLENIYOR' });
+eq('metin hazır olunca seslendirene', who({ ...text, stage: 'METIN_HAZIRLANIYOR' }, text), ['VOICE>ses']);
+eq('seslendiren değişince yenisine', who(text, { ...text, voiced_by: 'yeni' }), ['VOICE>yeni']);
+eq('aynı kişiye ikinci kez gitmez', who(text, { ...text }), []);
+eq('ses "Metin hazır"da teslim edilince sorumluya', who(text, { ...text, voice_status: 'TAMAMLANDI' }), ['VOICE_DONE>sahip']);
+eq('sorumlu yoksa kartı ekleyene', who({ ...text, owner_id: null }, { ...text, owner_id: null, voice_status: 'TAMAMLANDI' }), ['VOICE_DONE>ekleyen']);
+const editing = n({ stage: 'KURGUDA', voice_status: 'BEKLENIYOR' });
+eq('ses kurguda teslim edilince kurgucuya', who(editing, { ...editing, voice_status: 'TAMAMLANDI' }), ['EDIT>kurgu']);
+eq('ses beklerken kurguya geçince kurgucu uyandırılmaz', who(text, { ...text, stage: 'KURGUDA' }), []);
+eq('kurgucu seçilmemişse bütün editörlere', who(n({ stage: 'CEKIM_PLANLANDI' }), n({ stage: 'KURGUDA', edited_by: null })), ['EDIT>EDITOR']);
+eq('yayına hazır olunca admine', who(n({ stage: 'KURGUDA' }), n({ stage: 'YAYINA_HAZIR' })), ['READY>ADMIN']);
+eq('yayınlanmış kartı düzeltmek kimseyi rahatsız etmez', who(n({ stage: 'YAYINLANDI', voice_status: 'TAMAMLANDI' }), n({ stage: 'YAYINLANDI', voice_status: 'TAMAMLANDI', voiced_by: 'b' })), []);
 
 // ── Ücret: kartı taşıyana değil işi yapana ──────────────────────────────────
 
