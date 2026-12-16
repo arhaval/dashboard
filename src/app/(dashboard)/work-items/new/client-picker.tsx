@@ -44,7 +44,7 @@ export function ClientPicker({ clients, value, onChange, error, disabled }: Clie
                 'flex min-h-14 items-center gap-2.5 rounded-[var(--radius-md)] border px-3.5 py-3 text-left transition-colors',
                 selected
                   ? 'border-[var(--color-text-primary)] bg-[var(--color-bg-tertiary)]'
-                  : 'border-[var(--color-border)] bg-[var(--color-bg-secondary)] hover:border-[var(--color-border-hover)]',
+                  : 'border-[var(--color-border)] bg-[var(--color-surface-sunken)] hover:border-[var(--color-border-hover)]',
                 error && !value && 'border-[var(--color-error)]'
               )}
             >

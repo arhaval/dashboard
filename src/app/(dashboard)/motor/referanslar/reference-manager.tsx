@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { SOURCE_TYPE_OPTIONS, type FormatDTO, type ReferenceDTO } from '../engine.constants';
 import { createReference, deleteReference } from '../actions';
+import { Textarea } from '@/components/ui/textarea';
 
 export function ReferenceManager({
   references,
@@ -93,12 +94,11 @@ export function ReferenceManager({
             <label className="text-xs text-[var(--color-text-muted)]">
               İçerik metni / SRT * <span className="text-[var(--color-text-muted)]">— SRT ise zaman kodları ve tekrarlar otomatik temizlenir, orijinali ayrı saklanır</span>
             </label>
-            <textarea
+            <Textarea
               name="body"
               required
               rows={8}
               placeholder="SRT dosyasının içeriğini ya da düz metni buraya yapıştır…"
-              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-text-secondary)]"
             />
           </div>
           <div>
@@ -106,7 +106,7 @@ export function ReferenceManager({
             <Input name="notes" placeholder="Neden referans aldık, neye dikkat…" />
           </div>
           <label className="flex items-center gap-2 text-sm text-[var(--color-text-secondary)]">
-            <input type="checkbox" name="use_in_retrieval" defaultChecked className="h-4 w-4 accent-[var(--color-accent)]" />
+            <input type="checkbox" name="use_in_retrieval" defaultChecked />
             Üretimde örnek olarak kullanılsın
           </label>
           {err && <p className="text-sm text-[var(--color-error)]">{err}</p>}
@@ -129,32 +129,32 @@ export function ReferenceManager({
             >
               <div className="flex items-start justify-between gap-2">
                 <h4 className="text-sm font-semibold text-[var(--color-text-primary)]">{r.title}</h4>
-                <button
+                <Button
                   onClick={() => onDelete(r.id)}
                   disabled={isPending}
-                  className="text-xs text-[var(--color-error)] hover:underline shrink-0"
+                  variant="danger" size="sm" className="shrink-0" type="button"
                 >
                   Sil
-                </button>
+                </Button>
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
-                <span className="rounded px-1.5 py-0.5 bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]">
+                <span className="rounded-[var(--radius-sm)] px-1.5 py-0.5 bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]">
                   {r.source_type}
                 </span>
                 {!r.use_in_retrieval && (
-                  <span className="rounded px-1.5 py-0.5 bg-[var(--color-warning-muted)] text-[var(--color-warning)]">
+                  <span className="rounded-[var(--radius-sm)] px-1.5 py-0.5 bg-[var(--color-warning-muted)] text-[var(--color-warning)]">
                     üretim dışı
                   </span>
                 )}
                 {r.format_label && (
-                  <span className="rounded px-1.5 py-0.5 bg-[var(--color-info-muted)] text-[var(--color-info)]">
+                  <span className="rounded-[var(--radius-sm)] px-1.5 py-0.5 bg-[var(--color-info-muted)] text-[var(--color-info)]">
                     {r.format_label}
                   </span>
                 )}
                 {r.tags.map((t) => (
                   <span
                     key={t}
-                    className="rounded px-1.5 py-0.5 bg-[var(--color-accent-muted)] text-[var(--color-accent)]"
+                    className="rounded-[var(--radius-sm)] px-1.5 py-0.5 bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]"
                   >
                     {t}
                   </span>

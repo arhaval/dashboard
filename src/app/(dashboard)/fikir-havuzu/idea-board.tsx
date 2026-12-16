@@ -2,9 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Plus, ThumbsUp, ThumbsDown, HelpCircle, Sparkles, Trash2, ArrowRight, Users, X, Check, Pencil, Archive, ArchiveRestore, Magnet,
-} from 'lucide-react';
+import { Plus, ThumbsUp, ThumbsDown, HelpCircle, Sparkles, Trash2, ArrowRight, Users, X, Check, Pencil, Archive, ArchiveRestore, Magnet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -17,6 +15,11 @@ import {
 import { PLATFORM_LABELS, PLATFORM_COLORS, type ContentPlatform } from '../icerik-plani/content-queue.constants';
 import { LABEL_META } from '../icerik-performansi/perf.constants';
 import { createIdea, updateIdea, voteIdea, deleteIdea, rejectIdea, approveIdea, evaluateIdea, archiveIdea } from './actions';
+import { Textarea } from '@/components/ui/textarea';
+import { Dialog } from '@/components/ui/dialog';
+import { FilterChip } from '@/components/ui/filter-chip';
+import { cn } from '@/lib/utils';
+import { PageAction } from '@/components/layout/page-action';
 
 const VOTE_BUTTONS: { type: VoteType; icon: typeof ThumbsUp }[] = [
   { type: 'UP', icon: ThumbsUp },
@@ -24,7 +27,6 @@ const VOTE_BUTTONS: { type: VoteType; icon: typeof ThumbsUp }[] = [
   { type: 'UNSURE', icon: HelpCircle },
 ];
 
-const card = { background: 'var(--surface-card)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-card)' };
 
 function fmtViews(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
@@ -34,22 +36,6 @@ function fmtViews(n: number): string {
 
 function countFor(idea: IdeaDTO, type: VoteType): number {
   return type === 'UP' ? idea.counts.up : type === 'DOWN' ? idea.counts.down : idea.counts.unsure;
-}
-
-// ── Sheet shell: bottom sheet on phones, centered dialog on desktop ──────────
-
-function Sheet({ onClose, children, maxWidth = 'max-w-lg' }: { onClose: () => void; children: React.ReactNode; maxWidth?: string }) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div
-        className={`relative z-10 max-h-[92vh] w-full ${maxWidth} overflow-y-auto rounded-t-2xl p-5 sm:rounded-[var(--radius-lg)] sm:p-6`}
-        style={card}
-      >
-        {children}
-      </div>
-    </div>
-  );
 }
 
 // ── Idea form (add + edit) ───────────────────────────────────────────────────
@@ -72,49 +58,46 @@ function IdeaFormModal({ idea, onClose }: { idea?: IdeaDTO | null; onClose: () =
   }
 
   const labelCls = 'mb-1 block text-xs font-medium';
-  const labelStyle = { color: 'var(--color-text-muted)' };
 
   return (
-    <Sheet onClose={() => !isPending && onClose()}>
-      <h3 className="mb-4 text-base font-semibold" style={{ color: 'var(--color-text-primary)' }}>{editing ? 'Fikri Düzenle' : 'Yeni Fikir'}</h3>
+    <Dialog open onClose={() => !isPending && onClose()} title={editing ? 'Fikri Düzenle' : 'Yeni Fikir'}>
       <form onSubmit={submit} className="space-y-3">
         <div>
-          <label className={labelCls} style={labelStyle}>Başlık <span style={{ color: 'var(--color-error)' }}>*</span></label>
+          <label className={`${labelCls} text-[var(--color-text-muted)]`}>Başlık <span className="text-[var(--color-error)]">*</span></label>
           <Input name="title" defaultValue={idea?.title ?? ''} placeholder="örn. MAJ3R belgeseli 2. bölüm" required />
         </div>
         <div>
-          <label className={labelCls} style={labelStyle}>Özet / Metin</label>
-          <textarea name="summary" rows={8} defaultValue={idea?.summary ?? ''} placeholder="Fikri özetle ya da tam metni yaz..."
-            className="max-h-[40vh] w-full resize-y rounded-[var(--radius-sm)] px-3 py-2.5 text-sm leading-relaxed outline-none"
-            style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)', color: 'var(--color-text-primary)', minHeight: 140 }} />
-          <p className="mt-1 text-[11px]" style={{ color: 'var(--color-text-muted)' }}>Tek cümle de olur, detaylı senaryo da — sınır yok.</p>
+          <label className={`${labelCls} text-[var(--color-text-muted)]`}>Özet / Metin</label>
+          <Textarea name="summary" rows={8} defaultValue={idea?.summary ?? ''} placeholder="Fikri özetle ya da tam metni yaz..."
+          />
+          <p className="mt-1 text-[11px] text-[var(--color-text-muted)]">Tek cümle de olur, detaylı senaryo da — sınır yok.</p>
         </div>
         <div>
-          <label className={labelCls} style={labelStyle}>Kategori</label>
+          <label className={`${labelCls} text-[var(--color-text-muted)]`}>Kategori</label>
           <Select name="category" defaultValue={idea?.category ?? 'CONTENT'}>
             {CATEGORY_OPTIONS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
           </Select>
         </div>
         <div>
-          <label className={labelCls} style={labelStyle}>Kanca tipi <span style={{ color: 'var(--color-text-muted)' }}>(opsiyonel)</span></label>
+          <label className={`${labelCls} text-[var(--color-text-muted)]`}>Kanca tipi <span className="text-[var(--color-text-muted)]">(opsiyonel)</span></label>
           <Select name="hook_type" defaultValue={idea?.hook_type ?? ''}>
             <option value="">Seçilmedi</option>
             {HOOK_TYPES.map((h) => <option key={h} value={h}>{HOOK_TYPE_LABELS[h]}</option>)}
           </Select>
         </div>
         <div>
-          <label className={labelCls} style={labelStyle}>Neden tutar <span style={{ color: 'var(--color-text-muted)' }}>(opsiyonel, tek satır)</span></label>
+          <label className={`${labelCls} text-[var(--color-text-muted)]`}>Neden tutar <span className="text-[var(--color-text-muted)]">(opsiyonel, tek satır)</span></label>
           <Input name="why_it_works" defaultValue={idea?.why_it_works ?? ''} maxLength={WHY_IT_WORKS_MAX}
             placeholder="örn. herkes o finali hatırlıyor ama perde arkasını kimse bilmiyor" />
         </div>
 
-        <div className="rounded-[var(--radius-sm)] p-3" style={{ backgroundColor: 'var(--color-bg-tertiary)' }}>
-          <p className="mb-2 text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>Önerilen Format / Platform <span style={{ color: 'var(--color-text-muted)' }}>(opsiyonel)</span></p>
+        <div className="rounded-[var(--radius-sm)] p-3 bg-[var(--color-bg-tertiary)]">
+          <p className="mb-2 text-xs font-medium text-[var(--color-text-secondary)]">Önerilen Format / Platform <span className="text-[var(--color-text-muted)]">(opsiyonel)</span></p>
           <div className="mb-2 flex flex-wrap gap-2">
             {SUGGEST_PLATFORM_OPTIONS.map((p) => (
-              <label key={p.value} className="flex cursor-pointer items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 py-2 text-xs"
-                style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)', color: 'var(--color-text-primary)' }}>
-                <input type="checkbox" name="suggested_platforms" value={p.value} defaultChecked={idea?.suggested_platforms.includes(p.value) ?? false} className="accent-[var(--color-accent)]" /> {p.label}
+              <label key={p.value} className="surface-control flex cursor-pointer items-center gap-1.5 px-2.5 py-2 text-xs text-[var(--color-text-primary)]"
+              >
+                <input type="checkbox" name="suggested_platforms" value={p.value} defaultChecked={idea?.suggested_platforms.includes(p.value) ?? false} /> {p.label}
               </label>
             ))}
           </div>
@@ -124,18 +107,18 @@ function IdeaFormModal({ idea, onClose }: { idea?: IdeaDTO | null; onClose: () =
           </Select>
         </div>
 
-        <p className="text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+        <p className="text-[11px] text-[var(--color-text-muted)]">
           {editing
             ? 'Başlığı ya da metni değiştirirsen mevcut AI değerlendirmesi silinir, yeniden çalıştırılabilir.'
             : 'Fikri kimin yazdığını yalnızca admin görür.'}
         </p>
-        {error && <p className="text-sm" style={{ color: 'var(--color-error)' }}>{error}</p>}
+        {error && <p className="text-sm text-[var(--color-error)]">{error}</p>}
         <div className="flex justify-end gap-2 pt-1">
           <Button type="button" variant="ghost" onClick={onClose} disabled={isPending}>İptal</Button>
           <Button type="submit" disabled={isPending}>{isPending ? 'Kaydediliyor…' : editing ? 'Kaydet' : 'Havuza Ekle'}</Button>
         </div>
       </form>
-    </Sheet>
+    </Dialog>
   );
 }
 
@@ -144,7 +127,7 @@ function IdeaFormModal({ idea, onClose }: { idea?: IdeaDTO | null; onClose: () =
 function VoteSelector({ idea, disabled, onVote }: { idea: IdeaDTO; disabled: boolean; onVote: (v: VoteType) => void }) {
   return (
     <div>
-      <p className="mb-2 text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
+      <p className="mb-2 text-xs font-medium text-[var(--color-text-muted)]">
         Oyunu ver
       </p>
       <div className="grid grid-cols-3 gap-2">
@@ -157,16 +140,12 @@ function VoteSelector({ idea, disabled, onVote }: { idea: IdeaDTO; disabled: boo
               onClick={() => onVote(type)}
               disabled={disabled}
               aria-pressed={active}
-              className="relative flex min-h-[84px] flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] px-2 py-3 text-xs font-semibold transition-all disabled:opacity-50"
-              style={active
-                ? { backgroundColor: m.color, color: '#fff', border: `2px solid ${m.color}` }
-                : { backgroundColor: 'var(--color-bg-tertiary)', color: 'var(--color-text-secondary)', border: '2px solid var(--color-border)' }}
-            >
-              {active && (
-                <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full" style={{ backgroundColor: '#fff' }}>
-                  <Check className="h-3 w-3" style={{ color: m.color }} />
-                </span>
+              className={cn(
+                'relative flex min-h-[84px] flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] px-2 py-3 text-xs font-medium transition disabled:opacity-50',
+                active ? 'surface-metal font-semibold' : 'surface-control text-[var(--color-text-secondary)] hover:border-[var(--color-border-hover)]'
               )}
+            >
+              {active && <Check className="absolute right-2 top-2 h-3.5 w-3.5" />}
               <Icon className="h-5 w-5" />
               <span className="text-center leading-tight">{m.label}</span>
               <span className="text-[11px]" style={{ opacity: 0.85 }}>{countFor(idea, type)}</span>
@@ -174,7 +153,7 @@ function VoteSelector({ idea, disabled, onVote }: { idea: IdeaDTO; disabled: boo
           );
         })}
       </div>
-      <p className="mt-2 text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+      <p className="mt-2 text-[11px] text-[var(--color-text-muted)]">
         {idea.my_vote
           ? `Senin oyun: ${VOTE_META[idea.my_vote].label} — değiştirmek için başka bir seçeneğe bas.`
           : 'Henüz oy vermedin. Bir seçeneğe bas.'}
@@ -188,11 +167,10 @@ function VoteSelector({ idea, disabled, onVote }: { idea: IdeaDTO; disabled: boo
 // (turuncu/mavi/yeşil) zaten kullanılıyor.
 
 function HookBadge({ hook, size = 'sm' }: { hook: HookType; size?: 'sm' | 'md' }) {
-  const cls = size === 'md' ? 'px-2.5 py-1 text-[11px]' : 'px-2 py-0.5 text-[10px]';
+  const cls = size === 'md' ? 'px-2.5 py-1 text-[11px]' : 'px-2 py-0.5 text-[11px]';
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full font-semibold ${cls}`}
-      style={{ backgroundColor: 'var(--color-bg-tertiary)', color: 'var(--color-text-primary)' }}
+      className={`inline-flex items-center gap-1 rounded-full font-semibold ${cls} bg-[var(--color-bg-tertiary)] text-[var(--color-text-primary)]`}
       title="Kanca tipi"
     >
       <Magnet className={size === 'md' ? 'h-3.5 w-3.5' : 'h-3 w-3'} />
@@ -208,35 +186,34 @@ function IdeaCard({ idea, onOpen }: { idea: IdeaDTO; onOpen: () => void }) {
   return (
     <button
       onClick={onOpen}
-      className="flex w-full flex-col gap-2 rounded-[var(--radius-lg)] p-3 text-left transition-shadow hover:shadow-md"
-      style={card}
+      className="surface-card flex w-full flex-col gap-2 p-3 text-left transition-shadow"
     >
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ backgroundColor: cat.bg, color: cat.color }}>{cat.label}</span>
         {idea.hook_type && <HookBadge hook={idea.hook_type} />}
         {idea.is_mine && (
-          <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ backgroundColor: 'var(--color-bg-tertiary)', color: 'var(--color-text-secondary)' }}>senin</span>
+          <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]">senin</span>
         )}
         {idea.status !== 'OPEN' && (
           <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ backgroundColor: STATUS_META[idea.status].bg, color: STATUS_META[idea.status].color }}>{STATUS_META[idea.status].label}</span>
         )}
         {idea.outcome?.label ? (
-          <span className="ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold"
+          <span className="ml-auto rounded-full px-2 py-0.5 text-[11px] font-semibold"
             style={{ backgroundColor: LABEL_META[idea.outcome.label].bg, color: LABEL_META[idea.outcome.label].color }}>
             {LABEL_META[idea.outcome.label].text}
           </span>
         ) : idea.outcome && idea.outcome.total_views > 0 ? (
-          <span className="ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ backgroundColor: 'var(--color-bg-tertiary)', color: 'var(--color-text-secondary)' }}>
+          <span className="ml-auto rounded-full px-2 py-0.5 text-[11px] font-semibold bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]">
             {fmtViews(idea.outcome.total_views)}
           </span>
         ) : idea.ai_score != null ? (
-          <span className="ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ backgroundColor: 'var(--color-accent-muted)', color: 'var(--color-accent)' }}>%{idea.ai_score}</span>
+          <span className="ml-auto rounded-full px-2 py-0.5 text-[11px] font-semibold bg-[var(--color-accent-muted)] text-[var(--color-accent)]">%{idea.ai_score}</span>
         ) : null}
       </div>
 
-      <h3 className="line-clamp-2 text-sm font-semibold leading-snug" style={{ color: 'var(--color-text-primary)' }}>{idea.title}</h3>
+      <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-[var(--color-text-primary)]">{idea.title}</h3>
 
-      <div className="mt-auto flex items-center gap-1.5 border-t pt-2" style={{ borderColor: 'var(--color-border)' }}>
+      <div className="mt-auto flex items-center gap-1.5 border-t pt-2 border-[var(--color-border)]">
         {VOTE_BUTTONS.map(({ type, icon: Icon }) => {
           const active = idea.my_vote === type;
           const m = VOTE_META[type];
@@ -246,7 +223,7 @@ function IdeaCard({ idea, onOpen }: { idea: IdeaDTO; onOpen: () => void }) {
                 ? { backgroundColor: m.bg, color: m.color, border: `1px solid ${m.color}` }
                 : { color: 'var(--color-text-muted)' }}>
               <Icon className="h-3.5 w-3.5" />
-              <span className="font-mono">{countFor(idea, type)}</span>
+              <span className="tabular-nums">{countFor(idea, type)}</span>
             </span>
           );
         })}
@@ -285,7 +262,7 @@ function IdeaDetail({ idea, isAdmin, commentsEnabled, onClose, onEdit }: {
   }
 
   return (
-    <Sheet onClose={onClose}>
+    <Dialog open onClose={onClose} title={idea.title}>
       {/* head */}
       <div className="mb-3 flex items-start gap-2">
         <div className="flex flex-1 flex-wrap items-center gap-1.5">
@@ -295,28 +272,25 @@ function IdeaDetail({ idea, isAdmin, commentsEnabled, onClose, onEdit }: {
             <span className="rounded-full px-2.5 py-1 text-[11px] font-semibold" style={{ backgroundColor: STATUS_META[idea.status].bg, color: STATUS_META[idea.status].color }}>{STATUS_META[idea.status].label}</span>
           )}
           {isAdmin && idea.author_name && (
-            <span className="text-[11px]" style={{ color: 'var(--color-text-muted)' }}>✍️ {idea.author_name}</span>
+            <span className="text-[11px] text-[var(--color-text-muted)]">Yazan: {idea.author_name}</span>
           )}
         </div>
         {(isAdmin || idea.is_mine) && idea.status === 'OPEN' && (
-          <button onClick={() => onEdit(idea)} className="rounded p-1.5" style={{ color: 'var(--color-text-muted)' }} aria-label="Düzenle" title="Düzenle">
+          <Button onClick={() => onEdit(idea)} variant="ghost" size="icon-sm" type="button"  aria-label="Düzenle" title="Düzenle">
             <Pencil className="h-4 w-4" />
-          </button>
+          </Button>
         )}
-        <button onClick={onClose} className="rounded p-1" style={{ color: 'var(--color-text-muted)' }} aria-label="Kapat">
-          <X className="h-5 w-5" />
-        </button>
       </div>
 
-      <h2 className="text-lg font-semibold leading-snug" style={{ color: 'var(--color-text-primary)' }}>{idea.title}</h2>
+      <h2 className="text-lg font-semibold leading-snug text-[var(--color-text-primary)]">{idea.title}</h2>
 
       {idea.summary && (
-        <p className="mt-2 whitespace-pre-wrap text-[13px] leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>{idea.summary}</p>
+        <p className="mt-2 whitespace-pre-wrap text-[13px] leading-relaxed text-[var(--color-text-secondary)]">{idea.summary}</p>
       )}
 
       {idea.why_it_works && (
-        <p className="mt-3 text-[12.5px] leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
-          <span className="mr-1.5 text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Neden tutar</span>
+        <p className="mt-3 text-[13px] leading-relaxed text-[var(--color-text-secondary)]">
+          <span className="mr-1.5 text-xs font-medium text-[var(--color-text-muted)]">Neden tutar</span>
           {idea.why_it_works}
         </p>
       )}
@@ -331,17 +305,17 @@ function IdeaDetail({ idea, isAdmin, commentsEnabled, onClose, onEdit }: {
         >
           <div className="flex flex-wrap items-center gap-2">
             {idea.outcome.label && (
-              <span className="text-[11px] font-bold" style={{ color: LABEL_META[idea.outcome.label].color }}>
+              <span className="text-[11px] font-semibold" style={{ color: LABEL_META[idea.outcome.label].color }}>
                 {LABEL_META[idea.outcome.label].text}
               </span>
             )}
             {idea.outcome.total_views > 0 && (
-              <span className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>
+              <span className="text-sm font-semibold text-[var(--color-text-primary)]">
                 {fmtViews(idea.outcome.total_views)} toplam izlenme
               </span>
             )}
             {idea.outcome.score != null && (
-              <span className="text-[11px]" style={{ color: 'var(--color-text-secondary)' }}>
+              <span className="text-[11px] text-[var(--color-text-secondary)]">
                 YouTube&apos;da tür ortalamasının {idea.outcome.score.toFixed(2)}x&apos;i
               </span>
             )}
@@ -358,21 +332,21 @@ function IdeaDetail({ idea, isAdmin, commentsEnabled, onClose, onEdit }: {
               ].filter(Boolean).join(' · ');
               const body = (
                 <>
-                  <span className="rounded px-1.5 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: c.bg, color: c.color }}>
+                  <span className="rounded-[var(--radius-sm)] px-1.5 py-0.5 text-[11px] font-semibold" style={{ backgroundColor: c.bg, color: c.color }}>
                     {PLATFORM_LABELS[key]}
                   </span>
-                  <span className="text-[10px]" style={{ color: 'var(--color-text-secondary)' }}>{bits || 'veri yok'}</span>
+                  <span className="text-[11px] text-[var(--color-text-secondary)]">{bits || 'veri yok'}</span>
                 </>
               );
               return pl.url ? (
                 <a key={pl.platform} href={pl.url} target="_blank" rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 transition-opacity hover:opacity-80"
-                  style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}>
+                  className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 transition-opacity hover:opacity-80 bg-[image:var(--surface-card)] border border-[var(--color-border)]"
+                  >
                   {body}
                 </a>
               ) : (
-                <span key={pl.platform} className="inline-flex items-center gap-1.5 rounded-full px-2 py-1"
-                  style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}>
+                <span key={pl.platform} className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 bg-[image:var(--surface-card)] border border-[var(--color-border)]"
+                >
                   {body}
                 </span>
               );
@@ -383,30 +357,30 @@ function IdeaDetail({ idea, isAdmin, commentsEnabled, onClose, onEdit }: {
 
       {(idea.suggested_platforms.length > 0 || idea.suggested_format) && (
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Öneri</span>
+          <span className="text-xs font-medium text-[var(--color-text-muted)]">Öneri</span>
           {idea.suggested_platforms.map((p) => (
-            <span key={p} className="rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ backgroundColor: 'var(--color-bg-tertiary)', color: 'var(--color-text-secondary)' }}>{SUGGEST_PLATFORM_LABELS[p]}</span>
+            <span key={p} className="rounded-full px-2 py-0.5 text-[11px] font-medium bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]">{SUGGEST_PLATFORM_LABELS[p]}</span>
           ))}
           {idea.suggested_format && (
-            <span className="rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ backgroundColor: 'var(--color-accent-muted)', color: 'var(--color-accent)' }}>{idea.suggested_format}</span>
+            <span className="rounded-full px-2 py-0.5 text-[11px] font-medium bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]">{idea.suggested_format}</span>
           )}
         </div>
       )}
 
       {/* voting */}
-      <div className="mt-5 border-t pt-4" style={{ borderColor: 'var(--color-border)' }}>
+      <div className="mt-5 border-t pt-4 border-[var(--color-border)]">
         <VoteSelector idea={idea} disabled={isPending} onVote={(v) => run(() => voteIdea(idea.id, v))} />
       </div>
 
       {isAdmin && idea.voters && (
         <div className="mt-3">
-          <button onClick={() => setShowVoters((v) => !v)} className="inline-flex items-center gap-1 text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+          <Button onClick={() => setShowVoters((v) => !v)} variant="ghost" size="xs" type="button">
             <Users className="h-3 w-3" /> {showVoters ? 'gizle' : 'kim ne verdi'}
-          </button>
+          </Button>
           {showVoters && (
-            <div className="mt-2 flex flex-wrap gap-1.5 rounded-[var(--radius-sm)] p-2" style={{ backgroundColor: 'var(--color-bg-tertiary)' }}>
+            <div className="mt-2 flex flex-wrap gap-1.5 rounded-[var(--radius-sm)] p-2 bg-[var(--color-bg-tertiary)]">
               {idea.voters.length === 0
-                ? <span className="text-[11px]" style={{ color: 'var(--color-text-muted)' }}>Henüz oy yok</span>
+                ? <span className="text-[11px] text-[var(--color-text-muted)]">Henüz oy yok</span>
                 : idea.voters.map((v, i) => (
                     <span key={i} className="rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ backgroundColor: VOTE_META[v.vote].bg, color: VOTE_META[v.vote].color }}>{v.name}: {VOTE_META[v.vote].label}</span>
                   ))}
@@ -418,59 +392,59 @@ function IdeaDetail({ idea, isAdmin, commentsEnabled, onClose, onEdit }: {
       {/* AI */}
       <div className="mt-4">
         {comment ? (
-          <div className="rounded-[var(--radius-sm)] p-3" style={{ backgroundColor: 'var(--color-bg-tertiary)' }}>
+          <div className="rounded-[var(--radius-sm)] p-3 bg-[var(--color-bg-tertiary)]">
             <div className="mb-1 flex flex-wrap items-center gap-2">
-              <span className="flex items-center gap-1 text-xs font-medium" style={{ color: 'var(--color-accent)' }}><Sparkles className="h-3 w-3" /> AI değerlendirme</span>
-              {score != null && <span className="rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ backgroundColor: 'var(--color-accent-muted)', color: 'var(--color-accent)' }}>Tahmini tutma %{score}</span>}
+              <span className="flex items-center gap-1 text-xs font-medium text-[var(--color-accent)]"><Sparkles className="h-3 w-3" /> AI değerlendirme</span>
+              {score != null && <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold bg-[var(--color-accent-muted)] text-[var(--color-accent)]">Tahmini tutma %{score}</span>}
             </div>
-            <p className="whitespace-pre-wrap text-[12px] leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>{comment}</p>
+            <p className="whitespace-pre-wrap text-xs leading-relaxed text-[var(--color-text-secondary)]">{comment}</p>
           </div>
         ) : isAdmin ? (
-          <button onClick={handleEvaluate} disabled={!commentsEnabled || isPending}
+          <Button onClick={handleEvaluate} disabled={!commentsEnabled || isPending}
             title={commentsEnabled ? 'Claude ile değerlendir' : 'ANTHROPIC_API_KEY gerekli'}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-[var(--radius-sm)] py-2.5 text-xs font-semibold transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
-            style={{ backgroundColor: 'var(--color-accent-muted)', color: 'var(--color-accent)' }}>
+            variant="secondary" size="md" className="w-full" type="button"
+          >
             <Sparkles className="h-3.5 w-3.5" /> {isPending ? 'Değerlendiriliyor…' : 'Değerlendir'}
-          </button>
+          </Button>
         ) : null}
       </div>
 
-      {error && <p className="mt-2 text-[11px]" style={{ color: 'var(--color-error)' }}>{error}</p>}
+      {error && <p className="mt-2 text-[11px] text-[var(--color-error)]">{error}</p>}
 
       {/* admin decision */}
       {isAdmin && idea.status === 'OPEN' && (
-        <div className="mt-4 flex flex-wrap gap-2 border-t pt-4" style={{ borderColor: 'var(--color-border)' }}>
+        <div className="mt-4 flex flex-wrap gap-2 border-t pt-4 border-[var(--color-border)]">
           <Button onClick={() => run(() => approveIdea(idea.id))} disabled={isPending} className="flex-1">
-            <ArrowRight className="mr-1.5 h-4 w-4" /> Onayla ve panoya aktar
+            <ArrowRight className="h-4 w-4" /> Onayla ve panoya aktar
           </Button>
           <Button variant="secondary" onClick={() => run(() => rejectIdea(idea.id))} disabled={isPending}>
-            <X className="mr-1 h-4 w-4" /> Reddet
+            <X className="h-4 w-4" /> Reddet
           </Button>
         </div>
       )}
       {idea.status === 'APPROVED' && (
-        <p className="mt-3 text-[11px]" style={{ color: 'var(--color-success)' }}>İçerik panosuna aktarıldı, &quot;Fikirler&quot; sütununda.</p>
+        <p className="mt-3 text-[11px] text-[var(--color-success)]">İçerik panosuna aktarıldı, &quot;Fikirler&quot; sütununda.</p>
       )}
 
       {/* Admins act on anything; authors on their own idea. */}
       {(isAdmin || idea.is_mine) && (
-        <div className="mt-4 flex flex-wrap justify-end gap-2 border-t pt-3" style={{ borderColor: 'var(--color-border)' }}>
+        <div className="mt-4 flex flex-wrap justify-end gap-2 border-t pt-3 border-[var(--color-border)]">
           {idea.status !== 'APPROVED' && (
-            <button onClick={() => { run(() => archiveIdea(idea.id, idea.status !== 'ARCHIVED')); onClose(); }} disabled={isPending}
-              className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] px-3 py-2 text-xs font-semibold"
-              style={{ color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' }}>
+            <Button onClick={() => { run(() => archiveIdea(idea.id, idea.status !== 'ARCHIVED')); onClose(); }} disabled={isPending}
+              variant="secondary" size="sm" type="button"
+            >
               {idea.status === 'ARCHIVED'
                 ? <><ArchiveRestore className="h-3.5 w-3.5" /> Arşivden çıkar</>
                 : <><Archive className="h-3.5 w-3.5" /> Arşivle</>}
-            </button>
+            </Button>
           )}
-          <button onClick={() => { if (confirm('Fikri sil?')) { run(() => deleteIdea(idea.id)); onClose(); } }} disabled={isPending}
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] px-3 py-2 text-xs font-semibold" style={{ color: 'var(--color-error)' }}>
+          <Button onClick={() => { if (confirm('Fikri sil?')) { run(() => deleteIdea(idea.id)); onClose(); } }} disabled={isPending}
+            variant="danger" size="sm" type="button">
             <Trash2 className="h-3.5 w-3.5" /> {isAdmin ? 'Fikri sil' : 'Fikrimi sil'}
-          </button>
+          </Button>
         </div>
       )}
-    </Sheet>
+    </Dialog>
   );
 }
 
@@ -497,47 +471,40 @@ export function IdeaBoard({ ideas, isAdmin, commentsEnabled }: { ideas: IdeaDTO[
   // Re-derive from props so the sheet reflects fresh data after a vote.
   const detail = detailId ? ideas.find((i) => i.id === detailId) ?? null : null;
 
-  const chip = (active: boolean) =>
-    active
-      ? { background: 'var(--surface-metal)', color: 'var(--color-bg-primary)' }
-      : { backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' };
-
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {STATUS_FILTERS.map((f) => (
-          <button key={f.id} onClick={() => setStatus(f.id)} className="rounded-[var(--radius-sm)] px-3 py-2 text-xs font-semibold" style={chip(status === f.id)}>
-            {f.label} ({statusCounts[f.id] ?? 0})
-          </button>
+          <FilterChip key={f.id} active={status === f.id} count={statusCounts[f.id] ?? 0} onClick={() => setStatus(f.id)}>
+            {f.label}
+          </FilterChip>
         ))}
-        <select
+        <Select
           value={filter}
           onChange={(e) => setFilter(e.target.value as 'ALL' | IdeaCategory)}
-          className="rounded-[var(--radius-sm)] px-3 py-2 text-xs font-semibold outline-none"
-          style={{ backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' }}
+          className="w-auto"
         >
           <option value="ALL">Tüm kategoriler</option>
           {CATEGORY_OPTIONS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-        </select>
-        <select
+        </Select>
+        <Select
           value={hookFilter}
           onChange={(e) => setHookFilter(e.target.value as HookFilter)}
           aria-label="Kanca tipine göre filtrele"
-          className="rounded-[var(--radius-sm)] px-3 py-2 text-xs font-semibold outline-none"
-          style={{ backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' }}
+          className="w-auto"
         >
           <option value="ALL">Tüm kanca tipleri</option>
           {HOOK_TYPES.map((h) => <option key={h} value={h}>{HOOK_TYPE_LABELS[h]}</option>)}
           <option value={HOOK_FILTER_NONE}>Kanca tipi belirtilmemiş</option>
-        </select>
-        <div className="ml-auto">
-          <Button size="sm" onClick={() => setAdding(true)}><Plus className="mr-1.5 h-4 w-4" /> Fikir Ekle</Button>
-        </div>
+        </Select>
+        <PageAction>
+          <Button onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Fikir Ekle</Button>
+        </PageAction>
       </div>
 
       {visible.length === 0 ? (
-        <div className="rounded-[var(--radius-md)] p-10 text-center" style={card}>
-          <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
+        <div className="surface-card p-10 text-center">
+          <p className="text-sm text-[var(--color-text-muted)]">
             {ideas.length === 0
               ? 'Havuz boş. İlk fikri sen ekle.'
               : status === 'OPEN'

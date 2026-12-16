@@ -22,13 +22,13 @@ export function GoalsCompact({ month, goals }: { month: string; goals: GoalProgr
     <Section
       title={`${monthLabel(month)} Hedefleri`}
       action={
-        <Link href={`/social/data?month=${month}#hedefler`} className="text-[11px] font-semibold" style={{ color: 'var(--color-accent)' }}>
+        <Link href={`/social/data?month=${month}#hedefler`} className="text-[11px] font-semibold text-[var(--color-accent)]">
           {goals.length === 0 ? 'Hedef Ekle' : 'Düzenle'}
         </Link>
       }
-    >
+        >
       {goals.length === 0 ? (
-        <p className="text-[13px]" style={{ color: 'var(--color-text-muted)' }}>
+        <p className="text-[13px] text-[var(--color-text-muted)]">
           Bu ay için hedef belirlenmemiş.
         </p>
       ) : (
@@ -41,7 +41,7 @@ export function GoalsCompact({ month, goals }: { month: string; goals: GoalProgr
                   %{Math.round(g.percentage)}
                 </Figure>
               </div>
-              <div className="mt-1.5 h-1 w-full rounded-full" style={{ backgroundColor: 'var(--color-surface-sunken)' }}>
+              <div className="mt-1.5 h-1 w-full rounded-full bg-[var(--color-surface-sunken)]">
                 <div
                   className="h-full rounded-full"
                   style={{
@@ -50,7 +50,7 @@ export function GoalsCompact({ month, goals }: { month: string; goals: GoalProgr
                   }}
                 />
               </div>
-              <p className="mt-1 text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+              <p className="mt-1 text-[11px] text-[var(--color-text-muted)]">
                 {g.metric_label} · <Figure tone="var(--color-text-muted)">{compact(g.actual)} → {compact(g.target)}</Figure>
               </p>
             </div>
@@ -59,7 +59,7 @@ export function GoalsCompact({ month, goals }: { month: string; goals: GoalProgr
       )}
 
       {hidden > 0 && (
-        <p className="mt-2 text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+        <p className="mt-2 text-[11px] text-[var(--color-text-muted)]">
           +{hidden} hedef daha — Veri Merkezi sayfasında.
         </p>
       )}

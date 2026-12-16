@@ -91,7 +91,7 @@ export default async function FinancePage({ searchParams }: PageProps) {
           <FinanceMonthPicker months={months} currentMonth={activeMonth} />
         </div>
       }
-    >
+          >
       <FinanceHubTabs />
 
       <div className="space-y-8">

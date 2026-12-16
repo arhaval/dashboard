@@ -6,8 +6,9 @@
 'use client';
 
 import * as React from 'react';
-import { cn } from '@/lib/utils';
 import { updateWorkItemCost } from './actions';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 
 interface CostEditorProps {
   workItemId: string;
@@ -47,26 +48,23 @@ export function CostEditor({ workItemId, currentCost, canEdit }: CostEditorProps
 
   if (!isEditing) {
     return (
-      <button
+      <Button
         onClick={() => setIsEditing(true)}
-        className={cn(
-          'text-sm font-mono',
-          currentCost
-            ? 'text-[var(--color-text-primary)]'
-            : 'text-[var(--color-accent)] underline underline-offset-2',
-          'hover:opacity-80 transition-opacity'
-        )}
+        variant={currentCost ? 'ghost' : 'secondary'}
+        size="xs"
+        type="button"
+        className={currentCost ? 'text-sm tabular-nums text-[var(--color-text-primary)]' : undefined}
         title="Fiyat gir — kaydedince otomatik onaylanır"
       >
-        {currentCost ? formatCurrency(currentCost) : 'Fiyat gir →'}
-      </button>
+        {currentCost ? formatCurrency(currentCost) : 'Fiyat gir'}
+      </Button>
     );
   }
 
   const handleSave = async () => {
     const numCost = parseFloat(cost);
     if (isNaN(numCost) || numCost <= 0) {
-      setError('Enter a valid amount');
+      setError('Geçerli bir tutar gir');
       return;
     }
 
@@ -96,7 +94,7 @@ export function CostEditor({ workItemId, currentCost, canEdit }: CostEditorProps
 
   return (
     <div className="relative flex items-center gap-1">
-      <input
+      <Input
         ref={inputRef}
         type="number"
         value={cost}
@@ -109,13 +107,7 @@ export function CostEditor({ workItemId, currentCost, canEdit }: CostEditorProps
           }
         }}
         disabled={isPending}
-        className={cn(
-          'w-24 h-7 px-2 rounded-[var(--radius-sm)]',
-          'text-sm text-right',
-          'bg-[var(--color-bg-tertiary)] border border-[var(--color-border)]',
-          'focus:outline-none focus:ring-1 focus:ring-[var(--color-accent)]',
-          'disabled:opacity-50'
-        )}
+        className="w-24 text-right"
         placeholder="0"
       />
       <span className="text-xs text-[var(--color-text-muted)]">₺</span>

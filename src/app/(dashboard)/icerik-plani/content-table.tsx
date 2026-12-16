@@ -33,10 +33,10 @@ export function ContentTable({ cards, nameOf, today, canEdit, onOpen, archive = 
     : ['İçerik', 'Tür', 'Aşama', 'Sorumlu', 'Bekleme', 'Çekim', 'Yayın'];
 
   return (
-    <div className="overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--color-border)]">
+    <div className="surface-card overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg-tertiary)]">
+          <tr className="border-b border-[var(--color-border)]">
             {headers.map((h) => <th key={h} scope="col" className={TH}>{h}</th>)}
             {canEdit && <th scope="col" className={TH}><span className="sr-only">İşlem</span></th>}
           </tr>

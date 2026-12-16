@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { PLAYBOOK_SECTIONS, type FormatDTO, type FormatVersionDTO } from '../engine.constants';
 import { saveFormatPlaybook, getFormatVersions } from '../actions';
+import { Textarea } from '@/components/ui/textarea';
 
 export function FormatEditor({ formats }: { formats: FormatDTO[] }) {
   const [activeId, setActiveId] = React.useState<string>(formats[0]?.id ?? '');
@@ -27,7 +28,7 @@ export function FormatEditor({ formats }: { formats: FormatDTO[] }) {
             onClick={() => setActiveId(f.id)}
             className={`text-left rounded-[var(--radius-md)] px-3 py-2 text-sm transition-colors ${
               f.id === active.id
-                ? 'bg-[var(--color-accent-muted)] text-[var(--color-accent)] font-semibold'
+                ? 'bg-[var(--color-bg-tertiary)] text-[var(--color-text-primary)] font-medium'
                 : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-tertiary)]'
             }`}
           >
@@ -96,14 +97,13 @@ function FormatPlaybookForm({ format }: { format: FormatDTO }) {
               {s.label}
             </label>
             <p className="mt-0.5 mb-2 text-xs text-[var(--color-text-muted)]">{s.hint}</p>
-            <textarea
+            <Textarea
               value={pb[s.key]}
               onChange={(e) => {
                 setPb((prev) => ({ ...prev, [s.key]: e.target.value }));
                 setMsg(null);
               }}
               rows={3}
-              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-text-secondary)]"
             />
           </div>
         ))}

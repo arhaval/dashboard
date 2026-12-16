@@ -13,6 +13,7 @@ import { bulkMarkPaymentsAsPaid } from './actions';
 import { PaymentActions } from './payment-actions';
 import { PaymentDeleteButton } from './delete-button';
 import type { Payment } from '@/types';
+import { Button } from '@/components/ui/button';
 
 function getWorkItemsSummary(payment: Payment): string {
   if (!payment.payment_items || payment.payment_items.length === 0) {
@@ -77,20 +78,15 @@ export function SelectablePaymentsTable({ payments }: SelectablePaymentsTablePro
 
   if (payments.length === 0) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center gap-4 rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] text-[var(--color-text-muted)]">
+      <div className="flex h-64 flex-col items-center justify-center gap-4 surface-card text-[var(--color-text-muted)]">
         <p>{tr.table.noData}</p>
       </div>
     );
   }
 
-  const checkboxClassName = cn(
-    'h-4 w-4 rounded-[2px] cursor-pointer',
-    'accent-[var(--color-accent)]'
-  );
-
   return (
     <>
-      <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)]">
+      <div className="surface-card overflow-hidden">
         <div className="overflow-x-auto"><table className="w-full">
           <thead>
             <tr className="border-b border-[var(--color-border)]">
@@ -99,7 +95,6 @@ export function SelectablePaymentsTable({ payments }: SelectablePaymentsTablePro
                   type="checkbox"
                   checked={allSelected}
                   onChange={toggleAll}
-                  className={checkboxClassName}
                   title={tr.actions.selectAll}
                 />
               </th>
@@ -145,7 +140,6 @@ export function SelectablePaymentsTable({ payments }: SelectablePaymentsTablePro
                         type="checkbox"
                         checked={isChecked}
                         onChange={() => toggleOne(payment.id)}
-                        className={checkboxClassName}
                       />
                     )}
                   </td>
@@ -193,33 +187,24 @@ export function SelectablePaymentsTable({ payments }: SelectablePaymentsTablePro
           <div className={cn(
             'flex items-center gap-4 rounded-[var(--radius-md)]',
             'border border-[var(--color-border)] bg-[var(--color-bg-secondary)]',
-            'px-6 py-3 shadow-lg'
+            'px-6 py-3 '
           )}>
             <span className="text-sm text-[var(--color-text-primary)]">
               {selectedIds.size} ödeme seçildi
             </span>
-            <button
+            <Button
               onClick={handleBulkPay}
               disabled={isBulkPaying}
-              className={cn(
-                'rounded-[var(--radius-sm)] px-4 py-2',
-                'surface-metal text-sm font-semibold transition hover:brightness-110',
-                'disabled:opacity-50 disabled:cursor-not-allowed'
-              )}
+              variant="default" size="sm" type="button"
             >
               {isBulkPaying ? 'İşleniyor...' : tr.actions.bulkPay}
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => setSelectedIds(new Set())}
-              className={cn(
-                'rounded-[var(--radius-sm)] px-3 py-2',
-                'text-sm text-[var(--color-text-muted)]',
-                'hover:text-[var(--color-text-primary)]',
-                'transition-colors'
-              )}
+              variant="ghost" size="sm" type="button"
             >
               {tr.actions.clear}
-            </button>
+            </Button>
           </div>
         </div>
       )}

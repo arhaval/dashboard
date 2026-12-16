@@ -50,11 +50,11 @@ export function SectionHead({ title, chip }: { title: string; chip?: string }) {
 /* ── Genel bakış kartı ─────────────────────────────────────────── */
 
 export function OverviewCard({
-  label, hint, value, trend, trendText, icon: Icon, iconColor,
+  label, hint, value, trend, trendText, icon: Icon,
 }: {
   label: string; hint: string; value: string;
   trend: 'up' | 'down' | 'neutral'; trendText: string;
-  icon: LucideIcon; iconColor: string;
+  icon: LucideIcon;
 }) {
   const TrendIcon = trend === 'down' ? TrendingDown : TrendingUp;
   const trendColor = trend === 'down' ? 'var(--color-error)' : trend === 'up' ? 'var(--color-success)' : 'var(--color-text-muted)';
@@ -67,7 +67,7 @@ export function OverviewCard({
             <title>{hint}</title>
           </Info>
         </p>
-        <Icon className="h-5 w-5 flex-shrink-0" style={{ color: iconColor }} />
+        <Icon className="h-5 w-5 flex-shrink-0 text-[var(--color-text-muted)]" />
       </div>
       <p className="mt-5 truncate text-[28px] leading-none tabular-nums text-[var(--color-text-primary)]">
         {value}
@@ -84,9 +84,9 @@ export function OverviewCard({
  * Telefonda 2×2 ızgarada sığacak kadar kompakt; büyük ekranda ferahlar. */
 
 export function PeriodStatCard({
-  label, icon: Icon, iconColor, month, monthLabel = 'Bu ay', total, totalLabel = 'Toplam', note,
+  label, icon: Icon, month, monthLabel = 'Bu ay', total, totalLabel = 'Toplam', note,
 }: {
-  label: string; icon: LucideIcon; iconColor: string;
+  label: string; icon: LucideIcon;
   /** Bu ayın değeri (biçimlenmiş). */
   month: string;
   monthLabel?: string;
@@ -101,10 +101,10 @@ export function PeriodStatCard({
     <div className={`${CARD} p-3 sm:p-4`}>
       <div className="flex items-center justify-between gap-2">
         <p className="truncate text-xs text-[var(--color-text-secondary)] sm:text-sm">{label}</p>
-        <Icon className="h-4 w-4 flex-shrink-0 sm:h-5 sm:w-5" style={{ color: iconColor }} />
+        <Icon className="h-4 w-4 flex-shrink-0 sm:h-5 sm:w-5 text-[var(--color-text-muted)]" />
       </div>
       <p className="mt-2 text-xs text-[var(--color-text-muted)] sm:mt-3">{monthLabel}</p>
-      <p className="truncate text-xl leading-tight tabular-nums text-[var(--color-text-primary)] sm:text-[26px]">
+      <p className="truncate text-xl leading-tight tabular-nums text-[var(--color-text-primary)] sm:text-[28px]">
         {month}
       </p>
       {note && (
@@ -157,7 +157,7 @@ export function WorkloadStrip({
             {it.avatars && it.avatars.length > 0 && (
               <div className="flex flex-shrink-0 -space-x-1.5">
                 {it.avatars.slice(0, 2).map((a, i) => (
-                  <span key={`${a}-${i}`} className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--color-bg-secondary)] bg-[var(--color-bg-tertiary)] text-[9px] font-semibold text-[var(--color-text-secondary)]">
+                  <span key={`${a}-${i}`} className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--color-bg-secondary)] bg-[var(--color-bg-tertiary)] text-[11px] font-semibold text-[var(--color-text-secondary)]">
                     {a}
                   </span>
                 ))}
@@ -187,7 +187,7 @@ export function CapacityCard({
     <div className={`${CARD} flex flex-col p-5`}>
       <Head title={title} subtitle={subtitle} chip={chip} />
       <p className="mt-5 flex items-baseline gap-2">
-        <span className="text-[34px] leading-none tabular-nums text-[var(--color-text-primary)]">{format(total)}</span>
+        <span className="text-[32px] leading-none tabular-nums text-[var(--color-text-primary)]">{format(total)}</span>
         <span className="text-sm text-[var(--color-text-muted)]">{totalLabel}</span>
       </p>
       <div className="mt-6 flex h-32 gap-1.5">

@@ -9,12 +9,12 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { Check } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import {
   collectClientMonthAction,
   markSponsorDueAction,
   markExpectedIncomeAction,
 } from './actions';
+import { Button } from '@/components/ui/button';
 
 type Result = { success: boolean; error?: string };
 
@@ -34,28 +34,15 @@ function ConfirmAction({
   const [pending, startTransition] = React.useTransition();
   const [error, setError] = React.useState<string | null>(null);
 
-  const base = 'inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[var(--radius-md)] px-2.5 text-xs font-medium transition-colors disabled:opacity-50';
-
   if (!armed) {
     return (
-      <button
-        type="button"
-        onClick={() => setArmed(true)}
-        className={cn(
-          base,
-          variant === 'primary'
-            ? 'border border-[var(--color-border-hover)] text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)]'
-            : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'
-        )}
-      >
-        {label}
-      </button>
+      <Button type="button" onClick={() => setArmed(true)} variant={variant === 'primary' ? 'secondary' : 'ghost'} size="xs">{label}</Button>
     );
   }
 
   return (
     <span className="inline-flex items-center gap-1">
-      <button
+      <Button
         type="button"
         disabled={pending}
         onClick={() =>
@@ -69,14 +56,14 @@ function ConfirmAction({
             router.refresh();
           })
         }
-        className={cn(base, 'surface-metal  hover:opacity-90')}
+        variant="default" size="xs"
       >
         <Check className="h-3.5 w-3.5" />
         {pending ? 'Kaydediliyor…' : confirmLabel}
-      </button>
-      <button type="button" onClick={() => setArmed(false)} className={cn(base, 'text-[var(--color-text-muted)]')}>
+      </Button>
+      <Button type="button" onClick={() => setArmed(false)} variant="ghost" size="xs">
         Vazgeç
-      </button>
+      </Button>
       {error && <span className="text-[11px] text-[var(--color-error)]">{error}</span>}
     </span>
   );

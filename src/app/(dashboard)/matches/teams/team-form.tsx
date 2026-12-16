@@ -3,6 +3,8 @@
 import { useActionState } from 'react';
 import { createTeam } from '../match-actions';
 import { tr } from '@/lib/i18n';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 
 export function TeamForm() {
   const [state, formAction, isPending] = useActionState(
@@ -26,32 +28,30 @@ export function TeamForm() {
           <label className="mb-1 block text-xs text-[var(--color-text-muted)]">
             {tr.cs2.teamName}
           </label>
-          <input
+          <Input
             name="name"
             required
             placeholder="örn: Faze Clan"
-            className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-text-secondary)] focus:outline-none"
           />
         </div>
         <div className="w-32">
           <label className="mb-1 block text-xs text-[var(--color-text-muted)]">
             {tr.cs2.teamTag}
           </label>
-          <input
+          <Input
             name="tag"
             required
             maxLength={5}
             placeholder={tr.cs2.teamTagPlaceholder}
-            className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-text-secondary)] focus:outline-none"
           />
         </div>
-        <button
+        <Button
           type="submit"
           disabled={isPending}
-          className="rounded-[var(--radius-sm)] surface-metal px-4 py-2 text-sm font-medium  transition-opacity hover:opacity-90 disabled:opacity-50"
+          variant="default" size="sm"
         >
           {isPending ? tr.team.saving : tr.actions.add}
-        </button>
+        </Button>
       </div>
       {state?.error && (
         <p className="mt-2 text-xs text-[var(--color-error)]">{state.error}</p>

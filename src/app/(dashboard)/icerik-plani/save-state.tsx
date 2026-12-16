@@ -1,4 +1,5 @@
 import type { SaveStatus } from '@/hooks/use-autosave';
+import { Button } from '@/components/ui/button';
 
 const TEXT: Record<SaveStatus, string> = {
   IDLE: 'Otomatik kaydedilir', DIRTY: 'Yazılıyor…', SAVING: 'Kaydediliyor…', SAVED: 'Kaydedildi', ERROR: 'Kaydedilemedi',
@@ -12,7 +13,7 @@ export function SaveState({ status, error, onRetry }: { status: SaveStatus; erro
   return (
     <span role="alert" className="text-[11px] text-[var(--color-error)]">
       {error ?? TEXT.ERROR}
-      {onRetry && <button type="button" onClick={onRetry} className="ml-2 underline">Yeniden dene</button>}
+      {onRetry && <Button type="button" onClick={onRetry} variant="ghost" size="sm" className="ml-2">Yeniden dene</Button>}
     </span>
   );
 }

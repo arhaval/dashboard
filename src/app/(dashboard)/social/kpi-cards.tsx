@@ -43,14 +43,14 @@ function KpiCard({ kpi }: { kpi: Kpi }) {
             {kpi.percent != null && ` · %${Math.abs(kpi.percent)}`}
           </DeltaMark>
         ) : kpi.value != null ? (
-          <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+          <span className="text-xs text-[var(--color-text-muted)]">
             {kpi.partialMonth ? 'ay sürüyor · kıyas ay sonunda' : 'kıyas yok'}
           </span>
         ) : null}
       </div>
 
       {kpi.hasGaps && (
-        <p className="mt-1 text-xs" style={{ color: 'var(--color-warning)' }}>
+        <p className="mt-1 text-xs text-[var(--color-warning)]">
           {kpi.reporting}/{kpi.expected} platformdan veri
         </p>
       )}

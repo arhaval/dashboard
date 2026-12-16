@@ -61,7 +61,7 @@ export function PublishDialog({ card, existing, nameOf, onClose, onDone }: Publi
             return (
               <li key={row.platform} className="space-y-2 p-3">
                 <label className="flex cursor-pointer items-center gap-2.5 text-sm text-[var(--color-text-primary)]">
-                  <input type="checkbox" checked={row.checked} onChange={(e) => patch(row.platform, { checked: e.target.checked })} className="h-4 w-4 accent-[var(--color-accent)]" />
+                  <input type="checkbox" checked={row.checked} onChange={(e) => patch(row.platform, { checked: e.target.checked })} />
                   {meta?.label}
                 </label>
                 {row.checked && (

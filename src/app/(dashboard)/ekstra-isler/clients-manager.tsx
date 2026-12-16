@@ -106,7 +106,6 @@ export function ClientsManager({ clients }: { clients: Client[] }) {
               checked={isInternal}
               onChange={(e) => setIsInternal(e.target.checked)}
               disabled={busy}
-              className="h-4 w-4 accent-[var(--color-accent)]"
             />
             İç iş (Arhaval&apos;ın kendi işi — faturalama yok)
           </label>

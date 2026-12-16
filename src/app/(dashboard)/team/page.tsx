@@ -11,6 +11,8 @@ import { userService } from '@/services';
 import { tr } from '@/lib/i18n';
 import { AddMemberButton } from './add-member-button';
 import { TeamTable } from './team-table';
+import { ShieldCheck, UserCheck, Users, UserX } from 'lucide-react';
+import { StatCard } from '@/components/ui/stat-card';
 
 export default async function TeamPage() {
   const currentUser = await userService.getCurrentUser();
@@ -27,34 +29,14 @@ export default async function TeamPage() {
       title={tr.team.title}
       description={tr.team.subtitle}
       actions={isAdmin ? <AddMemberButton /> : undefined}
-    >
+      >
       {/* Stats Summary (Admin only) */}
       {isAdmin && (
         <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <div className="surface-control p-4">
-            <p className="text-sm text-[var(--color-text-muted)]">{tr.team.totalMembers}</p>
-            <p className="text-2xl text-[var(--color-text-primary)]">
-              {users.length}
-            </p>
-          </div>
-          <div className="surface-control p-4">
-            <p className="text-sm text-[var(--color-text-muted)]">{tr.team.active}</p>
-            <p className="text-2xl text-[var(--color-success)]">
-              {users.filter((u) => u.is_active).length}
-            </p>
-          </div>
-          <div className="surface-control p-4">
-            <p className="text-sm text-[var(--color-text-muted)]">{tr.team.inactive}</p>
-            <p className="text-2xl text-[var(--color-error)]">
-              {users.filter((u) => !u.is_active).length}
-            </p>
-          </div>
-          <div className="surface-control p-4">
-            <p className="text-sm text-[var(--color-text-muted)]">{tr.team.admins}</p>
-            <p className="text-2xl text-[var(--color-text-primary)]">
-              {users.filter((u) => u.role === 'ADMIN').length}
-            </p>
-          </div>
+          <StatCard title={tr.team.totalMembers} value={String(users.length)} icon={Users} />
+          <StatCard title={tr.team.active} value={String(users.filter((u) => u.is_active).length)} icon={UserCheck} />
+          <StatCard title={tr.team.inactive} value={String(users.filter((u) => !u.is_active).length)} icon={UserX} />
+          <StatCard title={tr.team.admins} value={String(users.filter((u) => u.role === 'ADMIN').length)} icon={ShieldCheck} />
         </div>
       )}
 

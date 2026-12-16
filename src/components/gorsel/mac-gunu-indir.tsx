@@ -43,7 +43,7 @@ export function MacGunuCiktiDugmeleri({ d }: { d: MacGunuIndirDurumu }) {
           isLoading={d.calisan === c}
           onClick={() => d.veri && d.indir(c, d.veri)}
         >
-          {d.calisan !== c && <Download className="mr-2 h-4 w-4" />}
+          {d.calisan !== c && <Download className="h-4 w-4" />}
           {GORSEL_CIKTILAR[c].etiket}
         </Button>
       ))}

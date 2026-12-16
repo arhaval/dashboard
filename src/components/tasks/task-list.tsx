@@ -9,11 +9,13 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Check, ArrowUpRight, X } from 'lucide-react';
+import { ArrowUpRight, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { RowIndex } from '@/components/ui/row-index';
 import { setTaskStatusAction } from '@/app/(dashboard)/gorevler/actions';
 import { taskTiming, TASK_TIMING_LABEL, type Task, type TaskStatus } from '@/constants/tasks';
+import { Button, buttonClass } from '@/components/ui/button';
+import { CheckToggle } from '@/components/ui/check-toggle';
 
 const TIMING_TONE: Record<string, string> = {
   OVERDUE: 'text-[var(--color-error)]',
@@ -48,21 +50,7 @@ function TaskRow({ task, today, mode, index }: { task: Task; today: string; mode
   return (
     <li className="flex items-start gap-3 px-4 py-3">
       <RowIndex n={index} />
-      <button
-        type="button"
-        disabled={pending}
-        onClick={() => set(done ? 'OPEN' : 'DONE')}
-        title={done ? 'Geri aç' : 'Tamamlandı olarak işaretle'}
-        aria-label={done ? 'Geri aç' : 'Tamamlandı olarak işaretle'}
-        className={cn(
-          'mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border transition-colors disabled:opacity-50',
-          done
-            ? 'border-[var(--color-success)] bg-[var(--color-success)] text-[var(--color-bg-primary)]'
-            : 'border-[var(--color-border-hover)] text-transparent hover:border-[var(--color-success)] hover:text-[var(--color-success)]'
-        )}
-      >
-        <Check className="h-3.5 w-3.5" />
-      </button>
+      <CheckToggle checked={done} label={done ? 'Geri aç' : 'Tamamlandı olarak işaretle'} onClick={() => set(done ? 'OPEN' : 'DONE')} disabled={pending} className="mt-0.5" />
       <div className="min-w-0 flex-1">
         <p className={cn('text-sm', done ? 'text-[var(--color-text-muted)] line-through' : 'text-[var(--color-text-primary)]')}>
           {task.title}
@@ -79,22 +67,22 @@ function TaskRow({ task, today, mode, index }: { task: Task; today: string; mode
           <Link
             href={task.link_href}
             title="İşin yapıldığı sayfaya git"
-            className="inline-flex h-7 items-center gap-1 rounded-[var(--radius-sm)] px-2 text-xs text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text-primary)]"
+            className={buttonClass({ variant: 'ghost', size: 'xs' })}
           >
             Git <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         )}
         {mode === 'admin' && !done && (
-          <button
+          <Button
             type="button"
             disabled={pending}
             onClick={() => set('CANCELLED')}
             title="Görevi iptal et"
             aria-label="Görevi iptal et"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] text-[var(--color-text-muted)] hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-error)]"
+            variant="danger" size="icon-sm"
           >
             <X className="h-3.5 w-3.5" />
-          </button>
+          </Button>
         )}
       </div>
     </li>

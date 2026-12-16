@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { TopbarTools } from '@/components/layout/topbar-tools';
 import { Tabs } from '@/components/ui/tabs';
 import type { LucideIcon } from 'lucide-react';
+import { PAGE_ACTION_SLOT } from '@/components/layout/page-action';
 
 export interface PageTab {
   label: string;
@@ -63,6 +64,8 @@ export function PageShell({
             {meta}
             <TopbarTools />
             {actions}
+            {/* PageAction buraya çizer */}
+            <div id={PAGE_ACTION_SLOT} className="contents" />
           </div>
         </div>
 

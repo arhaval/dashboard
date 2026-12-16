@@ -125,11 +125,11 @@ export interface LabelMeta {
 }
 
 export const LABEL_META: Record<PerfLabel, LabelMeta> = {
-  HIT:        { text: '🔥 Patladı',       bg: 'var(--color-accent-muted)',  color: 'var(--color-accent)'  },
-  GOOD:       { text: '✅ Başarılı',      bg: 'var(--color-success-muted)', color: 'var(--color-success)' },
-  AVERAGE:    { text: '➖ Ortalama',      bg: 'var(--color-bg-tertiary)',   color: 'var(--color-text-secondary)' },
-  FLOP:       { text: '❌ Tutmadı',       bg: 'var(--color-error-muted)',   color: 'var(--color-error)'   },
-  COLLECTING: { text: '📊 Veri topluyor', bg: 'var(--color-info-muted)',    color: 'var(--color-info)'    },
+  HIT:        { text: 'Patladı',       bg: 'var(--color-accent-muted)',  color: 'var(--color-accent)'  },
+  GOOD:       { text: 'Başarılı',      bg: 'var(--color-success-muted)', color: 'var(--color-success)' },
+  AVERAGE:    { text: 'Ortalama',      bg: 'var(--color-bg-tertiary)',   color: 'var(--color-text-secondary)' },
+  FLOP:       { text: 'Tutmadı',       bg: 'var(--color-error-muted)',   color: 'var(--color-error)'   },
+  COLLECTING: { text: 'Veri topluyor', bg: 'var(--color-info-muted)',    color: 'var(--color-info)'    },
 };
 
 /** Minimum videos of a given type before we trust the score. */

@@ -8,9 +8,10 @@
 
 import * as React from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { cn } from '@/lib/utils';
 import { tr } from '@/lib/i18n';
 import type { User } from '@/types';
+import { Select } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
 
 interface WorkItemFiltersProps {
   currentStatus?: string;
@@ -62,48 +63,40 @@ export function WorkItemFilters({
 
   const hasActiveFilters = currentStatus || currentType || currentUserId;
 
-  const selectClassName = cn(
-    'h-9 rounded-[var(--radius-md)] border bg-[var(--color-surface-sunken)]',
-    'px-3 text-sm',
-    'text-[var(--color-text-primary)]',
-    'border-[var(--color-border)] hover:border-[var(--color-border-hover)]',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]'
-  );
-
   return (
     <div className="mb-6 flex flex-wrap items-center gap-3">
       {/* Status Filter */}
-      <select
+      <Select
+        className="w-auto"
         value={currentStatus || ''}
         onChange={(e) => updateFilter('status', e.target.value)}
-        className={selectClassName}
       >
         {statusOptions.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
           </option>
         ))}
-      </select>
+      </Select>
 
       {/* Type Filter */}
-      <select
+      <Select
+        className="w-auto"
         value={currentType || ''}
         onChange={(e) => updateFilter('type', e.target.value)}
-        className={selectClassName}
       >
         {typeOptions.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
           </option>
         ))}
-      </select>
+      </Select>
 
       {/* User Filter (Admin only) */}
       {isAdmin && users.length > 0 && (
-        <select
+        <Select
+        className="w-auto"
           value={currentUserId || ''}
           onChange={(e) => updateFilter('user_id', e.target.value)}
-          className={selectClassName}
         >
           <option value="">{tr.filter.allUsers}</option>
           {users.map((user) => (
@@ -111,22 +104,17 @@ export function WorkItemFilters({
               {user.full_name}
             </option>
           ))}
-        </select>
+        </Select>
       )}
 
       {/* Clear Filters */}
       {hasActiveFilters && (
-        <button
+        <Button
           onClick={clearFilters}
-          className={cn(
-            'h-9 rounded-[var(--radius-md)] px-3',
-            'text-sm text-[var(--color-text-muted)]',
-            'hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text-primary)]',
-            'transition-colors'
-          )}
+          variant="ghost" size="sm" type="button"
         >
           {tr.filter.clearFilters}
-        </button>
+        </Button>
       )}
     </div>
   );

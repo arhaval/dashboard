@@ -92,15 +92,13 @@ export function PaymentSchedule({ sponsor, payments }: Props) {
     });
   }
 
-  const cardStyle = { borderColor: 'var(--color-border)', backgroundColor: 'var(--color-bg-secondary)' };
-
   return (
-    <div className="mb-6 rounded-[var(--radius-md)] border p-5" style={cardStyle}>
+    <div className="surface-card mb-6 p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>Ödeme Planı</h3>
+          <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">Ödeme Planı</h3>
           {sponsor.payment_type === 'MONTHLY' && sponsor.monthly_amount != null && (
-            <span className="rounded-full px-2.5 py-1 text-xs font-medium" style={{ backgroundColor: 'var(--color-accent-muted)', color: 'var(--color-accent)' }}>
+            <span className="rounded-full px-2.5 py-1 text-xs font-medium bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]">
               Aylık {formatMoney(sponsor.monthly_amount)}
             </span>
           )}
@@ -108,19 +106,19 @@ export function PaymentSchedule({ sponsor, payments }: Props) {
         <div className="flex items-center gap-2">
           {sponsor.payment_type === 'MONTHLY' && payments.length === 0 && (
             <Button variant="secondary" onClick={handleGenerate} disabled={isPending}>
-              <ListPlus className="mr-2 h-4 w-4" /> Plan Oluştur
+              <ListPlus className="h-4 w-4" /> Plan Oluştur
             </Button>
           )}
           <Button variant="ghost" onClick={() => setShowAdd((v) => !v)} disabled={isPending}>
-            <Plus className="mr-2 h-4 w-4" /> Ödeme Ekle
+            <Plus className="h-4 w-4" /> Ödeme Ekle
           </Button>
         </div>
       </div>
 
-      {error && <p className="mb-3 text-xs" style={{ color: 'var(--color-error)' }}>{error}</p>}
+      {error && <p className="mb-3 text-xs text-[var(--color-error)]">{error}</p>}
 
       {showAdd && (
-        <form onSubmit={handleAdd} className="mb-4 grid grid-cols-1 gap-2 rounded-[var(--radius-sm)] p-3 sm:grid-cols-[1fr_auto_auto_auto]" style={{ backgroundColor: 'var(--color-bg-tertiary)' }}>
+        <form onSubmit={handleAdd} className="mb-4 grid grid-cols-1 gap-2 rounded-[var(--radius-sm)] p-3 sm:grid-cols-[1fr_auto_auto_auto] bg-[var(--color-bg-tertiary)]">
           <Input name="label" placeholder="Açıklama (örn. 1. Taksit)" required />
           <Input name="amount" type="number" step="0.01" min="0" placeholder="Tutar ₺" required className="sm:w-32" />
           <Input name="due_date" type="date" className="sm:w-40" />
@@ -129,7 +127,7 @@ export function PaymentSchedule({ sponsor, payments }: Props) {
       )}
 
       {payments.length === 0 ? (
-        <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+        <p className="text-xs text-[var(--color-text-muted)]">
           Henüz ödeme kaydı yok. {sponsor.payment_type === 'MONTHLY' ? '“Plan Oluştur” ile aylık taksitleri üretin veya' : ''} “Ödeme Ekle” ile manuel ekleyin.
         </p>
       ) : (
@@ -137,7 +135,7 @@ export function PaymentSchedule({ sponsor, payments }: Props) {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr style={{ color: 'var(--color-text-muted)' }} className="text-left text-xs">
+                <tr className="text-left text-xs text-[var(--color-text-muted)]">
                   <th className="px-2 py-2 font-medium">Dönem / Açıklama</th>
                   <th className="px-2 py-2 font-medium">Vade</th>
                   <th className="px-2 py-2 text-right font-medium">Tutar</th>
@@ -146,64 +144,60 @@ export function PaymentSchedule({ sponsor, payments }: Props) {
                 </tr>
               </thead>
               <tbody>
-                {payments.map((p, i) => {
-                  const rowBg = i % 2 === 0 ? 'transparent' : 'var(--color-bg-tertiary)';
+                {payments.map((p) => {
                   if (editingId === p.id) {
                     return (
-                      <tr key={p.id} style={{ backgroundColor: rowBg }}>
+                      <tr key={p.id} className="border-t border-[var(--color-border)]">
                         <td colSpan={5} className="px-2 py-2">
                           <form onSubmit={(e) => handleEditSave(p.id, e)} className="flex flex-wrap items-center gap-2">
                             <Input name="label" defaultValue={p.label} placeholder="Açıklama" required className="min-w-[8rem] flex-1" />
                             <Input name="amount" type="number" step="0.01" min="0" defaultValue={Number(p.amount)} placeholder="Tutar ₺" required className="w-32" />
                             <Input name="due_date" type="date" defaultValue={p.due_date ?? ''} className="w-40" />
-                            <button type="submit" disabled={isPending} className="rounded p-1.5 transition-colors hover:bg-black/5 disabled:opacity-50" title="Kaydet" style={{ color: 'var(--color-success)' }}>
+                            <Button type="submit" disabled={isPending} variant="ghost" size="icon-sm" title="Kaydet">
                               <Check className="h-4 w-4" />
-                            </button>
-                            <button type="button" onClick={() => setEditingId(null)} disabled={isPending} className="rounded p-1.5 transition-colors hover:bg-black/5 disabled:opacity-50" title="İptal" style={{ color: 'var(--color-text-muted)' }}>
+                            </Button>
+                            <Button type="button" onClick={() => setEditingId(null)} disabled={isPending} variant="ghost" size="icon-sm" title="İptal">
                               <X className="h-4 w-4" />
-                            </button>
+                            </Button>
                           </form>
                         </td>
                       </tr>
                     );
                   }
                   return (
-                    <tr key={p.id} style={{ backgroundColor: rowBg }}>
-                      <td className="px-2 py-2.5" style={{ color: 'var(--color-text-primary)' }}>{p.label}</td>
-                      <td className="px-2 py-2.5" style={{ color: 'var(--color-text-secondary)' }}>{formatDate(p.due_date)}</td>
-                      <td className="px-2 py-2.5 text-right font-medium" style={{ color: 'var(--color-text-primary)' }}>{formatMoney(Number(p.amount))}</td>
+                    <tr key={p.id} className="border-t border-[var(--color-border)]">
+                      <td className="px-2 py-2.5 text-[var(--color-text-primary)]">{p.label}</td>
+                      <td className="px-2 py-2.5 text-[var(--color-text-secondary)]">{formatDate(p.due_date)}</td>
+                      <td className="px-2 py-2.5 text-right font-medium text-[var(--color-text-primary)]">{formatMoney(Number(p.amount))}</td>
                       <td className="px-2 py-2.5">
-                        <button
+                        <Button
                           onClick={() => run(() => toggleSponsorPayment(p.id, sponsor.id, !p.is_paid))}
                           disabled={isPending}
-                          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-opacity hover:opacity-80 disabled:opacity-50"
-                          style={p.is_paid
-                            ? { backgroundColor: 'var(--color-success-muted)', color: 'var(--color-success)' }
-                            : { backgroundColor: 'var(--color-bg-tertiary)', color: 'var(--color-text-muted)' }}
+                          variant="secondary" size="xs" type="button"
                           title={p.is_paid ? 'Ödenmedi olarak işaretle (gelir kaydını siler)' : 'Ödendi olarak işaretle (finansa gelir yazar)'}
                         >
                           {p.is_paid ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />}
                           {p.is_paid ? `Ödendi · ${formatDate(p.paid_date)}` : 'Ödenmedi'}
-                        </button>
+                        </Button>
                       </td>
                       <td className="px-2 py-2.5 text-right">
                         <div className="inline-flex items-center gap-1">
-                          <button
+                          <Button
                             onClick={() => { setError(null); setEditingId(p.id); }}
                             disabled={isPending}
-                            className="rounded p-1 transition-colors hover:bg-black/5 disabled:opacity-50"
-                            title="Tutarı düzenle" style={{ color: 'var(--color-info)' }}
+                            variant="ghost" size="icon-sm" type="button"
+                            title="Tutarı düzenle"
                           >
                             <Pencil className="h-3.5 w-3.5" />
-                          </button>
-                          <button
+                          </Button>
+                          <Button
                             onClick={() => { if (confirm('Bu ödeme kaydını sil? Ödendiyse gelir kaydı da silinir.')) run(() => deleteSponsorPayment(p.id, sponsor.id)); }}
                             disabled={isPending}
-                            className="rounded p-1 transition-colors hover:bg-[var(--color-error-muted)] disabled:opacity-50"
-                            title="Sil" style={{ color: 'var(--color-error)' }}
+                            variant="danger" size="icon-sm" type="button"
+                            title="Sil"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
-                          </button>
+                          </Button>
                         </div>
                       </td>
                     </tr>
@@ -213,10 +207,10 @@ export function PaymentSchedule({ sponsor, payments }: Props) {
             </table>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2 border-t pt-3 text-sm" style={{ borderColor: 'var(--color-border)' }}>
-            <span style={{ color: 'var(--color-text-muted)' }}>Toplam: <strong style={{ color: 'var(--color-text-primary)' }}>{formatMoney(total)}</strong></span>
-            <span style={{ color: 'var(--color-text-muted)' }}>Ödenen: <strong style={{ color: 'var(--color-success)' }}>{formatMoney(paidTotal)}</strong></span>
-            <span style={{ color: 'var(--color-text-muted)' }}>Kalan: <strong style={{ color: remaining > 0 ? 'var(--color-warning)' : 'var(--color-success)' }}>{formatMoney(remaining)}</strong></span>
+          <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2 border-t pt-3 text-sm border-[var(--color-border)]">
+            <span className="text-[var(--color-text-muted)]">Toplam: <strong className="text-[var(--color-text-primary)]">{formatMoney(total)}</strong></span>
+            <span className="text-[var(--color-text-muted)]">Ödenen: <strong className="text-[var(--color-success)]">{formatMoney(paidTotal)}</strong></span>
+            <span className="text-[var(--color-text-muted)]">Kalan: <strong style={{ color: remaining > 0 ? 'var(--color-warning)' : 'var(--color-success)' }}>{formatMoney(remaining)}</strong></span>
           </div>
         </>
       )}

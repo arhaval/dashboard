@@ -258,9 +258,9 @@ export function voiceRequestNotification(title: string): { title: string; body: 
 }
 
 export const PLATFORM_COLORS: Record<ContentPlatform, { bg: string; color: string }> = {
-  YOUTUBE:   { bg: 'rgba(255,0,0,0.12)',    color: '#FF4444' },
-  INSTAGRAM: { bg: 'rgba(225,48,108,0.12)', color: '#E1306C' },
-  TIKTOK:    { bg: 'rgba(161,161,161,0.12)', color: '#D0D5DD' },
-  TWITCH:    { bg: 'rgba(145,70,255,0.12)', color: '#9146FF' },
-  X:         { bg: 'rgba(161,161,161,0.12)',color: '#A1A1A1' },
+  YOUTUBE:   { bg: 'var(--color-bg-tertiary)', color: 'var(--color-text-secondary)' },
+  INSTAGRAM: { bg: 'var(--color-bg-tertiary)', color: 'var(--color-text-secondary)' },
+  TIKTOK:    { bg: 'var(--color-bg-tertiary)', color: 'var(--color-text-secondary)' },
+  TWITCH:    { bg: 'var(--color-bg-tertiary)', color: 'var(--color-text-secondary)' },
+  X:         { bg: 'var(--color-bg-tertiary)', color: 'var(--color-text-secondary)' },
 };

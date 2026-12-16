@@ -34,7 +34,7 @@ export function ContentFilterBar({ value, onChange }: { value: ContentFilters; o
           placeholder="Başlık ya da #no" aria-label="İçerik ara" className="h-9 pl-8 text-[13px]" />
       </div>
       <Button variant="outline" size="sm" className="lg:hidden" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <SlidersHorizontal className="mr-1.5 h-3.5 w-3.5" /> Filtre{active > 0 ? ` (${active})` : ''}
+        <SlidersHorizontal className="h-3.5 w-3.5" /> Filtre{active > 0 ? ` (${active})` : ''}
       </Button>
       <div className={cn('w-full grid-cols-2 gap-2 sm:grid-cols-3 lg:flex lg:w-auto lg:flex-wrap', open ? 'grid' : 'hidden')}>
         {GROUPS.map((g) => (
@@ -48,7 +48,7 @@ export function ContentFilterBar({ value, onChange }: { value: ContentFilters; o
       </div>
       {(active > 0 || value.ara) && (
         <Button variant="ghost" size="sm" onClick={() => onChange(EMPTY_FILTERS)}>
-          <X className="mr-1 h-3.5 w-3.5" /> Temizle
+          <X className="h-3.5 w-3.5" /> Temizle
         </Button>
       )}
     </div>

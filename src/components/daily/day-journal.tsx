@@ -152,7 +152,7 @@ export function DayJournal({
               Panelin gördüklerini ekle
             </button>
           ) : null}
-        >
+            >
           <textarea id={`${id}-did`} value={note} onChange={(e) => edit('note')(e.target.value)}
             maxLength={JOURNAL_LIMITS.note} rows={2} className={cn(AREA, 'min-h-14')}
             placeholder="Toplantılar, kararlar, konuşulanlar, yapılan işler…" />

@@ -16,6 +16,7 @@ import { MapTabs } from './map-tabs';
 import { LiveMapBanner } from './live-map-banner';
 import { StartNextMap } from './start-next-map';
 import { MatchControls } from './match-controls';
+import { buttonClass } from '@/components/ui/button';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -85,12 +86,12 @@ export default async function MatchDetailPage({ params }: PageProps) {
       actions={
         <Link
           href="/matches"
-          className="rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-2 text-sm text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-bg-tertiary)]"
+          className={buttonClass({ variant: 'secondary', size: 'sm' })}
         >
           ← {tr.cs2.title}
         </Link>
       }
-    >
+        >
       {/* Series Score Card */}
       <div className="mb-6 surface-control p-6">
         <div className="mb-2 flex items-center justify-center gap-2">
@@ -106,7 +107,7 @@ export default async function MatchDetailPage({ params }: PageProps) {
 
         <div className="flex items-center justify-center gap-8">
           <div className="text-center">
-            <span className="rounded-[var(--radius-sm)] bg-[var(--color-accent-muted)] px-3 py-1 text-lg font-bold text-[var(--color-accent)]">
+            <span className="rounded-[var(--radius-sm)] bg-[var(--color-accent-muted)] px-3 py-1 text-lg font-semibold text-[var(--color-accent)]">
               {team1Tag}
             </span>
             <p className="mt-1 text-xs text-[var(--color-text-muted)]">{match.team1?.name}</p>
@@ -115,7 +116,7 @@ export default async function MatchDetailPage({ params }: PageProps) {
           <div className="flex items-center gap-4">
             <span
               className={cn(
-                'text-4xl font-bold',
+                'text-4xl font-semibold',
                 isFinished && match.winner_team_id === match.team1_id
                   ? 'text-[var(--color-success)]'
                   : 'text-[var(--color-text-primary)]'
@@ -126,7 +127,7 @@ export default async function MatchDetailPage({ params }: PageProps) {
             <span className="text-lg text-[var(--color-text-muted)]">—</span>
             <span
               className={cn(
-                'text-4xl font-bold',
+                'text-4xl font-semibold',
                 isFinished && match.winner_team_id === match.team2_id
                   ? 'text-[var(--color-success)]'
                   : 'text-[var(--color-text-primary)]'
@@ -137,7 +138,7 @@ export default async function MatchDetailPage({ params }: PageProps) {
           </div>
 
           <div className="text-center">
-            <span className="rounded-[var(--radius-sm)] bg-[var(--color-accent-muted)] px-3 py-1 text-lg font-bold text-[var(--color-accent)]">
+            <span className="rounded-[var(--radius-sm)] bg-[var(--color-accent-muted)] px-3 py-1 text-lg font-semibold text-[var(--color-accent)]">
               {team2Tag}
             </span>
             <p className="mt-1 text-xs text-[var(--color-text-muted)]">{match.team2?.name}</p>

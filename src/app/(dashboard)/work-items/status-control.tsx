@@ -104,7 +104,7 @@ export function StatusControl({
         ) : (
           STATUS_LABEL[currentStatus]
         )}
-        {!isPending && <span className="text-[10px]">→</span>}
+        {!isPending && <span className="text-[11px]">→</span>}
       </button>
       {error && (
         <span className="absolute left-0 top-full mt-1 whitespace-nowrap text-xs text-[var(--color-error)]">

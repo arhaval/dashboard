@@ -11,7 +11,7 @@ import type { Transaction } from '@/types';
 export function TransactionsTable({ transactions }: { transactions: Transaction[] }) {
   if (transactions.length === 0) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center gap-4 rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] text-[var(--color-text-muted)]">
+      <div className="flex h-64 flex-col items-center justify-center gap-4 surface-card text-[var(--color-text-muted)]">
         <p>{tr.table.noData}</p>
       </div>
     );
@@ -59,7 +59,7 @@ export function TransactionsTable({ transactions }: { transactions: Transaction[
       </div>
 
       {/* Desktop: table */}
-      <div className="hidden overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] md:block">
+      <div className="surface-card hidden overflow-hidden md:block">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[520px]">
           <thead>

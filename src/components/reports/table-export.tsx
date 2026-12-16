@@ -125,11 +125,11 @@ export function TableExport({ fileName, title, subtitle, columns, rows, footer }
   return (
     <div className="flex items-center gap-2">
       <Button variant="outline" size="sm" onClick={downloadCSV} disabled={disabled}>
-        <Download className="mr-1.5 h-3.5 w-3.5" />
+        <Download className="h-3.5 w-3.5" />
         Excel
       </Button>
       <Button variant="outline" size="sm" onClick={downloadPDF} disabled={disabled}>
-        <FileText className="mr-1.5 h-3.5 w-3.5" />
+        <FileText className="h-3.5 w-3.5" />
         PDF
       </Button>
     </div>

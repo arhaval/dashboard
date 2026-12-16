@@ -19,6 +19,8 @@ import { createWorkItem, updateOwnWorkItem } from './actions';
 import { RatePreview } from './rate-preview';
 import { ClientPicker } from './client-picker';
 import { todayTR } from '@/lib/utils/dates';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 
 export type WorkItemFormValues = {
   work_type: WorkType;
@@ -199,25 +201,17 @@ export function WorkItemForm({ clients, prefill, edit }: WorkItemFormProps) {
             <Label htmlFor="work_type" required>
               {tr.work.workType}
             </Label>
-            <select
+            <Select
               id="work_type"
               name="work_type"
               value={formData.work_type}
               onChange={handleChange}
               disabled={isLoading}
-              className={cn(
-                'flex h-10 w-full',
-                'rounded-[var(--radius-md)] border bg-[var(--color-surface-sunken)]',
-                'px-3 py-2 text-sm',
-                'text-[var(--color-text-primary)]',
-                'border-[var(--color-border)] hover:border-[var(--color-border-hover)]',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]'
-              )}
             >
               <option value="STREAM">{tr.workItem.type.STREAM}</option>
               <option value="VOICE">{tr.workItem.type.VOICE}</option>
               <option value="EDIT">{tr.workItem.type.EDIT}</option>
-            </select>
+            </Select>
           </div>
 
           {/* Kimin için — varsayılansız, bilerek seçilir. Fiyat ve rapor buna göre. */}
@@ -354,27 +348,18 @@ export function WorkItemForm({ clients, prefill, edit }: WorkItemFormProps) {
                 <Label htmlFor="content_length" required>
                   {tr.work.contentLength}
                 </Label>
-                <select
+                <Select
                   id="content_length"
                   name="content_length"
                   value={formData.content_length}
                   onChange={handleChange}
                   disabled={isLoading}
-                  className={cn(
-                    'flex h-10 w-full',
-                    'rounded-[var(--radius-md)] border bg-[var(--color-surface-sunken)]',
-                    'px-3 py-2 text-sm',
-                    'text-[var(--color-text-primary)]',
-                    errors.content_length
-                      ? 'border-[var(--color-error)]'
-                      : 'border-[var(--color-border)] hover:border-[var(--color-border-hover)]',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]'
-                  )}
+                   error={Boolean(errors.content_length)}
                 >
                   <option value="">{tr.work.selectLength}</option>
                   <option value="SHORT">{tr.workItem.contentLength.SHORT}</option>
                   <option value="LONG">{tr.workItem.contentLength.LONG}</option>
-                </select>
+                </Select>
                 {errors.content_length && (
                   <p className="text-sm text-[var(--color-error)]">
                     {errors.content_length}
@@ -396,7 +381,7 @@ export function WorkItemForm({ clients, prefill, edit }: WorkItemFormProps) {
           {/* Notes */}
           <div className="space-y-2">
             <Label htmlFor="notes">{tr.work.notesOptional}</Label>
-            <textarea
+            <Textarea
               id="notes"
               name="notes"
               rows={3}
@@ -404,15 +389,7 @@ export function WorkItemForm({ clients, prefill, edit }: WorkItemFormProps) {
               value={formData.notes}
               onChange={handleChange}
               disabled={isLoading}
-              className={cn(
-                'flex w-full',
-                'rounded-[var(--radius-md)] border bg-[var(--color-surface-sunken)]',
-                'px-3 py-2 text-sm',
-                'text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)]',
-                'border-[var(--color-border)] hover:border-[var(--color-border-hover)]',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]',
-                'resize-none'
-              )}
+              className="resize-none"
             />
           </div>
 

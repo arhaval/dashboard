@@ -207,9 +207,9 @@ export const intelligenceReportService = {
       const typeLabel = r.sub_type === 'VIDEO' ? 'Video' : r.sub_type === 'SHORTS' ? 'Shorts' : r.sub_type === 'REELS' ? 'Reels' : 'Gönderi';
       if (r.status === 'hit') {
         if (r.done > r.target) {
-          highlights.push(`${platformLabel} ${typeLabel}: Hedef aşıldı! ${r.done}/${r.target} 🎉`);
+          highlights.push(`${platformLabel} ${typeLabel}: Hedef aşıldı! ${r.done}/${r.target}`);
         } else {
-          highlights.push(`${platformLabel} ${typeLabel}: Hedef tutturuldu ✓`);
+          highlights.push(`${platformLabel} ${typeLabel}: Hedef tutturuldu`);
         }
       } else if (r.status === 'miss') {
         gaps.push(`${platformLabel} ${typeLabel}: ${r.done}/${r.target} — ${r.target - r.done} eksik`);

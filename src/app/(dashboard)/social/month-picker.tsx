@@ -11,6 +11,8 @@ import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { monthLabel } from './social-monthly.constants';
 import { selectableMonths } from './month.utils';
+import { Select } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
 
 export function MonthPicker({ month, available }: { month: string; available: string[] }) {
   const router = useRouter();
@@ -32,8 +34,7 @@ export function MonthPicker({ month, available }: { month: string; available: st
 
   return (
     <div
-      className="inline-flex items-center gap-1 rounded-[var(--radius-md)] p-0.5"
-      style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}
+      className="surface-card inline-flex items-center gap-1 p-0.5"
     >
       <Arrow onClick={() => go(older)} disabled={!older} label="Önceki ay">
         <ChevronLeft className="h-4 w-4" />
@@ -44,19 +45,18 @@ export function MonthPicker({ month, available }: { month: string; available: st
         ve bir ay atlanamadığında sıkışma hissi veriyordu. Seçim listesi her
         zaman bütün ayları gösterir.
       */}
-      <select
+      <Select
         value={month}
         onChange={(e) => go(e.target.value)}
         aria-label="Ay seç"
-        className="cursor-pointer rounded-[var(--radius-sm)] px-1 py-0.5 text-center text-[12.5px] font-semibold outline-none"
-        style={{ backgroundColor: 'transparent', color: 'var(--color-text-primary)', border: 'none', minWidth: '7.5rem' }}
+        className="w-auto text-center"
       >
         {[...months].reverse().map((m) => (
-          <option key={m} value={m} style={{ backgroundColor: 'var(--color-bg-secondary)' }}>
+          <option className="bg-[var(--color-bg-secondary)]" key={m} value={m}>
             {monthLabel(m)}
           </option>
         ))}
-      </select>
+      </Select>
 
       <Arrow onClick={() => go(newer)} disabled={!newer} label="Sonraki ay">
         <ChevronRight className="h-4 w-4" />
@@ -77,14 +77,13 @@ function Arrow({
   children: React.ReactNode;
 }) {
   return (
-    <button
+    <Button
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className="rounded-[var(--radius-sm)] p-1 transition-opacity disabled:cursor-not-allowed disabled:opacity-30"
-      style={{ color: 'var(--color-text-secondary)' }}
+      variant="ghost" size="sm" type="button"
     >
       {children}
-    </button>
+    </Button>
   );
 }

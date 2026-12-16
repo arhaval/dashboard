@@ -6,10 +6,12 @@
  * Satır metni: "<b>{actor}</b> <b>{subject}</b> {verb}"
  */
 
+import { Avatar } from '@/components/ui/avatar';
 import * as React from 'react';
 import Link from 'next/link';
 import { MoreHorizontal } from 'lucide-react';
 import { SegmentedControl } from '@/components/ui/tabs';
+import { buttonClass } from '@/components/ui/button';
 
 export interface ActivityEvent {
   id: string;
@@ -18,7 +20,8 @@ export interface ActivityEvent {
   /** YYYY-MM-DD veya ISO — sıralama için */
   date: string;
   actor: string;
-  actorInitials: string;
+  /** Baş harfler bundan üretilir ("Sen" yazılsa da gerçek ad). */
+  actorName: string;
   actorAvatar: string | null;
   subject: string;
   verb: string;
@@ -69,14 +72,7 @@ export function ActivityFeed({
         <ul className="divide-y divide-[var(--color-border)] border-t border-[var(--color-border)]">
           {rows.map((e) => (
             <li key={e.id} className="flex items-center gap-3 py-3">
-              <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--color-accent-muted)] text-[11px] font-semibold text-[var(--color-accent)]">
-                {e.actorAvatar ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={e.actorAvatar} alt="" className="h-full w-full object-cover" />
-                ) : (
-                  e.actorInitials
-                )}
-              </span>
+              <Avatar src={e.actorAvatar} name={e.actorName} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm text-[var(--color-text-secondary)]">
                   {e.actor && <b className="font-semibold text-[var(--color-text-primary)]">{e.actor} </b>}
@@ -97,7 +93,7 @@ export function ActivityFeed({
                 href={e.href}
                 title="Detay"
                 aria-label="Detay"
-                className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-muted)] hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text-primary)]"
+                className={buttonClass({ variant: 'ghost', size: 'icon-sm', className: 'flex-shrink-0' })}
               >
                 <MoreHorizontal className="h-4 w-4" />
               </Link>

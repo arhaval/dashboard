@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react';
 import { deleteTeam, deletePlayer } from '../match-actions';
+import { Button } from '@/components/ui/button';
 
 export function DeleteTeamButton({ teamId, teamName }: { teamId: string; teamName: string }) {
   const [, formAction, isPending] = useActionState(
@@ -16,13 +17,13 @@ export function DeleteTeamButton({ teamId, teamName }: { teamId: string; teamNam
 
   return (
     <form action={formAction}>
-      <button
+      <Button
         type="submit"
         disabled={isPending}
-        className="rounded-[var(--radius-sm)] px-2 py-1 text-xs text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-error-muted)] hover:text-[var(--color-error)] disabled:opacity-50"
+        variant="danger" size="xs"
       >
         {isPending ? '...' : 'Sil'}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -40,13 +41,13 @@ export function DeletePlayerButton({ playerId, playerName }: { playerId: string;
 
   return (
     <form action={formAction}>
-      <button
+      <Button
         type="submit"
         disabled={isPending}
-        className="rounded-[var(--radius-sm)] px-2 py-1 text-xs text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-error-muted)] hover:text-[var(--color-error)] disabled:opacity-50"
+        variant="danger" size="xs"
       >
         ×
-      </button>
+      </Button>
     </form>
   );
 }

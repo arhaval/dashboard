@@ -38,6 +38,8 @@ import {
   type RecommendationPriority,
 } from './content-impact.constants';
 import { PLATFORM_COLORS, PLATFORM_LABELS } from '../icerik-plani/content-queue.constants';
+import { Button } from '@/components/ui/button';
+import { SegmentedControl } from '@/components/ui/tabs';
 
 type Pane = 'totals' | 'platforms' | 'verdict';
 
@@ -77,10 +79,10 @@ export function ContentImpactDrawer({ impact, onClose }: { impact: ContentImpact
       */}
       <style>{`
         .ci-shell { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
-                    background: rgba(0,0,0,.72); padding: 0 }
+                    background: rgba(0,0,0,.65); backdrop-filter: blur(8px); padding: 0 }
         .ci-dialog { position: relative; display: flex; flex-direction: column;
                      width: 100%; height: 100%; overflow: hidden;
-                     background: var(--color-bg-secondary);
+                     background: var(--surface-card), var(--color-bg-secondary);
                      animation: ci-in 240ms cubic-bezier(.22,1,.36,1) }
         .ci-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto }
         .ci-rail { padding: 20px; border-bottom: 1px solid var(--color-border) }
@@ -107,40 +109,33 @@ export function ContentImpactDrawer({ impact, onClose }: { impact: ContentImpact
       <div className="ci-dialog" onClick={(e) => e.stopPropagation()}>
         {/* ── Künye ───────────────────────────────────────────────────────── */}
         <header
-          className="flex items-start gap-3.5 px-5 py-4 sm:px-6"
-          style={{ borderBottom: '1px solid var(--color-border)' }}
+          className="flex items-start gap-3.5 px-5 py-4 sm:px-6 border-b border-[var(--color-border)]"
         >
           {impact.thumbnail && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={impact.thumbnail}
               alt=""
-              className="h-10 w-[68px] flex-shrink-0 object-cover"
-              style={{ borderRadius: 'var(--radius-sm)' }}
+              className="h-10 w-[68px] flex-shrink-0 object-cover rounded-[var(--radius-sm)]"
             />
           )}
           <div className="min-w-0 flex-1">
             <h2
-              className="truncate text-[17px]"
-              style={{
-                color: 'var(--color-text-primary)',
-                fontFamily: 'var(--font-sans)',
-                fontWeight: 600,
-                letterSpacing: '-0.005em',
-              }}
+              className="truncate text-base text-[var(--color-text-primary)]"
+              style={{ fontWeight: 600, letterSpacing: '-0.005em' }}
             >
               {impact.title}
             </h2>
-            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11.5px]" style={{ color: 'var(--color-text-muted)' }}>
-              <code className="font-mono">#{impact.code}</code>
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-[var(--color-text-muted)]">
+              <code className="tabular-nums">#{impact.code}</code>
               <span>·</span><span>{fmtDate(impact.firstPublishedAt)}</span>
               {impact.contentType && <><span>·</span><span>{impact.contentType}</span></>}
-              {impact.inLibrary && <><span>·</span><span style={{ color: 'var(--color-info)' }}>metin var</span></>}
+              {impact.inLibrary && <><span>·</span><span className="text-[var(--color-info)]">metin var</span></>}
             </p>
           </div>
-          <button onClick={onClose} className="-mr-1 -mt-1 flex-shrink-0 p-1.5" style={{ color: 'var(--color-text-muted)' }} aria-label="Kapat">
+          <Button onClick={onClose} variant="ghost" size="icon-sm" className="-mr-1 -mt-1 flex-shrink-0" type="button"  aria-label="Kapat">
             <X className="h-4 w-4" />
-          </button>
+          </Button>
         </header>
 
         <div className="ci-body">
@@ -162,19 +157,15 @@ export function ContentImpactDrawer({ impact, onClose }: { impact: ContentImpact
               {/* Tek kelimelik "Orta" iki platformu da yanlış anlatabiliyordu;
                   fark belirginse ana mesaj farkı söyler, etiket alt satırda kalır. */}
               <p
-                className="mt-1.5 text-[19px] leading-tight"
-                style={{
-                  color: headline.variesByPlatform ? 'var(--color-text-primary)' : status.color,
-                  fontFamily: 'var(--font-sans)',
-                  fontWeight: 600,
-                }}
+                className="mt-1.5 text-xl leading-tight"
+                style={{ color: headline.variesByPlatform ? 'var(--color-text-primary)' : status.color, fontWeight: 600 }}
               >
                 {headline.title}
               </p>
-              <p className="mt-1 text-[11.5px] leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--color-text-secondary)]">
                 {headline.detail}
               </p>
-              <p className="mt-1 text-[10.5px]" style={{ color: 'var(--color-text-muted)' }}>
+              <p className="mt-1 text-[11px] text-[var(--color-text-muted)]">
                 {headline.variesByPlatform && (
                   <span style={{ color: status.color }}>Genel skor: {status.text} · </span>
                 )}
@@ -195,25 +186,11 @@ export function ContentImpactDrawer({ impact, onClose }: { impact: ContentImpact
 
           {/* ── Sekmeli detay ────────────────────────────────────────────── */}
           <div className="ci-main">
-            <nav className="flex gap-6 px-5 sm:px-6" style={{ borderBottom: '1px solid var(--color-border)' }}>
-              {panes.map((p) => {
-                const active = pane === p.id;
-                return (
-                  <button
-                    key={p.id}
-                    onClick={() => setPane(p.id)}
-                    className="-mb-px py-3 text-xs font-medium transition-colors"
-                    style={{
-                      color: active ? 'var(--color-text-primary)' : 'var(--color-text-muted)',
-                      borderBottom: active ? '2px solid var(--color-text-primary)' : '2px solid transparent',
-                    }}
-                  >
-                    {p.label}
-                    {p.count != null && <span className="ml-1.5 font-mono" style={{ opacity: 0.5 }}>{p.count}</span>}
-                  </button>
-                );
-              })}
-            </nav>
+            <div className="border-b border-[var(--color-border)] px-5 py-3 sm:px-6">
+              <SegmentedControl
+                items={panes.map((p) => ({ key: p.id, label: p.label, count: p.count, active: pane === p.id, onClick: () => setPane(p.id) }))}
+              />
+            </div>
 
             <div
               key={pane}
@@ -240,15 +217,8 @@ function Figure({ label, total, hint }: { label: string; total: MetricTotal; hin
     <div title={hint}>
       <MicroLabel>{label}</MicroLabel>
       <p
-        className="mt-1 leading-none"
-        style={{
-          color: total.value == null ? 'var(--color-text-muted)' : 'var(--color-text-primary)',
-          fontFamily: 'var(--font-mono)',
-          fontSize: 'clamp(30px, 4.4vw, 40px)',
-          fontWeight: 600,
-          letterSpacing: '-0.02em',
-          fontVariantNumeric: 'tabular-nums lining-nums',
-        }}
+        className="mt-1 leading-none tabular-nums"
+        style={{ color: total.value == null ? 'var(--color-text-muted)' : 'var(--color-text-primary)', fontSize: 'clamp(30px, 4.4vw, 40px)', fontWeight: 500, letterSpacing: '-0.02em' }}
       >
         {total.value == null ? '—' : fmtInt(total.value)}
       </p>
@@ -265,16 +235,15 @@ function RankRow({ kind, rank }: {
 }) {
   const color = PLATFORM_COLORS[rank.platform];
   return (
-    <div className="flex items-baseline gap-2 py-1.5" style={{ borderTop: '1px solid var(--color-border)' }} title={rank.explanation}>
-      <span className="w-[56px] flex-shrink-0 text-xs" style={{ color: 'var(--color-text-muted)' }}>
+    <div className="flex items-baseline gap-2 py-1.5 border-t border-[var(--color-border)]"  title={rank.explanation}>
+      <span className="w-[56px] flex-shrink-0 text-xs text-[var(--color-text-muted)]">
         {kind}
       </span>
-      <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold" style={{ color: color.color }}>
+      <span className="min-w-0 flex-1 truncate text-[13px] font-semibold" style={{ color: color.color }}>
         {PLATFORM_LABELS[rank.platform]}
       </span>
       <span
-        className="text-[14px]"
-        style={{ color: 'var(--color-text-primary)', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}
+        className="text-sm text-[var(--color-text-primary)] tabular-nums"
       >
         {fmtRatio(rank.score)}×
       </span>
@@ -336,7 +305,7 @@ function TotalsPane({ impact }: { impact: ContentImpact }) {
           hint="YouTube'da abone, Instagram'da takipçi — ortak kavram."
         />
       </dl>
-      <p className="mt-4 text-[11px] leading-relaxed" style={{ color: 'var(--color-text-muted)' }}>
+      <p className="mt-4 text-[11px] leading-relaxed text-[var(--color-text-muted)]">
         Toplamlara yalnızca veri sağlayan platformlar girer — eksik veri sıfır sayılmaz.
         Platforma özel ayrıntılar (engaged views, oynatma listesi, ortalama süre, tamamlanma)
         Platformlar sekmesinde.
@@ -350,29 +319,25 @@ function SummaryRow({ label, value, available, total, sub, hint }: {
 }) {
   const partial = value != null && available < total;
   return (
-    <div className="py-3" style={{ borderTop: '1px solid var(--color-border)' }} title={hint}>
+    <div className="py-3 border-t border-[var(--color-border)]"  title={hint}>
       <div className="flex items-baseline justify-between gap-3">
-        <dt className="text-[13px]" style={{ color: 'var(--color-text-secondary)' }}>{label}</dt>
+        <dt className="text-[13px] text-[var(--color-text-secondary)]">{label}</dt>
         <dd className="flex items-baseline gap-2">
           {partial && (
-            <span className="text-[10px]" style={{ color: 'var(--color-warning)' }} title="Bazı platformların verisi yok">
+            <span className="text-[11px] text-[var(--color-warning)]"  title="Bazı platformların verisi yok">
               {available}/{total}
             </span>
           )}
           <span
-            className="text-[19px]"
-            style={{
-              color: value == null ? 'var(--color-text-muted)' : 'var(--color-text-primary)',
-              fontFamily: 'var(--font-mono)',
-              fontVariantNumeric: 'tabular-nums lining-nums',
-            }}
+            className="text-xl tabular-nums"
+            style={{ color: value == null ? 'var(--color-text-muted)' : 'var(--color-text-primary)' }}
           >
             {value == null ? '—' : fmtInt(value)}
           </span>
         </dd>
       </div>
       {sub && (
-        <p className="mt-1 text-[11px]" style={{ color: 'var(--color-text-muted)' }}>{sub}</p>
+        <p className="mt-1 text-[11px] text-[var(--color-text-muted)]">{sub}</p>
       )}
     </div>
   );
@@ -393,30 +358,29 @@ function VerdictPane({ impact }: { impact: ContentImpact }) {
       <section>
         <MicroLabel>Önerilen aksiyonlar</MicroLabel>
         {actions.length === 0 ? (
-          <p className="mt-2 text-[12.5px]" style={{ color: 'var(--color-text-secondary)' }}>
+          <p className="mt-2 text-[13px] text-[var(--color-text-secondary)]">
             Aksiyon gerektiren bir bulgu yok.
           </p>
         ) : (
           <ol className="mt-1.5 ci-cols">
             {actions.map((a, i) => (
-              <li key={a.code} className="flex gap-3 py-3" style={{ borderTop: '1px solid var(--color-border)' }}>
+              <li key={a.code} className="flex gap-3 py-3 border-t border-[var(--color-border)]">
                 <span
-                  className="mt-0.5 text-[13px]"
-                  style={{ color: 'var(--color-text-muted)', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}
+                  className="mt-0.5 text-[13px] text-[var(--color-text-muted)] tabular-nums"
                 >
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-semibold leading-snug" style={{ color: 'var(--color-text-primary)' }}>
+                  <p className="text-[13px] font-semibold leading-snug text-[var(--color-text-primary)]">
                     {a.label}
                   </p>
-                  <p className="mt-1 text-[12px] leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--color-text-secondary)]">
                     {a.reason}
                   </p>
-                  <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[10px]" style={{ color: 'var(--color-text-muted)' }}>
+                  <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[11px] text-[var(--color-text-muted)]">
                     <span style={{ color: PRIORITY[a.priority].color }}>{PRIORITY[a.priority].text} öncelik</span>
                     <span>·</span>
-                    <code className="font-mono">{a.code}</code>
+                    <code className="tabular-nums">{a.code}</code>
                   </p>
                 </div>
               </li>
@@ -427,15 +391,14 @@ function VerdictPane({ impact }: { impact: ContentImpact }) {
 
       {triggeredRules.length > 0 && (
         <details>
-          <summary className="cursor-pointer text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+          <summary className="cursor-pointer text-[11px] text-[var(--color-text-muted)]">
             Tetiklenen kurallar ({triggeredRules.length})
           </summary>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {triggeredRules.map((r) => (
               <code
                 key={r}
-                className="px-1.5 py-0.5 text-[10px]"
-                style={{ backgroundColor: 'var(--color-surface-sunken)', color: 'var(--color-text-secondary)', borderRadius: 'var(--radius-sm)' }}
+                className="px-1.5 py-0.5 text-[11px] bg-[var(--color-surface-sunken)] text-[var(--color-text-secondary)] rounded-[var(--radius-sm)]"
               >
                 {r}
               </code>
@@ -457,10 +420,10 @@ function Prose({ title, items }: { title: string; items: string[] }) {
         {items.map((t, i) => (
           <li
             key={i}
-            className="text-[12.5px] leading-relaxed"
-            style={{ color: 'var(--color-text-secondary)', textIndent: '-0.9em', paddingLeft: '0.9em' }}
+            className="text-[13px] leading-relaxed text-[var(--color-text-secondary)]"
+            style={{ textIndent: '-0.9em', paddingLeft: '0.9em' }}
           >
-            <span style={{ color: 'var(--color-text-muted)' }}>— </span>{t}
+            <span className="text-[var(--color-text-muted)]">— </span>{t}
           </li>
         ))}
       </ul>
@@ -470,7 +433,7 @@ function Prose({ title, items }: { title: string; items: string[] }) {
 
 function MicroLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
+    <p className="text-xs font-medium text-[var(--color-text-muted)]">
       {children}
     </p>
   );

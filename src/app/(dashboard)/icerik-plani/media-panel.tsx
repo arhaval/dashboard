@@ -65,7 +65,7 @@ export function MediaPanel({ card, readOnly, save }: MediaPanelProps) {
             onSubmit={(e) => { e.preventDefault(); if (draft.url.trim()) write([...card.media_links, { label: draft.label.trim(), url: draft.url.trim() }], () => setDraft({ label: '', url: '' })); }}>
             <Input value={draft.label} onChange={(e) => setDraft({ ...draft, label: e.target.value })} maxLength={120} placeholder="Ad (isteğe bağlı)" aria-label="Bağlantı adı" className="sm:w-44" />
             <Input value={draft.url} onChange={(e) => setDraft({ ...draft, url: e.target.value })} type="url" placeholder="https://…" aria-label="Bağlantı adresi" />
-            <Button type="submit" variant="outline" disabled={pending || !draft.url.trim()}><Plus className="mr-1.5 h-4 w-4" /> Ekle</Button>
+            <Button type="submit" variant="outline" disabled={pending || !draft.url.trim()}><Plus className="h-4 w-4" /> Ekle</Button>
           </form>
         )}
         {error && <p className="mt-2 text-xs text-[var(--color-error)]">{error}</p>}

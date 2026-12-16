@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 /**
  * "Bugün ne yaptık" — saatli zaman çizgisi. Biten görevler ve panele girilen
  * işler tek akışta, en yenisi üstte.
@@ -52,7 +53,7 @@ export function DoneTimeline({ events, tasks }: { events: DoneEvent[]; tasks: Ta
                   aria-hidden
                 />
                 <Link href={r.href} className="block text-sm hover:underline">
-                  {r.task && <span className="text-[var(--color-success)]">✓ </span>}
+                  {r.task && <Check className="mr-1 inline h-3 w-3 text-[var(--color-success)]" />}
                   {r.who && <span className="font-medium text-[var(--color-text-primary)]">{r.who} </span>}
                   <span className={r.task ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)]'}>{r.text}</span>
                 </Link>

@@ -9,6 +9,7 @@ import { useState, useTransition } from 'react';
 import { startNextMapForMatch } from '../match-actions';
 import { CS2_MAPS } from '@/constants';
 import { Button } from '@/components/ui/button';
+import { Select } from '@/components/ui/select';
 
 interface StartNextMapProps {
   matchId: string;
@@ -34,10 +35,10 @@ export function StartNextMap({ matchId }: StartNextMapProps) {
         Sonraki Map
       </h3>
       <form action={handleSubmit} className="flex items-center gap-3">
-        <select
+        <Select
           name="map"
           required
-          className="flex-1 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-tertiary)] px-3 py-2 text-sm text-[var(--color-text-primary)]"
+          className="flex-1"
         >
           <option value="">Harita seç</option>
           {CS2_MAPS.map((m) => (
@@ -45,7 +46,7 @@ export function StartNextMap({ matchId }: StartNextMapProps) {
               {m.replace('de_', '')}
             </option>
           ))}
-        </select>
+        </Select>
         <Button type="submit" disabled={pending} size="sm">
           {pending ? 'Başlatılıyor...' : 'Sonraki Map Başlat'}
         </Button>

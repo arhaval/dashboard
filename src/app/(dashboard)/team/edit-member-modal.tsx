@@ -9,11 +9,13 @@ import { useState, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
-import { X, Phone, CreditCard, FileText, Shield, KeyRound } from 'lucide-react';
+import { Phone, CreditCard, FileText, Shield, KeyRound } from 'lucide-react';
 import { tr } from '@/lib/i18n';
 import { updateTeamMember, updateTeamMemberCredentials } from './actions';
 import { IdentityEditor } from './identity-editor';
 import type { User, UserRole } from '@/types';
+import { Textarea } from '@/components/ui/textarea';
+import { Dialog } from '@/components/ui/dialog';
 
 interface EditMemberModalProps {
   isOpen: boolean;
@@ -136,32 +138,7 @@ export function EditMemberModal({ isOpen, onClose, user, isSelf = false }: EditM
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/60"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-
-      {/* Modal */}
-      <div className="relative my-8 max-h-[90vh] w-full max-w-lg overflow-y-auto surface-control p-6">
-        {/* Header */}
-        <div className="mb-6 flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">
-              {tr.team.editMember}
-            </h2>
-            <p className="text-sm text-[var(--color-text-muted)]">{user.full_name}</p>
-          </div>
-          <button
-            onClick={onClose}
-            className="rounded-[var(--radius-sm)] p-1 text-[var(--color-text-muted)] hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text-primary)]"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
+    <Dialog open onClose={onClose} title={tr.team.editMember} description={user.full_name}>
         {/* Error */}
         {error && (
           <div className="mb-4 rounded-[var(--radius-sm)] bg-[var(--color-error-muted)] p-3 text-sm text-[var(--color-error)]">
@@ -287,13 +264,13 @@ export function EditMemberModal({ isOpen, onClose, user, isSelf = false }: EditM
                 <label className="mb-1.5 block text-sm font-medium text-[var(--color-text-secondary)]">
                   {tr.team.address}
                 </label>
-                <textarea
+                <Textarea
                   value={formData.address}
                   onChange={(e) => handleChange('address', e.target.value)}
                   placeholder={tr.team.addressPlaceholder}
                   disabled={isPending}
                   rows={2}
-                  className="flex w-full surface-control px-3 py-2 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] hover:border-[var(--color-border-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] resize-none"
+                  className="resize-none"
                 />
               </div>
             </div>
@@ -339,13 +316,13 @@ export function EditMemberModal({ isOpen, onClose, user, isSelf = false }: EditM
               <FileText className="h-4 w-4" />
               {tr.team.notes}
             </h3>
-            <textarea
+            <Textarea
               value={formData.notes}
               onChange={(e) => handleChange('notes', e.target.value)}
               placeholder={tr.team.notesPlaceholder}
               disabled={isPending}
               rows={3}
-              className="flex w-full surface-control px-3 py-2 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] hover:border-[var(--color-border-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] resize-none"
+              className="resize-none"
             />
           </div>
 
@@ -364,7 +341,6 @@ export function EditMemberModal({ isOpen, onClose, user, isSelf = false }: EditM
             </Button>
           </div>
         </form>
-      </div>
-    </div>
+    </Dialog>
   );
 }

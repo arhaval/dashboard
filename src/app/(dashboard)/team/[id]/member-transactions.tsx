@@ -17,14 +17,14 @@ interface MemberTransactionsProps {
 export function MemberTransactions({ transactions }: MemberTransactionsProps) {
   if (transactions.length === 0) {
     return (
-      <div className="rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] p-8 text-center text-[var(--color-text-muted)]">
+      <div className="surface-card p-8 text-center text-[var(--color-text-muted)]">
         Bu kullanıcıya ait işlem bulunamadı
       </div>
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)]">
+    <div className="surface-card overflow-hidden">
       <div className="overflow-x-auto"><table className="w-full">
         <thead>
           <tr className="border-b border-[var(--color-border)]">

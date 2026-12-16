@@ -10,14 +10,15 @@ import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { tr } from '@/lib/i18n';
-import { Pencil, Phone, CreditCard, Eye, Trash2, Mail, CalendarDays, AlertTriangle } from 'lucide-react';
+import { Pencil, Phone, CreditCard, Eye, Trash2, Mail, CalendarDays } from 'lucide-react';
 import { StatusControl } from './member-actions';
 import { EditMemberModal } from './edit-member-modal';
 import { AddMemberButton } from './add-member-button';
 import { deleteTeamMember } from './actions';
-import { Button } from '@/components/ui/button';
+import { Button, buttonClass } from '@/components/ui/button';
 import { Avatar } from '@/components/ui/avatar';
 import type { User } from '@/types';
+import { Dialog } from '@/components/ui/dialog';
 
 function roleAccent(role: string): string {
   switch (role) {
@@ -74,22 +75,7 @@ function DeleteMemberModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => !isPending && onClose()} />
-      <div
-        className="relative z-10 my-8 max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[var(--radius-lg)] p-6"
-        style={{
-          backgroundColor: 'var(--color-bg-secondary)',
-          border: '1px solid var(--color-border)',
-        }}
-      >
-        <div className="mb-4 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-error-muted)]">
-            <AlertTriangle className="h-5 w-5 text-[var(--color-error)]" />
-          </div>
-          <h3 className="text-base font-semibold text-[var(--color-text-primary)]">Üyeyi Sil</h3>
-        </div>
-
+    <Dialog open onClose={() => !isPending && onClose()} title="Üyeyi Sil" className="sm:max-w-md">
         <p className="text-sm text-[var(--color-text-secondary)]">
           <span className="font-semibold text-[var(--color-text-primary)]">{user.full_name}</span> kalıcı olarak silinecek.
           Bu işlem geri alınamaz ve kişinin <span className="font-medium">tüm iş kayıtları, ödemeleri ve avansları</span> da silinir.
@@ -105,17 +91,16 @@ function DeleteMemberModal({
           <Button variant="ghost" onClick={onClose} disabled={isPending}>
             İptal
           </Button>
-          <button
+          <Button
             onClick={handleDelete}
             disabled={isPending}
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--color-error-solid)] px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+            variant="destructive" size="sm" type="button"
           >
             <Trash2 className="h-4 w-4" />
             {isPending ? 'Siliniyor…' : 'Kalıcı Sil'}
-          </button>
+          </Button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -134,12 +119,7 @@ function MemberCard({ user, isCurrentUser, isAdmin, onEdit, onDelete }: MemberCa
 
   return (
     <div
-      className="flex flex-col overflow-hidden rounded-[var(--radius-lg)]"
-      style={{
-        backgroundColor: 'var(--color-bg-secondary)',
-        border: '1px solid var(--color-border)',
-        boxShadow: 'var(--shadow-card)',
-      }}
+      className="surface-card flex flex-col overflow-hidden"
     >
       {/* Accent strip */}
 
@@ -151,7 +131,7 @@ function MemberCard({ user, isCurrentUser, isAdmin, onEdit, onDelete }: MemberCa
             <div className="flex items-center gap-2">
               <p className="truncate font-semibold text-[var(--color-text-primary)]">{user.full_name}</p>
               {isCurrentUser && (
-                <span className="rounded-full bg-[var(--color-accent-muted)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--color-accent)]">
+                <span className="rounded-full bg-[var(--color-bg-tertiary)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--color-text-secondary)]">
                   {tr.team.you}
                 </span>
               )}
@@ -218,25 +198,25 @@ function MemberCard({ user, isCurrentUser, isAdmin, onEdit, onDelete }: MemberCa
           <div className="mt-4 flex items-center gap-1.5 border-t border-[var(--color-border)] pt-3">
             <Link
               href={`/team/${user.id}`}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-border)] py-1.5 text-xs font-medium text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-bg-tertiary)]"
+              className={buttonClass({ variant: 'secondary', size: 'xs', className: 'flex-1' })}
             >
               <Eye className="h-3.5 w-3.5" /> Detay
             </Link>
-            <button
+            <Button
               onClick={onEdit}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text-primary)]"
+              variant="secondary" size="icon-sm" type="button"
               title={tr.team.editMember}
             >
               <Pencil className="h-3.5 w-3.5" />
-            </button>
+            </Button>
             {!isCurrentUser && (
-              <button
+              <Button
                 onClick={onDelete}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] text-[var(--color-error)] transition-colors hover:bg-[var(--color-error-muted)]"
+                variant="danger" size="icon-sm" type="button"
                 title="Üyeyi sil"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -259,7 +239,7 @@ export function TeamTable({ users, currentUserId, isAdmin }: TeamTableProps) {
 
   if (users.length === 0) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center gap-4 rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] text-[var(--color-text-muted)]">
+      <div className="flex h-64 flex-col items-center justify-center gap-4 surface-card text-[var(--color-text-muted)]">
         <p>{tr.team.noMembers}</p>
         {isAdmin && <AddMemberButton />}
       </div>

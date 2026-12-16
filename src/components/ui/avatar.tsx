@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils';
 export type AvatarSize = 'sm' | 'md' | 'lg' | 'xl';
 
 const SIZE_CLASS: Record<AvatarSize, string> = {
-  sm: 'h-7 w-7 text-[10px]',
+  sm: 'h-7 w-7 text-[11px]',
   md: 'h-8 w-8 text-xs',
   lg: 'h-12 w-12 text-base',
   xl: 'h-20 w-20 text-xl',

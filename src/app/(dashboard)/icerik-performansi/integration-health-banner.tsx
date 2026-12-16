@@ -19,6 +19,7 @@ import {
   type PlatformHealth,
 } from './integration-health.constants';
 import { PLATFORM_LABELS } from '../icerik-plani/content-queue.constants';
+import { Button, buttonClass } from '@/components/ui/button';
 
 /** Platform → yeniden yetkilendirme akışı. */
 const RECONNECT_URL: Record<string, string> = {
@@ -60,29 +61,27 @@ export function IntegrationHealthBanner({ health }: { health: PlatformHealth[] }
               <p className="text-[13px] font-semibold" style={{ color: style.color }}>
                 {PLATFORM_LABELS[h.platform]} · {HEALTH_LABELS[h.status]}
               </p>
-              <p className="mt-0.5 text-[12px] leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+              <p className="mt-0.5 text-xs leading-relaxed text-[var(--color-text-secondary)]">
                 {h.warning}
               </p>
               {h.requiresReauthorization && RECONNECT_URL[h.platform] && (
                 <a
                   href={RECONNECT_URL[h.platform]}
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 py-1 text-[11px] font-semibold"
-                  style={{ background: 'var(--surface-metal)', color: 'var(--color-bg-primary)' }}
+                  className={buttonClass({ variant: 'default', size: 'xs', className: 'mt-2' })}
                 >
                   {PLATFORM_LABELS[h.platform]}’u Yeniden Bağla
                   <ExternalLink className="h-3 w-3" />
                 </a>
               )}
             </div>
-            <button
+            <Button
               onClick={() => setDismissed((d) => [...d, h.platform])}
               aria-label="Gizle"
               title="Bu oturum için gizle — sorun çözülmediyse yenilemede tekrar görünür"
-              className="rounded p-0.5"
-              style={{ color: 'var(--color-text-muted)' }}
+              variant="ghost" size="icon-sm" type="button"
             >
               <X className="h-3.5 w-3.5" />
-            </button>
+            </Button>
           </div>
         );
       })}
@@ -93,11 +92,10 @@ export function IntegrationHealthBanner({ health }: { health: PlatformHealth[] }
           {healthy.map((h) => (
             <span
               key={h.platform}
-              className="inline-flex items-center gap-1 text-[11px]"
-              style={{ color: 'var(--color-text-muted)' }}
+              className="inline-flex items-center gap-1 text-[11px] text-[var(--color-text-muted)]"
               title={`Son başarılı senkronizasyon: ${h.lastSuccessfulSyncAt ?? 'hiç'}`}
             >
-              <Check className="h-3 w-3" style={{ color: 'var(--color-success)' }} />
+              <Check className="h-3 w-3 text-[var(--color-success)]" />
               {PLATFORM_LABELS[h.platform]} · Bağlı · son sync {fmtTime(h.lastSuccessfulSyncAt)}
             </span>
           ))}

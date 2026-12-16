@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -18,6 +19,8 @@ import {
 } from './engine.constants';
 import { DurationSelect } from './duration-select';
 import { createScript } from './actions';
+import { Textarea } from '@/components/ui/textarea';
+import { PageAction } from '@/components/layout/page-action';
 
 export function ScriptList({
   scripts,
@@ -46,9 +49,11 @@ export function ScriptList({
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <span className="text-sm text-[var(--color-text-secondary)]">{scripts.length} metin</span>
-        <Button onClick={() => setShowForm((v) => !v)} variant={showForm ? 'outline' : 'default'}>
-          {showForm ? 'Vazgeç' : 'Yeni Metin'}
-        </Button>
+        <PageAction>
+          <Button onClick={() => setShowForm((v) => !v)} variant={showForm ? 'secondary' : 'default'}>
+            {showForm ? 'Vazgeç' : <><Plus className="h-4 w-4" /> Yeni Metin</>}
+          </Button>
+        </PageAction>
       </div>
 
       {showForm && (
@@ -99,22 +104,20 @@ export function ScriptList({
           <div>
             <label className="text-xs text-[var(--color-text-muted)]">Taslak metin *</label>
             <p className="mb-1.5 mt-0.5 rounded-[var(--radius-md)] border border-[var(--color-info)] bg-[var(--color-info-muted)] px-3 py-1.5 text-xs text-[var(--color-info)]">
-              🔒 {DRAFT_SAFETY_NOTE}
+              {DRAFT_SAFETY_NOTE}
             </p>
-            <textarea
+            <Textarea
               name="draft_text"
               rows={6}
               placeholder="Tam taslağını buraya yapıştır (300-500 kelime olabilir). AI yalnızca burada ve ek bilgilerde yazanı kullanır."
-              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-text-secondary)]"
             />
           </div>
           <div>
             <label className="text-xs text-[var(--color-text-muted)]">Ek nesnel bilgiler (opsiyonel)</label>
-            <textarea
+            <Textarea
               name="source_facts"
               rows={2}
               placeholder="Yalnızca gerçekten gerekiyorsa: taslakta olmayan doğrulanmış bilgiler (tarih, sayı, isim…)"
-              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-text-secondary)]"
             />
           </div>
           {err && <p className="text-sm text-[var(--color-error)]">{err}</p>}

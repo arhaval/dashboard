@@ -138,11 +138,11 @@ export function FinanceExportButtons({
   return (
     <div className="flex items-center gap-2">
       <Button variant="outline" size="sm" onClick={downloadCSV}>
-        <Download className="mr-1.5 h-3.5 w-3.5" />
+        <Download className="h-3.5 w-3.5" />
         CSV
       </Button>
       <Button variant="outline" size="sm" onClick={downloadPDF}>
-        <FileText className="mr-1.5 h-3.5 w-3.5" />
+        <FileText className="h-3.5 w-3.5" />
         PDF
       </Button>
     </div>

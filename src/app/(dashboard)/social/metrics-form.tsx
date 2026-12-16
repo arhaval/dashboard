@@ -121,16 +121,16 @@ function CsvDropZone({
       style={{ borderColor, background: bgColor, minHeight: 100 }}>
 
       {status === 'parsing' && (
-        <Loader2 size={20} className="animate-spin" style={{ color: 'var(--color-accent)' }} />
+        <Loader2 size={20} className="animate-spin text-[var(--color-accent)]" />
       )}
       {status === 'success' && (
-        <CheckCircle2 size={20} style={{ color: 'var(--color-success)' }} />
+        <CheckCircle2 className="text-[var(--color-success)]" size={20} />
       )}
       {status === 'error' && (
-        <AlertCircle size={20} style={{ color: 'var(--color-error)' }} />
+        <AlertCircle className="text-[var(--color-error)]" size={20} />
       )}
       {status === 'idle' && (
-        <UploadCloud size={20} style={{ color: 'var(--color-text-muted)' }} />
+        <UploadCloud className="text-[var(--color-text-muted)]" size={20} />
       )}
 
       <div>
@@ -141,7 +141,7 @@ function CsvDropZone({
             : message}
         </p>
         {status === 'idle' && (
-          <p className="mt-0.5 text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+          <p className="mt-0.5 text-[11px] text-[var(--color-text-muted)]">
             {platform} CSV — {tr.metricsForm.csvUploadHint}
           </p>
         )}
@@ -330,10 +330,9 @@ export function MetricsForm() {
 
           {isYouTube && (
             <div
-              className="rounded-[var(--radius-sm)] border p-3 text-xs leading-relaxed"
-              style={{ borderColor: 'var(--color-info-muted)', backgroundColor: 'var(--color-info-muted)', color: 'var(--color-info)' }}
+              className="rounded-[var(--radius-sm)] border p-3 text-xs leading-relaxed border-[var(--color-info-muted)] bg-[var(--color-info-muted)] text-[var(--color-info)]"
             >
-              📊 Abone, video/Shorts/canlı izlenme, beğeni ve yorum <strong>cron ile her gün otomatik</strong> dolar
+              Abone, video/Shorts/canlı izlenme, beğeni ve yorum <strong>cron ile her gün otomatik</strong> dolar
               (İçerik Performansı senkronundan). Sen sadece aşağıdaki <strong>canlı izleyici</strong> alanlarını gir.
               Canlı yayınlar &quot;Video İzlenme&quot;ye dahil edilmez — ayrı sayılır.
             </div>

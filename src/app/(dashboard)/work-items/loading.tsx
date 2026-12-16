@@ -8,8 +8,8 @@ export default function WorkItemsLoading() {
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <div className="h-8 w-32 rounded bg-[var(--color-bg-secondary)]" />
-          <div className="mt-2 h-4 w-64 rounded bg-[var(--color-bg-secondary)]" />
+          <div className="h-8 w-32 rounded-[var(--radius-sm)] bg-[var(--color-bg-secondary)]" />
+          <div className="mt-2 h-4 w-64 rounded-[var(--radius-sm)] bg-[var(--color-bg-secondary)]" />
         </div>
         <div className="h-10 w-24 rounded-[var(--radius-sm)] bg-[var(--color-bg-secondary)]" />
       </div>

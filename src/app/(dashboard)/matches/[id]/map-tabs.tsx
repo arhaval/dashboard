@@ -117,7 +117,7 @@ export function MapTabs({ maps, team1Id, team2Id, team1Tag, team2Tag }: MapTabsP
 
   if (maps.length === 0) {
     return (
-      <div className="rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] p-6 text-center text-sm text-[var(--color-text-muted)]">
+      <div className="surface-card p-6 text-center text-sm text-[var(--color-text-muted)]">
         Henüz map verisi yok
       </div>
     );

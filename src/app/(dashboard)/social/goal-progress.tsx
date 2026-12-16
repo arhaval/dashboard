@@ -12,6 +12,8 @@ import { cn, formatNumber, getPlatformLabel, getPlatformBadgeClass } from '@/lib
 import { GOAL_METRICS_BY_PLATFORM, METRICS_PLATFORMS } from '@/constants';
 import { upsertSocialGoal } from './metrics-actions';
 import type { GoalProgress as GoalProgressType, MetricsPlatform } from '@/types';
+import { Select } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
 
 interface GoalProgressProps {
   month: string;
@@ -89,39 +91,39 @@ function GoalForm({
     <form onSubmit={handleSubmit} className="mt-3 flex flex-wrap items-end gap-3 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] p-3">
       <div>
         <label className="mb-1 block text-xs text-[var(--color-text-muted)]">Platform</label>
-        <select
+        <Select
           value={platform}
           onChange={(e) => handlePlatformChange(e.target.value as MetricsPlatform)}
-          className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)] px-2 py-1.5 text-sm text-[var(--color-text-primary)]"
+          className="w-auto"
         >
           {METRICS_PLATFORMS.map((p) => (
             <option key={p} value={p}>{getPlatformLabel(p)}</option>
           ))}
-        </select>
+        </Select>
       </div>
 
       <div>
         <label className="mb-1 block text-xs text-[var(--color-text-muted)]">Metrik</label>
-        <select
+        <Select
           value={metricKey}
           onChange={(e) => setMetricKey(e.target.value)}
-          className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)] px-2 py-1.5 text-sm text-[var(--color-text-primary)]"
+          className="w-auto"
         >
           {metrics.map((m) => (
             <option key={m.key} value={m.key}>{m.label}</option>
           ))}
-        </select>
+        </Select>
       </div>
 
       <div>
         <label className="mb-1 block text-xs text-[var(--color-text-muted)]">Hedef</label>
-        <input
+        <Input
           type="number"
           value={targetValue}
           onChange={(e) => setTargetValue(e.target.value)}
           placeholder="ör. 50000"
           min="1"
-          className="w-32 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)] px-2 py-1.5 text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)]"
+          className="w-32"
         />
       </div>
 

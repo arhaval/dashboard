@@ -4,8 +4,10 @@
  * Herkes yalnızca KENDİ verisini görür.
  */
 
-import { Radio, Wallet, User as UserIcon, Map as MapIcon, Briefcase, Banknote } from 'lucide-react';
+import Link from 'next/link';
+import { Plus, Radio, Wallet, User as UserIcon, Map as MapIcon, Briefcase, Banknote } from 'lucide-react';
 import { PageShell } from '@/components/layout/page-shell';
+import { buttonClass } from '@/components/ui/button';
 import { formatCurrency, getWorkTypeLabel } from '@/lib/utils';
 import type { WorkItem, Payment, Transaction, ContentPlan } from '@/types';
 import { PeriodStatCard, WorkloadStrip, CapacityCard, BarsChart, SectionHead } from '@/components/dashboard/widgets';
@@ -15,7 +17,7 @@ import { QuickEntry } from './quick-entry';
 import { TaskList } from '@/components/tasks/task-list';
 import type { Task } from '@/constants/tasks';
 import {
-  TR_MONTHS, todayStr, shortDate, relPast, prevMonthOf, daysLeftInMonth, diffText, initialsOf,
+  TR_MONTHS, todayStr, shortDate, relPast, prevMonthOf, daysLeftInMonth, diffText,
 } from '@/components/dashboard/utils';
 import { MEMBER_STATUS, isExternalWork, splitByClient } from '@/lib/work-summary';
 
@@ -74,11 +76,10 @@ function buildView(p: DashboardPersonalProps) {
     return { label: TR_MONTHS[d.getMonth()].slice(0, 3), value: measure(inMonth(mk)) };
   });
 
-  const initials = initialsOf(p.fullName);
   const events: ActivityEvent[] = [
     ...p.userWorkItems.map((s) => ({
       id: `w-${s.id}`, kind: 'work', date: s.work_date,
-      actor: 'Sen', actorInitials: initials, actorAvatar: p.avatarUrl,
+      actor: 'Sen', actorName: p.fullName, actorAvatar: p.avatarUrl,
       subject: s.match_name || s.content_name || getWorkTypeLabel(s.work_type),
       verb: VERB[s.work_type] ?? 'işini ekledin',
       when: relPast(s.work_date, today),
@@ -90,7 +91,7 @@ function buildView(p: DashboardPersonalProps) {
     })),
     ...p.userPayments.filter((x) => x.status === 'PAID').map((x) => ({
       id: `p-${x.id}`, kind: 'payment', date: x.payment_date,
-      actor: '', actorInitials: initials, actorAvatar: p.avatarUrl,
+      actor: '', actorName: p.fullName, actorAvatar: p.avatarUrl,
       subject: formatCurrency(Number(x.amount)), verb: 'ödemen hesabına geçti',
       when: relPast(x.payment_date, today), meta: 'Ödeme',
       status: { label: 'Alındı', color: 'var(--color-success)', bg: 'var(--color-success-muted)' }, href: '/payments',
@@ -99,7 +100,7 @@ function buildView(p: DashboardPersonalProps) {
 
   const prevMonth = prevMonthOf(p.currentMonth);
   return {
-    isStream, today, initials, monthName: TR_MONTHS[cm - 1],
+    isStream, today, monthName: TR_MONTHS[cm - 1],
     monthValue: measure(inMonth(p.currentMonth)), prevValue: measure(inMonth(prevMonth)),
     monthCount: inMonth(p.currentMonth).length, prevCount: inMonth(prevMonth).length,
     totalValue: measure(base), totalCount: base.length,
@@ -128,7 +129,8 @@ export function DashboardPersonal(props: DashboardPersonalProps) {
   const showClients = v.byClient.length > 1;
 
   return (
-    <PageShell title="İşlerin" description={`${v.monthName} özeti`} icon={UserIcon} className="p-0 sm:p-0">
+    <PageShell title="İşlerin" description={`${v.monthName} özeti`} icon={UserIcon} className="p-0 sm:p-0"
+      actions={<Link href="/work-items/new" className={buttonClass({ className: 'hidden sm:inline-flex' })}><Plus className="h-4 w-4" /> {v.isStream ? 'Yayın gir' : 'İş gir'}</Link>}>
       <div className="grid xl:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-6 p-4 sm:p-6">
           {/* 1. En sık yapılan iş: giriş + girilmesi beklenen planlar */}
@@ -154,7 +156,6 @@ export function DashboardPersonal(props: DashboardPersonalProps) {
               <PeriodStatCard
                 label={v.isStream ? 'Harita' : 'İş'}
                 icon={v.isStream ? MapIcon : Briefcase}
-                iconColor="var(--color-accent)"
                 month={String(v.monthValue)}
                 total={String(v.totalValue)}
                 note={{ text: valueDiff.text, tone: valueDiff.trend }}
@@ -163,7 +164,6 @@ export function DashboardPersonal(props: DashboardPersonalProps) {
                 <PeriodStatCard
                   label="Yayın"
                   icon={Radio}
-                  iconColor="var(--color-error)"
                   month={String(v.monthCount)}
                   total={String(v.totalCount)}
                   note={{ text: countDiff.text, tone: countDiff.trend }}
@@ -172,7 +172,6 @@ export function DashboardPersonal(props: DashboardPersonalProps) {
               <PeriodStatCard
                 label="Kazanç"
                 icon={Banknote}
-                iconColor="var(--color-success)"
                 month={formatCurrency(v.paidThisMonth)}
                 total={formatCurrency(v.paidTotal)}
                 totalLabel="Toplam ödenen"
@@ -180,7 +179,6 @@ export function DashboardPersonal(props: DashboardPersonalProps) {
               <PeriodStatCard
                 label="Alacak"
                 icon={Wallet}
-                iconColor="var(--color-purple)"
                 monthLabel="Ödeme bekliyor"
                 month={formatCurrency(v.pendingAmount)}
                 totalLabel="Onay bekliyor"
@@ -233,7 +231,6 @@ export function DashboardPersonal(props: DashboardPersonalProps) {
           fullName={props.fullName}
           handle={props.email.split('@')[0]}
           avatarUrl={props.avatarUrl}
-          initials={v.initials}
           tiles={[
             { label: 'Katıldı', value: new Date(props.joinedAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }) },
             { label: 'Rol', value: props.roleLabel },

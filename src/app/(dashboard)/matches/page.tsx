@@ -12,6 +12,7 @@ import { tr } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { CS2_MATCH_STATUS_COLORS } from '@/constants';
 import type { CS2MatchStatus, CS2Match } from '@/types';
+import { buttonClass } from '@/components/ui/button';
 
 interface PageProps {
   searchParams: Promise<{ status?: string; week?: string }>;
@@ -73,7 +74,7 @@ export default async function MatchesPage({ searchParams }: PageProps) {
         <div className="flex items-center gap-2">
           <Link
             href="/matches/stats"
-            className="rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-2 text-sm text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-bg-tertiary)]"
+            className={buttonClass({ variant: 'secondary', size: 'sm' })}
           >
             {tr.cs2.leaderboard}
           </Link>
@@ -81,13 +82,13 @@ export default async function MatchesPage({ searchParams }: PageProps) {
             <>
               <Link
                 href="/matches/operations"
-                className="rounded-[var(--radius-md)] surface-metal px-3 py-2 text-sm font-medium  transition-opacity hover:opacity-90"
+                className={buttonClass({ variant: 'default', size: 'sm' })}
               >
                 Operasyonlar
               </Link>
               <Link
                 href="/matches/teams"
-                className="rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-2 text-sm text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-bg-tertiary)]"
+                className={buttonClass({ variant: 'secondary', size: 'sm' })}
               >
                 {tr.cs2.teams}
               </Link>
@@ -95,17 +96,12 @@ export default async function MatchesPage({ searchParams }: PageProps) {
           )}
         </div>
       }
-    >
+              >
       {/* Week Filter */}
       <div className="mb-6 flex items-center gap-3">
         <Link
           href="/matches"
-          className={cn(
-            'rounded-[var(--radius-md)] px-3 py-1.5 text-sm transition-colors',
-            !selectedWeek
-              ? 'surface-metal '
-              : 'border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-tertiary)]'
-          )}
+          className={buttonClass({ variant: !selectedWeek ? 'default' : 'secondary', size: 'sm' })}
         >
           Tümü
         </Link>
@@ -113,12 +109,7 @@ export default async function MatchesPage({ searchParams }: PageProps) {
           <Link
             key={week.date}
             href={`/matches?week=${week.date}`}
-            className={cn(
-              'rounded-[var(--radius-md)] px-3 py-1.5 text-sm transition-colors',
-              selectedWeek === week.date
-                ? 'surface-metal '
-                : 'border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-tertiary)]'
-            )}
+            className={buttonClass({ variant: selectedWeek === week.date ? 'default' : 'secondary', size: 'sm' })}
           >
             {week.label}
           </Link>
@@ -127,7 +118,7 @@ export default async function MatchesPage({ searchParams }: PageProps) {
 
       {/* Match List */}
       {matches.length === 0 ? (
-        <div className="rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] p-8 text-center text-sm text-[var(--color-text-muted)]">
+        <div className="surface-card p-8 text-center text-sm text-[var(--color-text-muted)]">
           {tr.cs2.noMatches}
         </div>
       ) : (

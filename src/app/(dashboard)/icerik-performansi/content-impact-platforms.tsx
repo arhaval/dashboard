@@ -35,6 +35,7 @@ import {
   type MeasurementQuality,
 } from './publication-snapshot.constants';
 import { PLATFORM_COLORS, PLATFORM_LABELS } from '../icerik-plani/content-queue.constants';
+import { FilterChip } from '@/components/ui/filter-chip';
 
 /** Kalite renkleri — kesin yeşil, çekinceli turuncu, gecikmeli nötr. */
 const QUALITY_COLOR: Record<MeasurementQuality, string> = {
@@ -75,7 +76,7 @@ function PlatformRow({ pub, open, onToggle }: {
   const headline = pub.metrics.exposure;
 
   return (
-    <div style={{ borderTop: '1px solid var(--color-border)' }}>
+    <div className="border-t border-[var(--color-border)]">
       {/* Kapalı satır: karar için gereken üç şey — platform, skor, erişim. */}
       <button
         onClick={onToggle}
@@ -83,11 +84,11 @@ function PlatformRow({ pub, open, onToggle }: {
         className="flex w-full items-center gap-3 py-3.5 text-left"
       >
         <ChevronDown
-          className="h-3.5 w-3.5 flex-shrink-0 transition-transform duration-200"
-          style={{ color: 'var(--color-text-muted)', transform: open ? 'rotate(0deg)' : 'rotate(-90deg)' }}
+          className="h-3.5 w-3.5 flex-shrink-0 transition-transform duration-200 text-[var(--color-text-muted)]"
+          style={{ transform: open ? 'rotate(0deg)' : 'rotate(-90deg)' }}
         />
         <span
-          className="w-[84px] flex-shrink-0 text-[12.5px] font-semibold"
+          className="w-[84px] flex-shrink-0 text-[13px] font-semibold"
           style={{ color: color.color }}
         >
           {PLATFORM_LABELS[pub.platform]}
@@ -96,22 +97,21 @@ function PlatformRow({ pub, open, onToggle }: {
         <span className="flex min-w-0 flex-1 items-baseline gap-2">
           {pub.score != null ? (
             <span
-              className="text-[15px]"
-              style={{ color: label.color, fontFamily: 'var(--font-mono)', fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
+              className="text-[15px] tabular-nums"
+              style={{ color: label.color, fontWeight: 600 }}
             >
               {fmtRatio(pub.score)}×
             </span>
           ) : (
-            <span className="text-[11px]" style={{ color: 'var(--color-text-muted)' }}>skor yok</span>
+            <span className="text-[11px] text-[var(--color-text-muted)]">skor yok</span>
           )}
-          <span className="truncate text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+          <span className="truncate text-[11px] text-[var(--color-text-muted)]">
             {label.text.replace(/^\S+\s/, '')}
           </span>
         </span>
 
         <span
-          className="flex-shrink-0 text-[15px]"
-          style={{ color: 'var(--color-text-primary)', fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums' }}
+          className="flex-shrink-0 text-[15px] text-[var(--color-text-primary)] tabular-nums"
         >
           {headline == null ? '—' : fmtCompact(headline)}
         </span>
@@ -120,7 +120,7 @@ function PlatformRow({ pub, open, onToggle }: {
       {open && (
         <div className="pb-5 pl-[26px]" style={{ animation: 'ci-fade 220ms ease-out' }}>
           {/* Künye satırı */}
-          <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+          <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--color-text-muted)]">
             <span>{DATA_SOURCE_LABELS[pub.source]}</span>
             {pub.genreLabel && <span>· {pub.genreLabel}</span>}
             <span>· {fmtDate(pub.publishedAt)}</span>
@@ -130,8 +130,7 @@ function PlatformRow({ pub, open, onToggle }: {
                 href={pub.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 hover:underline"
-                style={{ color: 'var(--color-accent)' }}
+                className="inline-flex items-center gap-1 hover:underline text-[var(--color-accent)]"
               >
                 Yayına git <ExternalLink className="h-3 w-3" />
               </a>
@@ -145,12 +144,12 @@ function PlatformRow({ pub, open, onToggle }: {
 
           {checkpoint !== 'CURRENT' && selected?.measured && (
             <p
-              className="mb-3 text-[10.5px] leading-relaxed"
+              className="mb-3 text-[11px] leading-relaxed"
               style={{ color: QUALITY_COLOR[selected.measurementQuality] }}
               title={MEASUREMENT_QUALITY_TOOLTIPS[selected.measurementQuality]}
             >
               {MEASUREMENT_QUALITY_LABELS[selected.measurementQuality]}
-              <span style={{ color: 'var(--color-text-muted)' }}>
+              <span className="text-[var(--color-text-muted)]">
                 {' · '}{new Date(selected.actualCapturedAt as string).toLocaleString('tr-TR', {
                   day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
                 })}
@@ -165,7 +164,7 @@ function PlatformRow({ pub, open, onToggle }: {
           {pub.platform === 'INSTAGRAM' && <MetaInteractionCheck metrics={shown} />}
 
           {pub.snapshotCount > 0 && (
-            <p className="mt-3 text-[10.5px]" style={{ color: 'var(--color-text-muted)' }}>
+            <p className="mt-3 text-[11px] text-[var(--color-text-muted)]">
               {pub.snapshotCount} ölçüm kaydı toplandı
             </p>
           )}
@@ -189,22 +188,11 @@ function CheckpointNav({ checkpoints, active, onSelect }: {
   );
 
   return (
-    <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1">
+    <div className="mb-3 flex flex-wrap gap-1.5">
       {items.map((i) => (
-        <button
-          key={i.key}
-          disabled={!i.enabled}
-          onClick={() => onSelect(i.key)}
-          title={i.hint}
-          className="pb-1 text-[11px] font-medium transition-colors disabled:cursor-not-allowed"
-          style={{
-            color: active === i.key ? 'var(--color-text-primary)' : i.enabled ? 'var(--color-text-secondary)' : 'var(--color-text-muted)',
-            opacity: i.enabled ? 1 : 0.4,
-            borderBottom: active === i.key ? '1.5px solid var(--color-text-primary)' : '1.5px solid transparent',
-          }}
-        >
+        <FilterChip key={i.key} active={active === i.key} disabled={!i.enabled} onClick={() => onSelect(i.key)} title={i.hint}>
           {i.label}
-        </button>
+        </FilterChip>
       ))}
     </div>
   );
@@ -264,18 +252,18 @@ function MetaInteractionCheck({ metrics }: { metrics: PlatformMetrics }) {
   const missing = parts.some((p) => p == null);
 
   return (
-    <div className="mt-3 pt-2.5" style={{ borderTop: '1px solid var(--color-border)' }}>
+    <div className="mt-3 pt-2.5 border-t border-[var(--color-border)]">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[11.5px]" style={{ color: 'var(--color-text-secondary)' }}>
+        <span className="text-xs text-[var(--color-text-secondary)]">
           Meta toplam etkileşim (API)
         </span>
-        <span
-          style={{ color: 'var(--color-text-primary)', fontFamily: 'var(--font-mono)', fontSize: '13.5px', fontVariantNumeric: 'tabular-nums' }}
+        <span className="text-[var(--color-text-primary)] tabular-nums"
+          style={{ fontSize: '13.5px' }}
         >
           {fmtMetricValue('totalInteractions', meta)}
         </span>
       </div>
-      <p className="mt-1 text-[10.5px] leading-relaxed" style={{ color: diff === 0 ? 'var(--color-text-muted)' : 'var(--color-warning)' }}>
+      <p className="mt-1 text-[11px] leading-relaxed" style={{ color: diff === 0 ? 'var(--color-text-muted)' : 'var(--color-warning)' }}>
         {diff === 0
           ? `Bileşen toplamıyla birebir aynı (${fmtMetricValue('totalInteractions', components)}).`
           : `Bileşen toplamı ${fmtMetricValue('totalInteractions', components)} — fark ${diff > 0 ? '+' : ''}${fmtMetricValue('totalInteractions', diff)}.` +
@@ -317,11 +305,10 @@ function MetricLine({ metricKey, value, supported, state, note }: {
 
   return (
     <div
-      className="flex items-baseline justify-between gap-2 py-1.5"
-      style={{ borderBottom: '1px solid var(--color-border)' }}
+      className="flex items-baseline justify-between gap-2 py-1.5 border-b border-[var(--color-border)]"
       title={title}
     >
-      <dt className="text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+      <dt className="text-[11px] text-[var(--color-text-muted)]">
         {METRIC_SHORT_LABELS[metricKey]}
         {note && <span className="opacity-60"> ({note})</span>}
       </dt>

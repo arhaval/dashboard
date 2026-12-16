@@ -44,7 +44,7 @@ export function Metric({
       <p className="truncate text-xs font-medium text-[var(--color-text-muted)]">
         {label}
       </p>
-      <p className={cn('mt-1.5 text-[26px] leading-tight tabular-nums', VALUE_COLOR[tone])}>
+      <p className={cn('mt-1.5 text-[28px] leading-tight tabular-nums', VALUE_COLOR[tone])}>
         {value}
       </p>
       {hint && (

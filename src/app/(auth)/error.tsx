@@ -7,6 +7,7 @@
 
 import { useEffect } from 'react';
 import { AlertTriangle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function AuthError({
   error,
@@ -31,12 +32,12 @@ export default function AuthError({
         <p className="mb-6 text-sm text-[var(--color-text-muted)]">
           Giriş sayfası yüklenirken bir hata oluştu.
         </p>
-        <button
+        <Button
           onClick={reset}
-          className="rounded-[var(--radius-sm)] surface-metal px-4 py-2 text-sm font-semibold hover:brightness-110"
+          variant="default" size="sm" type="button"
         >
           Tekrar Dene
-        </button>
+        </Button>
       </div>
     </div>
   );

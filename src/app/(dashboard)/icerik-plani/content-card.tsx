@@ -9,6 +9,7 @@ import { contentNo, kindLabel, moveTargets, speechDuration, stageLabel, type Con
 import { ContentTags } from './content-tags';
 import { publishClass, shootClass, shortDay, waiting } from './content-format';
 import type { BoardCard } from './content-queue.constants';
+import { Select } from '@/components/ui/select';
 
 interface ContentCardProps {
   card: BoardCard;
@@ -53,22 +54,21 @@ export function ContentCard({ card, ownerName, today, onOpen, onMove, className 
                 </span>
               )}
             </span>
-            {ownerName && <Avatar name={ownerName} size="sm" className="h-5 w-5 text-[9px]" />}
+            {ownerName && <Avatar name={ownerName} size="sm" className="h-5 w-5 text-[11px]" />}
           </span>
         )}
       </button>
       {onMove && moveTargets(card).length > 0 && (
         <label className="relative flex items-center gap-2 border-t border-[var(--color-border)] px-3 py-2.5 text-xs text-[var(--color-text-secondary)]">
           <MoveRight className="h-3.5 w-3.5" /> Taşı
-          <select
+          <Select
             value=""
             onChange={(e) => onMove(e.target.value as ContentStage)}
             aria-label={`${card.title}: aşamaya taşı`}
-            className="absolute inset-0 w-full cursor-pointer opacity-0"
           >
             <option value="" disabled>Aşama seç</option>
             {moveTargets(card).map((s) => <option key={s} value={s}>{stageLabel(s)}</option>)}
-          </select>
+          </Select>
         </label>
       )}
     </article>

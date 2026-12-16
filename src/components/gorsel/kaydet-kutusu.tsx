@@ -70,7 +70,7 @@ export function KaydetKutusu({ dosyalar, onPencereAc }: KaydetProps & { onPencer
     <div role="status" className="flex flex-wrap items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)] p-3">
       <span className="mr-2 flex items-center gap-2 text-sm text-[var(--color-success)]"><CheckCircle2 className="h-4 w-4" />{dosyalar.length} görsel hazır (Instagram + YouTube)</span>
       {telefon ? (
-        <Button size="sm" onClick={onPencereAc}><Share2 className="mr-2 h-4 w-4" />Kaydet</Button>
+        <Button size="sm" onClick={onPencereAc}><Share2 className="h-4 w-4" />Kaydet</Button>
       ) : dosyalar.map((d, i) => (
         <a key={d.name} href={adresler[i]} download={d.name} className={BAG}><Download className="h-3.5 w-3.5" />{dosyaEtiketi(d.name)}</a>
       ))}
@@ -115,7 +115,7 @@ export function KaydetPenceresi({ acik, onKapat, dosyalar, eksikler, sorunlar }:
       <div className="flex flex-col gap-4">
         {hepsi && (
           <Button size="lg" className="w-full" data-autofocus onClick={() => void paylas(liste)}>
-            <Share2 className="mr-2 h-4 w-4" />Fotoğraflara kaydet ({liste.length})
+            <Share2 className="h-4 w-4" />Fotoğraflara kaydet ({liste.length})
           </Button>
         )}
         <ul className="flex flex-col divide-y divide-[var(--color-border)] rounded-[var(--radius-md)] border border-[var(--color-border)]">
@@ -127,7 +127,7 @@ export function KaydetPenceresi({ acik, onKapat, dosyalar, eksikler, sorunlar }:
               </button>
               <span className="min-w-0 flex-1 truncate text-sm text-[var(--color-text-primary)]">{dosyaEtiketi(d.name)}</span>
               {paylasabilir([d]) && (
-                <button type="button" className={BAG} onClick={() => void paylas([d])}><Share2 className="h-3.5 w-3.5" />Kaydet</button>
+                <Button type="button" variant="ghost" size="sm" onClick={() => void paylas([d])}><Share2 className="h-3.5 w-3.5" />Kaydet</Button>
               )}
               {!pwa && (
                 <a href={adresler[i]} download={d.name} className={BAG} aria-label={`${dosyaEtiketi(d.name)} indir`}><Download className="h-3.5 w-3.5" />İndir</a>

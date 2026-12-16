@@ -30,7 +30,7 @@ export function RepriceButton() {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <Button variant="outline" onClick={run} isLoading={pending} disabled={pending}>
-        <RefreshCw className="mr-2 h-4 w-4" />
+        <RefreshCw className="h-4 w-4" />
         Taslakların ücretini yeniden hesapla
       </Button>
       {result && <span className="text-xs text-[var(--color-text-secondary)]">{result}</span>}

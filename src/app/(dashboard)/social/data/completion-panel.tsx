@@ -52,25 +52,24 @@ export function CompletionPanel({
 
   return (
     <section
-      className="rounded-[var(--radius-md)] p-4"
-      style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}
+      className="surface-card p-4"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>
+          <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
             {monthLabel(month)} Raporu
           </h3>
-          <p className="mt-0.5 text-[13px]" style={{ color: 'var(--color-text-secondary)' }}>
+          <p className="mt-0.5 text-[13px] text-[var(--color-text-secondary)]">
             {filled} / {total} alan tamamlandı
             <span
-              className="ml-2 font-mono"
-              style={{ color: percent === 100 ? 'var(--color-success)' : 'var(--color-warning)', fontVariantNumeric: 'tabular-nums' }}
+              className="ml-2 tabular-nums"
+              style={{ color: percent === 100 ? 'var(--color-success)' : 'var(--color-warning)' }}
             >
               %{percent}
             </span>
           </p>
           {isManuallyClosed && (
-            <p className="mt-1 inline-flex items-center gap-1 text-[11.5px]" style={{ color: 'var(--color-success)' }}>
+            <p className="mt-1 inline-flex items-center gap-1 text-xs text-[var(--color-success)]">
               <Lock className="h-3 w-3" />
               Bu ay tamamlandı işaretlendi — eksik veri sorulmuyor.
             </p>
@@ -82,7 +81,7 @@ export function CompletionPanel({
           <div className="flex flex-wrap items-center gap-2">
             {manualPending > 0 && !isManuallyClosed && (
               <Button type="button" onClick={() => setOpen(true)}>
-                <Sparkles className="mr-1.5 h-3.5 w-3.5" />
+                <Sparkles className="h-3.5 w-3.5" />
                 Eksik Verileri Tamamla ({manualPending})
               </Button>
             )}
@@ -91,9 +90,9 @@ export function CompletionPanel({
                 hatırlatma olmayacak bir veri için sonsuza kadar sorardı. */}
             <Button type="button" variant="secondary" onClick={toggleClosure} disabled={isPending}>
               {isManuallyClosed ? (
-                <><LockOpen className="mr-1.5 h-3.5 w-3.5" /> Ayı Yeniden Aç</>
+                <><LockOpen className="h-3.5 w-3.5" /> Ayı Yeniden Aç</>
               ) : (
-                <><Lock className="mr-1.5 h-3.5 w-3.5" /> Bu Ayı Tamamlandı İşaretle</>
+                <><Lock className="h-3.5 w-3.5" /> Bu Ayı Tamamlandı İşaretle</>
               )}
             </Button>
           </div>
@@ -102,9 +101,9 @@ export function CompletionPanel({
 
       {progress.inProgress && <InProgressNotice month={month} />}
 
-      {error && <p className="mt-2 text-[12px]" style={{ color: 'var(--color-error)' }}>{error}</p>}
+      {error && <p className="mt-2 text-xs text-[var(--color-error)]">{error}</p>}
 
-      <div className="mt-3 h-2 w-full overflow-hidden rounded-full" style={{ backgroundColor: 'var(--color-surface-sunken)' }}>
+      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--color-surface-sunken)]">
         <div
           className="h-full rounded-full transition-all"
           style={{
@@ -134,13 +133,12 @@ function PlatformLine({ p, inProgress }: { p: PlatformCompleteness; inProgress: 
 
   return (
     <div
-      className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[var(--radius-sm)] px-2.5 py-2"
-      style={{ backgroundColor: 'var(--color-surface-sunken)', border: '1px solid var(--color-border)' }}
+      className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[var(--radius-sm)] px-2.5 py-2 bg-[var(--color-surface-sunken)] border border-[var(--color-border)]"
     >
       <PlatformTag platform={p.platform} strong />
 
       <span
-        className="rounded px-1.5 py-0.5 text-xs font-medium"
+        className="rounded-[var(--radius-sm)] px-1.5 py-0.5 text-xs font-medium"
         style={automatic
           ? { backgroundColor: 'var(--color-info-muted)', color: 'var(--color-info)' }
           : { backgroundColor: 'var(--color-bg-tertiary)', color: 'var(--color-text-muted)' }}
@@ -148,29 +146,28 @@ function PlatformLine({ p, inProgress }: { p: PlatformCompleteness; inProgress: 
         {automatic ? 'Otomatik' : 'Manuel'}
       </span>
 
-      <span className="text-[11.5px]" style={{ color: 'var(--color-text-muted)' }}>
+      <span className="text-xs text-[var(--color-text-muted)]">
         {p.filled}/{p.total}
       </span>
 
-      <span className="ml-auto flex items-center gap-1.5 text-[11.5px]">
+      <span className="ml-auto flex items-center gap-1.5 text-xs">
         {complete ? (
-          <span className="flex items-center gap-1" style={{ color: 'var(--color-success)' }}>
+          <span className="flex items-center gap-1 text-[var(--color-success)]">
             <Check className="h-3.5 w-3.5" /> Tamamlandı
           </span>
         ) : (
           <>
             {p.pendingManualFields.length > 0 && (inProgress ? (
-              <span style={{ color: 'var(--color-text-muted)' }}>ay bitince girilecek</span>
+              <span className="text-[var(--color-text-muted)]">ay bitince girilecek</span>
             ) : (
-              <span className="flex items-center gap-1" style={{ color: 'var(--color-warning)' }}>
+              <span className="flex items-center gap-1 text-[var(--color-warning)]">
                 <TriangleAlert className="h-3.5 w-3.5" />
                 {p.pendingManualFields.length} alan eksik
               </span>
             ))}
             {p.brokenApiFields.length > 0 && (
               <span
-                className="flex items-center gap-1"
-                style={{ color: 'var(--color-error)' }}
+                className="flex items-center gap-1 text-[var(--color-error)]"
                 title={`${p.brokenApiFields.join(', ')} otomatik gelmeli`}
               >
                 <Plug className="h-3.5 w-3.5" />
@@ -194,12 +191,7 @@ function InProgressNotice({ month }: { month: string }) {
   const due = reportDueDate(month).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
   return (
     <div
-      className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] px-3 py-2 text-[12.5px]"
-      style={{
-        backgroundColor: 'var(--color-warning-muted)',
-        border: '1px solid var(--color-warning)',
-        color: 'var(--color-warning)',
-      }}
+      className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] px-3 py-2 text-[13px] bg-[var(--color-warning-muted)] border border-[var(--color-warning)] text-[var(--color-warning)]"
     >
       <span>
         {monthLabel(month)} henüz bitmedi — bu ayın raporu {due} tarihinde girilir.

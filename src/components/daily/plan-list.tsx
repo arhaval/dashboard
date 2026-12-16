@@ -8,15 +8,14 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, UserPlus, X } from 'lucide-react';
+import { UserPlus, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { planSourceKey, type BoardPlanItem, type PlanState } from '@/lib/day-journal';
 import { setPlanItemStateAction } from '@/app/(dashboard)/gunluk/actions';
 import { TaskForm, type AssignableUser } from '@/components/tasks/task-form';
 import { RowIndex } from '@/components/ui/row-index';
-
-const ICON_BTN =
-  'flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-muted)] hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text-primary)]';
+import { Button } from '@/components/ui/button';
+import { CheckToggle } from '@/components/ui/check-toggle';
 
 function PlanRow({
   item,
@@ -64,21 +63,7 @@ function PlanRow({
     <li className="group px-4 py-2.5 transition-colors hover:bg-[var(--color-surface-sunken)]">
       <div className="flex items-start gap-3">
         <RowIndex n={index} />
-        <button
-          type="button"
-          onClick={() => setState(done ? 'open' : 'done')}
-          disabled={pending}
-          title={done ? 'Yapılmadı olarak işaretle' : 'Yapıldı olarak işaretle'}
-          aria-label={done ? 'Yapılmadı olarak işaretle' : 'Yapıldı olarak işaretle'}
-          className={cn(
-            'mt-[3px] flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-[5px] border transition-colors',
-            done
-              ? 'border-[var(--color-success)] bg-[var(--color-success)] text-[var(--color-bg-primary)]'
-              : 'border-[var(--color-border-hover)] hover:border-[var(--color-border-hover)]'
-          )}
-        >
-          {done && <Check className="h-3 w-3" strokeWidth={3} />}
-        </button>
+        <CheckToggle checked={done} label={done ? 'Yapılmadı olarak işaretle' : 'Yapıldı olarak işaretle'} onClick={() => setState(done ? 'open' : 'done')} disabled={pending} className="mt-[3px]" />
 
         <div className="min-w-0 flex-1 pt-px">
           <p className={cn('text-sm leading-6', done ? 'text-[var(--color-text-muted)] line-through' : 'text-[var(--color-text-primary)]')}>
@@ -93,15 +78,15 @@ function PlanRow({
         {!done && (
           <div className="-mr-1.5 flex items-center opacity-100 transition-opacity lg:opacity-0 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100">
             {!taskOpen && (
-              <button type="button" onClick={() => setAssigning((v) => !v)} className={ICON_BTN}
+              <Button type="button" onClick={() => setAssigning((v) => !v)} variant="ghost" size="icon-sm"
                 title="Ekipten birine görev olarak ver" aria-label="Görev olarak ver">
                 <UserPlus className="h-4 w-4" />
-              </button>
+              </Button>
             )}
-            <button type="button" onClick={() => setState('dropped')} disabled={pending} className={ICON_BTN}
+            <Button type="button" onClick={() => setState('dropped')} disabled={pending} variant="ghost" size="icon-sm"
               title="Vazgeç — artık gerekmiyor" aria-label="Vazgeç">
               <X className="h-4 w-4" />
-            </button>
+            </Button>
           </div>
         )}
       </div>

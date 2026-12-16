@@ -8,8 +8,8 @@ export default function TeamLoading() {
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <div className="h-8 w-40 rounded bg-[var(--color-bg-secondary)]" />
-          <div className="mt-2 h-4 w-52 rounded bg-[var(--color-bg-secondary)]" />
+          <div className="h-8 w-40 rounded-[var(--radius-sm)] bg-[var(--color-bg-secondary)]" />
+          <div className="mt-2 h-4 w-52 rounded-[var(--radius-sm)] bg-[var(--color-bg-secondary)]" />
         </div>
         <div className="h-10 w-28 rounded-[var(--radius-sm)] bg-[var(--color-bg-secondary)]" />
       </div>

@@ -66,12 +66,12 @@ export default async function TeamMemberProfilePage({ params }: PageProps) {
       actions={
         <Link href={isAdmin ? '/team' : '/'}>
           <Button variant="secondary">
-            <ArrowLeft className="mr-2 h-4 w-4" />
+            <ArrowLeft className="h-4 w-4" />
             {tr.actions.back}
           </Button>
         </Link>
       }
-    >
+            >
       <MemberProfileCard member={member} stats={stats} />
 
       {/* Install the PWA — own profile only; hides itself once installed. */}

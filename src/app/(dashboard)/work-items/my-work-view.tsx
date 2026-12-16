@@ -99,12 +99,12 @@ export function MyWorkView({ items, params, fullName, isPublisher }: MyWorkViewP
       actions={
         <Link href="/work-items/new">
           <Button>
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus className="h-4 w-4" />
             {isPublisher ? 'Yayın gir' : 'İş gir'}
           </Button>
         </Link>
       }
-    >
+            >
       {/* ── Filtreler ── */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
@@ -143,7 +143,6 @@ export function MyWorkView({ items, params, fullName, isPublisher }: MyWorkViewP
                 : `${sum.draft.count} ${unit}`
             }
             icon={Hourglass}
-            iconColor="var(--color-text-secondary)"
           />
           <OverviewCard
             label="Ödeme bekliyor"
@@ -156,7 +155,6 @@ export function MyWorkView({ items, params, fullName, isPublisher }: MyWorkViewP
                 : `${sum.approved.count} ${unit}`
             }
             icon={Wallet}
-            iconColor="var(--color-warning)"
           />
           <OverviewCard
             label="Ödendi"
@@ -165,7 +163,6 @@ export function MyWorkView({ items, params, fullName, isPublisher }: MyWorkViewP
             trend="neutral"
             trendText={`${sum.paid.count} ${unit}`}
             icon={CheckCircle2}
-            iconColor="var(--color-success)"
           />
         </div>
       </section>

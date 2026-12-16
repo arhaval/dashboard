@@ -10,15 +10,9 @@ import { cn, formatCurrency } from '@/lib/utils';
 import { tr } from '@/lib/i18n';
 import type { Client, RateCard, User, WorkType, ContentLength } from '@/types';
 import { upsertRateAction, deleteRateAction } from './actions';
+import { Select } from '@/components/ui/select';
 
 const WORK_TYPES: WorkType[] = ['STREAM', 'VOICE', 'EDIT'];
-const selectClass = cn(
-  'flex h-10 w-full rounded-[var(--radius-md)] border bg-[var(--color-surface-sunken)]',
-  'px-3 py-2 text-sm text-[var(--color-text-primary)]',
-  'border-[var(--color-border)] hover:border-[var(--color-border-hover)]',
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]'
-);
-
 function lengthLabel(l: ContentLength | null): string {
   if (l === 'SHORT') return tr.workItem.contentLength.SHORT;
   if (l === 'LONG') return tr.workItem.contentLength.LONG;
@@ -133,18 +127,17 @@ export function RateManager({
         <CardContent className="pt-6">
           <div className="space-y-2">
             <Label htmlFor="rate-user">Kişi</Label>
-            <select
+            <Select
               id="rate-user"
               value={userId}
               onChange={(e) => setUserId(e.target.value)}
-              className={selectClass}
             >
               {users.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.full_name}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </CardContent>
       </Card>
@@ -156,10 +149,9 @@ export function RateManager({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label>Müşteri</Label>
-              <select
+              <Select
                 value={clientId}
                 onChange={(e) => setClientId(e.target.value)}
-                className={selectClass}
               >
                 {clients.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -167,21 +159,20 @@ export function RateManager({
                     {c.is_internal ? ' (iç iş)' : ''}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div className="space-y-2">
               <Label>İş türü</Label>
-              <select
+              <Select
                 value={workType}
                 onChange={(e) => setWorkType(e.target.value as WorkType)}
-                className={selectClass}
               >
                 {WORK_TYPES.map((wt) => (
                   <option key={wt} value={wt}>
                     {tr.workItem.type[wt]}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             {isStream ? (
               <div className="space-y-2">
@@ -193,15 +184,14 @@ export function RateManager({
             ) : (
               <div className="space-y-2">
                 <Label>Uzunluk</Label>
-                <select
+                <Select
                   value={length}
                   onChange={(e) => setLength(e.target.value as ContentLength | '')}
-                  className={selectClass}
                 >
                   <option value="">Farketmez</option>
                   <option value="SHORT">{tr.workItem.contentLength.SHORT}</option>
                   <option value="LONG">{tr.workItem.contentLength.LONG}</option>
-                </select>
+                </Select>
               </div>
             )}
             <div className="space-y-2">
@@ -290,14 +280,14 @@ export function RateManager({
                           {formatCurrency(r.pay_amount)}
                           {suffix}
                         </td>
-                        <td className="py-2.5 pr-4 text-right font-mono">
+                        <td className="py-2.5 pr-4 text-right tabular-nums">
                           {external && r.bill_amount != null
                             ? `${formatCurrency(r.bill_amount)}${suffix}`
                             : '—'}
                         </td>
                         <td
                           className={cn(
-                            'py-2.5 pr-4 text-right font-mono',
+                            'py-2.5 pr-4 text-right tabular-nums',
                             profit != null && profit > 0 && 'text-[var(--color-success)]'
                           )}
                         >

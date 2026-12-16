@@ -87,7 +87,7 @@ export function RealizedTransactionForm({ users }: RealizedTransactionFormProps)
   if (!isOpen) {
     return (
       <Button onClick={() => setIsOpen(true)}>
-        <Plus className="mr-2 h-4 w-4" />
+        <Plus className="h-4 w-4" />
         {tr.payment.realized.addTransaction}
       </Button>
     );
@@ -99,15 +99,15 @@ export function RealizedTransactionForm({ users }: RealizedTransactionFormProps)
         <h3 className="text-lg font-medium text-[var(--color-text-primary)]">
           {tr.payment.realized.addTransaction}
         </h3>
-        <button
+        <Button
           onClick={() => {
             resetForm();
             setIsOpen(false);
           }}
-          className="text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
+          variant="ghost" size="icon-sm" type="button"
         >
           <X className="h-5 w-5" />
-        </button>
+        </Button>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">

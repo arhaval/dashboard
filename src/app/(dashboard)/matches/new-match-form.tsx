@@ -4,6 +4,9 @@ import { useState, useActionState } from 'react';
 import { createMatch } from './match-actions';
 import { tr } from '@/lib/i18n';
 import type { CS2Team } from '@/types';
+import { Select } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 
 export function NewMatchForm({ teams }: { teams: CS2Team[] }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -19,12 +22,12 @@ export function NewMatchForm({ teams }: { teams: CS2Team[] }) {
 
   if (!isOpen) {
     return (
-      <button
+      <Button
         onClick={() => setIsOpen(true)}
-        className="rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] px-4 py-3 text-sm text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-border-hover)] hover:text-[var(--color-text-primary)]"
+        variant="secondary" size="md" type="button"
       >
         + {tr.cs2.addMatch}
-      </button>
+      </Button>
     );
   }
 
@@ -39,10 +42,9 @@ export function NewMatchForm({ teams }: { teams: CS2Team[] }) {
       <div className="grid gap-3 sm:grid-cols-3">
         <div>
           <label className="mb-1 block text-xs text-[var(--color-text-muted)]">Takım 1</label>
-          <select
+          <Select
             name="team1_id"
             required
-            className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:border-[var(--color-text-secondary)] focus:outline-none"
           >
             <option value="">{tr.cs2.selectTeam}</option>
             {teams.map((t) => (
@@ -50,14 +52,13 @@ export function NewMatchForm({ teams }: { teams: CS2Team[] }) {
                 [{t.tag}] {t.name}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div>
           <label className="mb-1 block text-xs text-[var(--color-text-muted)]">Takım 2</label>
-          <select
+          <Select
             name="team2_id"
             required
-            className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:border-[var(--color-text-secondary)] focus:outline-none"
           >
             <option value="">{tr.cs2.selectTeam}</option>
             {teams.map((t) => (
@@ -65,32 +66,31 @@ export function NewMatchForm({ teams }: { teams: CS2Team[] }) {
                 [{t.tag}] {t.name}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div>
           <label className="mb-1 block text-xs text-[var(--color-text-muted)]">{tr.cs2.matchDate}</label>
-          <input
+          <Input
             name="match_date"
             type="datetime-local"
-            className="w-full rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:border-[var(--color-text-secondary)] focus:outline-none"
           />
         </div>
       </div>
       <div className="mt-3 flex items-center gap-3">
-        <button
+        <Button
           type="submit"
           disabled={isPending}
-          className="rounded-[var(--radius-sm)] surface-metal px-4 py-2 text-sm font-medium  transition-opacity hover:opacity-90 disabled:opacity-50"
+          variant="default" size="sm"
         >
           {isPending ? tr.team.saving : tr.cs2.addMatch}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           onClick={() => setIsOpen(false)}
-          className="rounded-[var(--radius-sm)] px-3 py-2 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
+          variant="ghost" size="sm"
         >
           {tr.actions.cancel}
-        </button>
+        </Button>
         {state?.error && (
           <span className="text-xs text-[var(--color-error)]">{state.error}</span>
         )}

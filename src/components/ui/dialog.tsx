@@ -2,7 +2,7 @@
 
 /**
  * Dialog: denetimli pencere. Telefonda ekranın altından açılan sayfa (bottom sheet), geniş ekranda ortada
- * kart. Esc ve arka plana dokunuş kapatır; açıkken sayfa kaymaz; ilk düğme odak alır.
+ * kart. Esc ve arka plana dokunuş kapatır; açıkken sayfa kaymaz; odak pencereye geçer.
  *
  *   <Dialog open={acik} onClose={() => setAcik(false)} title="3 görsel hazır" description="…">
  *     …
@@ -27,17 +27,20 @@ interface DialogProps {
 export function Dialog({ open, onClose, title, description, children, className }: DialogProps) {
   const baslikId = useId();
   const kutu = useRef<HTMLDivElement>(null);
+  // Son kapatma işlevi: her çizimde yenisi gelse de odak yeniden taşınmasın (yazarken imleç kaçardı).
+  const kapat = useRef(onClose);
+  useEffect(() => { kapat.current = onClose; });
 
   useEffect(() => {
     if (!open) return;
-    const tus = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const tus = (e: KeyboardEvent) => { if (e.key === 'Escape') kapat.current(); };
     document.addEventListener('keydown', tus);
     const onceki = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    // Odak: içerikte data-autofocus işaretli öğe (ana eylem), yoksa ilk düğme (Kapat).
-    (kutu.current?.querySelector<HTMLElement>('[data-autofocus]') ?? kutu.current?.querySelector<HTMLElement>('button'))?.focus();
+    // Odak: içerikte data-autofocus işaretli öğe (ana eylem), yoksa pencerenin kendisi.
+    (kutu.current?.querySelector<HTMLElement>('[data-autofocus]') ?? kutu.current)?.focus();
     return () => { document.removeEventListener('keydown', tus); document.body.style.overflow = onceki; };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   return (
@@ -45,11 +48,12 @@ export function Dialog({ open, onClose, title, description, children, className 
       <div className="absolute inset-0 bg-black/65 backdrop-blur-sm" onClick={onClose} aria-hidden />
       <div
         ref={kutu}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={baslikId}
         className={cn(
-          'relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden border border-[var(--color-border)] bg-[var(--color-bg-secondary)] bg-[image:var(--surface-card)]',
+          'relative z-10 flex outline-none max-h-[90dvh] w-full flex-col overflow-hidden border border-[var(--color-border)] bg-[var(--color-bg-secondary)] bg-[image:var(--surface-card)]',
           'rounded-t-[var(--radius-lg)] sm:max-w-lg sm:rounded-[var(--radius-lg)]',
           className,
         )}

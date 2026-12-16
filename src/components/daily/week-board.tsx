@@ -16,6 +16,7 @@ import { useYaklasanMaclar } from '@/hooks/use-yaklasan-maclar';
 import type { WeekDay, WeekItem, WeekItemKind, WeekSummary } from '@/lib/week-plan';
 import { TaskForm, type AssignableUser } from '@/components/tasks/task-form';
 import { dayParts } from '@/app/(dashboard)/gunluk/journal.constants';
+import { Button, buttonClass } from '@/components/ui/button';
 
 const KIND: Record<WeekItemKind, { icon: LucideIcon; color: string; label: string }> = {
   PLAN: { icon: NotebookPen, color: 'var(--color-accent-light)', label: 'Plan' },
@@ -65,10 +66,10 @@ function DayCard({ day, index, onAdd, selected }: { day: WeekDay; index: number;
             index < 2 ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]')}>{tag}</p>
           <p className="text-xl leading-tight tabular-nums text-[var(--color-text-primary)]">{p.day}</p>
         </div>
-        <button type="button" onClick={onAdd} title={`${p.dayMonth} için görev ver`} aria-label={`${p.dayMonth} için görev ver`}
-          className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-text-muted)] hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text-primary)]">
+        <Button type="button" onClick={onAdd} title={`${p.dayMonth} için görev ver`} aria-label={`${p.dayMonth} için görev ver`}
+          variant="ghost" size="icon-sm">
           <Plus className="h-4 w-4" />
-        </button>
+        </Button>
       </div>
       <div className="flex-1 px-1.5 pb-2 pt-1.5">
         {items.length ? (
@@ -130,14 +131,11 @@ export function WeekBoard({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link href={`/gunluk#j-${today}-plan`}
-            className={cn('inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-md)] px-3 text-xs font-medium',
-              summary.tomorrowPlanned
-                ? 'border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
-                : 'surface-metal font-semibold hover:brightness-110')}>
+            className={buttonClass({ variant: summary.tomorrowPlanned ? 'secondary' : 'default', size: 'sm' })}>
             <NotebookPen className="h-3.5 w-3.5" /> {summary.tomorrowPlanned ? 'Yarının planı yazıldı' : 'Yarını planla'}
           </Link>
           <Link href="/work-items/planla"
-            className="inline-flex h-8 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 text-xs font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]">
+            className={buttonClass({ variant: 'secondary', size: 'sm' })}>
             <CalendarPlus className="h-3.5 w-3.5" /> Yayın planla
           </Link>
         </div>

@@ -2,13 +2,14 @@
  * Hızlı giriş — çalışanın ana ekranının en üstü. En sık yapılan iş (yayın /
  * iş girmek) tek dokunuşta: büyük "Yayın gir" + girilmesi beklenen planlar
  * (her biri önceden dolu formu açar) + ücreti belirlenmemiş iş uyarısı.
- * Telefonda tam genişlik, büyük dokunma alanı.
+ * Telefonda tam genişlik; geniş ekranda düğme sayfa başlığındadır.
  */
 
 import Link from 'next/link';
 import { Plus, ChevronRight, AlertTriangle, CalendarClock } from 'lucide-react';
 import { relFuture, shortDate } from '@/components/dashboard/utils';
 import type { ContentPlan } from '@/types';
+import { buttonClass } from '@/components/ui/button';
 
 const MAX_PLANS = 3;
 
@@ -29,7 +30,7 @@ export function QuickEntry({ isStream, plans, today, unpricedCount }: QuickEntry
     <section className="space-y-3">
       <Link
         href="/work-items/new"
-        className="flex h-14 w-full items-center justify-center gap-2 rounded-[var(--radius-lg)] surface-metal text-base font-semibold  transition-opacity hover:opacity-90 sm:h-12 sm:w-auto sm:justify-start sm:px-5 sm:text-sm md:inline-flex"
+        className={buttonClass({ className: 'w-full sm:hidden' })}
       >
         <Plus className="h-5 w-5 sm:h-4 sm:w-4" />
         {isStream ? 'Yayın gir' : 'İş gir'}
@@ -52,7 +53,7 @@ export function QuickEntry({ isStream, plans, today, unpricedCount }: QuickEntry
         <div className="overflow-hidden surface-card">
           <div className="flex items-center justify-between border-b border-[var(--color-border)] px-4 py-2.5">
             <span className="flex items-center gap-2 text-sm font-semibold text-[var(--color-text-primary)]">
-              <CalendarClock className="h-4 w-4 text-[var(--color-accent)]" />
+              <CalendarClock className="h-4 w-4 text-[var(--color-text-muted)]" />
               {isStream ? 'Planlı yayınların' : 'Planlı işlerin'}
             </span>
             {late > 0 && (
@@ -79,7 +80,7 @@ export function QuickEntry({ isStream, plans, today, unpricedCount }: QuickEntry
                           {isLate ? `${shortDate(p.planned_date)} · girilmedi` : relFuture(p.planned_date, today)}
                         </span>
                         {client && (
-                          <span className="rounded-full bg-[var(--color-warning-muted)] px-2 py-0.5 text-[10px] font-medium text-[var(--color-warning)]">
+                          <span className="rounded-full bg-[var(--color-warning-muted)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-warning)]">
                             {client}
                           </span>
                         )}

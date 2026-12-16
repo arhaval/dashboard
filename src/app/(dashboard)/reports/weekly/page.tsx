@@ -19,6 +19,7 @@ import { DotMeter } from '@/components/ui/dot-meter';
 import { PrintButton } from '@/components/ui/print-button';
 import { LinkTabs } from '@/components/ui/link-tabs';
 import { REPORT_TABS } from '@/constants/report-tabs';
+import { buttonClass } from '@/components/ui/button';
 
 // ─── Helpers ──────────────────────────────────────────
 
@@ -40,7 +41,7 @@ function ScoreBadge({ score }: { score: number }) {
   return (
     <div className="surface-card surface-glow p-4" data-tone={tone}>
       <p className="text-xs text-[var(--color-text-muted)]">Haftalık skor</p>
-      <p className="mt-2 text-[34px] leading-none tabular-nums text-[var(--color-text-primary)]">{score}</p>
+      <p className="mt-2 text-[32px] leading-none tabular-nums text-[var(--color-text-primary)]">{score}</p>
       <DotMeter pct={score} label={label} className="mt-5" />
     </div>
   );
@@ -175,15 +176,15 @@ export default async function WeeklyReportPage({ searchParams }: WeeklyReportPag
                         </td>
                         <td className="px-4 py-3">
                           {row.status === 'hit' ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-success-muted)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-success)]">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-success-muted)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-success)]">
                               <CheckCircle2 className="h-3 w-3" /> Tutturuldu
                             </span>
                           ) : row.status === 'close' ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-warning-muted)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-warning)]">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-warning-muted)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-warning)]">
                               <AlertCircle className="h-3 w-3" /> Yakın
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-error-muted)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-error)]">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-error-muted)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-error)]">
                               <XCircle className="h-3 w-3" /> Eksik
                             </span>
                           )}
@@ -194,15 +195,15 @@ export default async function WeeklyReportPage({ searchParams }: WeeklyReportPag
                   <tfoot>
                     <tr className="bg-[var(--color-bg-secondary)]">
                       <td colSpan={2} className="px-4 py-2.5 text-xs font-semibold text-[var(--color-text-muted)]">TOPLAM</td>
-                      <td className="px-4 py-2.5 text-sm font-bold tabular-nums text-[var(--color-text-primary)]">{report.totalTarget}</td>
-                      <td className="px-4 py-2.5 text-sm font-bold tabular-nums text-[var(--color-text-primary)]">{report.totalDone}</td>
-                      <td className={cn('px-4 py-2.5 text-sm font-bold tabular-nums',
+                      <td className="px-4 py-2.5 text-sm font-semibold tabular-nums text-[var(--color-text-primary)]">{report.totalTarget}</td>
+                      <td className="px-4 py-2.5 text-sm font-semibold tabular-nums text-[var(--color-text-primary)]">{report.totalDone}</td>
+                      <td className={cn('px-4 py-2.5 text-sm font-semibold tabular-nums',
                         report.totalDone >= report.totalTarget ? 'text-[var(--color-success)]' : 'text-[var(--color-error)]'
                       )}>
                         {report.totalDone - report.totalTarget > 0 ? '+' : ''}{report.totalDone - report.totalTarget}
                       </td>
                       <td className="px-4 py-2.5">
-                        <span className={cn('text-sm font-bold', report.contentAchievementPct >= 100 ? 'text-[var(--color-success)]' : 'text-[var(--color-text-primary)]')}>
+                        <span className={cn('text-sm font-semibold', report.contentAchievementPct >= 100 ? 'text-[var(--color-success)]' : 'text-[var(--color-text-primary)]')}>
                           %{report.contentAchievementPct}
                         </span>
                       </td>
@@ -228,7 +229,7 @@ export default async function WeeklyReportPage({ searchParams }: WeeklyReportPag
                 ].map((item) => (
                   <div key={item.label} className="text-center">
                     <p className="text-xs text-[var(--color-text-muted)]">{item.label}</p>
-                    <p className={cn('text-lg font-bold tabular-nums mt-1', item.color)}>
+                    <p className={cn('text-lg font-semibold tabular-nums mt-1', item.color)}>
                       {item.value >= 0 ? '' : '-'}{fmtCurrency(item.value)}
                     </p>
                   </div>
@@ -287,7 +288,7 @@ export default async function WeeklyReportPage({ searchParams }: WeeklyReportPag
           {/* Geçen haftaya git */}
           <Link
             href={`/reports/weekly?week=${prevWeek.start}`}
-            className="flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-2 text-xs font-medium text-[var(--color-text-muted)] hover:border-[var(--color-border-hover)] hover:text-[var(--color-text-primary)] transition-colors"
+            className={buttonClass({ variant: 'secondary', size: 'sm' })}
           >
             <ChevronLeft className="h-3.5 w-3.5" />
             Geçen Haftayı Gör ({prevWeek.label})

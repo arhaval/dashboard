@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { upsertMonthlyNote } from './metrics-actions';
+import { Textarea } from '@/components/ui/textarea';
 
 interface MonthlyNotesProps {
   month: string;
@@ -70,11 +71,11 @@ export function MonthlyNotes({ month, initialNotes, isAdmin }: MonthlyNotesProps
       </div>
 
       {isAdmin ? (
-        <textarea
+        <Textarea
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="Bu ay neler yapıldı? Turnuvalar, kampanyalar, önemli olaylar..."
-          className="w-full resize-none rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-secondary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-text-secondary)] focus:outline-none"
+          className="resize-none"
           rows={3}
         />
       ) : (

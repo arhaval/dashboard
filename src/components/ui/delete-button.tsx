@@ -27,7 +27,7 @@ export function DeleteButton({
           type="button"
           className={cn(
             'inline-flex items-center justify-center',
-            'h-8 w-8 rounded-md',
+            'h-8 w-8 rounded-[var(--radius-md)]',
             'text-[var(--color-text-muted)]',
             'hover:bg-[var(--color-error)]/10 hover:text-[var(--color-error)]',
             'transition-colors',
@@ -56,6 +56,6 @@ export function DeleteButton({
       }
       description={description}
       onConfirm={onDelete}
-    />
+            />
   );
 }

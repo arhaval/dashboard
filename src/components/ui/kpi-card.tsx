@@ -52,7 +52,7 @@ export function KpiCard({
           {label}
         </p>
         <div className="mt-2.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-          <span className={cn('leading-none tabular-nums text-[var(--color-text-primary)]', featured ? 'text-[34px]' : 'text-[26px]')}>
+          <span className={cn('leading-none tabular-nums text-[var(--color-text-primary)]', featured ? 'text-[32px]' : 'text-[28px]')}>
             {value}
           </span>
           {!featured && <Trend change={change} goodWhen={goodWhen} />}

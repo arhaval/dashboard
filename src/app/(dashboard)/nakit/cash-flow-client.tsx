@@ -14,6 +14,10 @@ import {
 } from './actions';
 import type { CashFlowSummary, ExpectedIncome, ExpectedExpense, MonthlyPoint } from '@/services/cash-flow.service';
 import { formatCurrency } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { SegmentedControl } from '@/components/ui/tabs';
+import { StatCard } from '@/components/ui/stat-card';
+import { PageAction } from '@/components/layout/page-action';
 
 // ── Yardımcılar ───────────────────────────────────────────────────────────────
 
@@ -29,29 +33,6 @@ const CAT: Record<string, string> = {
   SPONSORLUK: 'Sponsorluk', REKLAM: 'Reklam', TURNUVA: 'Turnuva', DIGER: 'Diğer',
 };
 
-// ── Özet Kart ─────────────────────────────────────────────────────────────────
-
-function StatCard({
-  label, value, sub, icon, color,
-}: { label: string; value: string; sub?: string; icon: React.ReactNode; color: string }) {
-  return (
-    <div className="rounded-[var(--radius-lg)] border p-5 flex flex-col gap-3"
-      style={{
-        background: 'var(--color-bg-secondary)',
-        borderColor: 'var(--color-border)',
-        boxShadow: 'var(--shadow-card)',
-      }}>
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium"
-          style={{ color: 'var(--color-text-muted)' }}>{label}</span>
-        <div style={{ color }}>{icon}</div>
-      </div>
-      <div className="text-3xl" style={{ color }}>{value}</div>
-      {sub && <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{sub}</p>}
-    </div>
-  );
-}
-
 // ── Gelir Satırı ──────────────────────────────────────────────────────────────
 
 function IncomeRow({ row }: { row: ExpectedIncome }) {
@@ -59,48 +40,48 @@ function IncomeRow({ row }: { row: ExpectedIncome }) {
   const rd = relDate(row.expected_date);
 
   return (
-    <div className="flex items-center gap-4 py-3 border-b group last:border-0"
-      style={{ borderColor: 'var(--color-border)' }}>
+    <div className="flex items-center gap-4 py-3 border-b group last:border-0 border-[var(--color-border)]"
+    >
       <div className="w-16 flex-shrink-0 text-center">
-        <div className="text-xs font-bold" style={{ color: 'var(--color-text-primary)' }}>
+        <div className="text-xs font-semibold text-[var(--color-text-primary)]">
           {new Date(row.expected_date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}
         </div>
-        <div className="text-[10px] mt-0.5 font-medium" style={{ color: rd.color }}>
+        <div className="text-[11px] mt-0.5 font-medium" style={{ color: rd.color }}>
           {rd.label}
         </div>
       </div>
 
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-semibold truncate" style={{ color: 'var(--color-text-primary)' }}>
+        <div className="text-sm font-semibold truncate text-[var(--color-text-primary)]">
           {row.title}
         </div>
-        <div className="text-[11px] mt-0.5" style={{ color: 'var(--color-text-muted)' }}>
+        <div className="text-[11px] mt-0.5 text-[var(--color-text-muted)]">
           {CAT[row.category] ?? row.category}
           {row.notes && (
-            <> <span style={{ color: 'var(--color-border)' }}>·</span> <span className="italic">{row.notes}</span></>
+            <> <span className="text-[var(--color-border)]">·</span> <span className="italic">{row.notes}</span></>
           )}
         </div>
       </div>
 
-      <div className="text-sm font-bold flex-shrink-0" style={{ color: 'var(--color-success)' }}>
+      <div className="text-sm font-semibold flex-shrink-0 text-[var(--color-success)]">
         {formatCurrency(row.amount)}
       </div>
 
       <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
-        <button disabled={pending}
+        <Button disabled={pending}
           onClick={() => start(() => markIncomeReceivedAction(row.id))}
           title="Tahsil Edildi → Finance'a yazar"
-          className="p-1.5 rounded-[var(--radius-sm)] transition-colors disabled:opacity-40"
-          style={{ color: 'var(--color-success)' }}>
+          variant="ghost" size="icon-sm" type="button"
+        >
           <CheckCircle2 size={15} />
-        </button>
-        <button disabled={pending}
+        </Button>
+        <Button disabled={pending}
           onClick={() => start(() => cancelIncomeAction(row.id))}
           title="İptal"
-          className="p-1.5 rounded-[var(--radius-sm)] transition-colors disabled:opacity-40"
-          style={{ color: 'var(--color-text-muted)' }}>
+          variant="ghost" size="icon-sm" type="button"
+        >
           <XCircle size={15} />
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -113,48 +94,48 @@ function ExpenseRow({ row }: { row: ExpectedExpense }) {
   const rd = relDate(row.due_date);
 
   return (
-    <div className="flex items-center gap-4 py-3 border-b group last:border-0"
-      style={{ borderColor: 'var(--color-border)' }}>
+    <div className="flex items-center gap-4 py-3 border-b group last:border-0 border-[var(--color-border)]"
+    >
       <div className="w-16 flex-shrink-0 text-center">
-        <div className="text-xs font-bold" style={{ color: 'var(--color-text-primary)' }}>
+        <div className="text-xs font-semibold text-[var(--color-text-primary)]">
           {new Date(row.due_date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}
         </div>
-        <div className="text-[10px] mt-0.5 font-medium" style={{ color: rd.color }}>
+        <div className="text-[11px] mt-0.5 font-medium" style={{ color: rd.color }}>
           {rd.label}
         </div>
       </div>
 
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-semibold truncate" style={{ color: 'var(--color-text-primary)' }}>
+        <div className="text-sm font-semibold truncate text-[var(--color-text-primary)]">
           {row.title}
         </div>
-        <div className="text-[11px] mt-0.5 italic" style={{ color: 'var(--color-text-muted)' }}>
+        <div className="text-[11px] mt-0.5 italic text-[var(--color-text-muted)]">
           {row.category}
           {row.notes && (
-            <> <span style={{ color: 'var(--color-border)' }}>·</span> {row.notes}</>
+            <> <span className="text-[var(--color-border)]">·</span> {row.notes}</>
           )}
         </div>
       </div>
 
-      <div className="text-sm font-bold flex-shrink-0" style={{ color: 'var(--color-error)' }}>
+      <div className="text-sm font-semibold flex-shrink-0 text-[var(--color-error)]">
         {formatCurrency(row.amount)}
       </div>
 
       <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
-        <button disabled={pending}
+        <Button disabled={pending}
           onClick={() => start(() => markExpensePaidAction(row.id))}
           title="Ödendi → Finance'a yazar"
-          className="p-1.5 rounded-[var(--radius-sm)] transition-colors disabled:opacity-40"
-          style={{ color: 'var(--color-success)' }}>
+          variant="ghost" size="icon-sm" type="button"
+        >
           <CheckCircle2 size={15} />
-        </button>
-        <button disabled={pending}
+        </Button>
+        <Button disabled={pending}
           onClick={() => start(() => cancelExpenseAction(row.id))}
           title="İptal"
-          className="p-1.5 rounded-[var(--radius-sm)] transition-colors disabled:opacity-40"
-          style={{ color: 'var(--color-text-muted)' }}>
+          variant="ghost" size="icon-sm" type="button"
+        >
           <XCircle size={15} />
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -173,24 +154,22 @@ function MonthlyChart({ points }: { points: MonthlyPoint[] }) {
         return (
           <div key={p.month} className="flex flex-col items-center gap-1 group relative">
             {/* Tooltip */}
-            <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 rounded-[var(--radius-md)]
-              px-2 py-1.5 text-[10px] whitespace-nowrap opacity-0 group-hover:opacity-100 z-10
-              pointer-events-none transition-opacity space-y-0.5"
-              style={{ background: 'var(--color-sidebar-bg)', color: '#fff' }}>
-              <div style={{ color: 'var(--color-success)' }}>+{formatCurrency(p.income)}</div>
-              <div style={{ color: 'var(--color-error)' }}>-{formatCurrency(p.expense)}</div>
+            <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 rounded-[var(--radius-md)] px-2 py-1.5 text-[11px] whitespace-nowrap opacity-0 group-hover:opacity-100 z-10 pointer-events-none transition-opacity space-y-0.5 surface-control bg-[var(--color-bg-tertiary)]"
+            >
+              <div className="text-[var(--color-success)]">+{formatCurrency(p.income)}</div>
+              <div className="text-[var(--color-error)]">-{formatCurrency(p.expense)}</div>
               <div style={{ color: p.net >= 0 ? 'var(--color-info)' : 'var(--color-error)' }}>
                 Net: {formatCurrency(p.net)}
               </div>
             </div>
             <div className="flex gap-0.5 items-end w-full px-0.5" style={{ height: '80px' }}>
-              <div className="flex-1 rounded-t transition-all"
-                style={{ height: `${incH}%`, minHeight: incH ? 2 : 0, background: 'var(--color-success)' }} />
-              <div className="flex-1 rounded-t transition-all"
-                style={{ height: `${expH}%`, minHeight: expH ? 2 : 0, background: 'var(--color-error)' }} />
+              <div className="flex-1 rounded-t-[4px] transition-all bg-[var(--color-success)]"
+                style={{ height: `${incH}%`, minHeight: incH ? 2 : 0 }} />
+              <div className="flex-1 rounded-t-[4px] transition-all bg-[var(--color-error)]"
+                style={{ height: `${expH}%`, minHeight: expH ? 2 : 0 }} />
             </div>
-            <span className="text-[10px] text-center leading-tight"
-              style={{ color: 'var(--color-text-muted)' }}>{p.label}</span>
+            <span className="text-[11px] text-center leading-tight text-[var(--color-text-muted)]"
+              >{p.label}</span>
           </div>
         );
       })}
@@ -202,7 +181,7 @@ function MonthlyChart({ points }: { points: MonthlyPoint[] }) {
 
 function Empty({ label }: { label: string }) {
   return (
-    <div className="flex flex-col items-center gap-2 py-10" style={{ color: 'var(--color-text-muted)' }}>
+    <div className="flex flex-col items-center gap-2 py-10 text-[var(--color-text-muted)]">
       <Calendar size={28} strokeWidth={1.5} />
       <p className="text-sm">{label}</p>
     </div>
@@ -217,8 +196,8 @@ export function CashFlowClient({ data }: { data: CashFlowSummary }) {
   const pos = data.projectedBalance >= 0;
 
   const tabs = [
-    { key: 'income'  as const, label: 'Beklenen Gelirler', count: data.pendingIncomes.length,  icon: <TrendingUp  size={14} />, color: 'var(--color-success)' },
-    { key: 'expense' as const, label: 'Bekleyen Giderler', count: data.pendingExpenses.length, icon: <TrendingDown size={14} />, color: 'var(--color-error)'   },
+    { key: 'income'  as const, label: 'Beklenen Gelirler', count: data.pendingIncomes.length,  icon: TrendingUp },
+    { key: 'expense' as const, label: 'Bekleyen Giderler', count: data.pendingExpenses.length, icon: TrendingDown },
   ];
 
   return (
@@ -227,36 +206,29 @@ export function CashFlowClient({ data }: { data: CashFlowSummary }) {
 
       <div className="space-y-5">
 
-        {/* Yeni Kayıt butonu — sağ üst (PageShell actions slotuna geçirilecek) */}
-        <div className="flex justify-end">
-          <button onClick={() => setModal(true)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-[var(--radius-md)] surface-metal text-sm font-semibold transition hover:brightness-110">
-            <Plus size={15} /> Yeni Kayıt
-          </button>
-        </div>
+        <PageAction>
+          <Button onClick={() => setModal(true)} type="button"><Plus className="h-4 w-4" /> Yeni Kayıt</Button>
+        </PageAction>
 
         {/* Özet kartlar */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <StatCard
-            label="Beklenen Gelir"
+            title="Beklenen Gelir"
             value={formatCurrency(data.totalExpectedIncome)}
-            sub={`${data.pendingIncomes.length} kayıt bekliyor`}
-            icon={<TrendingUp size={20} />}
-            color="var(--color-success)"
+            description={`${data.pendingIncomes.length} kayıt bekliyor`}
+            icon={TrendingUp}
           />
           <StatCard
-            label="Bekleyen Gider"
+            title="Bekleyen Gider"
             value={formatCurrency(data.totalExpectedExpense)}
-            sub={`${data.pendingExpenses.length} ödeme planlandı`}
-            icon={<TrendingDown size={20} />}
-            color="var(--color-error)"
+            description={`${data.pendingExpenses.length} ödeme planlandı`}
+            icon={TrendingDown}
           />
           <StatCard
-            label="Tahmini Dönem Sonu"
+            title="Tahmini Dönem Sonu"
             value={formatCurrency(data.projectedBalance)}
-            sub={pos ? 'Pozitif tahmini bakiye' : '⚠ Dikkat: açık pozisyon'}
-            icon={<Wallet size={20} />}
-            color={pos ? 'var(--color-info)' : 'var(--color-warning)'}
+            description={pos ? 'Pozitif tahmini bakiye' : 'Dikkat: açık pozisyon'}
+            icon={Wallet}
           />
         </div>
 
@@ -268,14 +240,14 @@ export function CashFlowClient({ data }: { data: CashFlowSummary }) {
               { label: 'Bu Ay Ödendi',         val: data.currentMonthExpense, icon: <ArrowDownRight size={16} />, color: 'var(--color-error)'   },
             ].map((item) => (
               <div key={item.label}
-                className="rounded-[var(--radius-lg)] border px-4 py-3 flex items-center gap-3"
-                style={{ background: 'var(--surface-card)', borderColor: 'var(--color-border)' }}>
+                className="surface-card px-4 py-3 flex items-center gap-3"
+                >
                 <div style={{ color: item.color }}>{item.icon}</div>
                 <div>
-                  <div className="text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>
+                  <div className="text-xs font-medium text-[var(--color-text-secondary)]">
                     {item.label}
                   </div>
-                  <div className="text-lg font-bold" style={{ color: item.color }}>
+                  <div className="text-lg font-semibold" style={{ color: item.color }}>
                     {formatCurrency(item.val)}
                   </div>
                 </div>
@@ -285,25 +257,25 @@ export function CashFlowClient({ data }: { data: CashFlowSummary }) {
         )}
 
         {/* Aylık projeksiyon */}
-        <div className="rounded-[var(--radius-lg)] border p-5"
-          style={{ background: 'var(--surface-card)', borderColor: 'var(--color-border)', boxShadow: 'var(--shadow-card)' }}>
+        <div className="surface-card p-5"
+        >
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>
+            <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
               Aylık Projeksiyon (6 ay)
             </h2>
-            <div className="flex items-center gap-4 text-xs" style={{ color: 'var(--color-text-muted)' }}>
+            <div className="flex items-center gap-4 text-xs text-[var(--color-text-muted)]">
               <span className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-sm inline-block" style={{ background: 'var(--color-success)' }} />
+                <span className="w-3 h-3 rounded-[var(--radius-sm)] inline-block bg-[var(--color-success)]" />
                 Gelir
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-sm inline-block" style={{ background: 'var(--color-error)' }} />
+                <span className="w-3 h-3 rounded-[var(--radius-sm)] inline-block bg-[var(--color-error)]" />
                 Gider
               </span>
             </div>
           </div>
           {data.monthlyProjection.every((p) => p.income === 0 && p.expense === 0) ? (
-            <p className="text-sm text-center py-6" style={{ color: 'var(--color-text-muted)' }}>
+            <p className="text-sm text-center py-6 text-[var(--color-text-muted)]">
               Henüz kayıt yok — &ldquo;Yeni Kayıt&rdquo; ile ekle.
             </p>
           ) : (
@@ -312,28 +284,13 @@ export function CashFlowClient({ data }: { data: CashFlowSummary }) {
         </div>
 
         {/* Listeler */}
-        <div className="rounded-[var(--radius-lg)] border overflow-hidden"
-          style={{ background: 'var(--surface-card)', borderColor: 'var(--color-border)', boxShadow: 'var(--shadow-card)' }}>
+        <div className="surface-card overflow-hidden"
+        >
           {/* Sekme başlıkları */}
-          <div className="flex border-b" style={{ borderColor: 'var(--color-border)' }}>
-            {tabs.map((t) => (
-              <button key={t.key} onClick={() => setTab(t.key)}
-                className="flex-1 py-3 text-sm font-medium transition-colors flex items-center justify-center gap-2"
-                style={{
-                  color: tab === t.key ? 'var(--color-text-primary)' : 'var(--color-text-muted)',
-                  borderBottom: tab === t.key ? '2px solid var(--color-text-primary)' : '2px solid transparent',
-                  background: 'transparent',
-                }}>
-                <span style={{ color: t.color }}>{t.icon}</span>
-                {t.label}
-                {t.count > 0 && (
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-full font-bold"
-                    style={{ background: t.color + '22', color: t.color }}>
-                    {t.count}
-                  </span>
-                )}
-              </button>
-            ))}
+          <div className="border-b border-[var(--color-border)] px-4 py-3">
+            <SegmentedControl
+              items={tabs.map((t) => ({ key: t.key, label: t.label, icon: t.icon, count: t.count, active: tab === t.key, onClick: () => setTab(t.key) }))}
+            />
           </div>
 
           <div className="p-4">
@@ -350,8 +307,8 @@ export function CashFlowClient({ data }: { data: CashFlowSummary }) {
           </div>
         </div>
 
-        <p className="text-xs text-center pb-2" style={{ color: 'var(--color-text-muted)' }}>
-          ✓ butonu → tahsil/ödeme Finance sayfasına otomatik yansır
+        <p className="text-xs text-center pb-2 text-[var(--color-text-muted)]">
+          Onay düğmesine basınca tahsilat ya da ödeme Finans sayfasına otomatik yansır
         </p>
       </div>
     </>

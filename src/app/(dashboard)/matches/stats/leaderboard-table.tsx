@@ -6,19 +6,19 @@ import { tr } from '@/lib/i18n';
 import type { CS2PlayerLeaderboardEntry } from '@/types';
 
 const TEAM_COLORS: Record<string, { bg: string; text: string }> = {
-  AK47: { bg: 'bg-red-900/40', text: 'text-red-400' },
-  BHEAM: { bg: 'bg-blue-900/40', text: 'text-blue-400' },
-  MAMBA: { bg: 'bg-emerald-900/40', text: 'text-emerald-400' },
+  AK47: { bg: 'bg-[var(--color-error-muted)]', text: 'text-[var(--color-error)]' },
+  BHEAM: { bg: 'bg-[var(--color-info-muted)]', text: 'text-[var(--color-info)]' },
+  MAMBA: { bg: 'bg-[var(--color-success-muted)]', text: 'text-[var(--color-success)]' },
   BORU: { bg: 'bg-cyan-900/40', text: 'text-cyan-400' },
-  BUSC: { bg: 'bg-purple-900/40', text: 'text-purple-400' },
+  BUSC: { bg: 'bg-[var(--color-bg-tertiary)]', text: 'text-[var(--color-text-secondary)]' },
   CRMSN: { bg: 'bg-rose-900/40', text: 'text-rose-400' },
-  GEGEN: { bg: 'bg-yellow-900/40', text: 'text-yellow-400' },
-  HIZAL: { bg: 'bg-orange-900/40', text: 'text-orange-400' },
-  METAL: { bg: 'bg-zinc-700/40', text: 'text-zinc-300' },
+  GEGEN: { bg: 'bg-[var(--color-warning-muted)]', text: 'text-[var(--color-warning)]' },
+  HIZAL: { bg: 'bg-[var(--color-bg-tertiary)]', text: 'text-[var(--color-text-secondary)]' },
+  METAL: { bg: 'bg-[var(--color-bg-tertiary)]', text: 'text-[var(--color-text-secondary)]' },
   SIKLA: { bg: 'bg-lime-900/40', text: 'text-lime-400' },
-  DD: { bg: 'bg-pink-900/40', text: 'text-pink-400' },
+  DD: { bg: 'bg-[var(--color-bg-tertiary)]', text: 'text-[var(--color-text-secondary)]' },
   TG: { bg: 'bg-teal-900/40', text: 'text-teal-400' },
-  TYT: { bg: 'bg-indigo-900/40', text: 'text-indigo-400' },
+  TYT: { bg: 'bg-[var(--color-bg-tertiary)]', text: 'text-[var(--color-text-secondary)]' },
 };
 
 type SortKey =
@@ -71,7 +71,7 @@ const COLUMNS: Column[] = [
         ? 'text-[var(--color-success)]'
         : e.avg_kd >= 1.0
         ? 'text-[var(--color-text-primary)]'
-        : 'text-red-400',
+        : 'text-[var(--color-error)]',
   },
   {
     key: 'avg_kda',
@@ -82,7 +82,7 @@ const COLUMNS: Column[] = [
         ? 'text-[var(--color-success)]'
         : e.avg_kda >= 1.0
         ? 'text-[var(--color-text-primary)]'
-        : 'text-red-400',
+        : 'text-[var(--color-error)]',
   },
   {
     key: 'avg_adr',
@@ -172,7 +172,7 @@ export function LeaderboardTable({ data }: { data: CS2PlayerLeaderboardEntry[] }
   }
 
   return (
-    <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)]">
+    <div className="surface-card overflow-hidden">
       <div className="overflow-x-auto"><table className="w-full">
         <thead>
           <tr className="border-b border-[var(--color-border)]">
@@ -216,13 +216,13 @@ export function LeaderboardTable({ data }: { data: CS2PlayerLeaderboardEntry[] }
               <td className="px-3 py-2 text-center">
                 <span
                   className={cn(
-                    'text-sm font-bold',
+                    'text-sm font-semibold',
                     index === 0
-                      ? 'text-yellow-400'
+                      ? 'text-[var(--color-warning)]'
                       : index === 1
-                      ? 'text-gray-300'
+                      ? 'text-[var(--color-text-secondary)]'
                       : index === 2
-                      ? 'text-amber-600'
+                      ? 'text-[var(--color-text-muted)]'
                       : 'text-[var(--color-text-muted)]'
                   )}
                 >
@@ -235,7 +235,7 @@ export function LeaderboardTable({ data }: { data: CS2PlayerLeaderboardEntry[] }
                 <div className="flex items-center gap-2">
                   <span
                     className={cn(
-                      'rounded px-1.5 py-0.5 text-xs font-semibold',
+                      'rounded-[var(--radius-sm)] px-1.5 py-0.5 text-xs font-semibold',
                       TEAM_COLORS[entry.team_tag]?.bg || 'bg-[var(--color-accent-muted)]',
                       TEAM_COLORS[entry.team_tag]?.text || 'text-[var(--color-accent)]'
                     )}

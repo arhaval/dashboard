@@ -57,10 +57,10 @@ export function HaberStudyosu() {
           hint="1080×1440 · 2x çizim, gren"
           actions={(
             <Button size="sm" variant={h.hazir ? 'default' : 'secondary'} disabled={h.calisan} isLoading={h.calisan} onClick={h.hazir ? h.indir : h.pencereyiAc}>
-              {!h.calisan && <Download className="mr-2 h-4 w-4" />}İndir
+              {!h.calisan && <Download className="h-4 w-4" />}İndir
             </Button>
           )}
-        />
+              />
         <PanelBody className="flex flex-col gap-4 pt-4">
           <SablonOnizleme sablon="haber" format="post" veri={h.veri} onDenetim={h.onDenetim} bosMetin="Başlık, açıklama ve fotoğraf girilince önizleme çıkar" baslik="Haber önizlemesi" boy="kucuk" />
           {h.eksikler.length + h.sorunlar.length > 0 && <UyariListesi baslik="İndirmeden önce" cumleler={h.eksikler} maddeler={h.sorunlar} ton="uyari" />}

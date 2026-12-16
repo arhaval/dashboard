@@ -4,9 +4,11 @@
  * kartı. Gezinme bağlantıları burada tekrar edilmez (sidebar'da).
  */
 
+import { Avatar } from '@/components/ui/avatar';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { Pencil, BadgeCheck, Clock, Calendar, Users, Sparkles, type LucideIcon } from 'lucide-react';
+import { buttonClass } from '@/components/ui/button';
 
 export interface PanelUpcoming { id: string; title: string; when: string; href: string }
 
@@ -15,7 +17,6 @@ interface ProfilePanelProps {
   fullName: string;
   handle: string;
   avatarUrl: string | null;
-  initials: string;
   tiles: [{ label: string; value: string }, { label: string; value: string }];
   progress: { label: string; pct: number };
   /** Verilmezse "Yaklaşan" bölümü hiç basılmaz (ör. planlar sayfa üstünde gösteriliyorsa). */
@@ -43,27 +44,20 @@ export function ProfilePanel(p: ProfilePanelProps) {
             href={`/team/${p.userId}`}
             title="Profili düzenle"
             aria-label="Profili düzenle"
-            className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-[8px] bg-white/40 text-black/70 backdrop-blur-sm transition-colors hover:bg-white/60"
+            className={buttonClass({ variant: 'secondary', size: 'icon-sm', className: 'absolute right-2.5 top-2.5' })}
           >
             <Pencil className="h-3.5 w-3.5" />
           </Link>
         </div>
         <div className="px-3">
-          <div className="relative z-10 -mt-10 flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-4 border-[var(--color-bg-primary)] bg-[var(--color-accent-muted)] text-2xl text-[var(--color-accent)]">
-            {p.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={p.avatarUrl} alt={p.fullName} className="h-full w-full object-cover" />
-            ) : (
-              p.initials
-            )}
-          </div>
+          <Avatar src={p.avatarUrl} name={p.fullName} size="xl" className="relative z-10 -mt-10 ring-4 ring-[var(--color-bg-primary)]" />
           <div className="mt-3 flex items-center gap-1.5">
             <h2 className="truncate text-lg font-semibold text-[var(--color-text-primary)]">{p.fullName}</h2>
-            <BadgeCheck className="h-5 w-5 flex-shrink-0" style={{ fill: 'var(--color-accent)', color: 'var(--color-text-primary)' }} />
+            <BadgeCheck className="h-5 w-5 flex-shrink-0 text-[var(--color-text-primary)]" style={{ fill: 'var(--color-accent)' }} />
           </div>
           <div className="mt-1 flex items-center gap-2 text-sm text-[var(--color-text-muted)]">
             <span className="truncate">@{p.handle}</span>
-            <span className="rounded-md bg-[var(--color-success-muted)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--color-success)]">Çevrimiçi</span>
+            <span className="rounded-[var(--radius-md)] bg-[var(--color-success-muted)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--color-success)]">Çevrimiçi</span>
           </div>
 
         </div>
@@ -133,7 +127,7 @@ export function ProfilePanel(p: ProfilePanelProps) {
           <p className="mt-4 text-base font-semibold text-[var(--color-text-primary)]">{p.summary.title}</p>
           <p className="mt-1 text-xs leading-relaxed text-[var(--color-text-secondary)]">{p.summary.text}</p>
           <div className="mt-4">
-            <Link href={p.summary.primary.href} className="inline-flex items-center gap-1.5 rounded-[var(--radius-md)] surface-metal px-3 py-2 text-xs font-semibold  transition-opacity hover:opacity-90">
+            <Link href={p.summary.primary.href} className={buttonClass({ variant: 'default', size: 'sm' })}>
               <Sparkles className="h-3.5 w-3.5" /> {p.summary.primary.label}
             </Link>
           </div>

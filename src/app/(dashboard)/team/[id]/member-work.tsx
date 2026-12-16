@@ -91,7 +91,7 @@ export function MemberWork({ workItems }: MemberWorkProps) {
       </div>
 
       {/* Recent list */}
-      <div className="overflow-x-auto rounded-[var(--radius-md)] border border-[var(--color-border)]">
+      <div className="surface-card overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-[var(--color-border)]">

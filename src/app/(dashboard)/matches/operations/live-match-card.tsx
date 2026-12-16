@@ -64,7 +64,7 @@ export function LiveMatchCard({ match }: LiveMatchCardProps) {
   return (
     <Link
       href={`/matches/${match.id}`}
-      className="block rounded-md border border-[var(--color-border)] bg-[var(--color-bg-tertiary)] p-4 hover:border-[var(--color-border-hover)] transition-colors"
+      className="block rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-tertiary)] p-4 hover:border-[var(--color-border-hover)] transition-colors"
     >
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
@@ -78,9 +78,9 @@ export function LiveMatchCard({ match }: LiveMatchCardProps) {
 
       {/* Series Score */}
       <div className="flex items-center justify-center gap-3 mb-3">
-        <span className="text-lg font-bold text-[var(--color-text-primary)] tabular-nums">{seriesTeam1}</span>
+        <span className="text-lg font-semibold text-[var(--color-text-primary)] tabular-nums">{seriesTeam1}</span>
         <span className="text-xs text-[var(--color-text-muted)]">—</span>
-        <span className="text-lg font-bold text-[var(--color-text-primary)] tabular-nums">{seriesTeam2}</span>
+        <span className="text-lg font-semibold text-[var(--color-text-primary)] tabular-nums">{seriesTeam2}</span>
       </div>
 
       {/* Active Map */}

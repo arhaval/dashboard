@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { CS2MatchMap } from '@/types';
+import { ChevronDown } from 'lucide-react';
 
 interface FinishedMapAccordionProps {
   map: CS2MatchMap;
@@ -25,12 +26,12 @@ export function FinishedMapAccordion({ map, team1Name, team2Name, team1Id }: Fin
         className="w-full flex items-center justify-between px-3 py-2 text-sm hover:bg-[var(--color-bg-tertiary)] transition-colors"
       >
         <span className="flex items-center gap-2">
-          <span className="text-[var(--color-text-muted)]">{open ? '▾' : '▸'}</span>
+          <ChevronDown className={`h-4 w-4 flex-shrink-0 text-[var(--color-text-muted)] transition-transform ${open ? 'rotate-180' : ''}`} />
           <span className="text-[var(--color-text-secondary)]">Map {map.map_number}:</span>
           <span className="text-[var(--color-text-primary)]">{map.map.replace('de_', '')}</span>
         </span>
         <span className="flex items-center gap-2">
-          <span className="text-[var(--color-text-primary)] font-mono">{map.team1_score} - {map.team2_score}</span>
+          <span className="text-[var(--color-text-primary)] tabular-nums">{map.team1_score} - {map.team2_score}</span>
           <span className="text-[var(--color-success)] text-xs">&#10003;</span>
         </span>
       </button>
@@ -68,7 +69,7 @@ function StatsTable({
   return (
     <div>
       <div className="text-xs text-[var(--color-text-muted)] mb-1">{label}</div>
-      <div className="overflow-x-auto"><table className="w-full text-xs font-mono">
+      <div className="overflow-x-auto"><table className="w-full text-xs tabular-nums">
         <thead>
           <tr className="text-[var(--color-text-muted)]">
             <th className="text-left py-1">Oyuncu</th>
@@ -84,7 +85,7 @@ function StatsTable({
             const adr = p.adr || (roundsPlayed > 0 ? p.damage_dealt / roundsPlayed : 0);
             const kda = (p.kills + p.assists) / Math.max(p.deaths, 1);
             return (
-              <tr key={i} className={i % 2 === 0 ? 'bg-[var(--color-bg-tertiary)]' : 'bg-[var(--color-bg-primary)]'}>
+              <tr key={i} className="border-t border-[var(--color-border)]">
                 <td className="py-1 text-[var(--color-text-primary)] truncate max-w-[120px]">{p.player_name}</td>
                 <td className="text-right py-1 text-[var(--color-text-primary)]">{p.kills}</td>
                 <td className="text-right py-1 text-[var(--color-text-secondary)]">{p.deaths}</td>

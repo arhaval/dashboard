@@ -16,7 +16,7 @@ export function TakimLogosu({ kaynak, ad }: { kaynak: LogoKaynagi; ad: string })
         // eslint-disable-next-line @next/next/no-img-element
         <img src={kaynakAdresi(kaynak)} alt={`${ad} logosu`} className="max-h-7 max-w-7 object-contain" loading="lazy" />
       ) : (
-        <span aria-hidden className="text-[10px] text-[var(--color-text-muted)]">{ad.slice(0, 3).toUpperCase()}</span>
+        <span aria-hidden className="text-[11px] text-[var(--color-text-muted)]">{ad.slice(0, 3).toUpperCase()}</span>
       )}
     </span>
   );

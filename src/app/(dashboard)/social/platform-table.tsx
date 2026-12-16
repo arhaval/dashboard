@@ -80,7 +80,7 @@ function StatusCell({
   color: string;
 }) {
   if (status === 'MISSING') {
-    return <span className="text-[11.5px]" style={{ color }}>{label}</span>;
+    return <span className="text-xs" style={{ color }}>{label}</span>;
   }
   const Icon = status === 'UP' ? ArrowUpRight : status === 'DOWN' ? ArrowDownRight : Minus;
   return (
@@ -95,14 +95,8 @@ function StatusCell({
 function Th({ children, align, last }: { children: React.ReactNode; align?: 'right'; last?: boolean }) {
   return (
     <th
-      className="py-2.5 text-xs font-medium"
-      style={{
-        color: 'var(--color-text-muted)',
-        textAlign: align ?? 'left',
-        whiteSpace: 'nowrap',
-        paddingLeft: align === 'right' ? 12 : 16,
-        paddingRight: align === 'right' ? (last ? 16 : 12) : 0,
-      }}
+      className="py-2.5 text-xs font-medium text-[var(--color-text-muted)] whitespace-nowrap"
+      style={{ textAlign: align ?? 'left', paddingLeft: align === 'right' ? 12 : 16, paddingRight: align === 'right' ? (last ? 16 : 12) : 0 }}
     >
       {children}
     </th>

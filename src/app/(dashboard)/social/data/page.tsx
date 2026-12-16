@@ -71,7 +71,7 @@ export default async function SocialDataPage({
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[12.5px]" style={{ color: 'var(--color-text-muted)' }}>
+        <p className="text-[13px] text-[var(--color-text-muted)]">
           Eksik veriyi tamamla, kaynakları yönet
         </p>
         <MonthPicker month={month} available={available} />

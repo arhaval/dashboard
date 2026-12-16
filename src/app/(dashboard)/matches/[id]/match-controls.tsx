@@ -7,6 +7,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { cancelDatHostMap, cancelSeries, deleteMatch } from '../match-actions';
+import { Button } from '@/components/ui/button';
 
 interface MatchControlsProps {
   matchId: string;
@@ -74,48 +75,48 @@ export function MatchControls({ matchId, matchStatus, activeMapId }: MatchContro
 
       {/* Cancel active map */}
       {isLive && activeMapId && (
-        <button
+        <Button
           onClick={handleCancelMap}
           disabled={loading !== null}
-          className="rounded-[var(--radius-sm)] border border-transparent bg-[var(--color-warning-muted)] px-3 py-1.5 text-xs font-medium text-[var(--color-warning)] transition-colors hover:bg-[var(--color-warning-muted)] disabled:opacity-50"
+          variant="secondary" size="xs" type="button"
         >
           {loading === 'cancelMap' ? 'İptal ediliyor...' : 'Map İptal Et'}
-        </button>
+        </Button>
       )}
 
       {/* Cancel entire series */}
       {(isLive || isPending) && (
-        <button
+        <Button
           onClick={handleCancelSeries}
           disabled={loading !== null}
-          className="rounded-[var(--radius-sm)] border border-transparent bg-[var(--color-error-muted)] px-3 py-1.5 text-xs font-medium text-[var(--color-error)] transition-colors hover:bg-[var(--color-error-muted)] disabled:opacity-50"
+          variant="danger" size="xs" type="button"
         >
           {loading === 'cancelSeries' ? 'İptal ediliyor...' : 'Maçı İptal Et'}
-        </button>
+        </Button>
       )}
 
       {/* Delete match */}
       {(isFinished || isCancelled || isPending) && (
-        <button
+        <Button
           onClick={handleDelete}
           disabled={loading !== null}
-          className="rounded-[var(--radius-sm)] border border-transparent bg-[var(--color-error-muted)] px-3 py-1.5 text-xs font-medium text-[var(--color-error)] transition-colors hover:bg-[var(--color-error-muted)] disabled:opacity-50"
+          variant="danger" size="xs" type="button"
         >
           {loading === 'delete'
             ? 'Siliniyor...'
             : confirmDelete
               ? 'Emin misin? Tıkla'
               : 'Maçı Sil'}
-        </button>
+        </Button>
       )}
 
       {confirmDelete && (
-        <button
+        <Button
           onClick={() => setConfirmDelete(false)}
-          className="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]"
+          variant="ghost" size="sm" type="button"
         >
           Vazgeç
-        </button>
+        </Button>
       )}
     </div>
   );

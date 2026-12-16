@@ -3,7 +3,9 @@
  * Shown by service worker when user is offline and no cached version exists
  */
 
+import { WifiOff } from 'lucide-react';
 import Link from 'next/link';
+import { buttonClass } from '@/components/ui/button';
 
 export const metadata = {
   title: 'Çevrimdışı | Arhaval',
@@ -12,32 +14,29 @@ export const metadata = {
 export default function OfflinePage() {
   return (
     <div
-      className="min-h-dvh flex flex-col items-center justify-center px-6 text-center"
-      style={{ background: 'var(--color-bg-primary)' }}
+      className="min-h-dvh flex flex-col items-center justify-center px-6 text-center bg-[var(--color-bg-primary)]"
     >
       {/* Icon */}
       <div
-        className="mb-6 flex h-20 w-20 items-center justify-center rounded-2xl text-4xl"
-        style={{ background: 'var(--color-bg-tertiary)', border: '1px solid var(--color-border)' }}
+        className="mb-6 flex h-20 w-20 items-center justify-center rounded-[var(--radius-lg)] text-4xl bg-[var(--color-bg-tertiary)] border border-[var(--color-border)]"
       >
-        📡
+        <WifiOff className="h-6 w-6 text-[var(--color-text-secondary)]" />
       </div>
 
       <h1
-        className="text-2xl mb-2"
-        style={{ color: 'var(--color-text-primary)', fontFamily: 'var(--font-display)' }}
+        className="text-2xl mb-2 text-[var(--color-text-primary)]"
       >
         Bağlantı Yok
       </h1>
 
-      <p className="text-sm mb-8 max-w-xs leading-relaxed" style={{ color: 'var(--color-text-muted)' }}>
+      <p className="text-sm mb-8 max-w-xs leading-relaxed text-[var(--color-text-muted)]">
         İnternet bağlantın yok. Daha önce ziyaret ettiğin sayfalar önbellekten gösterilebilir,
         ancak yeni verilere erişmek için bağlantı gerekiyor.
       </p>
 
       <Link
         href="/"
-        className="inline-flex items-center justify-center h-12 px-6 rounded-[var(--radius-md)] surface-metal text-sm font-semibold"
+        className={buttonClass({ variant: 'default', size: 'md' })}
       >
         Tekrar Dene
       </Link>

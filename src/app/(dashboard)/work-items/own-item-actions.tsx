@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { Pencil } from 'lucide-react';
 import { DeleteButton } from '@/components/ui/delete-button';
 import { deleteOwnWorkItem } from './new/actions';
+import { buttonClass } from '@/components/ui/button';
 
 export function OwnItemActions({ workItemId }: { workItemId: string }) {
   return (
@@ -17,7 +18,7 @@ export function OwnItemActions({ workItemId }: { workItemId: string }) {
         href={`/work-items/${workItemId}/duzenle`}
         title="Düzenle"
         aria-label="Düzenle"
-        className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text-primary)]"
+        className={buttonClass({ variant: 'ghost', size: 'icon-sm' })}
       >
         <Pencil className="h-4 w-4" />
       </Link>

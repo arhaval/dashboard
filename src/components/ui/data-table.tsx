@@ -96,7 +96,7 @@ export function DataTable<T>({
   if (data.length === 0) {
     return (
       <div
-        className={`flex items-center justify-center rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] ${emptyHeight}`}
+        className={`flex items-center justify-center surface-card ${emptyHeight}`}
       >
         {emptyState || (
           <p className="text-sm text-[var(--color-text-muted)]">

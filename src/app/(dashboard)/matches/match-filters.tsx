@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { tr } from '@/lib/i18n';
 import { CS2_MATCH_STATUSES } from '@/constants';
+import { Select } from '@/components/ui/select';
 
 export function MatchFilters() {
   const router = useRouter();
@@ -20,10 +21,10 @@ export function MatchFilters() {
 
   return (
     <div className="flex gap-3">
-      <select
+      <Select
         value={searchParams.get('status') || ''}
         onChange={(e) => updateFilter('status', e.target.value)}
-        className="rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:border-[var(--color-text-secondary)] focus:outline-none"
+        className="w-auto"
       >
         <option value="">{tr.cs2.allStatuses}</option>
         {CS2_MATCH_STATUSES.map((s) => (
@@ -31,7 +32,7 @@ export function MatchFilters() {
             {tr.cs2.status[s]}
           </option>
         ))}
-      </select>
+      </Select>
     </div>
   );
 }

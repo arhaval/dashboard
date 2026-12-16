@@ -11,7 +11,7 @@ import { intelligenceReportService } from '@/services/intelligence-report.servic
 import { userService } from '@/services';
 import { MonthPicker } from './month-picker';
 import {
-  TrendingUp, TrendingDown, Minus,
+  
   Youtube, Instagram, Tv2,
   BarChart3,
 } from 'lucide-react';
@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils';
 import { PrintButton } from '@/components/ui/print-button';
 import { LinkTabs } from '@/components/ui/link-tabs';
 import { REPORT_TABS } from '@/constants/report-tabs';
+import { Trend } from '@/components/ui/trend';
 
 // ─── Helpers ──────────────────────────────────────────
 
@@ -32,23 +33,6 @@ function fmtCurrency(n: number) {
   return `₺${Math.abs(n).toLocaleString('tr-TR', { minimumFractionDigits: 0 })}`;
 }
 
-function GrowthBadge({ pct, size = 'sm' }: { pct: number; size?: 'sm' | 'lg' }) {
-  const positive = pct >= 0;
-  const zero = pct === 0;
-  return (
-    <span className={cn(
-      'inline-flex items-center gap-0.5 rounded-full font-semibold tabular-nums',
-      size === 'lg' ? 'px-2.5 py-1 text-xs' : 'px-1.5 py-0.5 text-[10px]',
-      zero ? 'bg-[var(--color-bg-tertiary)] text-[var(--color-text-muted)]' :
-      positive ? 'bg-[var(--color-success-muted)] text-[var(--color-success)]' :
-      'bg-[var(--color-error-muted)] text-[var(--color-error)]'
-    )}>
-      {zero ? <Minus className="h-3 w-3" /> : positive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-      {zero ? 'Değişmedi' : `${positive ? '+' : ''}${pct}%`}
-    </span>
-  );
-}
-
 function MetricRow({ label, value, prev, unit = '' }: {
   label: string; value: number; prev: number; unit?: string;
 }) {
@@ -60,7 +44,7 @@ function MetricRow({ label, value, prev, unit = '' }: {
         <span className="text-sm font-semibold tabular-nums text-[var(--color-text-primary)]">
           {fmt(value)}{unit}
         </span>
-        {prev > 0 && <GrowthBadge pct={pct} />}
+        {prev > 0 && <Trend change={pct} />}
       </div>
     </div>
   );
@@ -134,11 +118,11 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
           <Card key={card.label}>
             <CardContent className="p-4">
               <p className="text-xs text-[var(--color-text-muted)]">{card.label}</p>
-              <p className={cn('mt-2 text-2xl tabular-nums', card.color ?? 'text-[var(--color-text-primary)]')}>
+              <p className={cn('mt-3 text-[28px] leading-none tabular-nums', card.color ?? 'text-[var(--color-text-primary)]')}>
                 {card.value}
               </p>
               <div className="mt-1.5 flex items-center gap-2">
-                {card.pct !== undefined && <GrowthBadge pct={card.pct} />}
+                {card.pct !== undefined && <Trend change={card.pct} />}
                 <p className="text-xs text-[var(--color-text-muted)]">{card.sub}</p>
               </div>
             </CardContent>
@@ -155,8 +139,8 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
           <Card>
             <CardHeader className="border-b border-[var(--color-border)] pb-3">
               <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--color-error)]">
-                  <Youtube className="h-4 w-4 text-white" />
+                <div className="flex h-7 w-7 items-center justify-center surface-control">
+                  <Youtube className="h-4 w-4 text-[var(--color-text-secondary)]" />
                 </div>
                 <CardTitle className="text-sm font-semibold text-[var(--color-text-primary)]">YouTube</CardTitle>
               </div>
@@ -169,10 +153,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
                   </p>
                   <p className="text-xs text-[var(--color-text-muted)]">toplam görüntüleme</p>
                 </div>
-                <GrowthBadge
-                  pct={report.youtube.prevVideoViews > 0 ? Math.round(((report.youtube.videoViews - report.youtube.prevVideoViews) / report.youtube.prevVideoViews) * 100) : 0}
-                  size="lg"
-                />
+                <Trend change={report.youtube.prevVideoViews > 0 ? Math.round(((report.youtube.videoViews - report.youtube.prevVideoViews) / report.youtube.prevVideoViews) * 100) : 0} />
               </div>
               <MetricRow label="Video görüntüleme" value={report.youtube.videoViews} prev={report.youtube.prevVideoViews} />
               <MetricRow label="Shorts görüntüleme" value={report.youtube.shortsViews} prev={report.youtube.prevShortsViews} />
@@ -187,8 +168,8 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
           <Card>
             <CardHeader className="border-b border-[var(--color-border)] pb-3">
               <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-purple-500 to-pink-500">
-                  <Instagram className="h-4 w-4 text-white" />
+                <div className="flex h-7 w-7 items-center justify-center surface-control">
+                  <Instagram className="h-4 w-4 text-[var(--color-text-secondary)]" />
                 </div>
                 <CardTitle className="text-sm font-semibold text-[var(--color-text-primary)]">Instagram</CardTitle>
               </div>
@@ -201,10 +182,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
                   </p>
                   <p className="text-xs text-[var(--color-text-muted)]">görüntüleme</p>
                 </div>
-                <GrowthBadge
-                  pct={report.instagram.prevViews > 0 ? Math.round(((report.instagram.views - report.instagram.prevViews) / report.instagram.prevViews) * 100) : 0}
-                  size="lg"
-                />
+                <Trend change={report.instagram.prevViews > 0 ? Math.round(((report.instagram.views - report.instagram.prevViews) / report.instagram.prevViews) * 100) : 0} />
               </div>
               <MetricRow label="Beğeni" value={report.instagram.likes} prev={0} />
               <MetricRow label="Yorum" value={report.instagram.comments} prev={0} />
@@ -218,8 +196,8 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
           <Card>
             <CardHeader className="border-b border-[var(--color-border)] pb-3">
               <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--color-purple)]">
-                  <Tv2 className="h-4 w-4 text-white" />
+                <div className="flex h-7 w-7 items-center justify-center surface-control">
+                  <Tv2 className="h-4 w-4 text-[var(--color-text-secondary)]" />
                 </div>
                 <CardTitle className="text-sm font-semibold text-[var(--color-text-primary)]">Twitch</CardTitle>
               </div>
@@ -232,10 +210,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
                   </p>
                   <p className="text-xs text-[var(--color-text-muted)]">canlı izlenme</p>
                 </div>
-                <GrowthBadge
-                  pct={report.twitch.prevLiveViews > 0 ? Math.round(((report.twitch.liveViews - report.twitch.prevLiveViews) / report.twitch.prevLiveViews) * 100) : 0}
-                  size="lg"
-                />
+                <Trend change={report.twitch.prevLiveViews > 0 ? Math.round(((report.twitch.liveViews - report.twitch.prevLiveViews) / report.twitch.prevLiveViews) * 100) : 0} />
               </div>
               <MetricRow label="Ort. izleyici" value={report.twitch.avgViewers} prev={0} />
               <MetricRow label="Zirve izleyici" value={report.twitch.peakViewers} prev={0} />
@@ -261,10 +236,10 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
                 <div key={row.label} className="flex items-center justify-between">
                   <span className="text-xs text-[var(--color-text-muted)]">{row.label}</span>
                   <div className="flex items-center gap-2">
-                    <span className={cn('text-sm font-bold tabular-nums', row.color)}>
+                    <span className={cn('text-sm font-semibold tabular-nums', row.color)}>
                       {fmtCurrency(row.value)}
                     </span>
-                    <GrowthBadge pct={row.pct} />
+                    <Trend change={row.pct} goodWhen={row.label === 'Gider' ? 'down' : 'up'} />
                   </div>
                 </div>
               ))}
@@ -288,7 +263,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
                   <div key={row.label}>
                     <div className="mb-1 flex items-center justify-between">
                       <span className="text-xs text-[var(--color-text-secondary)]">{row.label}</span>
-                      <span className="text-xs font-bold tabular-nums text-[var(--color-text-primary)]">
+                      <span className="text-xs font-semibold tabular-nums text-[var(--color-text-primary)]">
                         {row.value} <span className="text-[var(--color-text-muted)] font-normal">(%{pct})</span>
                       </span>
                     </div>
@@ -305,16 +280,15 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
           <Card>
             <CardHeader className="border-b border-[var(--color-border)] pb-3">
               <CardTitle className="flex items-center gap-2 text-sm font-semibold text-[var(--color-text-primary)]">
-                <BarChart3 className="h-4 w-4 text-[var(--color-accent)]" />
+                <BarChart3 className="h-4 w-4 text-[var(--color-text-muted)]" />
                 6 Aylık Trend
               </CardTitle>
             </CardHeader>
             <CardContent className="p-4 space-y-2">
               {trend.map((t) => (
                 <div key={t.month} className="flex items-center justify-between py-1">
-                  <span className={cn('text-xs font-medium', t.month === month ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-muted)]')}>
+                  <span className={cn('text-xs font-medium', t.month === month ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]')}>
                     {t.label}
-                    {t.month === month && ' ●'}
                   </span>
                   <div className="flex items-center gap-3">
                     <span className="text-xs tabular-nums text-[var(--color-text-secondary)]">

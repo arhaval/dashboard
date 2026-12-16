@@ -18,7 +18,7 @@ export function InsightsCard({ insights }: { insights: Insight[] }) {
   return (
     <Section title="Bu Ay Ne Oldu?">
       {insights.length === 0 ? (
-        <p className="text-[13px]" style={{ color: 'var(--color-text-muted)' }}>
+        <p className="text-[13px] text-[var(--color-text-muted)]">
           Bu ay için öne çıkan bir hareket yok.
         </p>
       ) : (
@@ -29,7 +29,7 @@ export function InsightsCard({ insights }: { insights: Insight[] }) {
               <div className="mt-1.5">
                 <Amount size="sm" tone={TONE_COLOR[i.tone]}>{i.subject}</Amount>
               </div>
-              <p className="mt-1 text-[12px]" style={{ color: 'var(--color-text-secondary)' }}>
+              <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
                 {i.detail}
               </p>
             </div>

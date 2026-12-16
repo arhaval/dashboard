@@ -85,7 +85,7 @@ export function CommandPalette({ userRole, allowedPages }: CommandPaletteProps) 
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-[60] flex items-start justify-center bg-black/60 px-4 pt-[15vh]" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 z-[60] flex items-start justify-center bg-black/65 backdrop-blur-sm px-4 pt-[15vh]" onClick={() => setOpen(false)}>
           <div
             className="w-full max-w-lg overflow-hidden surface-card"
             onClick={(e) => e.stopPropagation()}
@@ -100,7 +100,7 @@ export function CommandPalette({ userRole, allowedPages }: CommandPaletteProps) 
                 placeholder="Sayfa ara…"
                 className="h-12 flex-1 bg-transparent text-sm text-[var(--color-text-primary)] outline-none placeholder:text-[var(--color-text-muted)]"
               />
-              <kbd className="rounded-md border border-[var(--color-border)] px-1.5 py-0.5 text-[10px] text-[var(--color-text-muted)]">esc</kbd>
+              <kbd className="rounded-[var(--radius-md)] border border-[var(--color-border)] px-1.5 py-0.5 text-[11px] text-[var(--color-text-muted)]">esc</kbd>
             </div>
             <ul className="max-h-[50vh] overflow-y-auto p-2">
               {results.length === 0 ? (

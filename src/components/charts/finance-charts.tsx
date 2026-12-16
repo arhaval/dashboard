@@ -14,11 +14,11 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  Legend,
   PieChart,
   Pie,
   Cell,
 } from 'recharts';
+import { CHART_TOOLTIP } from './chart-tooltip';
 
 // ─────────────────────────────────────────────
 // Monthly Trend Chart
@@ -49,10 +49,22 @@ export function MonthlyTrendChart({ data }: MonthlyTrendChartProps) {
   }
 
   return (
+    <div>
+      <div className="mb-3 flex items-center gap-4 text-xs text-[var(--color-text-muted)]">
+        <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[var(--color-success)]" /> Gelir</span>
+        <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[var(--color-error)]" /> Gider</span>
+      </div>
     <ResponsiveContainer width="100%" height={220}>
       <BarChart data={data} barCategoryGap="30%" barGap={4}>
+        <defs>
+          {/* Gider taralı: dolu sütun yalnız öne çıkan (gelir) */}
+          <pattern id="gider-tarama" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="6" height="6" fill="var(--color-error)" fillOpacity="0.12" />
+            <line x1="0" y1="0" x2="0" y2="6" stroke="var(--color-error)" strokeOpacity="0.7" strokeWidth="2" />
+          </pattern>
+        </defs>
         <CartesianGrid
-          strokeDasharray="3 3"
+          strokeDasharray="2 4"
           stroke="var(--color-border)"
           vertical={false}
         />
@@ -76,33 +88,24 @@ export function MonthlyTrendChart({ data }: MonthlyTrendChartProps) {
               name === 'income' ? 'Gelir' : 'Gider',
             ]) as never
           }
-          contentStyle={{
-            background: 'var(--color-bg-secondary)',
-            border: '1px solid var(--color-border)',
-            borderRadius: '6px',
-            fontSize: '12px',
-            color: 'var(--color-text-primary)',
-          }}
-          cursor={{ fill: 'var(--color-bg-tertiary)' }}
-        />
-        <Legend
-          formatter={(value) => (value === 'income' ? 'Gelir' : 'Gider')}
-          wrapperStyle={{ fontSize: '12px', color: 'var(--color-text-secondary)' }}
+          contentStyle={CHART_TOOLTIP}
+          cursor={{ fill: 'var(--color-bg-tertiary)', opacity: 0.4 }}
         />
         <Bar
           dataKey="income"
           fill="var(--color-success)"
-          radius={[4, 4, 0, 0]}
-          maxBarSize={32}
+          radius={[7, 7, 0, 0]}
+          maxBarSize={36}
         />
         <Bar
           dataKey="expense"
-          fill="var(--color-error)"
-          radius={[4, 4, 0, 0]}
-          maxBarSize={32}
+          fill="url(#gider-tarama)"
+          radius={[7, 7, 0, 0]}
+          maxBarSize={36}
         />
       </BarChart>
     </ResponsiveContainer>
+    </div>
   );
 }
 
@@ -113,12 +116,11 @@ export function MonthlyTrendChart({ data }: MonthlyTrendChartProps) {
 const DONUT_COLORS = [
   'var(--color-accent)',
   'var(--color-info)',
-  'var(--color-success)',
   'var(--color-warning)',
   'var(--color-purple)',
-  '#5FD3C0',
-  '#FF9F5A',
-  '#F58BC0',
+  'color-mix(in srgb, var(--color-info) 55%, var(--color-text-muted))',
+  'color-mix(in srgb, var(--color-error) 70%, var(--color-text-muted))',
+  'var(--color-text-muted)',
 ];
 
 interface CategoryData {
@@ -166,13 +168,7 @@ export function CategoryDonut({ data, total, label }: CategoryDonutProps) {
             </Pie>
             <Tooltip
               formatter={((value: unknown) => [`${Number(value).toLocaleString('tr-TR')}₺`, '']) as never}
-              contentStyle={{
-                background: 'var(--color-bg-secondary)',
-                border: '1px solid var(--color-border)',
-                borderRadius: '6px',
-                fontSize: '12px',
-                color: 'var(--color-text-primary)',
-              }}
+              contentStyle={CHART_TOOLTIP}
             />
           </PieChart>
         </ResponsiveContainer>

@@ -78,7 +78,7 @@ export default async function ClientReportPage({
       actions={
         <ReportExport clientName={client.name} monthLabel={label} rows={rows} total={total} />
       }
-    >
+        >
       <div className="mb-4 flex items-center justify-between gap-3">
         <Link
           href="/ekstra-isler"
@@ -128,7 +128,7 @@ export default async function ClientReportPage({
                     <td colSpan={3} className="pt-3 text-right text-sm font-semibold text-[var(--color-text-secondary)]">
                       Toplam
                     </td>
-                    <td className="pt-3 text-right text-base font-bold text-[var(--color-text-primary)]">
+                    <td className="pt-3 text-right text-base font-semibold text-[var(--color-text-primary)]">
                       {formatCurrency(total)}
                     </td>
                   </tr>

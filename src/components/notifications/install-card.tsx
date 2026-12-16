@@ -17,21 +17,19 @@ export function InstallCard() {
 
   return (
     <div
-      className="mt-6 flex flex-wrap items-center gap-4 rounded-[var(--radius-md)] border p-4"
-      style={{ borderColor: 'var(--color-accent)', backgroundColor: 'var(--color-accent-muted)' }}
+      className="mt-6 flex flex-wrap items-center gap-4 rounded-[var(--radius-md)] border p-4 border-[var(--color-accent)] bg-[var(--color-accent-muted)]"
     >
       <div
-        className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[var(--radius-md)]"
-        style={{ backgroundColor: 'var(--color-bg-secondary)' }}
+        className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-bg-secondary)]"
       >
-        <Smartphone className="h-5 w-5" style={{ color: 'var(--color-accent)' }} />
+        <Smartphone className="h-5 w-5 text-[var(--color-accent)]" />
       </div>
 
       <div className="min-w-[12rem] flex-1">
-        <p className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>
+        <p className="text-sm font-semibold text-[var(--color-text-primary)]">
           Arhaval&apos;i uygulama olarak kur
         </p>
-        <p className="text-xs" style={{ color: 'var(--color-text-secondary)' }}>
+        <p className="text-xs text-[var(--color-text-secondary)]">
           Ana ekranından tek dokunuşla aç, işlerin ve bildirimlerin anında düşsün.
         </p>
       </div>

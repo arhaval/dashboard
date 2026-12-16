@@ -30,8 +30,7 @@ export const PLATFORM_DOT: Record<MonthlyPlatform, string> = {
 export function MicroLabel({ children }: { children: React.ReactNode }) {
   return (
     <p
-      className="text-xs font-medium"
-      style={{ color: 'var(--color-text-muted)' }}
+      className="text-xs font-medium text-[var(--color-text-muted)]"
     >
       {children}
     </p>
@@ -54,14 +53,8 @@ export function Amount({
 }) {
   return (
     <p
-      className="leading-none"
-      style={{
-        color: tone ?? 'var(--color-text-primary)',
-        fontFamily: 'var(--font-mono)',
-        fontSize: size === 'lg' ? 'clamp(26px, 3.4vw, 34px)' : '17px',
-        fontWeight: 500,
-        fontVariantNumeric: 'tabular-nums lining-nums',
-      }}
+      className="leading-none tabular-nums"
+      style={{ color: tone ?? 'var(--color-text-primary)', fontSize: size === 'lg' ? 'clamp(26px, 3.4vw, 34px)' : '17px', fontWeight: 500 }}
     >
       {children}
     </p>
@@ -72,8 +65,8 @@ export function Amount({
 export function Figure({ children, tone }: { children: React.ReactNode; tone?: string }) {
   return (
     <span
-      className="text-[12.5px]"
-      style={{ color: tone ?? 'var(--color-text-primary)', fontVariantNumeric: 'tabular-nums' }}
+      className="text-[13px] tabular-nums"
+      style={{ color: tone ?? 'var(--color-text-primary)' }}
     >
       {children}
     </span>
@@ -107,12 +100,8 @@ export function PlatformTag({
         }}
       />
       <span
-        className="text-[12px]"
-        style={{
-          color: strong ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
-          fontWeight: strong ? 600 : 500,
-          whiteSpace: 'nowrap',
-        }}
+        className="text-xs whitespace-nowrap"
+        style={{ color: strong ? 'var(--color-text-primary)' : 'var(--color-text-secondary)', fontWeight: strong ? 600 : 500 }}
       >
         {MONTHLY_PLATFORM_LABELS[platform]}
       </span>

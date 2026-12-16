@@ -17,6 +17,7 @@ import {
   ResponsiveContainer,
   Legend,
 } from 'recharts';
+import { CHART_TOOLTIP } from '@/components/charts/chart-tooltip';
 
 // ─────────────────────────────────────────────
 // Monthly Content Trend (Line Chart)
@@ -56,13 +57,7 @@ export function ContentTrendChart({ data }: { data: ContentTrendPoint[] }) {
           width={28}
         />
         <Tooltip
-          contentStyle={{
-            background: 'var(--color-bg-secondary)',
-            border: '1px solid var(--color-border)',
-            borderRadius: '6px',
-            fontSize: '12px',
-            color: 'var(--color-text-primary)',
-          }}
+          contentStyle={CHART_TOOLTIP}
           formatter={
             ((value: unknown, name: unknown) => [
               value,
@@ -141,13 +136,7 @@ export function ContentAreaChart({ data }: { data: ContentTrendPoint[] }) {
           width={40}
         />
         <Tooltip
-          contentStyle={{
-            background: 'var(--color-bg-secondary)',
-            border: '1px solid var(--color-border)',
-            borderRadius: '8px',
-            fontSize: '12px',
-            color: 'var(--color-text-primary)',
-          }}
+          contentStyle={CHART_TOOLTIP}
           labelStyle={{ color: 'var(--color-text-secondary)' }}
           formatter={((value: unknown) => [value, 'İçerik']) as never}
         />
@@ -210,10 +199,10 @@ export function TeamContentChart({ data }: { data: TeamContentEntry[] }) {
               </div>
               <div className="flex items-center gap-3 text-xs text-[var(--color-text-muted)]">
                 {entry.voice > 0 && (
-                  <span className="text-[var(--color-info)]">🎙 {entry.voice}</span>
+                  <span className="text-[var(--color-info)]">Ses: {entry.voice}</span>
                 )}
                 {entry.edit > 0 && (
-                  <span className="text-[var(--color-success)]">✂️ {entry.edit}</span>
+                  <span className="text-[var(--color-success)]">Kurgu: {entry.edit}</span>
                 )}
                 <span className="font-semibold text-[var(--color-text-primary)]">
                   {entry.total} içerik
@@ -223,12 +212,12 @@ export function TeamContentChart({ data }: { data: TeamContentEntry[] }) {
             {/* Stacked progress bar */}
             <div className="flex h-2 w-full overflow-hidden rounded-full bg-[var(--color-bg-tertiary)]">
               <div
-                className="h-full transition-all duration-500"
-                style={{ width: `${voicePct}%`, background: 'var(--color-info)' }}
+                className="h-full transition-all duration-500 bg-[var(--color-info)]"
+                style={{ width: `${voicePct}%` }}
               />
               <div
-                className="h-full transition-all duration-500"
-                style={{ width: `${editPct}%`, background: 'var(--color-success)' }}
+                className="h-full transition-all duration-500 bg-[var(--color-success)]"
+                style={{ width: `${editPct}%` }}
               />
             </div>
           </div>

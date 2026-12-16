@@ -94,13 +94,13 @@ export function UserPaymentsView({
           <div className="grid gap-3 md:grid-cols-3">
             <OverviewCard label="Toplam ödenen" hint="Hesabına geçen tüm ödemeler" value={formatCurrency(totalPaid)}
               trend={paidRows.length ? 'up' : 'neutral'} trendText={`${paidRows.length} ödeme alındı`}
-              icon={Banknote} iconColor="var(--color-success)" />
+              icon={Banknote} />
             <OverviewCard label="Bekleyen alacak" hint="Onaylanmış ama henüz ödenmemiş işlerin" value={formatCurrency(totalPending)}
               trend={approvedWorkItems.length ? 'up' : 'neutral'}
               trendText={approvedWorkItems.length ? `${approvedWorkItems.length} iş ödeme bekliyor` : 'Bekleyen yok'}
-              icon={Wallet} iconColor="var(--color-warning)" />
+              icon={Wallet} />
             <OverviewCard label="Toplam kazanç" hint="Ödenen + bekleyen alacak" value={formatCurrency(totalPaid + totalPending)}
-              trend="neutral" trendText="Ödenen + alacak" icon={TrendingUp} iconColor="var(--color-accent)" />
+              trend="neutral" trendText="Ödenen + alacak" icon={TrendingUp} />
           </div>
         </section>
 

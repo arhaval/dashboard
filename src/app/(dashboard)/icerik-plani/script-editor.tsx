@@ -82,13 +82,13 @@ export function ScriptEditor({ detail, people, readOnly, onReload, onSaved }: Sc
         <div className="flex items-center gap-1">
           {!readOnly && !conflict && <SaveState status={text.status} error={text.error} onRetry={() => void text.flush()} />}
           <Button variant="ghost" size="sm" onClick={copy} disabled={!text.value}>
-            {copied ? <Check className="mr-1.5 h-3.5 w-3.5" /> : <Copy className="mr-1.5 h-3.5 w-3.5" />}{copied ? 'Kopyalandı' : 'Kopyala'}
+            {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}{copied ? 'Kopyalandı' : 'Kopyala'}
           </Button>
           <Button variant="ghost" size="sm" aria-expanded={showVersions} disabled={versions.length === 0} onClick={() => setShowVersions((v) => !v)}>
-            <History className="mr-1.5 h-3.5 w-3.5" /> Sürümler{versions.length > 0 ? ` (${versions.length})` : ''}
+            <History className="h-3.5 w-3.5" /> Sürümler{versions.length > 0 ? ` (${versions.length})` : ''}
           </Button>
           <Button variant="ghost" size="sm" aria-pressed={full} onClick={() => setFull((v) => !v)} title={full ? 'Karta dön (Esc)' : 'Metni tam ekranda aç'}>
-            {full ? <Minimize2 className="mr-1.5 h-3.5 w-3.5" /> : <Maximize2 className="mr-1.5 h-3.5 w-3.5" />}{full ? 'Küçült' : 'Tam ekran'}
+            {full ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}{full ? 'Küçült' : 'Tam ekran'}
           </Button>
         </div>
       </div>

@@ -10,7 +10,7 @@ import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Archive, Clapperboard, Columns3, List, Plus, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, buttonClass } from '@/components/ui/button';
 import { Pager } from '@/components/ui/pager';
 import { SegmentedControl } from '@/components/ui/tabs';
 import {
@@ -29,6 +29,7 @@ import { ShootDateDialog } from './shoot-date-dialog';
 import { TextPoolBar } from './text-pool-bar';
 import { moveContent } from './queue-actions';
 import type { BoardCard, ContentQueueItem, Person, PublicationInput } from './content-queue.constants';
+import { PageAction } from '@/components/layout/page-action';
 
 interface WorkspaceProps {
   cards: BoardCard[];
@@ -135,10 +136,10 @@ export function ContentWorkspace({ cards, publishedTotal, people, userId, userRo
           { key: 'arsiv', label: 'Arşiv', icon: Archive, active: view === 'arsiv', count: publishedTotal, href: ARCHIVE_HREF },
         ]} />
         {canEdit && (
-          <div className="flex items-center gap-2">
-            {!archive && <Button size="sm" variant="secondary" onClick={() => setDialog({ kind: 'PLAN_SHOOTS' })}><Clapperboard className="mr-1.5 h-4 w-4" /> Çekim planla</Button>}
-            <Button size="sm" onClick={() => setDialog({ kind: 'NEW' })}><Plus className="mr-1.5 h-4 w-4" /> Yeni içerik</Button>
-          </div>
+          <PageAction>
+            {!archive && <Button variant="secondary" onClick={() => setDialog({ kind: 'PLAN_SHOOTS' })}><Clapperboard className="h-4 w-4" /> Çekim planla</Button>}
+            <Button onClick={() => setDialog({ kind: 'NEW' })}><Plus className="h-4 w-4" /> Yeni içerik</Button>
+          </PageAction>
         )}
       </div>
 
@@ -156,7 +157,7 @@ export function ContentWorkspace({ cards, publishedTotal, people, userId, userRo
           <ContentFilterBar value={filters} onChange={setQuery} />
           {view === 'pano' ? (
             <ContentBoard cards={shown} nameOf={nameOf} today={today} canEdit={canEdit} onOpen={openCard} onMove={(c, t) => void move(c, t)}
-              archiveLink={<Link href={ARCHIVE_HREF} className="block rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] px-3 py-2 text-center text-xs text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]">Arşivde {publishedTotal} içerik</Link>} />
+              archiveLink={<Link href={ARCHIVE_HREF} className={buttonClass({ variant: 'secondary', size: 'sm' })}>Arşivde {publishedTotal} içerik</Link>} />
           ) : (
             <>
               <ContentTable {...table} cards={paged.rows} emptyText={cards.length ? 'Bu filtreyle eşleşen içerik yok.' : 'Henüz içerik yok. "Yeni içerik" ile ilk fikri ekle.'} />

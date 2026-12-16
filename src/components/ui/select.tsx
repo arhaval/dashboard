@@ -18,7 +18,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         className={cn(
           'flex h-10 w-full',
           'rounded-[var(--radius-md)] border bg-[var(--color-surface-sunken)]',
-          'px-3 py-2 text-sm',
+          'select-arrow appearance-none py-2 pl-3 pr-9 text-sm',
           'text-[var(--color-text-primary)]',
           'transition-colors',
           'focus-visible:outline-none focus-visible:border-[var(--color-text-secondary)] focus-visible:ring-2 focus-visible:ring-white/10',

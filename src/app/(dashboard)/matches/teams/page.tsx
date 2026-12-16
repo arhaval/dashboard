@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 import { TeamForm } from './team-form';
 import { PlayerForm } from './player-form';
 import { DeleteTeamButton, DeletePlayerButton } from './delete-buttons';
+import { buttonClass } from '@/components/ui/button';
 
 export default async function TeamsPage() {
   const currentUser = await userService.getCurrentUser();
@@ -28,12 +29,12 @@ export default async function TeamsPage() {
       actions={
         <Link
           href="/matches"
-          className="rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-2 text-sm text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-bg-tertiary)]"
+          className={buttonClass({ variant: 'secondary', size: 'sm' })}
         >
           ← {tr.cs2.title}
         </Link>
       }
-    >
+        >
       {/* Add Team Form */}
       <div className="mb-6">
         <TeamForm />
@@ -41,7 +42,7 @@ export default async function TeamsPage() {
 
       {/* Teams List */}
       {teams.length === 0 ? (
-        <div className="rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] p-8 text-center text-sm text-[var(--color-text-muted)]">
+        <div className="surface-card p-8 text-center text-sm text-[var(--color-text-muted)]">
           {tr.cs2.noTeams}
         </div>
       ) : (

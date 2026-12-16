@@ -16,8 +16,7 @@ export function AdvancedTools({ children }: { children: React.ReactNode }) {
 
   return (
     <section
-      className="rounded-[var(--radius-md)]"
-      style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}
+      className="surface-card"
     >
       <button
         onClick={() => setOpen((v) => !v)}
@@ -25,17 +24,17 @@ export function AdvancedTools({ children }: { children: React.ReactNode }) {
         aria-expanded={open}
       >
         {open ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-        <Wrench className="h-3.5 w-3.5" style={{ color: 'var(--color-text-muted)' }} />
-        <span className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>
+        <Wrench className="h-3.5 w-3.5 text-[var(--color-text-muted)]" />
+        <span className="text-sm font-semibold text-[var(--color-text-primary)]">
           Gelişmiş İşlemler
         </span>
-        <span className="ml-auto text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+        <span className="ml-auto text-[11px] text-[var(--color-text-muted)]">
           manuel düzenleme · CSV · geçmişi doldur
         </span>
       </button>
 
       {open && (
-        <div className="px-4 pb-4" style={{ borderTop: '1px solid var(--color-border)' }}>
+        <div className="px-4 pb-4 border-t border-[var(--color-border)]">
           <div className="pt-4">{children}</div>
         </div>
       )}

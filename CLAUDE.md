@@ -85,6 +85,8 @@ sistem yazısından gelir ('Lira' @font-face): Urbanist'inki kalın yazıda topa
 - Büyük rakamlar ince (500), etiketler cümle düzeninde ve soluk; BÜYÜK HARF etiket yok.
 - Sütun grafikte yalnız öne çıkan sütun doludur, kalanı taralıdır (`BarsChart`).
 - Değişim her yerde `Trend` / `DeltaMark` ile gösterilir.
+- Sayı kartlarının ikonu nötrdür; renk yalnız değerde ve değişimde. Sayfanın ana düğmesi hep başlık satırındadır.
+- Tablolar `surface-card` içindedir, satırlar ince çizgiyle ayrılır. Pencereler yalnız `Dialog` ile açılır.
 - Durum rozetleri: hap, soluk zemin, kenarsız. Uyarı kutuları da kenarsız.
 - Yarıçap: kart 16px, kontrol 10px, küçük öğe 7px. Gölge yok (yalnız üstte tek çizgi ışık).
 - Hardcoded renk yok; Tailwind palet sınıfı (`bg-red-500` gibi) da yok. CSS değişkeni kullan.
@@ -179,6 +181,11 @@ All UI elements MUST use components from `src/components/ui/`:
 | Modals | `Dialog` | `ui/dialog.tsx` | ✅ controlled; bottom sheet on phone, centered card on wide screens |
 | Page / link tabs | `Tabs`, `SegmentedControl`, `LinkTabs` | `ui/tabs.tsx`, `ui/link-tabs.tsx` | ✅ navigation between URLs |
 | In-page tabs | `PanelTabs`, `TabPanel` | `ui/panel-tabs.tsx` | ✅ WAI-ARIA tabs, arrow/Home/End keys; same look as `Tabs` |
+| Links that look like buttons | `buttonClass` | `ui/button.tsx` | ✅ same look as `Button` |
+| Filter pills | `FilterChip` | `ui/filter-chip.tsx` | ✅ |
+| Toggle boxes | `CheckToggle` | `ui/check-toggle.tsx` | ✅ |
+| Page's main button from a client component | `PageAction` | `layout/page-action.tsx` | ✅ draws into the `PageShell` title row |
+| Chart tooltips | `CHART_TOOLTIP` | `charts/chart-tooltip.ts` | ✅ |
 | Dropdowns | `DropdownMenu` | — | ❌ never written |
 
 The ❌ rows are the main reason the panel reads as homemade: a primitive listed

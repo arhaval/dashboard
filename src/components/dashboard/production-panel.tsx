@@ -76,7 +76,7 @@ export function ProductionPanel({
             <ArrowRight className="h-3 w-3" />
           </Link>
         }
-      />
+            />
 
       <MetricRow inset>
         <Metric

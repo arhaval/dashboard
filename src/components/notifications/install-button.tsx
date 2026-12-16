@@ -1,9 +1,10 @@
 'use client';
 
 import * as React from 'react';
-import { Download, Share, X } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Download, Share } from 'lucide-react';
 import { usePwaInstall } from '@/hooks/use-pwa-install';
+import { Button } from '@/components/ui/button';
+import { Dialog } from '@/components/ui/dialog';
 
 interface InstallButtonProps {
   /** Keep the text label visible on small screens (used in the profile card). */
@@ -21,47 +22,18 @@ export function InstallButton({ fullLabel = false }: InstallButtonProps = {}) {
   if (isIos) {
     return (
       <>
-        <button
+        <Button
           onClick={() => setShowIosGuide(true)}
-          className={cn(
-            'surface-control flex h-9 items-center gap-2 px-3',
-            'text-[13px]',
-            'text-[var(--color-text-primary)]',
-            'hover:border-[var(--color-border-hover)]',
-            'transition'
-          )}
+          variant="secondary" size="sm" type="button"
           aria-label="Uygulamayı kur"
         >
           <Download className="h-3.5 w-3.5" />
           <span className={labelCls}>Uygulamayı Kur</span>
-        </button>
+        </Button>
 
         {/* iOS guide modal */}
         {showIosGuide && (
-          <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
-            <div
-              className="absolute inset-0 bg-black/50"
-              onClick={() => setShowIosGuide(false)}
-            />
-            <div
-              className={cn(
-                'relative w-full max-w-sm rounded-[var(--radius-lg)] p-6',
-                'bg-[var(--color-bg-secondary)] border border-[var(--color-border)]'
-              )}
-            >
-              <button
-                onClick={() => setShowIosGuide(false)}
-                className="absolute right-4 top-4 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-
-              <h3 className="mb-1 text-base font-semibold text-[var(--color-text-primary)]">
-                Ana Ekrana Ekle
-              </h3>
-              <p className="mb-4 text-sm text-[var(--color-text-secondary)]">
-                Safari’de uygulamayı ana ekrana eklemek için:
-              </p>
+          <Dialog open onClose={() => setShowIosGuide(false)} title="Ana Ekrana Ekle" description="Safari’de uygulamayı ana ekrana eklemek için:" className="sm:max-w-sm">
 
               <ol className="space-y-3">
                 <li className="flex items-start gap-3">
@@ -85,27 +57,20 @@ export function InstallButton({ fullLabel = false }: InstallButtonProps = {}) {
                   </span>
                 </li>
               </ol>
-            </div>
-          </div>
+          </Dialog>
         )}
       </>
     );
   }
 
   return (
-    <button
+    <Button
       onClick={install}
-      className={cn(
-        'surface-control flex h-9 items-center gap-2 px-3',
-        'text-[13px]',
-        'text-[var(--color-text-primary)]',
-        'hover:border-[var(--color-border-hover)]',
-        'transition'
-      )}
+      variant="secondary" size="sm" type="button"
       aria-label="Uygulamayı kur"
     >
       <Download className="h-3.5 w-3.5" />
       <span className={labelCls}>Uygulamayı Kur</span>
-    </button>
+    </Button>
   );
 }

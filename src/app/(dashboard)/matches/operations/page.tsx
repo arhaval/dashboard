@@ -11,6 +11,7 @@ import { PageShell } from '@/components/layout';
 import { cs2Service, userService, dathostService } from '@/services';
 import { ServerGrid } from './server-grid';
 import { ServerManagement } from './server-management';
+import { buttonClass } from '@/components/ui/button';
 
 export default async function OperationsPage() {
   const currentUser = await userService.getCurrentUser();
@@ -29,12 +30,12 @@ export default async function OperationsPage() {
       actions={
         <Link
           href="/matches"
-          className="rounded border border-[var(--color-border)] px-3 py-1.5 text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+          className={buttonClass({ variant: 'secondary', size: 'xs' })}
         >
           Maclar
         </Link>
       }
-    >
+        >
       {/* Server Cards Grid */}
       <ServerGrid servers={servers} teams={teams} />
 

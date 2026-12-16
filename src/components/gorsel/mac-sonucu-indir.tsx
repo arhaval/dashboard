@@ -53,7 +53,7 @@ interface MacSonucuIndirProps {
 export function MacSonucuIndirDugmesi({ hazir, ilerleme, onIndir, onEngel }: { hazir: boolean; ilerleme: number | null; onIndir: () => void; onEngel: () => void }) {
   return (
     <Button size="sm" variant={hazir ? 'default' : 'secondary'} disabled={ilerleme !== null} isLoading={ilerleme !== null} onClick={hazir ? onIndir : onEngel}>
-      {ilerleme === null && <Download className="mr-2 h-4 w-4" />}
+      {ilerleme === null && <Download className="h-4 w-4" />}
       {ilerleme === null ? `${TOPLAM} sayfayı indir (HD)` : `İndiriliyor ${ilerleme}/${TOPLAM}…`}
     </Button>
   );

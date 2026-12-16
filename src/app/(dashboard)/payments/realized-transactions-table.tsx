@@ -12,6 +12,7 @@ import { tr } from '@/lib/i18n';
 import { Trash2, ArrowUpCircle, ArrowDownCircle } from 'lucide-react';
 import { deleteRealizedTransaction } from './realized-actions';
 import type { Transaction } from '@/types';
+import { Button } from '@/components/ui/button';
 
 function formatDate(dateString: string) {
   return new Date(dateString).toLocaleDateString('tr-TR', {
@@ -49,42 +50,31 @@ function DeleteButton({ transactionId }: DeleteButtonProps) {
   if (showConfirm) {
     return (
       <div className="flex items-center gap-1">
-        <button
+        <Button
           onClick={handleDelete}
           disabled={isPending}
-          className={cn(
-            'px-2 py-1 text-xs rounded',
-            'bg-[var(--color-error-solid)] text-white',
-            'hover:bg-[var(--color-error)]/90',
-            isPending && 'opacity-50'
-          )}
+          variant="destructive" size="xs" type="button"
         >
           {isPending ? '...' : tr.confirm.yes}
-        </button>
-        <button
+        </Button>
+        <Button
           onClick={() => setShowConfirm(false)}
-          className="px-2 py-1 text-xs rounded bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]"
+          variant="ghost" size="xs" type="button"
         >
           {tr.actions.cancel}
-        </button>
+        </Button>
       </div>
     );
   }
 
   return (
-    <button
+    <Button
       onClick={() => setShowConfirm(true)}
-      className={cn(
-        'inline-flex items-center justify-center',
-        'h-8 w-8 rounded-[var(--radius-sm)]',
-        'text-[var(--color-text-muted)]',
-        'hover:bg-[var(--color-error-muted)] hover:text-[var(--color-error)]',
-        'transition-colors'
-      )}
+      variant="danger" size="icon-sm" type="button"
       title={tr.actions.delete}
     >
       <Trash2 className="h-4 w-4" />
-    </button>
+    </Button>
   );
 }
 
@@ -95,14 +85,14 @@ interface RealizedTransactionsTableProps {
 export function RealizedTransactionsTable({ transactions }: RealizedTransactionsTableProps) {
   if (transactions.length === 0) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center gap-4 rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] text-[var(--color-text-muted)]">
+      <div className="flex h-64 flex-col items-center justify-center gap-4 surface-card text-[var(--color-text-muted)]">
         <p>{tr.payment.realized.noTransactions}</p>
       </div>
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)]">
+    <div className="surface-card overflow-hidden">
       <div className="overflow-x-auto"><table className="w-full">
         <thead>
           <tr className="border-b border-[var(--color-border)]">

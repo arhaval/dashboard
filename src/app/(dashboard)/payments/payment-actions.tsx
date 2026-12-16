@@ -6,9 +6,9 @@
 'use client';
 
 import * as React from 'react';
-import { cn } from '@/lib/utils';
 import { markPaymentAsPaid, cancelPayment } from './actions';
 import type { PaymentStatus } from '@/types';
+import { Button } from '@/components/ui/button';
 
 interface PaymentActionsProps {
   paymentId: string;
@@ -49,38 +49,22 @@ export function PaymentActions({ paymentId, status }: PaymentActionsProps) {
     }
   };
 
-  const buttonBaseStyles = cn(
-    'inline-flex items-center justify-center',
-    'h-7 rounded-[var(--radius-sm)] px-2',
-    'text-xs font-medium',
-    'transition-colors',
-    'disabled:opacity-50 disabled:cursor-not-allowed'
-  );
-
   return (
     <div className="relative flex items-center justify-end gap-2">
-      <button
+      <Button
         onClick={handleMarkPaid}
         disabled={isPending}
-        className={cn(
-          buttonBaseStyles,
-          'bg-[var(--color-success-muted)] text-[var(--color-success)]',
-          'hover:bg-[var(--color-success)] hover:text-[var(--color-on-accent)]'
-        )}
+        variant="secondary" size="xs" type="button"
       >
-        {isPending ? '...' : 'Pay'}
-      </button>
-      <button
+        {isPending ? '...' : 'Öde'}
+      </Button>
+      <Button
         onClick={handleCancel}
         disabled={isPending}
-        className={cn(
-          buttonBaseStyles,
-          'bg-[var(--color-bg-tertiary)] text-[var(--color-text-muted)]',
-          'hover:bg-[var(--color-error-muted)] hover:text-[var(--color-error)]'
-        )}
+        variant="danger" size="xs" type="button"
       >
-        Cancel
-      </button>
+        İptal
+      </Button>
       {error && (
         <span className="absolute right-0 top-full mt-1 whitespace-nowrap text-xs text-[var(--color-error)]">
           {error}

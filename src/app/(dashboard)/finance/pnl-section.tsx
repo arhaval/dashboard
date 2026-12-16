@@ -23,19 +23,19 @@ function delta(current: number, previous: number, invert = false) {
 }
 
 function Stat({
-  label, value, valueTone, note, icon: Icon, iconColor,
+  label, value, valueTone, note, icon: Icon,
 }: {
   label: string; value: string; valueTone?: string;
-  note: { text: string; tone: string }; icon: typeof Scale; iconColor: string;
+  note: { text: string; tone: string }; icon: typeof Scale;
 }) {
   return (
     <div className={`${CARD} p-3 sm:p-4`}>
       <div className="flex items-center justify-between gap-2">
         <p className="truncate text-xs text-[var(--color-text-secondary)] sm:text-sm">{label}</p>
-        <Icon className="h-4 w-4 flex-shrink-0 sm:h-5 sm:w-5" style={{ color: iconColor }} />
+        <Icon className="h-4 w-4 flex-shrink-0 sm:h-5 sm:w-5 text-[var(--color-text-muted)]" />
       </div>
       <p
-        className="mt-2 truncate text-xl tabular-nums sm:mt-3 sm:text-[26px]"
+        className="mt-2 truncate text-xl tabular-nums sm:mt-3 sm:text-[28px]"
         style={{ color: valueTone ?? 'var(--color-text-primary)' }}
       >
         {value}
@@ -88,15 +88,15 @@ export function PnlSection({ pnl, monthLabel }: { pnl: PnlSummary; monthLabel: s
       <SectionHead title="Kâr / Zarar" chip={monthLabel} />
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         <Stat label="Gelir" value={formatCurrency(current.income)} note={delta(current.income, previous.income)}
-          icon={TrendingUp} iconColor="var(--color-success)" />
+          icon={TrendingUp} />
         <Stat label="Gider" value={formatCurrency(current.expense)} note={delta(current.expense, previous.expense, true)}
-          icon={TrendingDown} iconColor="var(--color-error)" />
+          icon={TrendingDown} />
         <Stat label={current.net >= 0 ? 'Net kâr' : 'Net zarar'} value={formatCurrency(current.net)} valueTone={netTone}
-          note={delta(current.net, previous.net)} icon={Scale} iconColor={netTone} />
+          note={delta(current.net, previous.net)} icon={Scale} />
         <Stat label={`${pnl.month.slice(0, 4)} toplam net`} value={formatCurrency(ytd.net)}
           valueTone={ytd.net >= 0 ? 'var(--color-success)' : 'var(--color-error)'}
           note={{ text: `Gelir ${formatCurrency(ytd.income)} · Gider ${formatCurrency(ytd.expense)}`, tone: 'var(--color-text-muted)' }}
-          icon={CalendarRange} iconColor="var(--color-accent)" />
+          icon={CalendarRange} />
       </div>
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         <Breakdown title="Gelir nereden geldi" rows={pnl.incomeByCategory} total={current.income} color="var(--color-success)" />

@@ -68,7 +68,7 @@ export function TakimLogoAlani({ yer, ad, logo, koken, sorun, onYukle, onKaydiSi
         </label>
         {(koken === 'kayitli' || koken === 'post') && (
           <Button variant="ghost" size="sm" onClick={() => onKaydiSil(yer)} title="Kaydı sil; arhaval.com logosuna dön">
-            <Trash2 className="mr-1 h-4 w-4" />{koken === 'kayitli' ? 'Kaydı sil' : 'Geri al'}
+            <Trash2 className="h-4 w-4" />{koken === 'kayitli' ? 'Kaydı sil' : 'Geri al'}
           </Button>
         )}
       </div>

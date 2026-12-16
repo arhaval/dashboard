@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 import type { OpsItem, OpsTone } from '@/lib/daily-ops';
 import { TaskForm, type AssignableUser } from '@/components/tasks/task-form';
 import { RowIndex } from '@/components/ui/row-index';
+import { Button } from '@/components/ui/button';
 
 const DOT: Record<OpsTone, string> = {
   LATE: 'bg-[var(--color-error)]',
@@ -61,14 +62,14 @@ export function OpsRow({
           )}
         </Link>
         {item.assign && !item.taskOpen ? (
-          <button
+          <Button
             type="button"
             onClick={() => setOpen((v) => !v)}
             title="Bu işi ekipten birine görev olarak ver"
-            className="inline-flex h-7 flex-shrink-0 items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--color-border)] px-2 text-xs text-[var(--color-text-secondary)] hover:border-[var(--color-border-hover)] hover:text-[var(--color-text-primary)]"
+            variant="secondary" size="xs" className="flex-shrink-0"
           >
             <UserPlus className="h-3.5 w-3.5" /> Görev ver
-          </button>
+          </Button>
         ) : (
           <Link href={item.href} title="Sayfaya git" aria-label="Sayfaya git"
             className="mt-0.5 flex-shrink-0 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]">

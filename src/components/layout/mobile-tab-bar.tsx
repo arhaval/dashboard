@@ -45,7 +45,7 @@ function Tab({ item, active, onPress }: { item: NavItem; active: boolean; onPres
       onClick={() => onPress(item.href)}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-1.5 text-[10px] font-medium',
+        'flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-1.5 text-[11px] font-medium',
         active ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]'
       )}
     >
@@ -112,7 +112,7 @@ export function MobileTabBar({
           onClick={onMenu}
           aria-expanded={menuOpen}
           className={cn(
-            'flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-1.5 text-[10px] font-medium',
+            'flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-1.5 text-[11px] font-medium',
             menuOpen ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]'
           )}
         >

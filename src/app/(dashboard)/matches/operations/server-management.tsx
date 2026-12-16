@@ -5,6 +5,9 @@ import { addDatHostServer, removeDatHostServer } from '../match-actions';
 import { tr } from '@/lib/i18n';
 import { DATHOST_SERVER_STATUS_COLORS } from '@/constants';
 import type { DatHostServer } from '@/types';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { ChevronDown } from 'lucide-react';
 
 interface ServerManagementProps {
   servers: DatHostServer[];
@@ -41,13 +44,13 @@ export function ServerManagement({ servers }: ServerManagementProps) {
   }
 
   return (
-    <div className="rounded-md border border-[var(--color-border)] bg-[var(--color-bg-tertiary)]">
+    <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-tertiary)]">
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="flex w-full items-center justify-between px-4 py-3 text-sm font-medium text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)]"
       >
         {t.serverManagement}
-        <span className="text-[var(--color-text-muted)]">{isOpen ? '▲' : '▼'}</span>
+        <ChevronDown className={`h-4 w-4 flex-shrink-0 text-[var(--color-text-muted)] transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen && (
@@ -56,29 +59,29 @@ export function ServerManagement({ servers }: ServerManagementProps) {
           <form action={addAction} className="flex items-end gap-3">
             <div>
               <label className="block text-xs text-[var(--color-text-secondary)] mb-1">{t.serverId}</label>
-              <input
+              <Input
                 name="dathost_server_id"
                 required
                 placeholder="abc123..."
-                className="rounded border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] placeholder-[var(--color-text-muted)]"
+                className="w-auto"
               />
             </div>
             <div>
               <label className="block text-xs text-[var(--color-text-secondary)] mb-1">{t.serverName}</label>
-              <input
+              <Input
                 name="name"
                 required
                 placeholder="EU-1"
-                className="rounded border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] placeholder-[var(--color-text-muted)]"
+                className="w-auto"
               />
             </div>
-            <button
+            <Button
               type="submit"
               disabled={isAdding}
-              className="rounded surface-metal px-4 py-2 text-sm font-medium  hover:opacity-90 disabled:opacity-50"
+              variant="default" size="sm"
             >
               {isAdding ? '...' : t.addServer}
-            </button>
+            </Button>
           </form>
 
           {addState?.error && typeof addState.error === 'string' && (
@@ -97,22 +100,22 @@ export function ServerManagement({ servers }: ServerManagementProps) {
                 return (
                   <div
                     key={server.id}
-                    className="flex items-center justify-between rounded border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2"
+                    className="flex items-center justify-between rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2"
                   >
                     <div className="flex items-center gap-2">
                       <span className="text-sm text-[var(--color-text-primary)]">{server.name}</span>
-                      <span className="text-xs text-[var(--color-text-muted)] font-mono">{server.dathost_server_id.slice(0, 8)}...</span>
+                      <span className="text-xs text-[var(--color-text-muted)] tabular-nums">{server.dathost_server_id.slice(0, 8)}...</span>
                       <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusColor}`}>
                         {statusLabel}
                       </span>
                     </div>
-                    <button
+                    <Button
                       onClick={() => handleRemove(server.id)}
                       disabled={server.server_status === 'IN_MATCH'}
-                      className="text-xs text-[var(--color-text-muted)] hover:text-[var(--color-error)] disabled:opacity-30 disabled:cursor-not-allowed"
+                      variant="danger" size="sm" type="button"
                     >
                       Sil
-                    </button>
+                    </Button>
                   </div>
                 );
               })}

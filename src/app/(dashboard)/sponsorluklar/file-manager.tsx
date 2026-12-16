@@ -11,6 +11,7 @@ import {
   getSignedUrl,
 } from './actions';
 import { CATEGORY_LABELS, type SponsorFile, type SponsorFileCategory } from './sponsor.constants';
+import { Button } from '@/components/ui/button';
 
 type FileWithUrl = SponsorFile & { url: string | null };
 
@@ -94,37 +95,37 @@ function Section({ sponsorId, category, icon: Icon, accept, files }: {
   }
 
   return (
-    <div className="rounded-[var(--radius-md)] border p-4" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-bg-secondary)' }}>
+    <div className="surface-card p-4">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Icon className="h-4 w-4" style={{ color: 'var(--color-accent)' }} />
-          <span className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>{CATEGORY_LABELS[category]}</span>
-          <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>({files.length})</span>
+          <Icon className="h-4 w-4 text-[var(--color-accent)]" />
+          <span className="text-sm font-semibold text-[var(--color-text-primary)]">{CATEGORY_LABELS[category]}</span>
+          <span className="text-xs text-[var(--color-text-muted)]">({files.length})</span>
         </div>
-        <button onClick={() => inputRef.current?.click()} disabled={isPending}
-          className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 py-1 text-xs font-medium transition-opacity hover:opacity-80 disabled:opacity-50"
-          style={{ backgroundColor: 'var(--color-accent-muted)', color: 'var(--color-accent)' }}>
+        <Button onClick={() => inputRef.current?.click()} disabled={isPending}
+          variant="secondary" size="xs" type="button"
+        >
           <Upload className="h-3.5 w-3.5" /> {isPending ? 'Yükleniyor…' : 'Yükle'}
-        </button>
+        </Button>
         <input ref={inputRef} type="file" accept={accept} onChange={handleFile} className="sr-only" />
       </div>
 
-      {error && <p className="mb-2 text-xs" style={{ color: 'var(--color-error)' }}>{error}</p>}
+      {error && <p className="mb-2 text-xs text-[var(--color-error)]">{error}</p>}
 
       {files.length === 0 ? (
-        <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Henüz dosya yok.</p>
+        <p className="text-xs text-[var(--color-text-muted)]">Henüz dosya yok.</p>
       ) : (
         <ul className="space-y-1.5">
           {files.map((f) => (
-            <li key={f.id} className="flex items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5" style={{ backgroundColor: 'var(--color-bg-tertiary)' }}>
-              <span className="flex-1 truncate text-xs" style={{ color: 'var(--color-text-primary)' }}>{f.file_name}</span>
-              <span className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>{formatSize(f.size_bytes)}</span>
-              <button onClick={() => handleDownload(f)} disabled={isPending} className="rounded p-1 transition-colors hover:bg-black/5 disabled:opacity-50" title="İndir" style={{ color: 'var(--color-info)' }}>
+            <li key={f.id} className="flex items-center gap-2 rounded-[var(--radius-sm)] px-2 py-1.5 bg-[var(--color-bg-tertiary)]">
+              <span className="flex-1 truncate text-xs text-[var(--color-text-primary)]">{f.file_name}</span>
+              <span className="text-[11px] text-[var(--color-text-muted)]">{formatSize(f.size_bytes)}</span>
+              <Button onClick={() => handleDownload(f)} disabled={isPending} variant="ghost" size="icon-sm" type="button" title="İndir">
                 <Download className="h-3.5 w-3.5" />
-              </button>
-              <button onClick={() => handleDelete(f.id)} disabled={isPending} className="rounded p-1 transition-colors hover:bg-[var(--color-error-muted)] disabled:opacity-50" title="Sil" style={{ color: 'var(--color-error)' }}>
+              </Button>
+              <Button onClick={() => handleDelete(f.id)} disabled={isPending} variant="danger" size="icon-sm" type="button" title="Sil">
                 <Trash2 className="h-3.5 w-3.5" />
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

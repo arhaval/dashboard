@@ -6,6 +6,8 @@ import { Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PAGE_DEFS, EDITABLE_ROLES, ROLE_LABELS, type PageKey } from '@/constants/permissions';
 import { saveRolePages } from './actions';
+import { CheckToggle } from '@/components/ui/check-toggle';
+import { PageAction } from '@/components/layout/page-action';
 
 export function PermissionsMatrix({ matrix }: { matrix: Record<string, PageKey[]> }) {
   const router = useRouter();
@@ -53,38 +55,31 @@ export function PermissionsMatrix({ matrix }: { matrix: Record<string, PageKey[]
   const cellBtn = (role: string, page: PageKey) => {
     const on = state[role].has(page);
     return (
-      <button
-        type="button"
-        onClick={() => toggle(role, page)}
-        disabled={pending}
-        aria-pressed={on}
-        className="mx-auto flex h-6 w-6 items-center justify-center rounded-[var(--radius-sm)] text-xs font-bold transition-colors disabled:opacity-50"
-        style={on
-          ? { backgroundColor: 'var(--color-accent)', color: 'var(--color-on-accent)' }
-          : { backgroundColor: 'var(--color-bg-tertiary)', color: 'var(--color-text-muted)', border: '1px solid var(--color-border)' }}
-      >
-        {on ? '✓' : ''}
-      </button>
+      <CheckToggle checked={on} label={`${ROLE_LABELS[role as keyof typeof ROLE_LABELS]}: ${on ? 'açık' : 'kapalı'}`} onClick={() => toggle(role, page)} disabled={pending} className="mx-auto" />
     );
   };
 
   return (
     <div>
-      <div className="mb-4 flex items-center gap-3">
+      <PageAction>
         <Button onClick={save} disabled={pending}>
-          <Save className="mr-2 h-4 w-4" /> {pending ? 'Kaydediliyor…' : 'Değişiklikleri Kaydet'}
+          <Save className="h-4 w-4" /> {pending ? 'Kaydediliyor…' : 'Değişiklikleri Kaydet'}
         </Button>
-        {msg && <span className="text-sm" style={{ color: 'var(--color-success)' }}>{msg}</span>}
-        {err && <span className="text-sm" style={{ color: 'var(--color-error)' }}>{err}</span>}
+      </PageAction>
+      {(msg || err) && (
+      <div className="mb-4">
+        {msg && <span className="text-sm text-[var(--color-success)]">{msg}</span>}
+        {err && <span className="text-sm text-[var(--color-error)]">{err}</span>}
       </div>
+      )}
 
-      <div className="overflow-x-auto rounded-[var(--radius-lg)]" style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-card)' }}>
+      <div className="surface-card overflow-x-auto">
         <table className="w-full border-collapse text-sm" style={{ minWidth: 640 }}>
           <thead>
-            <tr style={{ borderBottom: '1px solid var(--color-border)' }}>
-              <th className="px-4 py-3 text-left text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Sayfa</th>
+            <tr className="border-b border-[var(--color-border)]">
+              <th className="px-4 py-3 text-left text-xs font-medium text-[var(--color-text-muted)]">Sayfa</th>
               {EDITABLE_ROLES.map((role) => (
-                <th key={role} className="px-3 py-3 text-center text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>{ROLE_LABELS[role]}</th>
+                <th key={role} className="px-3 py-3 text-center text-xs font-medium text-[var(--color-text-muted)]">{ROLE_LABELS[role]}</th>
               ))}
             </tr>
           </thead>
@@ -96,7 +91,7 @@ export function PermissionsMatrix({ matrix }: { matrix: Record<string, PageKey[]
         </table>
       </div>
 
-      <p className="mt-3 text-xs" style={{ color: 'var(--color-text-muted)' }}>
+      <p className="mt-3 text-xs text-[var(--color-text-muted)]">
         Yönetici (ADMIN) tüm sayfalara her zaman erişir; bu yüzden tabloda yer almaz. Bir rolü tamamen kısıtlamak için tüm kutucukları kapatabilirsin (Ana Sayfa hariç önerilir).
       </p>
     </div>
@@ -112,8 +107,8 @@ function FragmentRows({ group, pages, cols, cellBtn }: {
         <td colSpan={cols + 1} className="px-4 pt-4 pb-1 text-xs font-medium text-[var(--color-text-muted)]">{group}</td>
       </tr>
       {pages.map((p, i) => (
-        <tr key={p.key} style={{ backgroundColor: i % 2 ? 'var(--color-table-row-even)' : 'transparent', borderBottom: '1px solid var(--color-border)' }}>
-          <td className="px-4 py-2.5 font-medium" style={{ color: 'var(--color-text-primary)' }}>{p.label}</td>
+        <tr className="border-b border-[var(--color-border)]" key={p.key} style={{ backgroundColor: i % 2 ? 'var(--color-table-row-even)' : 'transparent' }}>
+          <td className="px-4 py-2.5 font-medium text-[var(--color-text-primary)]">{p.label}</td>
           {EDITABLE_ROLES.map((role) => (
             <td key={role} className="px-3 py-2.5 text-center">{cellBtn(role, p.key)}</td>
           ))}

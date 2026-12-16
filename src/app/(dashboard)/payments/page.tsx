@@ -54,7 +54,7 @@ interface PaymentsTableProps {
 function CompletedPaymentsTable({ payments }: PaymentsTableProps) {
   if (payments.length === 0) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center gap-4 rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] text-[var(--color-text-muted)]">
+      <div className="flex h-64 flex-col items-center justify-center gap-4 surface-card text-[var(--color-text-muted)]">
         <p>{tr.table.noData}</p>
       </div>
     );
@@ -93,7 +93,7 @@ function CompletedPaymentsTable({ payments }: PaymentsTableProps) {
       </div>
 
       {/* Desktop: table */}
-      <div className="hidden overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)] md:block">
+      <div className="surface-card hidden overflow-hidden md:block">
       <div className="overflow-x-auto">
       <table className="w-full min-w-[460px]">
         <thead>
@@ -219,10 +219,10 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
 
         {/* Stats Summary for Realized Transactions */}
         <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard title="Toplam İşlem" value={financeStats.transactionCount.toString()} description="Kayıtlı işlem" icon={CheckCircle2} color="blue" />
-          <StatCard title="Gelir" value={formatCurrency(financeStats.totalIncome)} description="Toplam" icon={TrendingUp} color="green" />
-          <StatCard title="Gider" value={formatCurrency(financeStats.totalExpenses)} description="Toplam" icon={DollarSign} color="red" />
-          <StatCard title="Net Bakiye" value={formatCurrency(financeStats.netBalance)} description={financeStats.netBalance >= 0 ? 'Kârlı' : 'Zararlı'} icon={DollarSign} color={financeStats.netBalance >= 0 ? 'teal' : 'orange'} />
+          <StatCard title="Toplam İşlem" value={financeStats.transactionCount.toString()} description="Kayıtlı işlem" icon={CheckCircle2} />
+          <StatCard title="Gelir" value={formatCurrency(financeStats.totalIncome)} description="Toplam" icon={TrendingUp} />
+          <StatCard title="Gider" value={formatCurrency(financeStats.totalExpenses)} description="Toplam" icon={DollarSign} />
+          <StatCard title="Net Bakiye" value={formatCurrency(financeStats.netBalance)} description={financeStats.netBalance >= 0 ? 'Kârlı' : 'Zararlı'} icon={DollarSign} />
         </div>
 
         {/* Add Transaction Form */}
@@ -265,8 +265,8 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
 
         {/* Stats Summary */}
         <div className="mb-6 grid gap-4 sm:grid-cols-2">
-          <StatCard title="Tamamlanan Ödeme" value={payments.length.toString()} description="Tüm zamanlar" icon={CheckCircle2} color="green" />
-          <StatCard title="Toplam Ödenen" value={formatCurrency(totalPaidAmount)} description="Kümülatif" icon={DollarSign} color="blue" />
+          <StatCard title="Tamamlanan Ödeme" value={payments.length.toString()} description="Tüm zamanlar" icon={CheckCircle2} />
+          <StatCard title="Toplam Ödenen" value={formatCurrency(totalPaidAmount)} description="Kümülatif" icon={DollarSign} />
         </div>
 
         {/* User filter only (no status filter) */}
@@ -306,12 +306,12 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
       actions={
         <Link href="/work-items?status=APPROVED">
           <Button>
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus className="h-4 w-4" />
             {tr.actions.addPayment}
           </Button>
         </Link>
       }
-    >
+            >
       <FinanceHubTabs />
       <PaymentsTabs activeTab={activeTab} />
 
@@ -322,28 +322,24 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
           value={stats.pending.toString()}
           description="İşlem bekliyor"
           icon={Clock}
-          color="yellow"
         />
         <StatCard
           title="Tamamlanan"
           value={stats.paid.toString()}
           description="Ödenmiş"
           icon={CheckCircle2}
-          color="green"
         />
         <StatCard
           title="Toplam Ödenen"
           value={formatCurrency(stats.totalAmount)}
           description="Tüm zamanlar"
           icon={DollarSign}
-          color="blue"
         />
         <StatCard
           title="Bu Sefer Ödenecek"
           value={formatCurrency(payments.reduce((s, p) => s + (p.amount || 0), 0))}
           description={`${payments.length} ödeme seçili`}
           icon={TrendingUp}
-          color="orange"
         />
       </div>
 

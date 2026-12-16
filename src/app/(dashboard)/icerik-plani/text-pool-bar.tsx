@@ -16,10 +16,10 @@ export function TextPoolBar({ pool, onPick }: { pool: TextPool; onPick: (shoot: 
       {parts.map((p, i) => (
         <button key={p.label} type="button" onClick={() => onPick(p.value)} disabled={p.count === 0}
           title={p.count > 0 ? `${p.label}: listele` : undefined}
-          className={cn('flex min-w-fit flex-1 items-baseline gap-2 px-4 py-2.5 text-left transition-colors enabled:hover:bg-[var(--color-bg-tertiary)]',
+          className={cn('flex min-w-fit flex-1 items-center gap-2 px-4 py-2.5 text-left transition-colors enabled:hover:bg-[var(--color-bg-tertiary)]',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent)]',
             i > 0 && 'border-l border-[var(--color-border)]')}>
-          <span className={cn('font-semibold tabular-nums', p.strong ? 'text-lg' : 'text-sm',
+          <span className={cn('font-semibold tabular-nums', p.strong ? 'text-xl leading-none' : 'text-[15px] leading-none',
             p.count === 0 ? 'text-[var(--color-text-muted)]' : 'text-[var(--color-text-primary)]')}>{p.count}</span>
           <span className="whitespace-nowrap text-xs text-[var(--color-text-secondary)]">{p.label}</span>
         </button>

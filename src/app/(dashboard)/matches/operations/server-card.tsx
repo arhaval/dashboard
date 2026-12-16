@@ -9,6 +9,7 @@ import { IdleServerForm } from './idle-server-form';
 import { LiveMapDisplay } from './live-map-display';
 import { FinishedMapAccordion } from './finished-map-accordion';
 import type { DatHostServer, CS2Team } from '@/types';
+import { Select } from '@/components/ui/select';
 
 interface ServerCardProps {
   server: DatHostServer;
@@ -118,16 +119,16 @@ function NextMapForm({ serverId }: { serverId: string }) {
 
   return (
     <form action={handleSubmit} className="flex items-center gap-2">
-      <select
+      <Select
         name="map"
         required
-        className="flex-1 bg-[var(--color-bg-tertiary)] border border-[var(--color-border)] rounded-[4px] px-2 py-1.5 text-sm text-[var(--color-text-primary)]"
+        className="flex-1"
       >
         <option value="">Harita sec</option>
         {CS2_MAPS.map((m) => (
           <option key={m} value={m}>{m.replace('de_', '')}</option>
         ))}
-      </select>
+      </Select>
       <Button type="submit" disabled={pending} size="sm">
         {pending ? '...' : 'Sonraki Map'}
       </Button>

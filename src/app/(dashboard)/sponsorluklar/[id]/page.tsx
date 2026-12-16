@@ -49,44 +49,44 @@ export default async function SponsorDetailPage({ params }: PageProps) {
       description="Sponsor detayı, şartlar ve dosyalar"
       actions={
         <Link href="/sponsorluklar">
-          <Button variant="secondary"><ArrowLeft className="mr-2 h-4 w-4" /> Geri</Button>
+          <Button variant="secondary"><ArrowLeft className="h-4 w-4" /> Geri</Button>
         </Link>
       }
-    >
+          >
       {/* Header */}
-      <div className="mb-6 flex flex-wrap items-center gap-5 rounded-[var(--radius-md)] border p-5" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-bg-secondary)' }}>
-        <div className="flex h-24 w-40 items-center justify-center rounded-[var(--radius-sm)] p-3" style={{ backgroundColor: 'var(--color-bg-tertiary)' }}>
+      <div className="surface-card mb-6 flex flex-wrap items-center gap-5 p-5">
+        <div className="flex h-24 w-40 items-center justify-center rounded-[var(--radius-sm)] p-3 bg-[var(--color-bg-tertiary)]">
           {logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={logoUrl} alt={sponsor.name} className="max-h-full max-w-full object-contain" />
           ) : (
-            <Building2 className="h-10 w-10" style={{ color: 'var(--color-text-muted)' }} />
+            <Building2 className="h-10 w-10 text-[var(--color-text-muted)]" />
           )}
         </div>
         <div className="flex-1">
           <div className="flex items-center gap-3">
-            <h2 className="text-xl" style={{ color: 'var(--color-text-primary)' }}>{sponsor.name}</h2>
+            <h2 className="text-xl text-[var(--color-text-primary)]">{sponsor.name}</h2>
             <span className="rounded-full px-2.5 py-1 text-xs font-semibold" style={{ backgroundColor: meta.bg, color: meta.color }}>{meta.label}</span>
           </div>
-          <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm" style={{ color: 'var(--color-text-secondary)' }}>
-            <span className="flex items-center gap-1.5"><CalendarDays className="h-4 w-4" style={{ color: 'var(--color-text-muted)' }} /> {formatDate(sponsor.start_date)} – {formatDate(sponsor.end_date)}</span>
-            {sponsor.contact && <span className="flex items-center gap-1.5"><User className="h-4 w-4" style={{ color: 'var(--color-text-muted)' }} /> {sponsor.contact}</span>}
-            {sponsor.deal_value != null && <span className="flex items-center gap-1.5"><Banknote className="h-4 w-4" style={{ color: 'var(--color-text-muted)' }} /> {sponsor.deal_value.toLocaleString('tr-TR')} ₺</span>}
+          <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm text-[var(--color-text-secondary)]">
+            <span className="flex items-center gap-1.5"><CalendarDays className="h-4 w-4 text-[var(--color-text-muted)]" /> {formatDate(sponsor.start_date)} – {formatDate(sponsor.end_date)}</span>
+            {sponsor.contact && <span className="flex items-center gap-1.5"><User className="h-4 w-4 text-[var(--color-text-muted)]" /> {sponsor.contact}</span>}
+            {sponsor.deal_value != null && <span className="flex items-center gap-1.5"><Banknote className="h-4 w-4 text-[var(--color-text-muted)]" /> {sponsor.deal_value.toLocaleString('tr-TR')} ₺</span>}
           </div>
         </div>
       </div>
 
       {/* Terms */}
       {sponsor.terms && (
-        <div className="mb-6 rounded-[var(--radius-md)] border p-5" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-bg-secondary)' }}>
-          <h3 className="mb-2 text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>Şartlar / Anlaşma Detayları</h3>
-          <p className="whitespace-pre-wrap text-sm leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>{sponsor.terms}</p>
+        <div className="surface-card mb-6 p-5">
+          <h3 className="mb-2 text-sm font-semibold text-[var(--color-text-primary)]">Şartlar / Anlaşma Detayları</h3>
+          <p className="whitespace-pre-wrap text-sm leading-relaxed text-[var(--color-text-secondary)]">{sponsor.terms}</p>
         </div>
       )}
       {sponsor.notes && (
-        <div className="mb-6 rounded-[var(--radius-md)] border p-4" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-bg-secondary)' }}>
-          <p className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Not</p>
-          <p className="mt-1 text-sm" style={{ color: 'var(--color-text-secondary)' }}>{sponsor.notes}</p>
+        <div className="surface-card mb-6 p-4">
+          <p className="text-xs font-medium text-[var(--color-text-muted)]">Not</p>
+          <p className="mt-1 text-sm text-[var(--color-text-secondary)]">{sponsor.notes}</p>
         </div>
       )}
 
@@ -94,7 +94,7 @@ export default async function SponsorDetailPage({ params }: PageProps) {
       <PaymentSchedule sponsor={sponsor} payments={payments} />
 
       {/* Files */}
-      <h3 className="mb-3 text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>Dosyalar</h3>
+      <h3 className="mb-3 text-sm font-semibold text-[var(--color-text-primary)]">Dosyalar</h3>
       <FileManager sponsorId={id} files={filesWithUrls} />
     </PageShell>
   );

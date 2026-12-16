@@ -83,7 +83,7 @@ export function MacSonucuStudyosu({ maclar, ozetler, yukleniyor, hata }: MacSonu
             title={baslik}
             hint={ozet ? ozet.turnuvaSatiri : 'Sonuç, istatistik, kapanış'}
             actions={ozet && s.metinler ? <MacSonucuIndirDugmesi hazir={hazir} ilerleme={s.ilerleme} onIndir={s.hepsiniIndir} onEngel={s.pencereyiAc} /> : undefined}
-          />
+            />
           {!ozet || !s.metinler ? (
             <PanelEmpty>{ozet ? 'Maç hazırlanıyor…' : 'Soldan paylaşacağın maçı seç; üç sayfa burada hazırlanır.'}</PanelEmpty>
           ) : (
@@ -112,7 +112,7 @@ export function MacSonucuStudyosu({ maclar, ozetler, yukleniyor, hata }: MacSonu
                   vurgula={vurgula}
                 />
               )}
-            />
+                />
           )}
         </Panel>
       </div>

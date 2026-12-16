@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { DNA_SECTIONS } from '../engine.constants';
 import { saveDna } from '../actions';
+import { Textarea } from '@/components/ui/textarea';
 
 export function DnaEditor({
   initialSections,
@@ -54,11 +55,10 @@ export function DnaEditor({
               {s.label}
             </label>
             <p className="mt-0.5 mb-2 text-xs text-[var(--color-text-muted)]">{s.hint}</p>
-            <textarea
+            <Textarea
               value={sections[s.key]}
               onChange={(e) => set(s.key, e.target.value)}
               rows={4}
-              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-text-secondary)]"
               placeholder="…"
             />
           </div>

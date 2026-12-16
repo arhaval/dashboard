@@ -36,15 +36,15 @@ export function SablonGalerisi({ secili, onSec, hazir }: SablonGalerisiProps) {
               aria-pressed={aktif}
               onClick={() => onSec(key)}
               className={cn(
-                'flex h-full w-full flex-col gap-3 rounded-[var(--radius-lg)] border bg-[var(--color-bg-secondary)] p-4 text-left transition-colors',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]',
-                aktif ? 'border-[var(--color-text-secondary)]' : 'border-[var(--color-border)] hover:border-[var(--color-border-hover)]',
+                'flex h-full w-full flex-col gap-3 surface-card p-4 text-left transition-colors',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-text-secondary)]',
+                aktif ? 'border-[var(--color-text-secondary)]' : 'hover:border-[var(--color-border-hover)]',
               )}
             >
               <span className="flex items-start justify-between gap-2">
                 <span className={cn(
                   'flex h-9 w-9 items-center justify-center rounded-[var(--radius-md)]',
-                  aktif ? 'bg-[var(--color-accent-muted)] text-[var(--color-text-primary)]' : 'bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]',
+                  aktif ? 'surface-metal' : 'bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]',
                 )}>
                   <Ikon className="h-4 w-4" />
                 </span>

@@ -17,11 +17,11 @@ import { OwnItemActions } from './own-item-actions';
 export function MyWorkList({ items, emptyText }: { items: WorkItem[]; emptyText: string }) {
   if (items.length === 0) {
     return (
-      <div className="flex h-48 flex-col items-center justify-center gap-4 rounded-[var(--radius-lg)] border border-dashed border-[var(--color-border)] text-sm text-[var(--color-text-muted)]">
+      <div className="flex h-48 flex-col items-center justify-center gap-4 surface-card text-sm text-[var(--color-text-muted)]">
         <p>{emptyText}</p>
         <Link href="/work-items/new">
           <Button size="sm">
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus className="h-4 w-4" />
             Yeni iş gir
           </Button>
         </Link>
@@ -54,7 +54,7 @@ export function MyWorkList({ items, emptyText }: { items: WorkItem[]; emptyText:
                 <span>{getWorkTypeLabel(item.work_type)}</span>
                 {item.map_count ? <span className="tabular-nums">· {item.map_count} harita</span> : null}
                 {external && (
-                  <span className="rounded-full bg-[var(--color-warning-muted)] px-2 py-0.5 text-[10px] font-medium text-[var(--color-warning)]">
+                  <span className="rounded-full bg-[var(--color-warning-muted)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-warning)]">
                     {item.client!.name}
                   </span>
                 )}
@@ -90,7 +90,7 @@ export function MyWorkList({ items, emptyText }: { items: WorkItem[]; emptyText:
               {item.status === 'DRAFT' ? (
                 <OwnItemActions workItemId={item.id} />
               ) : (
-                <span className="block text-center text-[10px] text-[var(--color-text-muted)]" title="Onaylanan iş düzenlenemez">
+                <span className="block text-center text-[11px] text-[var(--color-text-muted)]" title="Onaylanan iş düzenlenemez">
                   Kilitli
                 </span>
               )}

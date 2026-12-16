@@ -48,7 +48,7 @@ function Icerik({ ozetler, yukleniyor, hata, seciliId, logoYukleniyor, onSec }: 
           kilit={m.kilit}
           yukleniyor={m.id === seciliId && logoYukleniyor}
           onSec={() => onSec(m.id)}
-        />
+              />
       ))}
     </ul>
   );

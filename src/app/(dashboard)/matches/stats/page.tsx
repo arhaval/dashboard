@@ -10,6 +10,7 @@ import { cs2Service, userService } from '@/services';
 import { tr } from '@/lib/i18n';
 import { LeaderboardTable } from './leaderboard-table';
 import { TeamStandings } from './team-standings';
+import { buttonClass } from '@/components/ui/button';
 
 export default async function StatsPage() {
   const currentUser = await userService.getCurrentUser();
@@ -27,19 +28,19 @@ export default async function StatsPage() {
       actions={
         <Link
           href="/matches"
-          className="rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-2 text-sm text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-bg-tertiary)]"
+          className={buttonClass({ variant: 'secondary', size: 'sm' })}
         >
           ← Turnuva
         </Link>
       }
-    >
+        >
       {/* Team Standings */}
       <div className="mb-8">
         <h2 className="mb-4 text-lg font-semibold text-[var(--color-text-primary)]">
           Puan Durumu
         </h2>
         {standings.length === 0 ? (
-          <div className="rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] p-8 text-center text-sm text-[var(--color-text-muted)]">
+          <div className="surface-card p-8 text-center text-sm text-[var(--color-text-muted)]">
             Henüz tamamlanmış maç yok
           </div>
         ) : (
@@ -53,7 +54,7 @@ export default async function StatsPage() {
           Oyuncu Sıralaması
         </h2>
         {leaderboard.length === 0 ? (
-          <div className="rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] p-8 text-center text-sm text-[var(--color-text-muted)]">
+          <div className="surface-card p-8 text-center text-sm text-[var(--color-text-muted)]">
             {tr.cs2.noLeaderboardData}
           </div>
         ) : (

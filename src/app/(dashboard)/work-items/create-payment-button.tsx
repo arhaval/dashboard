@@ -6,8 +6,8 @@
 'use client';
 
 import * as React from 'react';
-import { cn } from '@/lib/utils';
 import { createPaymentFromWorkItems } from '@/app/(dashboard)/payments/actions';
+import { Button } from '@/components/ui/button';
 
 interface CreatePaymentButtonProps {
   workItemId: string;
@@ -48,21 +48,13 @@ export function CreatePaymentButton({ workItemId, userId }: CreatePaymentButtonP
 
   return (
     <div className="relative">
-      <button
+      <Button
         onClick={handleClick}
         disabled={isPending}
-        className={cn(
-          'inline-flex items-center justify-center',
-          'h-7 rounded-[var(--radius-sm)] px-2',
-          'text-xs font-medium',
-          'bg-[var(--color-accent-muted)] text-[var(--color-accent)]',
-          'hover:surface-metal hover:',
-          'transition-colors',
-          'disabled:opacity-50 disabled:cursor-not-allowed'
-        )}
+        variant="default" size="xs" type="button"
       >
         {isPending ? '...' : 'Ödeme Oluştur'}
-      </button>
+      </Button>
       {error && (
         <span className="absolute left-0 top-full mt-1 whitespace-nowrap text-xs text-[var(--color-error)]">
           {error}

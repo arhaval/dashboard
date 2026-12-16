@@ -14,6 +14,7 @@ import { useMemo, useState } from 'react';
 import {
   CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
+import { CHART_TOOLTIP } from '@/components/charts/chart-tooltip';
 import { Amount, Figure, MicroLabel, PlatformTag } from '../social-ui';
 import {
   ANALYTICS_METRICS,
@@ -24,6 +25,7 @@ import {
   type MonthlyPlatform,
 } from '../social-monthly.constants';
 import { compact, full } from '../social-overview.constants';
+import { SegmentedControl } from '@/components/ui/tabs';
 
 type Range = '6' | '12' | 'YEAR';
 
@@ -80,26 +82,18 @@ export function AnalyticsExplorer({ rows, currentYear }: { rows: MetricRow[]; cu
   return (
     <div className="flex flex-col gap-4">
       {/* Platform seçici */}
-      <div className="flex flex-wrap gap-1.5">
-        {MONTHLY_PLATFORMS.map((p) => {
-          const active = p === platform;
-          return (
-            <button
-              key={p}
-              onClick={() => {
-                setPlatform(p);
-                setMetricKey(ANALYTICS_METRICS[p][0].key);
-              }}
-              className="rounded-[var(--radius-sm)] px-2.5 py-1.5 transition-colors"
-              style={active
-                ? { backgroundColor: 'var(--color-bg-tertiary)', border: '1px solid var(--color-border-hover)' }
-                : { border: '1px solid transparent' }}
-            >
-              <PlatformTag platform={p} muted={!active} strong={active} />
-            </button>
-          );
-        })}
-      </div>
+      <SegmentedControl
+        className="max-w-full self-start overflow-x-auto"
+        items={MONTHLY_PLATFORMS.map((p) => ({
+          key: p,
+          label: <PlatformTag platform={p} muted={p !== platform} strong={p === platform} />,
+          active: p === platform,
+          onClick: () => {
+            setPlatform(p);
+            setMetricKey(ANALYTICS_METRICS[p][0].key);
+          },
+        }))}
+          />
 
       {/* Aralık + metrik */}
       <div className="flex flex-wrap items-center gap-2">
@@ -108,7 +102,7 @@ export function AnalyticsExplorer({ rows, currentYear }: { rows: MetricRow[]; cu
           value={range}
           onChange={(v) => setRange(v as Range)}
         />
-        <span className="mx-1 hidden h-4 w-px sm:block" style={{ backgroundColor: 'var(--color-border)' }} />
+        <span className="mx-1 hidden h-4 w-px sm:block bg-[var(--color-border)]" />
         <Segmented
           options={metrics.map((m) => ({ id: m.key, label: m.label }))}
           value={activeMetric.key}
@@ -118,8 +112,7 @@ export function AnalyticsExplorer({ rows, currentYear }: { rows: MetricRow[]; cu
 
       {/* Tek büyük grafik */}
       <section
-        className="rounded-[var(--radius-md)] p-4"
-        style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}
+        className="surface-card p-4"
       >
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -129,7 +122,7 @@ export function AnalyticsExplorer({ rows, currentYear }: { rows: MetricRow[]; cu
                 {latest == null ? '—' : full(latest)}
               </Amount>
             </div>
-            <p className="mt-1 text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+            <p className="mt-1 text-[11px] text-[var(--color-text-muted)]">
               son ay
             </p>
           </div>
@@ -138,13 +131,13 @@ export function AnalyticsExplorer({ rows, currentYear }: { rows: MetricRow[]; cu
               <Figure tone={changePct >= 0 ? 'var(--color-success)' : 'var(--color-error)'}>
                 {changePct >= 0 ? '+' : ''}{changePct}%
               </Figure>
-              <span className="ml-1 text-[11px]" style={{ color: 'var(--color-text-muted)' }}>aralık boyunca</span>
+              <span className="ml-1 text-[11px] text-[var(--color-text-muted)]">aralık boyunca</span>
             </span>
           )}
         </div>
 
         {withData.length === 0 ? (
-          <p className="py-12 text-center text-sm" style={{ color: 'var(--color-text-muted)' }}>
+          <p className="py-12 text-center text-sm text-[var(--color-text-muted)]">
             Bu aralıkta {MONTHLY_PLATFORM_LABELS[platform]} için {activeMetric.label.toLocaleLowerCase('tr')} verisi yok.
           </p>
         ) : (
@@ -166,12 +159,7 @@ export function AnalyticsExplorer({ rows, currentYear }: { rows: MetricRow[]; cu
                   tickFormatter={(v: number) => compact(v)}
                 />
                 <Tooltip
-                  contentStyle={{
-                    backgroundColor: 'var(--color-bg-tertiary)',
-                    border: '1px solid var(--color-border)',
-                    borderRadius: 6,
-                    fontSize: 12,
-                  }}
+                  contentStyle={CHART_TOOLTIP}
                   labelStyle={{ color: 'var(--color-text-primary)' }}
                   formatter={(v: unknown) => [typeof v === 'number' ? full(v) : '—', activeMetric.label]}
                 />
@@ -221,24 +209,21 @@ function ComparisonTable({
 
   return (
     <section
-      className="overflow-hidden rounded-[var(--radius-md)]"
-      style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}
+      className="surface-card overflow-hidden"
     >
       <div className="overflow-x-auto">
         <table className="w-full border-collapse" style={{ minWidth: 560 }}>
           <thead>
-            <tr style={{ borderBottom: '1px solid var(--color-border)' }}>
+            <tr className="border-b border-[var(--color-border)]">
               <th
-                className="px-3.5 py-2.5 text-left text-xs font-medium"
-                style={{ color: 'var(--color-text-muted)' }}
+                className="px-3.5 py-2.5 text-left text-xs font-medium text-[var(--color-text-muted)]"
               >
                 Ay
               </th>
               {metrics.map((m) => (
                 <th
                   key={m.key}
-                  className="px-3.5 py-2.5 text-right text-xs font-medium"
-                  style={{ color: 'var(--color-text-muted)', whiteSpace: 'nowrap' }}
+                  className="px-3.5 py-2.5 text-right text-xs font-medium text-[var(--color-text-muted)] whitespace-nowrap"
                 >
                   {m.label}
                 </th>
@@ -247,14 +232,11 @@ function ComparisonTable({
           </thead>
           <tbody>
             {ordered.map((month, i) => (
-              <tr
+              <tr className="border-b border-[var(--color-border)]"
                 key={month}
-                style={{
-                  backgroundColor: i % 2 ? 'var(--color-table-row-even)' : 'var(--color-table-row-odd)',
-                  borderBottom: '1px solid var(--color-border)',
-                }}
+                style={{ backgroundColor: i % 2 ? 'var(--color-table-row-even)' : 'var(--color-table-row-odd)' }}
               >
-                <td className="px-3.5 py-2 text-[12.5px]" style={{ color: 'var(--color-text-primary)', whiteSpace: 'nowrap' }}>
+                <td className="px-3.5 py-2 text-[13px] text-[var(--color-text-primary)] whitespace-nowrap">
                   {monthLabel(month)}
                 </td>
                 {metrics.map((m) => {
@@ -288,25 +270,6 @@ function Segmented({
   onChange: (id: string) => void;
 }) {
   return (
-    <div
-      className="inline-flex flex-wrap gap-0.5 rounded-[var(--radius-md)] p-0.5"
-      style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}
-    >
-      {options.map((o) => {
-        const active = o.id === value;
-        return (
-          <button
-            key={o.id}
-            onClick={() => onChange(o.id)}
-            className="rounded-[var(--radius-sm)] px-2.5 py-1 text-[11.5px] font-semibold transition-colors"
-            style={active
-              ? { backgroundColor: 'var(--color-bg-tertiary)', color: 'var(--color-text-primary)' }
-              : { color: 'var(--color-text-secondary)' }}
-          >
-            {o.label}
-          </button>
-        );
-      })}
-    </div>
+    <SegmentedControl items={options.map((o) => ({ key: o.id, label: o.label, active: o.id === value, onClick: () => onChange(o.id) }))} className="max-w-full overflow-x-auto" />
   );
 }

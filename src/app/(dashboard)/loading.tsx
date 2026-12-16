@@ -8,8 +8,8 @@ export default function DashboardLoading() {
     <div className="animate-pulse p-6">
       {/* Page header skeleton */}
       <div className="mb-6">
-        <div className="h-8 w-48 rounded bg-[var(--color-bg-secondary)]" />
-        <div className="mt-2 h-4 w-72 rounded bg-[var(--color-bg-secondary)]" />
+        <div className="h-8 w-48 rounded-[var(--radius-sm)] bg-[var(--color-bg-secondary)]" />
+        <div className="mt-2 h-4 w-72 rounded-[var(--radius-sm)] bg-[var(--color-bg-secondary)]" />
       </div>
 
       {/* Stats cards skeleton */}

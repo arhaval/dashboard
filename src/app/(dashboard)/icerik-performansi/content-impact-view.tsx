@@ -43,6 +43,10 @@ import {
   PUBLISH_PLATFORMS,
   type ContentPlatform,
 } from '../icerik-plani/content-queue.constants';
+import { Input } from '@/components/ui/input';
+import { Select as SelectField } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
+import { FilterChip } from '@/components/ui/filter-chip';
 
 interface Props {
   /** Sunucuda hazırlanmış ilk sayfa (sorgusuyla birlikte). */
@@ -143,16 +147,15 @@ export function ContentImpactView({ initialPage }: Props) {
       />
 
       {error && (
-        <p className="mb-3 text-xs" style={{ color: 'var(--color-error)' }}>{error}</p>
+        <p className="mb-3 text-xs text-[var(--color-error)]">{error}</p>
       )}
 
       <div style={{ opacity: pending ? 0.55 : 1, transition: 'opacity 120ms' }}>
         {data.items.length === 0 ? (
           <div
-            className="rounded-[var(--radius-md)] p-10 text-center"
-            style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}
+            className="surface-card p-10 text-center"
           >
-            <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
+            <p className="text-sm text-[var(--color-text-muted)]">
               {data.grandTotal === 0
                 ? 'Henüz platform yayın kaydı olan içerik yok. İçerik Planı’nda bir kartı “Yayınla” ile platformlara bağla — birleşik performans burada oluşur.'
                 : 'Bu filtreyle eşleşen içerik yok.'}
@@ -185,7 +188,7 @@ export function ContentImpactView({ initialPage }: Props) {
       </div>
 
       {unlinkedTotal > 0 && (
-        <p className="mt-3 text-[11px] leading-relaxed" style={{ color: 'var(--color-text-muted)' }}>
+        <p className="mt-3 text-[11px] leading-relaxed text-[var(--color-text-muted)]">
           {fmtInt(data.unlinked.youtube)} YouTube videosu ve {fmtInt(data.unlinked.instagram)} Instagram gönderisi hiçbir
           içerik kartına bağlı değil, bu yüzden burada görünmüyor — yanlış içerikle otomatik eşleştirilmiyorlar. Hepsi
           Platform Bazlı görünümde. Bağlamak için İçerik Planı’ndaki kartın yayın bilgilerine linki gir.
@@ -229,13 +232,12 @@ function FilterBar({
     <div className="mb-4 flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2" style={{ color: 'var(--color-text-muted)' }} />
-          <input
+          <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--color-text-muted)]" />
+          <Input
             value={searchText}
             onChange={(e) => onSearch(e.target.value)}
             placeholder="Başlık veya #kod ara"
-            className="w-56 rounded-[var(--radius-md)] py-1.5 pl-7 pr-2 text-xs outline-none"
-            style={{ backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-text-primary)', border: '1px solid var(--color-border)' }}
+            className="w-56 pl-7 pr-2"
           />
         </div>
 
@@ -273,51 +275,44 @@ function FilterBar({
           ))}
         </Select>
 
-        <button
+        <Button
           onClick={onToggleView}
-          className="hidden items-center gap-1.5 rounded-[var(--radius-md)] px-3 py-1.5 text-xs font-semibold transition-colors md:inline-flex"
-          style={{ backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' }}
+          variant="secondary" size="md" className="hidden md:inline-flex" type="button"
         >
           <Layers className="h-3.5 w-3.5" />
           {desktopView === 'table' ? 'Kart' : 'Tablo'}
-        </button>
+        </Button>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11px]" style={{ color: 'var(--color-text-muted)' }}>Platformlar:</span>
+        <span className="text-[11px] text-[var(--color-text-muted)]">Platformlar:</span>
         {PUBLISH_PLATFORMS.map((p) => {
           const active = query.platforms.includes(p.value);
-          const c = PLATFORM_COLORS[p.value];
           return (
-            <button
+            <FilterChip
               key={p.value}
+              active={active}
+              count={platformCount.get(p.value) ?? 0}
               onClick={() => onTogglePlatform(p.value)}
-              className="rounded px-1.5 py-0.5 text-[10px] font-bold transition-colors"
-              style={
-                active
-                  ? { backgroundColor: c.bg, color: c.color, border: `1px solid ${c.color}` }
-                  : { backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-text-muted)', border: '1px solid var(--color-border)' }
-              }
               title={`${p.label} — yalnızca bu platformda yayınlananlar`}
             >
-              {p.label} ({platformCount.get(p.value) ?? 0})
-            </button>
+              {p.label}
+            </FilterChip>
           );
         })}
 
-        <span className="ml-2 text-[11px]" style={{ color: 'var(--color-text-muted)' }}>İlk yayın:</span>
+        <span className="ml-2 text-[11px] text-[var(--color-text-muted)]">İlk yayın:</span>
         <DateInput value={query.from} onChange={(v) => onPatch({ from: v })} label="Başlangıç" />
-        <span className="text-[11px]" style={{ color: 'var(--color-text-muted)' }}>–</span>
+        <span className="text-[11px] text-[var(--color-text-muted)]">–</span>
         <DateInput value={query.to} onChange={(v) => onPatch({ to: v })} label="Bitiş" />
 
         {dirty && (
-          <button
+          <Button
             onClick={onReset}
-            className="inline-flex items-center gap-1 rounded-[var(--radius-md)] px-2 py-1 text-[11px] font-semibold"
-            style={{ backgroundColor: 'var(--color-bg-tertiary)', color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' }}
+            variant="secondary" size="xs" type="button"
           >
             <X className="h-3 w-3" /> Filtreleri temizle
-          </button>
+          </Button>
         )}
       </div>
     </div>
@@ -328,29 +323,27 @@ function Select({ value, onChange, label, children }: {
   value: string; onChange: (v: string) => void; label: string; children: React.ReactNode;
 }) {
   return (
-    <select
+    <SelectField
       value={value}
       onChange={(e) => onChange(e.target.value)}
       aria-label={label}
       title={label}
-      className="rounded-[var(--radius-md)] px-3 py-1.5 text-xs font-semibold outline-none"
-      style={{ backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' }}
+      className="w-auto"
     >
       {children}
-    </select>
+    </SelectField>
   );
 }
 
 function DateInput({ value, onChange, label }: { value: string | null; onChange: (v: string | null) => void; label: string }) {
   return (
-    <input
+    <Input
       type="date"
       value={value ?? ''}
       onChange={(e) => onChange(e.target.value || null)}
       aria-label={label}
       title={label}
-      className="rounded-[var(--radius-md)] px-2 py-1 text-[11px] outline-none"
-      style={{ backgroundColor: 'var(--color-bg-secondary)', color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' }}
+      className="w-auto"
     />
   );
 }
@@ -365,12 +358,11 @@ function Pagination({ page, onPage, disabled }: {
 
   return (
     <div
-      className="mt-3 flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] px-4 py-2.5 text-xs"
-      style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)', color: 'var(--color-text-secondary)' }}
+      className="surface-card mt-3 flex flex-wrap items-center gap-3 px-4 py-2.5 text-xs text-[var(--color-text-secondary)]"
     >
       <span>
-        <b style={{ color: 'var(--color-text-primary)' }}>{first}–{last}</b> / {page.total}
-        {page.total !== page.grandTotal && <span style={{ color: 'var(--color-text-muted)' }}> (toplam {page.grandTotal})</span>}
+        <b className="text-[var(--color-text-primary)]">{first}–{last}</b> / {page.total}
+        {page.total !== page.grandTotal && <span className="text-[var(--color-text-muted)]"> (toplam {page.grandTotal})</span>}
       </span>
       <div className="ml-auto flex items-center gap-1.5">
         <PageButton disabled={disabled || page.page <= 1} onClick={() => onPage(page.page - 1)} label="Önceki">
@@ -389,16 +381,15 @@ function PageButton({ disabled, onClick, label, children }: {
   disabled: boolean; onClick: () => void; label: string; children: React.ReactNode;
 }) {
   return (
-    <button
+    <Button
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
       title={label}
-      className="rounded-[var(--radius-sm)] p-1 disabled:opacity-35"
-      style={{ backgroundColor: 'var(--color-bg-tertiary)', color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' }}
+      variant="secondary" size="icon-sm" type="button"
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -414,7 +405,7 @@ function PlatformBadges({ impact }: { impact: ContentImpact }) {
         return (
           <span
             key={p.platform}
-            className="rounded px-1.5 py-0.5 text-[10px] font-bold"
+            className="rounded-[var(--radius-sm)] px-1.5 py-0.5 text-[11px] font-semibold"
             style={{ backgroundColor: c.bg, color: c.color }}
             title={PLATFORM_LABELS[p.platform]}
           >
@@ -425,8 +416,7 @@ function PlatformBadges({ impact }: { impact: ContentImpact }) {
       {missing.map((p) => (
         <span
           key={p}
-          className="rounded px-1.5 py-0.5 text-[10px] font-medium"
-          style={{ backgroundColor: 'var(--color-bg-tertiary)', color: 'var(--color-text-muted)', border: '1px dashed var(--color-border)' }}
+          className="rounded-[var(--radius-sm)] px-1.5 py-0.5 text-[11px] font-medium bg-[var(--color-bg-tertiary)] text-[var(--color-text-muted)] border border-[var(--color-border)]"
           title={`${PLATFORM_LABELS[p]} planlandı ama yayın kaydı yok`}
         >
           {PLATFORM_LABELS[p]}?
@@ -440,8 +430,8 @@ function StatusBadge({ impact }: { impact: ContentImpact }) {
   const meta = OVERALL_STATUS_META[impact.verdict.status];
   return (
     <span
-      className="inline-block rounded-full px-2.5 py-1 text-[11px] font-bold"
-      style={{ backgroundColor: meta.bg, color: meta.color, whiteSpace: 'nowrap' }}
+      className="inline-block rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap"
+      style={{ backgroundColor: meta.bg, color: meta.color }}
       title={impact.verdict.note}
     >
       {meta.text}
@@ -451,13 +441,13 @@ function StatusBadge({ impact }: { impact: ContentImpact }) {
 
 function StrongestCell({ impact }: { impact: ContentImpact }) {
   const s = impact.comparison.strongest;
-  if (!s) return <span className="text-[11px]" style={{ color: 'var(--color-text-muted)' }}>—</span>;
+  if (!s) return <span className="text-[11px] text-[var(--color-text-muted)]">—</span>;
   const c = PLATFORM_COLORS[s.platform];
   return (
     <span className="inline-flex items-center gap-1.5" title={s.explanation}>
-      <TrendingUp className="h-3 w-3" style={{ color: 'var(--color-success)' }} />
-      <span className="text-[11.5px] font-semibold" style={{ color: c.color }}>{PLATFORM_LABELS[s.platform]}</span>
-      <span className="text-[10.5px]" style={{ color: 'var(--color-text-muted)' }}>{fmtRatio(s.score)}x</span>
+      <TrendingUp className="h-3 w-3 text-[var(--color-success)]" />
+      <span className="text-xs font-semibold" style={{ color: c.color }}>{PLATFORM_LABELS[s.platform]}</span>
+      <span className="text-[11px] text-[var(--color-text-muted)]">{fmtRatio(s.score)}x</span>
     </span>
   );
 }
@@ -466,11 +456,11 @@ function StrongestCell({ impact }: { impact: ContentImpact }) {
 function TotalCell({ value, available, total }: { value: number | null; available: number; total: number }) {
   return (
     <span className="inline-flex flex-col items-end">
-      <span className="text-[12.5px]" style={{ color: value == null ? 'var(--color-text-muted)' : 'var(--color-text-primary)' }}>
+      <span className="text-[13px]" style={{ color: value == null ? 'var(--color-text-muted)' : 'var(--color-text-primary)' }}>
         {value == null ? '—' : fmtInt(value)}
       </span>
       {value != null && available < total && (
-        <span className="text-[10px]" style={{ color: 'var(--color-warning)' }} title="Bazı platformların verisi yok">
+        <span className="text-[11px] text-[var(--color-warning)]"  title="Bazı platformların verisi yok">
           {available}/{total}
         </span>
       )}
@@ -487,8 +477,8 @@ function SortHeader({ label, active, dir, onClick, align }: {
   return (
     <th
       onClick={onClick}
-      className="cursor-pointer select-none px-3.5 py-3 text-xs font-medium"
-      style={{ color: active ? 'var(--color-text-primary)' : 'var(--color-text-muted)', textAlign: align ?? 'left', whiteSpace: 'nowrap' }}
+      className="cursor-pointer select-none px-3.5 py-3 text-xs font-medium whitespace-nowrap"
+      style={{ color: active ? 'var(--color-text-primary)' : 'var(--color-text-muted)', textAlign: align ?? 'left' }}
     >
       <span className="inline-flex items-center gap-1" style={{ flexDirection: align === 'right' ? 'row-reverse' : 'row' }}>
         {label} <Chev className="h-3 w-3" style={{ opacity: active ? 1 : 0.35 }} />
@@ -506,21 +496,20 @@ function TableList({ impacts, sort, toggleSort, onOpen }: {
   const dateActive = sort === 'NEWEST' || sort === 'OLDEST';
   return (
     <div
-      className="overflow-hidden rounded-[var(--radius-lg)]"
-      style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-card)' }}
+      className="surface-card overflow-hidden"
     >
       <div className="overflow-x-auto">
         <table className="w-full border-collapse" style={{ minWidth: 980 }}>
           <thead>
-            <tr style={{ borderBottom: '1px solid var(--color-border)' }}>
+            <tr className="border-b border-[var(--color-border)]">
               <th style={{ width: 74 }} />
-              <th className="px-3.5 py-3 text-left text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
+              <th className="px-3.5 py-3 text-left text-xs font-medium text-[var(--color-text-muted)]">
                 İçerik
               </th>
               <SortHeader label="Platformlar" active={sort === 'PLATFORMS'} dir="desc" onClick={() => toggleSort('PLATFORMS')} />
               <SortHeader label="Toplam Erişim" active={sort === 'EXPOSURE'} dir="desc" onClick={() => toggleSort('EXPOSURE')} align="right" />
               <SortHeader label="Toplam Etkileşim" active={sort === 'ENGAGEMENT'} dir="desc" onClick={() => toggleSort('ENGAGEMENT')} align="right" />
-              <th className="px-3.5 py-3 text-left text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
+              <th className="px-3.5 py-3 text-left text-xs font-medium text-[var(--color-text-muted)]">
                 En Güçlü
               </th>
               <SortHeader label="Genel Durum" active={sort === 'STATUS'} dir="desc" onClick={() => toggleSort('STATUS')} />
@@ -533,29 +522,26 @@ function TableList({ impacts, sort, toggleSort, onOpen }: {
               <tr
                 key={i.cardId}
                 onClick={() => onOpen(i.cardId)}
-                className="cursor-pointer"
-                style={{
-                  backgroundColor: idx % 2 ? 'var(--color-table-row-even)' : 'var(--color-table-row-odd)',
-                  borderBottom: '1px solid var(--color-border)',
-                }}
+                className="cursor-pointer border-b border-[var(--color-border)]"
+                style={{ backgroundColor: idx % 2 ? 'var(--color-table-row-even)' : 'var(--color-table-row-odd)' }}
               >
                 <td className="py-2 pl-3.5">
                   {i.thumbnail ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={i.thumbnail} alt="" loading="lazy" className="h-[34px] w-[60px] rounded-[var(--radius-sm)] object-cover" />
                   ) : (
-                    <div className="h-[34px] w-[60px] rounded-[var(--radius-sm)]" style={{ backgroundColor: 'var(--color-bg-tertiary)' }} />
+                    <div className="h-[34px] w-[60px] rounded-[var(--radius-sm)] bg-[var(--color-bg-tertiary)]" />
                   )}
                 </td>
                 <td className="px-3.5 py-2">
-                  <p className="max-w-[300px] truncate text-[13px] font-semibold" style={{ color: 'var(--color-text-primary)' }}>{i.title}</p>
+                  <p className="max-w-[300px] truncate text-[13px] font-semibold text-[var(--color-text-primary)]">{i.title}</p>
                   <span className="flex items-center gap-1.5">
-                    <code className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>#{i.code}</code>
+                    <code className="text-[11px] text-[var(--color-text-muted)]">#{i.code}</code>
                     {i.contentType && (
-                      <span className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>· {i.contentType}</span>
+                      <span className="text-[11px] text-[var(--color-text-muted)]">· {i.contentType}</span>
                     )}
                     {i.inLibrary && (
-                      <span className="text-[10px]" style={{ color: 'var(--color-info)' }} title="Metni kütüphanede">· metin var</span>
+                      <span className="text-[11px] text-[var(--color-info)]"  title="Metni kütüphanede">· metin var</span>
                     )}
                   </span>
                 </td>
@@ -568,11 +554,11 @@ function TableList({ impacts, sort, toggleSort, onOpen }: {
                 </td>
                 <td className="px-3.5 py-2"><StrongestCell impact={i} /></td>
                 <td className="px-3.5 py-2"><StatusBadge impact={i} /></td>
-                <td className="px-3.5 py-2 text-right text-[12px]" style={{ color: 'var(--color-text-muted)', whiteSpace: 'nowrap' }}>
+                <td className="px-3.5 py-2 text-right text-xs text-[var(--color-text-muted)] whitespace-nowrap">
                   {fmtDate(i.firstPublishedAt)}
                 </td>
                 <td className="px-3.5 py-2 text-right">
-                  <ChevronRight className="inline h-4 w-4" style={{ color: 'var(--color-text-muted)' }} />
+                  <ChevronRight className="inline h-4 w-4 text-[var(--color-text-muted)]" />
                 </td>
               </tr>
             ))}
@@ -592,39 +578,38 @@ function CardList({ impacts, onOpen }: { impacts: ContentImpact[]; onOpen: (id: 
         <button
           key={i.cardId}
           onClick={() => onOpen(i.cardId)}
-          className="flex flex-col gap-2 rounded-[var(--radius-lg)] p-3 text-left"
-          style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)', boxShadow: 'var(--shadow-card)' }}
+          className="surface-card flex flex-col gap-2 p-3 text-left"
         >
           <div className="flex items-start gap-2.5">
             {i.thumbnail ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={i.thumbnail} alt="" loading="lazy" className="h-[38px] w-[66px] flex-shrink-0 rounded-[var(--radius-sm)] object-cover" />
             ) : (
-              <div className="h-[38px] w-[66px] flex-shrink-0 rounded-[var(--radius-sm)]" style={{ backgroundColor: 'var(--color-bg-tertiary)' }} />
+              <div className="h-[38px] w-[66px] flex-shrink-0 rounded-[var(--radius-sm)] bg-[var(--color-bg-tertiary)]" />
             )}
             <div className="min-w-0 flex-1">
-              <p className="line-clamp-2 text-[12.5px] font-semibold leading-snug" style={{ color: 'var(--color-text-primary)' }}>{i.title}</p>
-              <code className="text-[10px]" style={{ color: 'var(--color-text-muted)' }}>#{i.code}</code>
+              <p className="line-clamp-2 text-[13px] font-semibold leading-snug text-[var(--color-text-primary)]">{i.title}</p>
+              <code className="text-[11px] text-[var(--color-text-muted)]">#{i.code}</code>
             </div>
             <StatusBadge impact={i} />
           </div>
 
           <PlatformBadges impact={i} />
 
-          <div className="flex items-center gap-3 text-[11px]" style={{ color: 'var(--color-text-secondary)' }}>
+          <div className="flex items-center gap-3 text-[11px] text-[var(--color-text-secondary)]">
             <span>
               Erişim{' '}
-              <b className="font-mono" style={{ color: 'var(--color-text-primary)' }}>
+              <b className="tabular-nums text-[var(--color-text-primary)]">
                 {i.totals.exposure.value == null ? '—' : fmtCompact(i.totals.exposure.value)}
               </b>
             </span>
             <span>
               Etkileşim{' '}
-              <b className="font-mono" style={{ color: 'var(--color-text-primary)' }}>
+              <b className="tabular-nums text-[var(--color-text-primary)]">
                 {i.totals.engagements.value == null ? '—' : fmtCompact(i.totals.engagements.value)}
               </b>
             </span>
-            <span className="ml-auto text-[10px]" style={{ color: 'var(--color-text-muted)' }}>{fmtDate(i.firstPublishedAt)}</span>
+            <span className="ml-auto text-[11px] text-[var(--color-text-muted)]">{fmtDate(i.firstPublishedAt)}</span>
           </div>
 
           <StrongestCell impact={i} />

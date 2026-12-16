@@ -9,10 +9,10 @@ import { useState, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
-import { X } from 'lucide-react';
 import { tr } from '@/lib/i18n';
 import { createTeamMember } from './actions';
 import type { UserRole } from '@/types';
+import { Dialog } from '@/components/ui/dialog';
 
 interface AddMemberModalProps {
   isOpen: boolean;
@@ -70,29 +70,7 @@ export function AddMemberModal({ isOpen, onClose }: AddMemberModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/60"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-
-      {/* Modal */}
-      <div className="relative my-8 max-h-[90vh] w-full max-w-md overflow-y-auto surface-control p-6">
-        {/* Header */}
-        <div className="mb-6 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">
-            {tr.team.addMember}
-          </h2>
-          <button
-            onClick={onClose}
-            className="rounded-[var(--radius-sm)] p-1 text-[var(--color-text-muted)] hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text-primary)]"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
+    <Dialog open onClose={onClose} title={tr.team.addMember}>
         {/* Error */}
         {error && (
           <div className="mb-4 rounded-[var(--radius-sm)] bg-[var(--color-error-muted)] p-3 text-sm text-[var(--color-error)]">
@@ -177,7 +155,6 @@ export function AddMemberModal({ isOpen, onClose }: AddMemberModalProps) {
             </Button>
           </div>
         </form>
-      </div>
-    </div>
+    </Dialog>
   );
 }

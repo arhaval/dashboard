@@ -74,7 +74,7 @@ export function RoleControl({ userId, currentRole, isCurrentUser }: RoleControlP
       </Select>
       {error && (
         <span className="text-xs text-[var(--color-error)]" title={error}>
-          ⚠
+          Hata
         </span>
       )}
     </div>
@@ -126,7 +126,7 @@ export function StatusControl({ userId, isActive, isCurrentUser }: StatusControl
         className={cn(
           'inline-block rounded-full px-2 py-0.5',
           'text-xs font-medium transition-colors',
-          'cursor-pointer hover:opacity-80',
+          'cursor-pointer  hover:brightness-125',
           isPending && 'opacity-50',
           isActive
             ? 'bg-[var(--color-success-muted)] text-[var(--color-success)]'
@@ -137,7 +137,7 @@ export function StatusControl({ userId, isActive, isCurrentUser }: StatusControl
       </button>
       {error && (
         <span className="text-xs text-[var(--color-error)]" title={error}>
-          ⚠
+          Hata
         </span>
       )}
     </div>

@@ -19,7 +19,7 @@ import { cn } from '@/lib/utils';
 
 export interface TabItem {
   key: string;
-  label: string;
+  label: React.ReactNode;
   icon?: LucideIcon;
   count?: number;
   href?: string;

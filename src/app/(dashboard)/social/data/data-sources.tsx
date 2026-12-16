@@ -34,10 +34,9 @@ export function DataSources({ statuses }: { statuses: SourceStatus[] }) {
 
   return (
     <section
-      className="rounded-[var(--radius-md)] p-4"
-      style={{ background: 'var(--surface-card)', border: '1px solid var(--color-border)' }}
+      className="surface-card p-4"
     >
-      <h3 className="mb-3 text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>
+      <h3 className="mb-3 text-sm font-semibold text-[var(--color-text-primary)]">
         Veri Kaynakları
       </h3>
 
@@ -50,8 +49,7 @@ export function DataSources({ statuses }: { statuses: SourceStatus[] }) {
           return (
             <div
               key={platform}
-              className="flex items-center gap-2 rounded-[var(--radius-sm)] px-2.5 py-2"
-              style={{ backgroundColor: 'var(--color-surface-sunken)', border: '1px solid var(--color-border)' }}
+              className="flex items-center gap-2 rounded-[var(--radius-sm)] px-2.5 py-2 bg-[var(--color-surface-sunken)] border border-[var(--color-border)]"
             >
               <PlatformTag platform={platform} strong />
 
@@ -59,17 +57,17 @@ export function DataSources({ statuses }: { statuses: SourceStatus[] }) {
                 {automatic ? (
                   <>
                     <span
-                      className="text-[11.5px] font-semibold"
+                      className="text-xs font-semibold"
                       style={{ color: connected ? 'var(--color-success)' : 'var(--color-error)' }}
                     >
-                      {connected ? '● Bağlı' : '● Bağlı değil'}
+                      {connected ? 'Bağlı' : 'Bağlı değil'}
                     </span>
-                    <p className="text-[10.5px]" style={{ color: 'var(--color-text-muted)' }}>
+                    <p className="text-[11px] text-[var(--color-text-muted)]">
                       {status?.detail ?? fmtWhen(status?.lastSyncAt ?? null)}
                     </p>
                   </>
                 ) : (
-                  <span className="text-[11.5px]" style={{ color: 'var(--color-text-muted)' }}>
+                  <span className="text-xs text-[var(--color-text-muted)]">
                     Manuel
                   </span>
                 )}

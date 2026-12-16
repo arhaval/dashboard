@@ -95,7 +95,7 @@ function buildAdminView(p: DashboardAdminProps) {
       const who = i.user?.full_name ?? 'Bilinmiyor';
       return {
         id: i.id, kind: i.status, date: i.created_at,
-        actor: who.split(' ')[0], actorInitials: initialsOf(who), actorAvatar: i.user?.avatar_url ?? null,
+        actor: who.split(' ')[0], actorName: who, actorAvatar: i.user?.avatar_url ?? null,
         subject: i.match_name || i.content_name || getWorkTypeLabel(i.work_type),
         verb: VERB[i.work_type] ?? 'işini ekledi',
         when: relPast(i.created_at, today),

@@ -26,6 +26,7 @@ import {
   approveFinal,
   reopenScript,
 } from '../actions';
+import { Textarea } from '@/components/ui/textarea';
 
 export function ScriptEditor({
   script,
@@ -261,22 +262,20 @@ export function ScriptEditor({
           <div>
             <label className="text-xs text-[var(--color-text-muted)]">Taslak metin *</label>
             <p className="mb-1.5 mt-0.5 rounded-[var(--radius-md)] border border-[var(--color-info)] bg-[var(--color-info-muted)] px-3 py-1.5 text-xs text-[var(--color-info)]">
-              🔒 {DRAFT_SAFETY_NOTE}
+              {DRAFT_SAFETY_NOTE}
             </p>
-            <textarea
+            <Textarea
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               rows={8}
-              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-text-secondary)]"
             />
           </div>
           <div>
             <label className="text-xs text-[var(--color-text-muted)]">Ek nesnel bilgiler</label>
-            <textarea
+            <Textarea
               value={facts}
               onChange={(e) => setFacts(e.target.value)}
               rows={3}
-              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-text-secondary)]"
             />
           </div>
           <div className="flex items-center gap-2">
@@ -284,7 +283,7 @@ export function ScriptEditor({
               {saving ? 'Kaydediliyor…' : 'Kaydet'}
             </Button>
             <Button onClick={runArhavalize} disabled={generating || !keyReady}>
-              {generating ? 'Arhavalize ediliyor…' : '⚡ Arhavalize Et'}
+              {generating ? 'Arhavalize ediliyor…' : 'Arhavalize Et'}
             </Button>
           </div>
           {!keyReady && (
@@ -354,13 +353,12 @@ export function ScriptEditor({
             <label className="text-xs text-[var(--color-text-muted)]">
               Final metin {basedOn && status !== 'FINAL' ? '(düzenleyebilirsin)' : ''}
             </label>
-            <textarea
+            <Textarea
               value={finalText}
               onChange={(e) => setFinalText(e.target.value)}
               rows={16}
               readOnly={status === 'FINAL'}
               placeholder="Önce ‘Arhavalize Et’e bas ya da doğrudan buraya yaz."
-              className="w-full resize-y rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-primary)] px-3 py-2 text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-text-secondary)] disabled:opacity-60"
             />
           </div>
 
@@ -389,7 +387,7 @@ export function ScriptEditor({
               </Button>
             ) : (
               <Button onClick={onApprove} disabled={approving || !finalText.trim()}>
-                {approving ? 'Onaylanıyor…' : '✓ Final Olarak Onayla'}
+                {approving ? 'Onaylanıyor…' : 'Final Olarak Onayla'}
               </Button>
             )}
           </div>

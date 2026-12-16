@@ -55,7 +55,7 @@ export function PlanShootsDialog({ cards, today, onClose }: { cards: BoardCard[]
               {ready.map((c) => (
                 <li key={c.id}>
                   <label className="flex cursor-pointer items-start gap-3 px-3 py-2.5 hover:bg-[var(--color-bg-tertiary)]">
-                    <input type="checkbox" checked={chosen.includes(c.id)} className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-accent)]"
+                    <input type="checkbox" checked={chosen.includes(c.id)} className="mt-0.5 shrink-0"
                       onChange={(e) => setChosen((prev) => (e.target.checked ? [...prev, c.id] : prev.filter((id) => id !== c.id)))} />
                     <span className="min-w-0 flex-1 space-y-1">
                       <span className="block text-sm text-[var(--color-text-primary)]">

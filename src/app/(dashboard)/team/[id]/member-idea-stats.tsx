@@ -15,8 +15,8 @@ export function MemberIdeaStats({ stats }: { stats: AuthorIdeaStat[] }) {
 
   if (stats.length === 0) {
     return (
-      <div className="rounded-[var(--radius-md)] border p-6 text-center" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-bg-secondary)' }}>
-        <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
+      <div className="surface-card p-6 text-center">
+        <p className="text-sm text-[var(--color-text-muted)]">
           Henüz içeriğe dönüşmüş bir fikir yok.
         </p>
       </div>
@@ -26,32 +26,32 @@ export function MemberIdeaStats({ stats }: { stats: AuthorIdeaStat[] }) {
   return (
     <div className="space-y-3">
       {/* Summary */}
-      <div className="flex flex-wrap gap-4 rounded-[var(--radius-md)] border p-4" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-bg-secondary)' }}>
+      <div className="surface-card flex flex-wrap gap-4 p-4">
         <div className="flex items-center gap-2">
-          <Lightbulb className="h-4 w-4" style={{ color: 'var(--color-accent)' }} />
-          <span className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
-            <b style={{ color: 'var(--color-text-primary)' }}>{stats.length}</b> fikri içeriğe dönüştü
+          <Lightbulb className="h-4 w-4 text-[var(--color-accent)]" />
+          <span className="text-sm text-[var(--color-text-secondary)]">
+            <b className="text-[var(--color-text-primary)]">{stats.length}</b> fikri içeriğe dönüştü
           </span>
         </div>
         {published.length > 0 && (
-          <span className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
-            Toplam <b className="font-mono" style={{ color: 'var(--color-text-primary)' }}>{fmt(totalViews)}</b> izlenme
+          <span className="text-sm text-[var(--color-text-secondary)]">
+            Toplam <b className="tabular-nums text-[var(--color-text-primary)]">{fmt(totalViews)}</b> izlenme
           </span>
         )}
       </div>
 
       {/* Per idea */}
       {stats.map((s) => (
-        <div key={s.id} className="rounded-[var(--radius-md)] border p-3" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-bg-secondary)' }}>
+        <div key={s.id} className="surface-card p-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="flex-1 text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>{s.title}</span>
+            <span className="flex-1 text-sm font-semibold text-[var(--color-text-primary)]">{s.title}</span>
             {s.outcome?.label && (
-              <span className="rounded-full px-2 py-0.5 text-[11px] font-bold" style={{ backgroundColor: LABEL_META[s.outcome.label].bg, color: LABEL_META[s.outcome.label].color }}>
+              <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ backgroundColor: LABEL_META[s.outcome.label].bg, color: LABEL_META[s.outcome.label].color }}>
                 {LABEL_META[s.outcome.label].text}
               </span>
             )}
             {s.outcome && s.outcome.total_views > 0 && (
-              <span className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>
+              <span className="text-sm font-semibold text-[var(--color-text-primary)]">
                 {fmt(s.outcome.total_views)} izlenme
               </span>
             )}
@@ -69,26 +69,26 @@ export function MemberIdeaStats({ stats }: { stats: AuthorIdeaStat[] }) {
                 ].filter(Boolean).join(' · ');
                 const inner = (
                   <>
-                    <span className="rounded px-1.5 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: c.bg, color: c.color }}>{PLATFORM_LABELS[key]}</span>
-                    <span className="text-[10px]" style={{ color: 'var(--color-text-secondary)' }}>{bits || 'veri bekleniyor'}</span>
+                    <span className="rounded-[var(--radius-sm)] px-1.5 py-0.5 text-[11px] font-semibold" style={{ backgroundColor: c.bg, color: c.color }}>{PLATFORM_LABELS[key]}</span>
+                    <span className="text-[11px] text-[var(--color-text-secondary)]">{bits || 'veri bekleniyor'}</span>
                   </>
                 );
                 return pl.url ? (
                   <a key={pl.platform} href={pl.url} target="_blank" rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 transition-opacity hover:opacity-80"
-                    style={{ backgroundColor: 'var(--color-bg-tertiary)', border: '1px solid var(--color-border)' }}>
+                    className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 transition-opacity hover:opacity-80 bg-[var(--color-bg-tertiary)] border border-[var(--color-border)]"
+                    >
                     {inner}
                   </a>
                 ) : (
-                  <span key={pl.platform} className="inline-flex items-center gap-1.5 rounded-full px-2 py-1"
-                    style={{ backgroundColor: 'var(--color-bg-tertiary)', border: '1px solid var(--color-border)' }}>
+                  <span key={pl.platform} className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 bg-[var(--color-bg-tertiary)] border border-[var(--color-border)]"
+                  >
                     {inner}
                   </span>
                 );
               })}
             </div>
           ) : (
-            <p className="mt-1 text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
+            <p className="mt-1 text-[11px] text-[var(--color-text-muted)]">
               İçerik üretimde — yayınlanınca istatistikler burada görünecek.
             </p>
           )}

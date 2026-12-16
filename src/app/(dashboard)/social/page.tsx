@@ -47,7 +47,7 @@ export default async function SocialOverviewPage({
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p
-          className="text-[12.5px]"
+          className="text-[13px]"
           style={{
             color: overview.progress.inProgress ? 'var(--color-warning)' : 'var(--color-text-muted)',
           }}

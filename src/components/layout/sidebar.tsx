@@ -48,7 +48,7 @@ export function Sidebar({ user, onSignOut, allowedPages = [], isOpen = false, on
       <div className="flex h-[60px] flex-shrink-0 items-center justify-between border-b border-[var(--color-sidebar-border)] px-4">
         <Link href="/" onClick={onClose} className="flex items-center gap-2.5">
           <Image src="/logo.png" alt="" width={28} height={28} className="h-7 w-7 rounded-[8px]" />
-          <span className="text-[17px] font-semibold text-[var(--color-text-primary)]">Arhaval</span>
+          <span className="text-base font-semibold text-[var(--color-text-primary)]">Arhaval</span>
         </Link>
         <button
           onClick={onClose}
@@ -81,7 +81,7 @@ export function Sidebar({ user, onSignOut, allowedPages = [], isOpen = false, on
             <div key={section.label} className="mt-4 first:mt-1">
               <button
                 onClick={() => setCollapsed((c) => ({ ...c, [section.label]: !c[section.label] }))}
-                className="mb-1 flex w-full items-center justify-between rounded-md px-2.5 py-1 text-xs text-[var(--color-sidebar-label)] hover:text-[var(--color-text-secondary)]"
+                className="mb-1 flex w-full items-center justify-between rounded-[var(--radius-md)] px-2.5 py-1 text-xs text-[var(--color-sidebar-label)] hover:text-[var(--color-text-secondary)]"
               >
                 {section.label}
                 <ChevronDown className={cn('h-3 w-3 transition-transform', isCollapsed && '-rotate-90')} />

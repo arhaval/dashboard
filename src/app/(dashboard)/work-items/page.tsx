@@ -62,11 +62,11 @@ interface WorkItemsTableProps {
 function WorkItemsTable({ items, currentUserId, isAdmin, paymentStatuses }: WorkItemsTableProps) {
   if (items.length === 0) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center gap-4 rounded-[var(--radius-md)] border border-dashed border-[var(--color-border)] text-[var(--color-text-muted)]">
+      <div className="flex h-64 flex-col items-center justify-center gap-4 surface-card text-[var(--color-text-muted)]">
         <p>{tr.table.noData}</p>
         <Link href="/work-items/new">
           <Button size="sm">
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus className="h-4 w-4" />
             {tr.actions.addWorkItem}
           </Button>
         </Link>
@@ -110,7 +110,7 @@ function WorkItemsTable({ items, currentUserId, isAdmin, paymentStatuses }: Work
                   {item.user?.full_name ? ` · ${item.user.full_name}` : ''}
                 </p>
                 {item.client && !item.client.is_internal && (
-                  <span className="mt-1 inline-block rounded-full bg-[var(--color-warning-muted)] px-2 py-0.5 text-[10px] font-medium text-[var(--color-warning)]">
+                  <span className="mt-1 inline-block rounded-full bg-[var(--color-warning-muted)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-warning)]">
                     {item.client.name}
                   </span>
                 )}
@@ -146,7 +146,7 @@ function WorkItemsTable({ items, currentUserId, isAdmin, paymentStatuses }: Work
       </div>
 
       {/* Desktop: table */}
-      <div className="hidden overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-border)] md:block">
+      <div className="surface-card hidden overflow-hidden md:block">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[600px]">
           <thead>
@@ -212,7 +212,7 @@ function WorkItemsTable({ items, currentUserId, isAdmin, paymentStatuses }: Work
                       </span>
                     )}
                     {item.client && !item.client.is_internal && (
-                      <span className="inline-block rounded-full bg-[var(--color-warning-muted)] px-2 py-0.5 text-[10px] font-medium text-[var(--color-warning)]">
+                      <span className="inline-block rounded-full bg-[var(--color-warning-muted)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-warning)]">
                         {item.client.name}
                       </span>
                     )}
@@ -371,28 +371,28 @@ export default async function WorkItemsPage({ searchParams }: PageProps) {
           {isAdmin && (
             <Link href="/work-items/planla">
               <Button variant="outline">
-                <CalendarClock className="mr-2 h-4 w-4" />
+                <CalendarClock className="h-4 w-4" />
                 Planla
               </Button>
             </Link>
           )}
           <Link href="/work-items/new">
             <Button>
-              <Plus className="mr-2 h-4 w-4" />
+              <Plus className="h-4 w-4" />
               {tr.actions.addWorkItem}
             </Button>
           </Link>
         </div>
       }
-    >
+              >
       {/* ── Genel bakış ── */}
       <section>
         <SectionHead title="Genel bakış" />
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard title="Toplam iş kaydı" value={stats.total.toString()} description="Tüm zamanlar" icon={FileText} color="orange" />
-          <StatCard title="Bu ay" value={thisMonthCount.toString()} description="Bu ay girilen iş" icon={CalendarDays} color="purple" />
-          <StatCard title="Ödenmemiş" value={formatCurrency(unpaidTotal)} description={`${stats.approved} onaylı iş`} icon={Wallet} color="yellow" />
-          <StatCard title="Toplam tutar" value={formatCurrency(totalCost)} description="Tüm işler" icon={DollarSign} color="green" />
+          <StatCard title="Toplam iş kaydı" value={stats.total.toString()} description="Tüm zamanlar" icon={FileText} />
+          <StatCard title="Bu ay" value={thisMonthCount.toString()} description="Bu ay girilen iş" icon={CalendarDays} />
+          <StatCard title="Ödenmemiş" value={formatCurrency(unpaidTotal)} description={`${stats.approved} onaylı iş`} icon={Wallet} />
+          <StatCard title="Toplam tutar" value={formatCurrency(totalCost)} description="Tüm işler" icon={DollarSign} />
         </div>
       </section>
 

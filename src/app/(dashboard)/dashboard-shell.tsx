@@ -63,7 +63,7 @@ export function DashboardShell({ user, allowedPages, children }: DashboardShellP
           />
 
           {sidebarOpen && (
-            <div className="fixed inset-0 z-30 bg-black/70 lg:hidden" onClick={() => setSidebarOpen(false)} />
+            <div className="fixed inset-0 z-30 bg-black/65 backdrop-blur-sm lg:hidden" onClick={() => setSidebarOpen(false)} />
           )}
 
           <div className="flex min-w-0 flex-1 flex-col">

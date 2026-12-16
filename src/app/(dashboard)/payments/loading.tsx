@@ -7,14 +7,14 @@ export default function PaymentsLoading() {
     <div className="animate-pulse p-6">
       {/* Header */}
       <div className="mb-6">
-        <div className="h-8 w-32 rounded bg-[var(--color-bg-secondary)]" />
-        <div className="mt-2 h-4 w-56 rounded bg-[var(--color-bg-secondary)]" />
+        <div className="h-8 w-32 rounded-[var(--radius-sm)] bg-[var(--color-bg-secondary)]" />
+        <div className="mt-2 h-4 w-56 rounded-[var(--radius-sm)] bg-[var(--color-bg-secondary)]" />
       </div>
 
       {/* Tabs */}
       <div className="mb-6 flex gap-4 border-b border-[var(--color-border)] pb-2">
-        <div className="h-8 w-40 rounded bg-[var(--color-bg-secondary)]" />
-        <div className="h-8 w-40 rounded bg-[var(--color-bg-secondary)]" />
+        <div className="h-8 w-40 rounded-[var(--radius-sm)] bg-[var(--color-bg-secondary)]" />
+        <div className="h-8 w-40 rounded-[var(--radius-sm)] bg-[var(--color-bg-secondary)]" />
       </div>
 
       {/* Stats */}

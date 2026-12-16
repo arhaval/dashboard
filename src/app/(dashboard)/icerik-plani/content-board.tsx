@@ -17,6 +17,7 @@ import { ContentCard } from './content-card';
 import { StageDot } from './content-tags';
 import { QuickAdd } from './quick-add';
 import type { BoardCard } from './content-queue.constants';
+import { FilterChip } from '@/components/ui/filter-chip';
 
 interface ContentBoardProps {
   cards: BoardCard[];
@@ -111,14 +112,9 @@ export function ContentBoard({ cards, nameOf, today, canEdit, onOpen, onMove, ar
       <div className="space-y-3 lg:hidden">
         <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6" role="group" aria-label="Aşamalar">
           {columns.map((col) => (
-            <button key={col.key} type="button" aria-pressed={col.key === mobile.key} onClick={() => setMobileStage(col.key)}
-              className={cn('flex h-9 shrink-0 items-center gap-2 rounded-[var(--radius-md)] border px-3 text-xs transition-colors',
-                col.key === mobile.key
-                  ? 'border-[var(--color-border-hover)] bg-[var(--color-bg-tertiary)] font-medium text-[var(--color-text-primary)]'
-                  : 'border-[var(--color-border)] text-[var(--color-text-muted)]')}>
+            <FilterChip key={col.key} active={col.key === mobile.key} count={col.cards.length} onClick={() => setMobileStage(col.key)}>
               <StageDot stage={col.key} /> {col.label}
-              <span className="tabular-nums">{col.cards.length}</span>
-            </button>
+            </FilterChip>
           ))}
         </div>
         {mobile.key === 'FIKIR' && canEdit && <QuickAdd />}

@@ -3,12 +3,13 @@
  */
 
 import Link from 'next/link';
+import { buttonClass } from '@/components/ui/button';
 
 export default function NotFound() {
   return (
     <div className="flex min-h-dvh items-center justify-center bg-[var(--color-bg-primary)] p-6">
       <div className="flex max-w-sm flex-col items-center text-center">
-        <span className="mb-4 text-5xl font-bold text-[var(--color-text-muted)]">
+        <span className="mb-4 text-5xl font-semibold text-[var(--color-text-muted)]">
           404
         </span>
         <h2 className="mb-2 text-lg font-semibold text-[var(--color-text-primary)]">
@@ -19,7 +20,7 @@ export default function NotFound() {
         </p>
         <Link
           href="/"
-          className="rounded-[var(--radius-sm)] surface-metal px-4 py-2 text-sm font-semibold hover:brightness-110"
+          className={buttonClass({ variant: 'default', size: 'sm' })}
         >
           Ana Sayfaya Dön
         </Link>
