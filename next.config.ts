@@ -31,6 +31,7 @@ const nextConfig: NextConfig = {
     ];
   },
   experimental: {
+    agentUpgrade: false,
     serverActions: {
       // Small server-action payloads (e.g. logo image in the sponsor form).
       // Large files (contracts, logo packs) upload directly to Supabase Storage.
