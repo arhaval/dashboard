@@ -1,8 +1,10 @@
-// Arhaval Dashboard — Service Worker v3
+// Arhaval Dashboard — Service Worker v4
+// v4: yeni tasarım (2026-12-17) — eski çevrimdışı ekran ve açılış görselleri silinsin.
+// Görünüm değişen her yayında bu sürüm artırılır.
 // v3: sürüm artışı eski önbellekleri siler (dev'de takılı kalan eski CSS dahil);
 // localhost istekleri hiç yakalanmaz — dev'de dosya adları sabit, cache-first
 // eski stili vermeye devam ediyordu.
-const CACHE_VERSION = 'arhaval-v3';
+const CACHE_VERSION = 'arhaval-v4';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const DYNAMIC_CACHE = `${CACHE_VERSION}-dynamic`;
 
