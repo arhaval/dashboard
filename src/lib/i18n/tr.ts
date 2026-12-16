@@ -142,6 +142,7 @@ export const tr = {
       items: 'Kalemler',
     },
     tabs: {
+      due: 'Ödenecekler',
       planned: 'Planlanan Ödemeler',
       completed: 'Yapılan Ödemeler',
       realized: 'Gerçekleşen İşlemler',

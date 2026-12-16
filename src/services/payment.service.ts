@@ -142,6 +142,21 @@ export const paymentService = {
     return statusMap;
   },
 
+  /** Verilen işlerden herhangi bir ödemeye bağlı olanlar; okunamazsa null (boş sanılmasın). */
+  async getLinkedWorkItemIds(workItemIds: string[]): Promise<Set<string> | null> {
+    if (workItemIds.length === 0) return new Set();
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('payment_items')
+      .select('work_item_id')
+      .in('work_item_id', workItemIds);
+    if (error) {
+      console.error('Error fetching payment items:', error.message);
+      return null;
+    }
+    return new Set((data ?? []).map((r) => r.work_item_id as string));
+  },
+
   /**
    * Create a payment from approved work items
    * Uses atomic RPC - idempotent and race-condition safe

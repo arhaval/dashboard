@@ -43,7 +43,7 @@ export function KpiCard({ label, info, value, change, delta, hint, emptyHint = '
         </>
       ) : (
         <>
-          <p className="mt-auto truncate pt-5 text-[26px] leading-none tabular-nums text-[var(--color-text-primary)]">{value}</p>
+          <p className="mt-auto truncate pt-5 text-[22px] leading-none sm:text-[26px] tabular-nums text-[var(--color-text-primary)]">{value}</p>
           <p className="mt-2.5 flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
             {delta}
             {change != null && <Trend change={change} goodWhen={goodWhen} />}

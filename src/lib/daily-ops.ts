@@ -252,7 +252,7 @@ export function buildMustDo(input: {
       key: 'APPROVE',
       title: `${drafts.length} iş onayını bekliyor`,
       detail: unpriced ? `${unpriced} tanesinin ücreti yok` : null,
-      href: '/work-items?status=DRAFT',
+      href: '/payments',
       tone: 'WARN',
     });
   }

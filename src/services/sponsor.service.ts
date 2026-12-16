@@ -14,6 +14,7 @@ import type {
   SponsorFileCategory,
   PaymentType,
 } from '@/app/(dashboard)/sponsorluklar/sponsor.constants';
+import type { InstallmentRow } from '@/lib/sponsor-reminders';
 import { SPONSOR_INCOME_CATEGORY } from '@/app/(dashboard)/sponsorluklar/sponsor.constants';
 
 export type { Sponsor, SponsorFile, SponsorPayment, SponsorStatus, SponsorFileCategory, PaymentType };
@@ -45,6 +46,18 @@ export const sponsorService = {
     const admin = createAdminClient();
     const { data } = await admin.from('sponsors').select('*').order('created_at', { ascending: false });
     return (data as Sponsor[]) ?? [];
+  },
+
+  /** Vadesi belli, ödenmemiş taksitler (hatırlatma için). */
+  async getUnpaidInstallments(): Promise<{ rows: InstallmentRow[]; error?: string }> {
+    const { data, error } = await createAdminClient()
+      .from('sponsor_payments')
+      .select('label, amount, due_date, sponsor:sponsors(name)')
+      .eq('is_paid', false)
+      .not('due_date', 'is', null);
+    if (error) return { rows: [], error: error.message };
+    const raw = (data ?? []) as unknown as { label: string; amount: number; due_date: string; sponsor: { name: string } | null }[];
+    return { rows: raw.map((r) => ({ label: r.label, amount: Number(r.amount), due_date: r.due_date, sponsor: r.sponsor?.name ?? 'Sponsor' })) };
   },
 
   async getById(id: string): Promise<Sponsor | null> {

@@ -337,20 +337,20 @@ export const instagramService = {
   },
 
   /** Pull all posts/reels into instagram_media (preserves claude_comment). */
-  async syncMedia(): Promise<{ synced: number; error?: string }> {
+  async syncMedia(): Promise<{ synced: number; views: number; error?: string }> {
     const auth = await this.getValidToken();
-    if (!auth) return { synced: 0, error: 'Instagram bağlı değil' };
+    if (!auth) return { synced: 0, views: 0, error: 'Instagram bağlı değil' };
 
     const { rows, error: fetchErr } = await fetchMediaRows(auth.token, ALL_PAGES);
-    if (fetchErr) return { synced: rows.length, error: fetchErr };
-    if (rows.length === 0) return { synced: 0 };
+    if (fetchErr) return { synced: 0, views: 0, error: fetchErr };
+    if (rows.length === 0) return { synced: 0, views: 0 };
 
     const admin = createAdminClient();
     for (let i = 0; i < rows.length; i += 500) {
       const { error } = await admin
         .from('instagram_media')
         .upsert(rows.slice(i, i + 500), { onConflict: 'media_id' });
-      if (error) return { synced: i, error: error.message };
+      if (error) return { synced: i, views: 0, error: error.message };
     }
 
     // Per-post views come from the media INSIGHTS endpoint (the media object
@@ -405,7 +405,7 @@ export const instagramService = {
         .eq('genre_locked', false);
     }
 
-    return { synced: rows.length };
+    return { synced: rows.length, views: views.length };
   },
 
   /**

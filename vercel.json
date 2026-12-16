@@ -9,6 +9,14 @@
       "schedule": "10 6 * * *"
     },
     {
+      "path": "/api/cron/instagram-sync",
+      "schedule": "20 6 * * *"
+    },
+    {
+      "path": "/api/cron/sponsor-reminder",
+      "schedule": "0 6 * * *"
+    },
+    {
       "path": "/api/cron/metrics-sync",
       "schedule": "0 */6 * * *"
     },

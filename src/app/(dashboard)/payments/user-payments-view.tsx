@@ -41,7 +41,9 @@ export function UserPaymentsView({
   userTransactions,
 }: UserPaymentsViewProps) {
   const paidPayments = userPayments.filter((p) => p.status === 'PAID');
-  const expenseTx = userTransactions.filter((t) => t.type === 'EXPENSE');
+  // Ödeme tamamlanınca deftere de bir gider satırı düşer (payment_id dolu); o
+  // satır zaten ödemelerde sayıldı, ikinci kez sayılmasın.
+  const expenseTx = userTransactions.filter((t) => t.type === 'EXPENSE' && !t.payment_id);
 
   const totalPaid =
     paidWorkItems.reduce((s, i) => s + (i.cost || 0), 0) + expenseTx.reduce((s, t) => s + Number(t.amount), 0);

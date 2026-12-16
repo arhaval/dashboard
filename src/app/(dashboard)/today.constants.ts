@@ -83,7 +83,7 @@ export function buildTodaySignals(input: {
       label: 'Onay bekleyen iş',
       count: drafts.length,
       detail: unpriced > 0 ? `${unpriced} tanesinin fiyatı girilmemiş` : null,
-      href: '/work-items',
+      href: '/payments',
       tone: 'WARN',
     });
   }

@@ -8,9 +8,9 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Tabs } from '@/components/ui/tabs';
 import { tr } from '@/lib/i18n';
-import { CreditCard, CheckCircle, Receipt } from 'lucide-react';
+import { CreditCard, CheckCircle, ListChecks, Receipt } from 'lucide-react';
 
-type TabType = 'planned' | 'completed' | 'realized';
+type TabType = 'due' | 'planned' | 'completed' | 'realized';
 
 interface PaymentsTabsProps {
   activeTab: TabType;
@@ -28,10 +28,16 @@ export function PaymentsTabs({ activeTab }: PaymentsTabsProps) {
     params.delete('user_id');
     params.delete('type');
     params.delete('category');
+    params.delete('sayfa');
     router.push(`/payments?${params.toString()}`);
   };
 
   const tabs = [
+    {
+      id: 'due' as TabType,
+      label: tr.payment.tabs.due,
+      icon: ListChecks,
+    },
     {
       id: 'planned' as TabType,
       label: tr.payment.tabs.planned,

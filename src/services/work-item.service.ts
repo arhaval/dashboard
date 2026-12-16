@@ -190,9 +190,19 @@ export const workItemService = {
     return data;
   },
 
-  /**
-   * Delete work item (only DRAFT status)
-   */
+  /** Taslağı ücretiyle onaylar; bu arada durumu değişmişse dokunmaz (false). */
+  async approveDraft(id: string, cost: number): Promise<boolean> {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('work_items')
+      .update({ cost, status: 'APPROVED' })
+      .eq('id', id)
+      .eq('status', 'DRAFT')
+      .select('id');
+    if (error) console.error('Error approving work item:', error.message);
+    return !error && (data?.length ?? 0) === 1;
+  },
+
   /** Bir içerik kartına bağlı ücret kayıtları (en çok bir seslendirme + bir kurgu). */
   async getContentJobs(contentId: string): Promise<ContentJob[]> {
     const { data, error } = await createAdminClient()

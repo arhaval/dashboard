@@ -815,6 +815,10 @@ Fikirden yayına 7 aşama: Fikirler → Metin hazırlanıyor → Metin hazır �
 - Seslendirme metni yalnız `saveText` ile yazılır (`text_version` eşleşmezse yazmaz). Eski metinler `content_text_versions`'ta.
 - "Kaç gündür bekliyor" `stage_changed_at`'ten hesaplanır; `updated_at` otomatik kayıtla sürekli tazelenir.
 
+### Zamanlanmış görevler
+
+`vercel.json`. Instagram gönderileri `instagram-sync` ile, sponsor taksiti hatırlatması `sponsor-reminder` ile her sabah çalışır. Hatırlatma takvimi `src/lib/sponsor-reminders.ts`: 3 gün önce, vade günü, ertesi gün, sonra pazartesileri. Her gün tekrarlanan bildirim eklenmez.
+
 ### Work Item Flow
 
 ```
@@ -825,6 +829,16 @@ Fikirden yayına 7 aşama: Fikirler → Metin hazırlanıyor → Metin hazır �
 5. Transaction record created (type: EXPENSE)
 6. Only PAID items appear in financial reports
 ```
+
+### Toplu onay ve ödeme (`/payments`, "Ödenecekler")
+
+Yönetici kişi seçer, işleri işaretler, eksik ücreti yazar; "Yalnız onayla" ya da "Onayla ve öde".
+
+- Kurallar `src/lib/payables.ts`'te (`check:payables`); sunucu `settleWorkItems` seçimi güncel kayıtla karşılaştırır, tek satır uymuyorsa hiçbirini işlemez.
+- İş "Ödendi"ye YALNIZ ödeme kaydıyla geçer (`rpc_mark_payment_paid`); elle geçirilen iş gider defterine düşmüyordu.
+- Ödeme tamamlanınca deftere `payment_id`'li gider satırı da yazılır. Kişinin toplamında ikisi birden sayılmaz.
+- Üç ödeme işlevi çağıranı oturumdan doğrular (`20261219_payment_rpc_guard.sql`, `check:payment-sql`).
+- Bütün roller kendi işini ve ödemesini görür; `bill_amount` ve kâr çalışan ekranına girmez.
 
 ### Payment Processing
 

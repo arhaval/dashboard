@@ -7,7 +7,9 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { paymentService } from '@/services';
+import { z } from 'zod';
+import { paymentService, workItemService } from '@/services';
+import { MAX_SETTLE_ITEMS, planSettlement } from '@/lib/payables';
 import { notificationService } from '@/services/notification.service';
 
 interface ActionResult {
@@ -58,6 +60,80 @@ async function verifyAdmin(): Promise<{ isAdmin: boolean; userId?: string; error
   }
 
   return { isAdmin: true, userId: authUser.id };
+}
+
+const settleSchema = z.object({
+  userId: z.uuid(),
+  lines: z.array(z.object({ id: z.uuid(), cost: z.number().nonnegative().max(1_000_000) })).min(1).max(MAX_SETTLE_ITEMS),
+  pay: z.boolean(),
+});
+
+function revalidateMoney(): void {
+  for (const path of ['/payments', '/work-items', '/finance', '/']) revalidatePath(path);
+}
+
+/**
+ * Bir kişinin seçili işlerini tek seferde onaylar; `pay` ise hepsini TEK
+ * ödemeye bağlayıp ödendi işaretler. Kurallar `lib/payables.ts` içinde.
+ *
+ * Adımlar sırayla: onay → ödeme kaydı → ödendi. Biri düşerse öncekiler geri
+ * alınmaz ama kaybolmaz da: onaylanan iş bu listede, bekleyen ödeme
+ * "Planlanan Ödemeler"de durur. Mesaj nerede kaldığını söyler.
+ */
+export async function settleWorkItems(input: z.input<typeof settleSchema>): Promise<ActionResult> {
+  const adminCheck = await verifyAdmin();
+  if (!adminCheck.isAdmin || !adminCheck.userId) return { success: false, error: adminCheck.error };
+
+  const parsed = settleSchema.safeParse(input);
+  if (!parsed.success) return { success: false, error: 'Seçim ya da tutar geçersiz.' };
+  const { userId, lines, pay } = parsed.data;
+
+  const [items, linked] = await Promise.all([
+    workItemService.getAll({ user_id: userId }),
+    paymentService.getLinkedWorkItemIds(lines.map((l) => l.id)),
+  ]);
+  if (linked === null) return { success: false, error: 'Ödeme kayıtları okunamadı, hiçbir şey değişmedi. Tekrar dene.' };
+
+  const result = planSettlement(items, lines, { adminId: adminCheck.userId, userId, linkedIds: linked });
+  if ('error' in result) return { success: false, error: result.error };
+  const { approve, ids, total } = result.plan;
+
+  const approved = await Promise.all(approve.map((l) => workItemService.approveDraft(l.id, l.cost)));
+  const failed = approved.filter((ok) => !ok).length;
+  if (failed > 0) {
+    revalidateMoney();
+    return { success: false, error: `${failed} iş onaylanamadı, ödeme yapılmadı. Sayfayı yenileyip kontrol et.` };
+  }
+
+  if (!pay) {
+    if (approve.length > 0) {
+      const sum = approve.reduce((s, l) => s + l.cost, 0);
+      await notificationService.notify({
+        userIds: [userId],
+        title: `✅ ${approve.length} işin onaylandı`,
+        body: `Toplam ₺${sum.toLocaleString('tr-TR')}`,
+        url: '/work-items',
+        tag: 'work-approved',
+      });
+    }
+    revalidateMoney();
+    return { success: true };
+  }
+
+  const created = await paymentService.createFromWorkItems(userId, ids, adminCheck.userId);
+  const payment = created.paymentId ? await paymentService.getById(created.paymentId) : null;
+  // Tutar ekranda onaylananla aynı değilse ödendi DENMEZ (araya başka ödeme girmiş olabilir).
+  if (!payment || Math.abs(Number(payment.amount) - total) > 0.005) {
+    revalidateMoney();
+    return { success: false, error: 'İşler onaylandı ama ödeme kaydı doğrulanamadı. "Planlanan Ödemeler" sekmesine bak.' };
+  }
+  const paid = await paymentService.markAsPaid(payment.id, adminCheck.userId);
+  revalidateMoney();
+  if (!paid.success) {
+    return { success: false, error: 'Ödeme kaydı açıldı ama ödendi işaretlenemedi. "Planlanan Ödemeler" sekmesinden tamamla.' };
+  }
+  await notifyPaymentPaid(payment.id);
+  return { success: true };
 }
 
 /**

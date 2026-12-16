@@ -2,34 +2,33 @@
  * Payments Page
  * Lists all payments (Server Component)
  * Admin-only access (enforced by RLS)
- * Three tabs: Planned Payments (PENDING), Completed Payments (PAID), Realized Transactions
+ * Four tabs: Payables (default), Planned Payments (PENDING), Completed Payments (PAID), Realized Transactions
  */
 
 import { EmptyState } from '@/components/ui/empty-state';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { PageShell } from '@/components/layout';
 import { Pager } from '@/components/ui/pager';
 import { paginate, parsePage } from '@/lib/paginate';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { KpiCard } from '@/components/ui/kpi-card';
 import { paymentService, userService, financeService, workItemService } from '@/services';
 import { cn, formatDate, formatCurrency } from '@/lib/utils';
 import { tr } from '@/lib/i18n';
-import { Wallet, Plus } from 'lucide-react';
+import { Wallet } from 'lucide-react';
 import { PaymentFilters } from './filters';
 import { PaymentDeleteButton } from './delete-button';
 import { LinkTabs } from '@/components/ui/link-tabs';
 import { MONEY_TABS } from '@/constants/hub-tabs';
 import { PaymentsTabs } from './payments-tabs';
+import { PayablesView } from './payables-view';
 import { SelectablePaymentsTable } from './selectable-payments-table';
 import { RealizedTransactionForm } from './realized-transaction-form';
 import { RealizedTransactionsTable } from './realized-transactions-table';
 import { UserPaymentsView } from './user-payments-view';
 import type { Payment, PaymentStatus } from '@/types';
 
-type TabType = 'planned' | 'completed' | 'realized';
+type TabType = 'due' | 'planned' | 'completed' | 'realized';
 
 function getWorkItemsSummary(payment: Payment): string {
   if (!payment.payment_items || payment.payment_items.length === 0) {
@@ -171,7 +170,8 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
   const activeTab: TabType =
     tabParam === 'completed' ? 'completed' :
     tabParam === 'realized' ? 'realized' :
-    'planned';
+    tabParam === 'planned' ? 'planned' :
+    'due';
 
   // Get current user
   const currentUser = await userService.getCurrentUser();
@@ -203,6 +203,17 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
   }
 
   // ---- Admin views below ----
+
+  // Ödenecekler (varsayılan): kişi kişi toplu onay ve ödeme
+  if (activeTab === 'due') {
+    return (
+      <PageShell title={tr.pages.payments.title} description={tr.pages.payments.subtitle}>
+        <LinkTabs items={MONEY_TABS} className="mb-6" />
+        <PaymentsTabs activeTab={activeTab} />
+        <PayablesView adminId={currentUser.id} userId={params.user_id} />
+      </PageShell>
+    );
+  }
 
   // Realized Transactions tab
   if (activeTab === 'realized') {
@@ -284,7 +295,7 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
     );
   }
 
-  // Default: Planned Payments tab (PENDING only, with bulk select)
+  // Planned Payments tab (PENDING only, with bulk select)
   const users = await userService.getAll();
 
   const filters: { status: PaymentStatus; user_id?: string } = {
@@ -304,15 +315,7 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
     <PageShell
       title={tr.pages.payments.title}
       description={tr.pages.payments.subtitle}
-      actions={
-        <Link href="/work-items?status=APPROVED">
-          <Button>
-            <Plus className="h-4 w-4" />
-            {tr.actions.addPayment}
-          </Button>
-        </Link>
-      }
-            >
+    >
       <LinkTabs items={MONEY_TABS} className="mb-6" />
       <PaymentsTabs activeTab={activeTab} />
 

@@ -42,7 +42,9 @@ export const METRICS_PLATFORMS: readonly MetricsPlatform[] = ['TWITCH', 'YOUTUBE
 
 export const WORK_STATUS_TRANSITIONS: Record<WorkStatus, readonly WorkStatus[]> = {
   DRAFT: ['APPROVED'],
-  APPROVED: ['DRAFT', 'PAID'],
+  // Ödendi'ye yalnız ödeme kaydıyla geçilir (rpc_mark_payment_paid); elle
+  // geçirilen iş gider defterine yazılmıyordu.
+  APPROVED: ['DRAFT'],
   PAID: [],
 } as const;
 

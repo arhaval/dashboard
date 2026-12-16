@@ -35,8 +35,8 @@ function getNextStatus(current: WorkStatus): WorkStatus | null {
   switch (current) {
     case 'DRAFT':
       return 'APPROVED';
+    // Ödendi yalnız Ödemeler sayfasından: oradan geçince gider defterine de yazılır.
     case 'APPROVED':
-      return 'PAID';
     case 'PAID':
       return null;
   }

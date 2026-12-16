@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  // Proje kuralları CLAUDE.md'de; Next'in depoya kendi AGENTS.md'sini yazması kapalı.
+  agentRules: false,
   // Görsel Stüdyosu sunucu çizimi: başsız Chromium paketlenmeden Node'dan yüklenir.
   serverExternalPackages: ['@sparticuz/chromium', 'playwright-core'],
   // `gorsel/` (şablon, font, zemin, logo, oyuncu fotoğrafı) public/ değil; yalnızca
