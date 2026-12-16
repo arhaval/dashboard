@@ -77,7 +77,7 @@ export function TaskForm({
   return (
     <form
       onSubmit={submit}
-      className="space-y-3 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)] p-3"
+      className="space-y-3"
     >
       <div className="space-y-1.5">
         <Label htmlFor={`${id}-t`} required>Ne yapılacak</Label>

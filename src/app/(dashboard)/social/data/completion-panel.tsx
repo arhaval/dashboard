@@ -56,7 +56,7 @@ export function CompletionPanel({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
+          <h3 className="text-sm font-medium text-[var(--color-text-primary)]">
             {monthLabel(month)} Raporu
           </h3>
           <p className="mt-0.5 text-[13px] text-[var(--color-text-secondary)]">

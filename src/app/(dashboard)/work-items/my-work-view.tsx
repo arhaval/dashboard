@@ -5,14 +5,15 @@
  */
 
 import Link from 'next/link';
-import { Plus, Hourglass, Wallet, CheckCircle2, Radio, Briefcase } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { PageShell } from '@/components/layout';
 import { Button } from '@/components/ui/button';
 import { SegmentedControl, type TabItem } from '@/components/ui/tabs';
 import { MonthPicker } from '@/components/ui/month-picker';
 import { Pager } from '@/components/ui/pager';
 import { TableExport, type ExportColumn } from '@/components/reports/table-export';
-import { OverviewCard, CapacityCard, SectionHead } from '@/components/dashboard/widgets';
+import { CapacityCard, SectionHead } from '@/components/dashboard/widgets';
+import { KpiCard } from '@/components/ui/kpi-card';
 import { TR_MONTHS } from '@/components/dashboard/utils';
 import { paginate, parsePage } from '@/lib/paginate';
 import { formatCurrency, getWorkTypeLabel } from '@/lib/utils';
@@ -93,7 +94,6 @@ export function MyWorkView({ items, params, fullName, isPublisher }: MyWorkViewP
 
   return (
     <PageShell
-      icon={isPublisher ? Radio : Briefcase}
       title={isPublisher ? 'Yayınlarım' : 'İşlerim'}
       description="Girdiğin işler, onay durumu ve hak edişin. Onaylanana kadar düzeltebilirsin."
       actions={
@@ -131,38 +131,32 @@ export function MyWorkView({ items, params, fullName, isPublisher }: MyWorkViewP
       {/* ── Özet ── */}
       <section className="mt-6">
         <SectionHead title={`${label}${scope}`} chip={`${sum.count} ${unit}${isPublisher ? ` · ${sum.maps} harita` : ''}`} />
-        <div className="grid gap-3 sm:grid-cols-3">
-          <OverviewCard
+        <div className="grid grid-cols-2 gap-2 max-sm:[&>:last-child]:col-span-2 sm:grid-cols-3">
+          <KpiCard
             label="Onay bekliyor"
-            hint="Girdiğin, admin onayı bekleyen işler"
+            info="Girdiğin, admin onayı bekleyen işler"
             value={formatCurrency(sum.draft.amount)}
-            trend="neutral"
-            trendText={
+            hint={
               sum.draft.unpriced > 0
                 ? `${sum.draft.count} ${unit} · ${sum.draft.unpriced} tanesinin ücreti belirlenecek`
                 : `${sum.draft.count} ${unit}`
             }
-            icon={Hourglass}
           />
-          <OverviewCard
+          <KpiCard
             label="Ödeme bekliyor"
-            hint="Onaylandı, ödemesi yapılacak"
+            info="Onaylandı, ödemesi yapılacak"
             value={formatCurrency(sum.approved.amount)}
-            trend="neutral"
-            trendText={
+            hint={
               allPending.amount > sum.approved.amount
                 ? `${sum.approved.count} ${unit} · toplam bekleyen ${formatCurrency(allPending.amount)}`
                 : `${sum.approved.count} ${unit}`
             }
-            icon={Wallet}
           />
-          <OverviewCard
+          <KpiCard
             label="Ödendi"
-            hint="Bu ay içinde yapılan ve ödenen işler"
+            info="Bu ay içinde yapılan ve ödenen işler"
             value={formatCurrency(sum.paid.amount)}
-            trend="neutral"
-            trendText={`${sum.paid.count} ${unit}`}
-            icon={CheckCircle2}
+            hint={`${sum.paid.count} ${unit}`}
           />
         </div>
       </section>

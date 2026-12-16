@@ -78,7 +78,7 @@ export function ClientsManager({ clients }: { clients: Client[] }) {
       {/* Ekleme formu */}
       <Card>
         <CardContent className="space-y-4 pt-6">
-          <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
+          <h3 className="text-sm font-medium text-[var(--color-text-primary)]">
             Yeni müşteri / ortak
           </h3>
           <div className="grid gap-4 sm:grid-cols-[1fr_auto]">

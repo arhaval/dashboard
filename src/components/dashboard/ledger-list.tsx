@@ -42,7 +42,7 @@ export function LedgerList({
   return (
     <section>
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[var(--color-text-primary)]">
+        <h2 className="flex items-center gap-2 text-[15px] font-medium text-[var(--color-text-primary)]">
           {title}
           <span className="rounded-full bg-[var(--color-bg-tertiary)] px-2 py-0.5 text-xs font-medium tabular-nums text-[var(--color-text-secondary)]">
             {rows.length}

@@ -4,7 +4,7 @@
  * "Bu hafta" — bugünden itibaren 7 günün planı tek bakışta.
  * Boş gün açıkça "boş" der; gün kartındaki + o güne görev açar.
  * Akşam yazılan "yarın" maddeleri yarının sütununda görünür.
- * Maçlar arhaval.com'dan tarayıcıda okunur (bkz. match-suggestions.tsx).
+ * Maçlar arhaval.com'dan tarayıcıda okunur (bkz. signals-table.tsx).
  */
 
 import * as React from 'react';
@@ -16,6 +16,7 @@ import { useYaklasanMaclar } from '@/hooks/use-yaklasan-maclar';
 import type { WeekDay, WeekItem, WeekItemKind, WeekSummary } from '@/lib/week-plan';
 import { TaskForm, type AssignableUser } from '@/components/tasks/task-form';
 import { dayParts } from '@/app/(dashboard)/gunluk/journal.constants';
+import { SectionHead } from '@/components/dashboard/widgets';
 import { Button, buttonClass } from '@/components/ui/button';
 
 const KIND: Record<WeekItemKind, { icon: LucideIcon; color: string; label: string }> = {
@@ -124,14 +125,10 @@ export function WeekBoard({
 
   return (
     <section className="space-y-3">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-[15px] font-semibold text-[var(--color-text-primary)]">Bu hafta</h2>
-          <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">{parts.join(' · ')}</p>
-        </div>
+      <SectionHead title="Bu hafta" chip={parts.join(' · ')}>
         <div className="flex flex-wrap items-center gap-2">
           <Link href={`/gunluk#j-${today}-plan`}
-            className={buttonClass({ variant: summary.tomorrowPlanned ? 'secondary' : 'default', size: 'sm' })}>
+            className={buttonClass({ variant: 'secondary', size: 'sm' })}>
             <NotebookPen className="h-3.5 w-3.5" /> {summary.tomorrowPlanned ? 'Yarının planı yazıldı' : 'Yarını planla'}
           </Link>
           <Link href="/work-items/planla"
@@ -139,7 +136,7 @@ export function WeekBoard({
             <CalendarPlus className="h-3.5 w-3.5" /> Yayın planla
           </Link>
         </div>
-      </div>
+      </SectionHead>
 
       <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 xl:mx-0 xl:grid xl:grid-cols-7 xl:overflow-visible xl:px-0">
         {withMatches.map((d, i) => (

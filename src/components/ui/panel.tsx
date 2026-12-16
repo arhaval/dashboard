@@ -40,7 +40,7 @@ export function PanelHeader({ title, count, hint, actions, as: Baslik = 'h3' }: 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border)] px-4 py-3">
       <div className="min-w-0">
-        <Baslik className="truncate text-sm font-semibold text-[var(--color-text-primary)]">
+        <Baslik className="truncate text-[15px] font-medium text-[var(--color-text-primary)]">
           {title}
           {count != null && count > 0 && <span className="ml-2 text-xs font-normal text-[var(--color-text-muted)]">{count}</span>}
         </Baslik>
@@ -79,7 +79,7 @@ export function BoardSection({ title, hint, actions, children }: { title: string
     <section className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[15px] font-semibold text-[var(--color-text-primary)]">{title}</h2>
+          <h2 className="text-[17px] font-medium text-[var(--color-text-primary)]">{title}</h2>
           {hint && <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">{hint}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

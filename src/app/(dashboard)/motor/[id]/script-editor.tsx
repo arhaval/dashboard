@@ -1,5 +1,6 @@
 'use client';
 
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -192,16 +193,8 @@ export function ScriptEditor({
     });
   }
 
-  function onDelete() {
-    if (!confirm('Bu metni silmek istediğine emin misin?')) return;
-    startSave(async () => {
-      const res = await deleteScript(script.id);
-      if (!res.error) router.push('/motor');
-    });
-  }
-
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
         <span
           className="rounded-full px-2.5 py-0.5 text-xs font-medium"
@@ -210,19 +203,20 @@ export function ScriptEditor({
           {meta.label}
         </span>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" onClick={() => router.push('/motor')}>
-            ← Liste
-          </Button>
-          <Button variant="destructive" size="sm" onClick={onDelete}>
-            Sil
-          </Button>
+          <ConfirmDialog
+            title="Metni sil"
+            description="Bu metin silinecek. Bu işlem geri alınamaz."
+            onConfirm={async () => { const res = await deleteScript(script.id); return { success: !res.error, error: res.error }; }}
+            onSuccess={() => router.push('/motor')}
+            trigger={<Button variant="danger" size="md">Sil</Button>}
+          />
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-2 lg:grid-cols-2">
         {/* ── Step 1: Source ─────────────────────────────────────────── */}
         <section className="space-y-3 surface-card p-4">
-          <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">1 · Kaynak</h3>
+          <h3 className="text-sm font-medium text-[var(--color-text-primary)]">1 · Kaynak</h3>
           <div>
             <label className="text-xs text-[var(--color-text-muted)]">İçerik adı *</label>
             <Input value={title} onChange={(e) => setTitle(e.target.value)} />
@@ -295,7 +289,7 @@ export function ScriptEditor({
 
         {/* ── Step 2/3: Generation + Final ───────────────────────────── */}
         <section className="space-y-3 surface-card p-4">
-          <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
+          <h3 className="text-sm font-medium text-[var(--color-text-primary)]">
             2 · AI Çıktısı &amp; Final
           </h3>
 

@@ -9,12 +9,14 @@ import { Dialog } from '@/components/ui/dialog';
 interface InstallButtonProps {
   /** Keep the text label visible on small screens (used in the profile card). */
   fullLabel?: boolean;
+  /** Başlık satırında yalnız ikon (arama ve bildirimle aynı kare düğme). */
+  iconOnly?: boolean;
 }
 
-export function InstallButton({ fullLabel = false }: InstallButtonProps = {}) {
+export function InstallButton({ fullLabel = false, iconOnly = false }: InstallButtonProps = {}) {
   const { canInstall, isIos, isInstalled, install } = usePwaInstall();
   const [showIosGuide, setShowIosGuide] = React.useState(false);
-  const labelCls = fullLabel ? 'inline' : 'hidden sm:inline';
+  const labelCls = iconOnly ? 'hidden' : fullLabel ? 'inline' : 'hidden sm:inline';
 
   // Already installed or nothing to show
   if (isInstalled || (!canInstall && !isIos)) return null;
@@ -24,10 +26,11 @@ export function InstallButton({ fullLabel = false }: InstallButtonProps = {}) {
       <>
         <Button
           onClick={() => setShowIosGuide(true)}
-          variant="secondary" size="sm" type="button"
+          variant="secondary" size={iconOnly ? 'md' : 'sm'} type="button" className={iconOnly ? 'w-10 px-0' : undefined}
+          title="Uygulamayı kur"
           aria-label="Uygulamayı kur"
         >
-          <Download className="h-3.5 w-3.5" />
+          <Download className="h-4 w-4" />
           <span className={labelCls}>Uygulamayı Kur</span>
         </Button>
 
@@ -66,10 +69,11 @@ export function InstallButton({ fullLabel = false }: InstallButtonProps = {}) {
   return (
     <Button
       onClick={install}
-      variant="secondary" size="sm" type="button"
+      variant="secondary" size={iconOnly ? 'md' : 'sm'} type="button" className={iconOnly ? 'w-10 px-0' : undefined}
+          title="Uygulamayı kur"
       aria-label="Uygulamayı kur"
     >
-      <Download className="h-3.5 w-3.5" />
+      <Download className="h-4 w-4" />
       <span className={labelCls}>Uygulamayı Kur</span>
     </Button>
   );

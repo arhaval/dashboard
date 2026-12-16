@@ -1,5 +1,6 @@
 'use client';
 
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { FileText, Package, Paperclip, Upload, Download, Trash2 } from 'lucide-react';
@@ -89,11 +90,6 @@ function Section({ sponsorId, category, icon: Icon, accept, files }: {
     });
   }
 
-  function handleDelete(id: string) {
-    if (!confirm('Dosyayı sil?')) return;
-    startTransition(async () => { await deleteSponsorFile(id, sponsorId); router.refresh(); });
-  }
-
   return (
     <div className="surface-card p-4">
       <div className="mb-3 flex items-center justify-between">
@@ -123,9 +119,15 @@ function Section({ sponsorId, category, icon: Icon, accept, files }: {
               <Button onClick={() => handleDownload(f)} disabled={isPending} variant="ghost" size="icon-sm" type="button" title="İndir">
                 <Download className="h-3.5 w-3.5" />
               </Button>
-              <Button onClick={() => handleDelete(f.id)} disabled={isPending} variant="danger" size="icon-sm" type="button" title="Sil">
+              <ConfirmDialog
+                title="Dosyayı sil"
+                description={`"${f.file_name}" silinecek. Bu işlem geri alınamaz.`}
+                onConfirm={async () => { const res = await deleteSponsorFile(f.id, sponsorId); return { success: !res.error, error: res.error }; }}
+                onSuccess={() => router.refresh()}
+                trigger={<Button disabled={isPending} variant="danger" size="icon-sm" type="button" title="Sil">
                 <Trash2 className="h-3.5 w-3.5" />
-              </Button>
+              </Button>}
+              />
             </li>
           ))}
         </ul>

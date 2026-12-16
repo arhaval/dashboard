@@ -1,8 +1,8 @@
 /**
  * "Bugünün odağı" — ana ekranın baş kartı.
  * Açık işler tek bir öncelik sırasında numaralanır (01, 02…): önce akşamdan
- * kalan plan, sonra bugün biten/geciken görevler, sonra sistemin "şimdi"
- * dedikleri. Biten plan maddeleri sona iner. Başlıktaki parçalı çubuk günün
+ * kalan plan, sonra bugün biten/geciken görevler. Sistemin gördüğü işler ayrı
+ * tabloda (signals-table.tsx). Biten plan maddeleri sona iner. Başlıktaki parçalı çubuk günün
  * ilerlemesini gösterir: her parça bir iş, yeşil olanlar bitti.
  */
 
@@ -10,14 +10,11 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { planSourceKey, type BoardPlanItem } from '@/lib/day-journal';
-import type { OpsItem } from '@/lib/daily-ops';
 import type { Task } from '@/constants/tasks';
 import type { AssignableUser } from '@/components/tasks/task-form';
 import { TaskList } from '@/components/tasks/task-list';
 import { PANEL, GroupLabel } from './board-parts';
 import { PlanList } from './plan-list';
-import { OpsList } from './ops-list';
-import { NewTaskButton } from './new-task-button';
 
 /** Bundan fazla iş varsa parçalar yerine tek düz çubuk çizilir. */
 const MAX_SEGMENTS = 16;
@@ -25,11 +22,9 @@ const MAX_SEGMENTS = 16;
 export interface FocusPanelProps {
   today: string;
   users: AssignableUser[];
-  tasksMissing: boolean;
   plan: BoardPlanItem[];
   dueTasks: Task[];
   doneTaskCount: number;
-  mustDo: OpsItem[];
   upcomingTaskCount: number;
   openTaskSources: Record<string, { assigneeName: string; dueDate: string }>;
 }
@@ -58,22 +53,18 @@ export function FocusPanel(p: FocusPanelProps) {
   const planDone = p.plan.filter((x) => x.done);
   // Görev verilmiş plan maddesi görevlerde de sayılabilir — sayaçta iki kez sayma.
   const planUnassigned = planOpen.filter((x) => !p.openTaskSources[planSourceKey(x.text)]).length;
-  const open = planUnassigned + p.dueTasks.length + p.mustDo.length;
+  const open = planUnassigned + p.dueTasks.length;
   const done = planDone.length + p.doneTaskCount;
-  const groups = [planOpen.length > 0, p.dueTasks.length > 0, p.mustDo.length > 0].filter(Boolean).length;
+  const both = planOpen.length > 0 && p.dueTasks.length > 0;
   const taskStart = 1 + planOpen.length;
-  const sysStart = taskStart + p.dueTasks.length;
 
   return (
     <div className={PANEL}>
       <div className="space-y-4 border-b border-[var(--color-border)] px-4 pb-4 pt-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">Bugünün odağı</h3>
-          {!p.tasksMissing && <NewTaskButton users={p.users} today={p.today} />}
-        </div>
+        <h3 className="text-sm text-[var(--color-text-secondary)]">Bugünün odağı</h3>
         <div className="flex items-end justify-between gap-4">
           <p className="flex items-baseline gap-2">
-            <span className="text-[32px] leading-none tabular-nums text-[var(--color-text-primary)]">{open}</span>
+            <span className="text-[34px] leading-none tabular-nums text-[var(--color-text-primary)]">{open}</span>
             <span className="text-sm text-[var(--color-text-secondary)]">{open === 0 ? 'açık iş yok' : 'iş kaldı'}</span>
           </p>
           {done + open > 0 && (
@@ -87,19 +78,19 @@ export function FocusPanel(p: FocusPanelProps) {
 
       {planOpen.length > 0 && (
         <>
-          {groups > 1 && <GroupLabel>Plan</GroupLabel>}
+          {both && <GroupLabel>Plan</GroupLabel>}
           <PlanList items={planOpen} users={p.users} today={p.today} openTasks={p.openTaskSources} startAt={1} />
         </>
       )}
       {p.dueTasks.length > 0 && (
         <>
-          {groups > 1 && <GroupLabel>Görevler</GroupLabel>}
+          {both && <GroupLabel>Görevler</GroupLabel>}
           <TaskList tasks={p.dueTasks} today={p.today} mode="admin" startAt={taskStart} />
         </>
       )}
-      {p.mustDo.length > 0 && groups > 1 && <GroupLabel>Sistem</GroupLabel>}
-      <OpsList items={p.mustDo} users={p.users} today={p.today} startAt={sysStart}
-        emptyText={groups > 0 ? '' : 'Bugün acil bir iş yok.'} />
+      {planOpen.length === 0 && p.dueTasks.length === 0 && (
+        <p className="px-4 py-5 text-sm text-[var(--color-text-muted)]">Bugün için plan ya da görev yok.</p>
+      )}
 
       {planDone.length > 0 && (
         <>

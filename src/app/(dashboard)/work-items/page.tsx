@@ -5,20 +5,20 @@
  * Supports server-side filtering via URL search params
  */
 
-import { FileText as PageIcon } from 'lucide-react';
+import { EmptyState } from '@/components/ui/empty-state';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { PageShell } from '@/components/layout';
 import { Pager } from '@/components/ui/pager';
 import { paginate, parsePage } from '@/lib/paginate';
 import { Button } from '@/components/ui/button';
-import { StatCard } from '@/components/ui/stat-card';
-import { SectionHead, WorkloadStrip, CapacityCard, BarsChart, shortTL } from '@/components/dashboard/widgets';
+import { KpiCard } from '@/components/ui/kpi-card';
+import { WorkloadStrip, CapacityCard, BarsChart, shortTL } from '@/components/dashboard/widgets';
 import { workItemService, userService, paymentService } from '@/services';
 import { cn, formatDate, formatCurrency, getWorkTypeLabel } from '@/lib/utils';
 import { WORK_TYPES, WORK_STATUSES } from '@/constants';
 import { tr } from '@/lib/i18n';
-import { Plus, FileText, DollarSign, CalendarDays, Wallet, CalendarClock } from 'lucide-react';
+import { Plus, FileText, CalendarClock } from 'lucide-react';
 import { StatusControl } from './status-control';
 import { WorkItemFilters } from './filters';
 import { CreatePaymentButton } from './create-payment-button';
@@ -34,7 +34,7 @@ function getTypeBadgeStyles(type: string) {
     case 'STREAM':
       return 'bg-[var(--color-info-muted)] text-[var(--color-info)]';
     case 'VOICE':
-      return 'bg-[var(--color-info-muted)] text-[var(--color-info)]';
+      return 'bg-[var(--color-warning-muted)] text-[var(--color-warning)]';
     case 'EDIT':
       return 'bg-[var(--color-success-muted)] text-[var(--color-success)]';
     default:
@@ -62,14 +62,15 @@ interface WorkItemsTableProps {
 function WorkItemsTable({ items, currentUserId, isAdmin, paymentStatuses }: WorkItemsTableProps) {
   if (items.length === 0) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center gap-4 surface-card text-[var(--color-text-muted)]">
-        <p>{tr.table.noData}</p>
+      <div className="surface-card">
+        <EmptyState icon={FileText} title="Kayıt bulunamadı" text="Filtreyi değiştir ya da yeni bir iş gir.">
         <Link href="/work-items/new">
           <Button size="sm">
             <Plus className="h-4 w-4" />
             {tr.actions.addWorkItem}
           </Button>
         </Link>
+        </EmptyState>
       </div>
     );
   }
@@ -363,7 +364,7 @@ export default async function WorkItemsPage({ searchParams }: PageProps) {
     .slice(0, 5);
 
   return (
-    <PageShell icon={PageIcon}
+    <PageShell
       title={tr.pages.workItems.title}
       description={tr.pages.workItems.subtitle}
       actions={
@@ -387,12 +388,11 @@ export default async function WorkItemsPage({ searchParams }: PageProps) {
               >
       {/* ── Genel bakış ── */}
       <section>
-        <SectionHead title="Genel bakış" />
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard title="Toplam iş kaydı" value={stats.total.toString()} description="Tüm zamanlar" icon={FileText} />
-          <StatCard title="Bu ay" value={thisMonthCount.toString()} description="Bu ay girilen iş" icon={CalendarDays} />
-          <StatCard title="Ödenmemiş" value={formatCurrency(unpaidTotal)} description={`${stats.approved} onaylı iş`} icon={Wallet} />
-          <StatCard title="Toplam tutar" value={formatCurrency(totalCost)} description="Tüm işler" icon={DollarSign} />
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+          <KpiCard label="Toplam iş kaydı" info="Bugüne kadar girilen bütün işler" value={stats.total.toString()} hint="Tüm zamanlar" />
+          <KpiCard label="Bu ay" info="Tarihi bu aya düşen işler" value={thisMonthCount.toString()} hint="Bu ay girilen iş" />
+          <KpiCard label="Ödenmemiş" info="Onaylanmış ama ödemesi yapılmamış işlerin tutarı" value={formatCurrency(unpaidTotal)} hint={`${stats.approved} onaylı iş`} />
+          <KpiCard label="Toplam tutar" info="Ücreti belirlenmiş bütün işlerin toplamı" value={formatCurrency(totalCost)} hint="Tüm işler" />
         </div>
       </section>
 
@@ -410,7 +410,7 @@ export default async function WorkItemsPage({ searchParams }: PageProps) {
       </div>
 
       {/* ── İş türü + kazananlar ── */}
-      <div className={`mt-6 grid gap-3 ${isAdmin && topEarners.length > 0 ? 'lg:grid-cols-2' : ''}`}>
+      <div className={`mt-2 grid gap-2 ${isAdmin && topEarners.length > 0 ? 'lg:grid-cols-2' : ''}`}>
         <CapacityCard
           title="İş türü dağılımı"
           subtitle="Yayın / Seslendirme / Kurgu"

@@ -23,7 +23,7 @@ function CardHead({ title, total, tone, href, hrefLabel }: { title: string; tota
   return (
     <div className="flex items-start justify-between gap-3 border-b border-[var(--color-border)] px-4 py-3.5">
       <div>
-        <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">{title}</h3>
+        <h3 className="text-sm font-medium text-[var(--color-text-primary)]">{title}</h3>
         <p className="mt-1 text-2xl tabular-nums" style={{ color: tone }}>{formatCurrency(total)}</p>
       </div>
       {href && (
@@ -189,7 +189,7 @@ export function DebtsSection({ payables, receivables }: { payables: Payables; re
   return (
     <section>
       <SectionHead title="Borç / Alacak" chip="Şu an" />
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid items-start gap-2 lg:grid-cols-2">
         <PayablesCard p={payables} />
         <ReceivablesCard r={receivables} />
       </div>

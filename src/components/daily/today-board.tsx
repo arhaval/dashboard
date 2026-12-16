@@ -1,28 +1,22 @@
 /**
- * Ana ekranın tepesi — "Bugün".
- *   Yapmalıyız  : bugün biten / geciken görevler + sistemin "şimdi" dediği işler
- *   Yapabiliriz : fırsatlar (hazır içerik, bekleyen aşama, maç postu, ritim)
- *   Yaptık      : bugün girilen, yayınlanan, biten
- * Altında "Bu hafta" (7 günün planı), günün notu (akşam ritüeli),
- * haftanın ritmi ve para şeridi.
- * Akşam "Yarın ne yapacağız?" diye yazılanlar ertesi gün "Dünkü plan" olur.
+ * Ana ekranın günlük kısmı: sistemin gördüğü işler (tablo) · bugünün odağı ve
+ * bugün yapılanlar · ayın hedefleri · bu hafta · günün notu ve haftanın ritmi.
+ * Akşam "Yarın ne yapacağız?" diye yazılanlar ertesi gün odakta görünür.
  */
 
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { SectionHead } from '@/components/dashboard/widgets';
-import { formatCurrency } from '@/lib/utils';
 import type { DayMetrics, OpsItem, RhythmRow } from '@/lib/daily-ops';
 import type { BoardPlanItem, JournalStreak } from '@/lib/day-journal';
 import type { Task } from '@/constants/tasks';
 import type { AssignableUser } from '@/components/tasks/task-form';
-import { OpsList } from './ops-list';
-import { MatchSuggestions } from './match-suggestions';
+import { SignalsTable } from './signals-table';
 import { DaySummary } from './day-summary';
 import type { JournalValue } from './day-journal';
 import { WeekBoard } from './week-board';
 import type { WeekDay, WeekSummary } from '@/lib/week-plan';
-import { PANEL, PanelHead } from './board-parts';
+import { PANEL } from './board-parts';
 import { FocusPanel } from './focus-panel';
 import { DoneTimeline, type DoneEvent } from './done-timeline';
 
@@ -58,6 +52,8 @@ export interface TodayBoardProps {
 export function TodayBoard(p: TodayBoardProps) {
   return (
     <div className="space-y-6">
+      <SignalsTable items={[...p.mustDo, ...p.canDo]} users={p.users} today={p.today} openTasks={p.openTaskSources} canAssign={!p.tasksMissing} />
+
       <section>
         <SectionHead title="Bugün" chip={p.todayLabel} />
         {!p.reportsMissing && p.streak.missedYesterday && (
@@ -75,19 +71,11 @@ export function TodayBoard(p: TodayBoardProps) {
           </p>
         )}
         <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <FocusPanel today={p.today} users={p.users} tasksMissing={p.tasksMissing} plan={p.plan}
-            dueTasks={p.dueTasks} doneTaskCount={p.doneTasks.length} mustDo={p.mustDo}
+          <FocusPanel today={p.today} users={p.users} plan={p.plan}
+            dueTasks={p.dueTasks} doneTaskCount={p.doneTasks.length}
             upcomingTaskCount={p.upcomingTaskCount} openTaskSources={p.openTaskSources} />
 
-          <div className="space-y-3">
-            <div className={PANEL}>
-              <PanelHead title="Fırsatlar" count={p.canDo.length} />
-              <OpsList items={p.canDo} users={p.users} today={p.today} emptyText="Şu an öneri yok.">
-                <MatchSuggestions users={p.users} today={p.today} openTasks={p.openTaskSources} />
-              </OpsList>
-            </div>
-            <DoneTimeline events={p.doneEvents} tasks={p.doneTasks} />
-          </div>
+          <DoneTimeline events={p.doneEvents} tasks={p.doneTasks} />
         </div>
       </section>
 
@@ -95,10 +83,10 @@ export function TodayBoard(p: TodayBoardProps) {
 
       <WeekBoard today={p.today} days={p.week.days} summary={p.week.summary} users={p.users} tasksMissing={p.tasksMissing} />
 
-      <div className="grid gap-3 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section className={`${PANEL} p-4`}>
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">Günün notu</h3>
+            <h3 className="text-[15px] font-medium text-[var(--color-text-primary)]">Günün notu</h3>
             <div className="flex items-baseline gap-3 text-[11px]">
               {p.streak.streak > 0 && (
                 <span className={p.streak.writtenToday ? 'text-[var(--color-success)]' : 'text-[var(--color-text-muted)]'}>
@@ -114,10 +102,9 @@ export function TodayBoard(p: TodayBoardProps) {
             yesterdayMetrics={p.yesterday.metrics} missingTable={p.reportsMissing} />
         </section>
 
-        <div className="space-y-3">
           <section className={`${PANEL} p-4`}>
             <div className="mb-3 flex items-baseline justify-between">
-              <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">Haftanın ritmi</h3>
+              <h3 className="text-[15px] font-medium text-[var(--color-text-primary)]">Haftanın ritmi</h3>
               <span className="text-[11px] text-[var(--color-text-muted)]">bu hafta · 4 hafta ort.</span>
             </div>
             <ul className="space-y-2.5">
@@ -142,20 +129,6 @@ export function TodayBoard(p: TodayBoardProps) {
               })}
             </ul>
           </section>
-
-          <Link href="/finance" className={`${PANEL} grid grid-cols-3 divide-x divide-[var(--color-border)] hover:border-[var(--color-border-hover)]`}>
-            {[
-              { label: `${p.money.monthLabel} net`, value: p.money.net, tone: p.money.net >= 0 ? 'var(--color-success)' : 'var(--color-error)' },
-              { label: 'Bize borçlu', value: p.money.receivable, tone: 'var(--color-text-primary)' },
-              { label: 'Borcumuz', value: p.money.payable, tone: 'var(--color-text-primary)' },
-            ].map((x) => (
-              <div key={x.label} className="min-w-0 px-3 py-3">
-                <p className="truncate text-[11px] text-[var(--color-text-muted)]">{x.label}</p>
-                <p className="mt-1 truncate text-sm font-semibold tabular-nums" style={{ color: x.tone }}>{formatCurrency(x.value)}</p>
-              </div>
-            ))}
-          </Link>
-        </div>
       </div>
     </div>
   );

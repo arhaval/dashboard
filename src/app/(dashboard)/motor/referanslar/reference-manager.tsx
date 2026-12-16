@@ -121,14 +121,14 @@ export function ReferenceManager({
           Henüz referans yok. İlk SRT’lerini buraya ekleyerek stil kütüphanesini başlat.
         </p>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-2 md:grid-cols-2">
           {references.map((r) => (
             <div
               key={r.id}
               className="surface-card p-4"
             >
               <div className="flex items-start justify-between gap-2">
-                <h4 className="text-sm font-semibold text-[var(--color-text-primary)]">{r.title}</h4>
+                <h4 className="text-sm font-medium text-[var(--color-text-primary)]">{r.title}</h4>
                 <Button
                   onClick={() => onDelete(r.id)}
                   disabled={isPending}

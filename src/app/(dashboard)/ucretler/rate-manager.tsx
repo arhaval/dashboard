@@ -145,7 +145,7 @@ export function RateManager({
       {/* Yeni fiyat ekle */}
       <Card>
         <CardContent className="space-y-4 pt-6">
-          <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">Yeni fiyat</h3>
+          <h3 className="text-sm font-medium text-[var(--color-text-primary)]">Yeni fiyat</h3>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label>Müşteri</Label>
@@ -238,7 +238,7 @@ export function RateManager({
       {/* Mevcut fiyatlar */}
       <Card>
         <CardContent className="pt-6">
-          <h3 className="mb-4 text-sm font-semibold text-[var(--color-text-primary)]">
+          <h3 className="mb-4 text-sm font-medium text-[var(--color-text-primary)]">
             Tanımlı fiyatlar
           </h3>
           {userRates.length === 0 ? (

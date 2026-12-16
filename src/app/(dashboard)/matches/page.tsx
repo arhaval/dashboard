@@ -3,7 +3,6 @@
  * Shows all CS2 matches (series) with map scores
  */
 
-import { Swords as PageIcon } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { PageShell } from '@/components/layout';
@@ -67,7 +66,7 @@ export default async function MatchesPage({ searchParams }: PageProps) {
     : allMatches;
 
   return (
-    <PageShell icon={PageIcon}
+    <PageShell
       title={tr.cs2.title}
       description={tr.cs2.subtitle}
       actions={

@@ -2,6 +2,8 @@
 
 /** Liste görünümü: hangi iş hangi adımda, kimde, ne kadar bekliyor. Arşiv de bu tabloyu kullanır. */
 
+import { FileText } from 'lucide-react';
+import { EmptyState } from '@/components/ui/empty-state';
 import { DeleteButton } from '@/components/ui/delete-button';
 import { cn } from '@/lib/utils';
 import { contentNo, kindLabel, stageLabel } from '@/lib/content-board';
@@ -26,7 +28,7 @@ const TD = 'whitespace-nowrap px-4 py-3 text-xs text-[var(--color-text-secondary
 
 export function ContentTable({ cards, nameOf, today, canEdit, onOpen, archive = false, emptyText }: ContentTableProps) {
   if (cards.length === 0) {
-    return <p className="surface-card px-4 py-12 text-center text-sm text-[var(--color-text-muted)]">{emptyText}</p>;
+    return <div className="surface-card"><EmptyState icon={FileText} title={emptyText} /></div>;
   }
   const headers = archive
     ? ['İçerik', 'Tür', 'Yayınlandığı platformlar', 'Seslendiren', 'Kurgulayan', 'Yayın tarihi']

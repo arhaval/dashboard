@@ -5,8 +5,9 @@
  * tutar (bill_amount) ve Arhaval'in kârı burada asla gösterilmez.
  */
 
+import { EmptyState } from '@/components/ui/empty-state';
 import { redirect } from 'next/navigation';
-import { Coins as PageIcon, Radio, Mic, Scissors, Info } from 'lucide-react';
+import { Wallet, Radio, Mic, Scissors, Info } from 'lucide-react';
 import { PageShell } from '@/components/layout';
 import { userService } from '@/services';
 import { rateCardService } from '@/services/rate-card.service';
@@ -51,7 +52,7 @@ export default async function MyRatesPage() {
   const ordered = [...groups.values()].sort((a, b) => Number(a.external) - Number(b.external));
 
   return (
-    <PageShell icon={PageIcon} title="Ücretlerim" description="İş başına hak edişin">
+    <PageShell title="Ücretlerim" description="İş başına hak edişin">
       <div className="space-y-6">
         <div className="flex items-start gap-3 surface-card p-4">
           <Info className="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--color-accent)]" />
@@ -62,9 +63,7 @@ export default async function MyRatesPage() {
         </div>
 
         {ordered.length === 0 ? (
-          <p className="surface-card py-10 text-center text-sm text-[var(--color-text-muted)]">
-            Henüz senin için tanımlı bir fiyat yok. Yöneticin fiyatlarını girince burada görünecek.
-          </p>
+          <div className="surface-card"><EmptyState icon={Wallet} title="Tanımlı fiyatın yok" text="Yöneticin fiyatlarını girince burada görünecek." /></div>
         ) : (
           ordered.map((g) => (
             <LedgerList

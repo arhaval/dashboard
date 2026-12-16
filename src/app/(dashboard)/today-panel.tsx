@@ -27,7 +27,7 @@ export function TodayPanel({
 
   return (
     <section className="mb-6">
-      <h2 className="mb-3 text-sm font-semibold text-[var(--color-text-primary)]">Bugün</h2>
+      <h2 className="mb-3 text-sm font-medium text-[var(--color-text-primary)]">Bugün</h2>
 
       {signals.length === 0 ? (
         <div className="surface-card px-4 py-3">

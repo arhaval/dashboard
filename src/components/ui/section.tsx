@@ -27,11 +27,11 @@ export function SectionHeader({
 }) {
   return (
     <div className={cn('mb-3 flex items-baseline justify-between gap-4', className)}>
-      <h2 className="text-[15px] font-semibold text-[var(--color-text-primary)]">
+      <h2 className="text-[17px] font-medium text-[var(--color-text-primary)]">
         {title}
         {hint && (
-          <span className="ml-2 text-xs font-medium text-[var(--color-text-muted)]">
-            {hint}
+          <span className="ml-2 text-[13px] font-medium text-[var(--color-text-muted)]">
+            · {hint}
           </span>
         )}
       </h2>

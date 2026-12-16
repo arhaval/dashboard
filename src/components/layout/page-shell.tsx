@@ -8,6 +8,8 @@
  */
 
 import * as React from 'react';
+import Link from 'next/link';
+import { ChevronLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { TopbarTools } from '@/components/layout/topbar-tools';
 import { Tabs } from '@/components/ui/tabs';
@@ -24,10 +26,14 @@ export interface PageTab {
 interface PageShellProps {
   /** Page title displayed in the header */
   title: string;
+  /** Ayrıntı sayfasında bir üst liste: başlığın solunda "‹ Geri |" */
+  back?: { href: string; label?: string };
+  /** Başlığın solundaki küçük görsel (kişi avatarı, logo) */
+  leading?: React.ReactNode;
   /** Optional description next to / below the title */
   description?: string;
-  /** Optional icon before the title */
-  icon?: LucideIcon;
+  /** Başlığın yanında küçük durum hapı: ● veri güncel */
+  status?: { label: string; tone: 'success' | 'warning' | 'error'; title?: string };
   /** Optional meta (e.g. "Güncellendi" + avatarlar) shown before actions */
   meta?: React.ReactNode;
   /** Optional action buttons (top right) */
@@ -42,8 +48,10 @@ interface PageShellProps {
 
 export function PageShell({
   title,
+  back,
+  leading,
   description,
-  icon: Icon,
+  status,
   meta,
   actions,
   tabs,
@@ -55,9 +63,19 @@ export function PageShell({
       <div className="flex flex-col gap-3 px-4 pt-4 sm:px-6 lg:pt-3">
         <div className="flex flex-col gap-3 sm:min-h-[44px] sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 md:flex-nowrap">
-            {Icon && <Icon className="h-[18px] w-[18px] flex-shrink-0 self-center text-[var(--color-text-secondary)]" />}
-            <h1 className="truncate text-lg font-semibold text-[var(--color-text-primary)]">{title}</h1>
-            {description && <p className="min-w-0 text-sm text-[var(--color-text-muted)] max-md:w-full md:truncate">{description}</p>}
+            {back && (
+              <Link href={back.href} className="flex flex-shrink-0 items-center gap-1 self-center border-r border-[var(--color-border-hover)] pr-3 text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]">
+                <ChevronLeft className="h-4 w-4" /> {back.label ?? 'Geri'}
+              </Link>
+            )}
+            {leading && <span className="flex-shrink-0 self-center">{leading}</span>}
+            <h1 className="truncate text-xl font-medium text-[var(--color-text-primary)]">{title}</h1>
+            {description && <p className="min-w-0 text-sm text-[var(--color-text-muted)] max-md:w-full md:truncate"><span className="mr-2.5 max-md:hidden" aria-hidden>·</span>{description}</p>}
+            {status && (
+              <span title={status.title} className="inline-flex flex-shrink-0 items-center gap-1.5 self-center rounded-full bg-[var(--color-bg-tertiary)] px-2.5 py-0.5 text-xs text-[var(--color-text-primary)]">
+                <i className="h-1.5 w-1.5 rounded-full" style={{ background: `var(--color-${status.tone})` }} aria-hidden /> {status.label}
+              </span>
+            )}
           </div>
 
           <div className="flex flex-shrink-0 flex-wrap items-center gap-2">

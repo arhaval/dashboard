@@ -10,7 +10,7 @@ import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { tr } from '@/lib/i18n';
-import { Pencil, Phone, CreditCard, Eye, Trash2, Mail, CalendarDays } from 'lucide-react';
+import { Users, Pencil, Phone, CreditCard, Eye, Trash2, Mail, CalendarDays } from 'lucide-react';
 import { StatusControl } from './member-actions';
 import { EditMemberModal } from './edit-member-modal';
 import { AddMemberButton } from './add-member-button';
@@ -19,6 +19,7 @@ import { Button, buttonClass } from '@/components/ui/button';
 import { Avatar } from '@/components/ui/avatar';
 import type { User } from '@/types';
 import { Dialog } from '@/components/ui/dialog';
+import { EmptyState } from '@/components/ui/empty-state';
 
 function roleAccent(role: string): string {
   switch (role) {
@@ -239,16 +240,17 @@ export function TeamTable({ users, currentUserId, isAdmin }: TeamTableProps) {
 
   if (users.length === 0) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center gap-4 surface-card text-[var(--color-text-muted)]">
-        <p>{tr.team.noMembers}</p>
+      <div className="surface-card">
+        <EmptyState icon={Users} title={tr.team.noMembers}>
         {isAdmin && <AddMemberButton />}
+        </EmptyState>
       </div>
     );
   }
 
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {users.map((user) => (
           <MemberCard
             key={user.id}

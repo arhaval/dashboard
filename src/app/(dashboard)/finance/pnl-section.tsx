@@ -1,107 +1,75 @@
 /**
  * Kâr / Zarar — seçili ayın geliri, gideri, neti; önceki ayla fark ve yıl
- * başından beri toplam. Altında gelir ve gider kategori kırılımı.
+ * başından beri toplam. Altında aylık grafik ile gelir / gider kırılımı.
  * Rakamların tek kaynağı: financeOverviewService.getPnl (transactions defteri).
  */
 
-import { TrendingUp, TrendingDown, Scale, CalendarRange } from 'lucide-react';
+import { IncomePanel } from '@/components/dashboard/income-panel';
+import type { FinancePoint } from '@/components/dashboard/kpi-row';
+import { InfoHint } from '@/components/ui/info-hint';
+import { KpiCard } from '@/components/ui/kpi-card';
+import { TickMeter, type TickTone } from '@/components/ui/tick-meter';
+import { pctChange } from '@/components/ui/trend';
 import { formatCurrency } from '@/lib/utils';
-import { SectionHead } from '@/components/dashboard/widgets';
 import type { PnlSummary, CategoryAmount } from '@/services/finance-overview.service';
 
-const CARD = 'surface-card';
+const KIYAS = 'geçen aya göre';
 
-function delta(current: number, previous: number, invert = false) {
-  const diff = current - previous;
-  if (previous === 0 && current === 0) return { text: 'Geçen ay da yok', tone: 'var(--color-text-muted)' };
-  const good = invert ? diff <= 0 : diff >= 0;
-  const sign = diff > 0 ? '+' : diff < 0 ? '−' : '';
-  return {
-    text: `${sign}${formatCurrency(Math.abs(diff))} geçen aya göre`,
-    tone: diff === 0 ? 'var(--color-text-muted)' : good ? 'var(--color-success)' : 'var(--color-error)',
-  };
-}
-
-function Stat({
-  label, value, valueTone, note, icon: Icon,
-}: {
-  label: string; value: string; valueTone?: string;
-  note: { text: string; tone: string }; icon: typeof Scale;
-}) {
+function Breakdown({ title, info, rows, total, tone }: { title: string; info: string; rows: CategoryAmount[]; total: number; tone: TickTone }) {
   return (
-    <div className={`${CARD} p-3 sm:p-4`}>
-      <div className="flex items-center justify-between gap-2">
-        <p className="truncate text-xs text-[var(--color-text-secondary)] sm:text-sm">{label}</p>
-        <Icon className="h-4 w-4 flex-shrink-0 sm:h-5 sm:w-5 text-[var(--color-text-muted)]" />
-      </div>
-      <p
-        className="mt-2 truncate text-xl tabular-nums sm:mt-3 sm:text-[28px]"
-        style={{ color: valueTone ?? 'var(--color-text-primary)' }}
-      >
-        {value}
-      </p>
-      <p className="mt-1 truncate text-[11px] sm:text-xs" style={{ color: note.tone }}>{note.text}</p>
-    </div>
-  );
-}
-
-function Breakdown({ title, rows, total, color }: { title: string; rows: CategoryAmount[]; total: number; color: string }) {
-  return (
-    <div className={`${CARD} p-4`}>
-      <div className="mb-3 flex items-baseline justify-between">
-        <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">{title}</h3>
-        <span className="text-sm font-medium tabular-nums text-[var(--color-text-secondary)]">{formatCurrency(total)}</span>
+    <section className="surface-card flex flex-1 flex-col p-4">
+      <div className="flex items-start justify-between gap-2">
+        <h2 className="text-sm text-[var(--color-text-secondary)]">{title}</h2>
+        <InfoHint text={info} />
       </div>
       {rows.length === 0 ? (
-        <p className="text-sm text-[var(--color-text-muted)]">Bu ay kayıt yok</p>
+        <p className="flex flex-1 items-center justify-center py-6 text-sm text-[var(--color-text-muted)]">Bu ay kayıt yok</p>
       ) : (
-        <ul className="space-y-2.5">
+        <ul className="mt-4 space-y-3.5">
           {rows.map((r) => {
             const pct = total > 0 ? Math.round((r.amount / total) * 100) : 0;
             return (
               <li key={r.category}>
-                <div className="flex items-baseline justify-between gap-3 text-sm">
+                <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
                   <span className="truncate text-[var(--color-text-secondary)]">{r.category}</span>
                   <span className="flex-shrink-0 tabular-nums text-[var(--color-text-primary)]">
                     {formatCurrency(r.amount)}
                     <span className="ml-1.5 text-xs text-[var(--color-text-muted)]">%{pct}</span>
                   </span>
                 </div>
-                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--color-bg-tertiary)]">
-                  <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: color }} />
-                </div>
+                <TickMeter pct={pct} tone={tone} label={r.category} />
               </li>
             );
           })}
         </ul>
       )}
-    </div>
+    </section>
   );
 }
 
-export function PnlSection({ pnl, monthLabel }: { pnl: PnlSummary; monthLabel: string }) {
+export function PnlSection({ pnl, trend }: { pnl: PnlSummary; trend: FinancePoint[] }) {
   const { current, previous, ytd } = pnl;
-  const netTone = current.net >= 0 ? 'var(--color-success)' : 'var(--color-error)';
+  const year = pnl.month.slice(0, 4);
 
   return (
-    <section>
-      <SectionHead title="Kâr / Zarar" chip={monthLabel} />
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-        <Stat label="Gelir" value={formatCurrency(current.income)} note={delta(current.income, previous.income)}
-          icon={TrendingUp} />
-        <Stat label="Gider" value={formatCurrency(current.expense)} note={delta(current.expense, previous.expense, true)}
-          icon={TrendingDown} />
-        <Stat label={current.net >= 0 ? 'Net kâr' : 'Net zarar'} value={formatCurrency(current.net)} valueTone={netTone}
-          note={delta(current.net, previous.net)} icon={Scale} />
-        <Stat label={`${pnl.month.slice(0, 4)} toplam net`} value={formatCurrency(ytd.net)}
-          valueTone={ytd.net >= 0 ? 'var(--color-success)' : 'var(--color-error)'}
-          note={{ text: `Gelir ${formatCurrency(ytd.income)} · Gider ${formatCurrency(ytd.expense)}`, tone: 'var(--color-text-muted)' }}
-          icon={CalendarRange} />
+    <div className="space-y-2">
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+        <KpiCard label="Gelir" info="Seçili ayda deftere girilen gelirler" value={formatCurrency(current.income)}
+          change={pctChange(current.income, previous.income)} hint={KIYAS} />
+        <KpiCard label="Gider" info="Seçili ayda deftere girilen giderler" value={formatCurrency(current.expense)}
+          change={pctChange(current.expense, previous.expense)} hint={KIYAS} goodWhen="down" />
+        <KpiCard label={current.net >= 0 ? 'Net kâr' : 'Net zarar'} info="Seçili ayın geliri eksi gideri" value={formatCurrency(current.net)}
+          change={pctChange(current.net, previous.net)} hint={KIYAS} />
+        <KpiCard label={`${year} toplam net`} info={`${year} başından beri gelir ${formatCurrency(ytd.income)}, gider ${formatCurrency(ytd.expense)}`}
+          value={formatCurrency(ytd.net)} hint={ytd.net > 0 ? 'Yıl kârda' : ytd.net < 0 ? 'Yıl zararda' : 'Yıl başından beri'} />
       </div>
-      <div className="mt-3 grid gap-3 md:grid-cols-2">
-        <Breakdown title="Gelir nereden geldi" rows={pnl.incomeByCategory} total={current.income} color="var(--color-success)" />
-        <Breakdown title="Gider nereye gitti" rows={pnl.expenseByCategory} total={current.expense} color="var(--color-error)" />
+      <div className="grid gap-2 lg:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]">
+        <IncomePanel trend={trend} withExpense />
+        <div className="flex flex-col gap-2">
+          <Breakdown title="Gelir nereden geldi" info="Seçili ayın geliri, kategori kategori" rows={pnl.incomeByCategory} total={current.income} tone="success" />
+          <Breakdown title="Gider nereye gitti" info="Seçili ayın gideri, kategori kategori" rows={pnl.expenseByCategory} total={current.expense} tone="error" />
+        </div>
       </div>
-    </section>
+    </div>
   );
 }

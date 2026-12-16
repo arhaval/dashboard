@@ -1,53 +1,34 @@
 'use client';
 
-import { useActionState } from 'react';
-import { deleteTeam, deletePlayer } from '../match-actions';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Button } from '@/components/ui/button';
+import { deleteTeam, deletePlayer } from '../match-actions';
+
+type ActionResult = Awaited<ReturnType<typeof deleteTeam>> | Awaited<ReturnType<typeof deletePlayer>>;
+
+function toResult(res: ActionResult): { success: boolean; error?: string } {
+  const error = res && 'error' in res ? res.error : undefined;
+  return error ? { success: false, error: String(error) } : { success: true };
+}
 
 export function DeleteTeamButton({ teamId, teamName }: { teamId: string; teamName: string }) {
-  const [, formAction, isPending] = useActionState(
-    async () => {
-      if (!confirm(`"${teamName}" takımını silmek istediğinize emin misiniz? Tüm oyuncuları da silinecek.`)) {
-        return null;
-      }
-      return await deleteTeam(teamId);
-    },
-    null
-  );
-
   return (
-    <form action={formAction}>
-      <Button
-        type="submit"
-        disabled={isPending}
-        variant="danger" size="xs"
-      >
-        {isPending ? '...' : 'Sil'}
-      </Button>
-    </form>
+    <ConfirmDialog
+      title="Takımı sil"
+      description={`"${teamName}" ve bütün oyuncuları silinecek. Bu işlem geri alınamaz.`}
+      onConfirm={async () => toResult(await deleteTeam(teamId))}
+      trigger={<Button type="button" variant="danger" size="xs">Sil</Button>}
+    />
   );
 }
 
 export function DeletePlayerButton({ playerId, playerName }: { playerId: string; playerName: string }) {
-  const [, formAction, isPending] = useActionState(
-    async () => {
-      if (!confirm(`"${playerName}" oyuncusunu silmek istediğinize emin misiniz?`)) {
-        return null;
-      }
-      return await deletePlayer(playerId);
-    },
-    null
-  );
-
   return (
-    <form action={formAction}>
-      <Button
-        type="submit"
-        disabled={isPending}
-        variant="danger" size="xs"
-      >
-        ×
-      </Button>
-    </form>
+    <ConfirmDialog
+      title="Oyuncuyu sil"
+      description={`"${playerName}" silinecek. Bu işlem geri alınamaz.`}
+      onConfirm={async () => toResult(await deletePlayer(playerId))}
+      trigger={<Button type="button" variant="danger" size="xs" title="Oyuncuyu sil" aria-label={`${playerName}: sil`}>×</Button>}
+    />
   );
 }

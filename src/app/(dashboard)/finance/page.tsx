@@ -3,16 +3,14 @@
  * Yöneticinin sırasıyla sorduğu üç soru:
  *   1. Bu ay kâr mı zarar mı?          → PnlSection (ay / önceki ay / yıl)
  *   2. Kime borçluyuz, bize kim borçlu? → DebtsSection (ekip, dış ortak, sponsor)
- *   3. Para nereye gitti?               → trend + hareketler tablosu
+ *   3. Para nereye gitti?               → kırılım kartları + hareketler tablosu
  * Ödemeler ve Nakit Akışı aynı başlık altında sekme olarak kalır.
  */
 
-import { PiggyBank as PageIcon } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { PageShell } from '@/components/layout';
 import { Pager } from '@/components/ui/pager';
 import { paginate, parsePage } from '@/lib/paginate';
-import { MonthlyTrendChart } from '@/components/charts/finance-charts';
 import { SectionHead } from '@/components/dashboard/widgets';
 import { TR_MONTHS } from '@/components/dashboard/utils';
 import { financeService, userService } from '@/services';
@@ -29,7 +27,7 @@ import { PnlSection } from './pnl-section';
 import { DebtsSection } from './debts-section';
 import { TransactionsTable } from './transactions-table';
 
-const TREND_MONTHS = 6;
+const TREND_MONTHS = 12;
 
 interface PageProps {
   searchParams: Promise<{
@@ -82,9 +80,8 @@ export default async function FinancePage({ searchParams }: PageProps) {
 
   return (
     <PageShell
-      icon={PageIcon}
       title="Finans"
-      description="Kâr/zarar, borçlar, alacaklar ve tüm hareketler"
+      description={monthLabel(activeMonth)}
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <FinanceExportButtons transactions={transactions} stats={stats} currentMonth={activeMonth} />
@@ -95,19 +92,12 @@ export default async function FinancePage({ searchParams }: PageProps) {
       <FinanceHubTabs />
 
       <div className="space-y-8">
-        <PnlSection pnl={pnl} monthLabel={monthLabel(activeMonth)} />
+        <PnlSection pnl={pnl} trend={trend} />
 
         <DebtsSection payables={payables} receivables={receivables} />
 
         <section>
-          <SectionHead title="Son 6 ay" chip="Gelir / gider" />
-          <div className="surface-card p-4">
-            <MonthlyTrendChart data={trend.map((d) => ({ month: d.label, income: d.income, expense: d.expense }))} />
-          </div>
-        </section>
-
-        <section>
-          <SectionHead title={`Hareketler · ${monthLabel(activeMonth)}`} />
+          <SectionHead title="Hareketler" chip={monthLabel(activeMonth)} />
           <FinanceFilters
             currentType={params.type}
             currentCategory={params.category}

@@ -1,85 +1,64 @@
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
-import { Sparkline, type SparkTone } from '@/components/ui/sparkline';
 import { DotMeter } from '@/components/ui/dot-meter';
-import { Trend, directionOf, isGood } from '@/components/ui/trend';
+import { InfoHint } from '@/components/ui/info-hint';
+import { Trend } from '@/components/ui/trend';
 
 /**
- * Bir rakamın tam hâli: etiket, değer, değişim ve seyir.
- *
- * Dördü birlikte durunca sayı bilgiye dönüşüyor — "12 içerik" değil,
- * "12 içerik, geçen aya göre %29 düşük, altı aydır inişte". Panelde bugüne
- * kadar yalnızca ilki vardı.
- *
- * Eğrinin rengi değişimin iyi/kötü oluşundan geliyor, yönünden değil:
- * giderin artışı yeşil görünmemeli.
+ * Rakam şeridinin kartı: soluk etiket + bilgi işareti, altında değer, en altta
+ * değişim ve neye göre olduğu. `featured` kartta değişimin yerini noktalı ölçek
+ * alır ve köşeden ışık yayılır (sayfada tek kart).
  */
-export function KpiCard({
-  label,
-  value,
-  change,
-  series,
-  hint,
-  goodWhen = 'up',
-  href,
-  id,
-  featured,
-  className,
-}: {
+export function KpiCard({ label, info, value, change, delta, hint, emptyHint = 'geçen ay kayıt yok', goodWhen = 'up', href, featured, className }: {
   label: string;
+  /** Sayının nasıl hesaplandığı — bilgi işaretinin üzerine gelince okunur. */
+  info: string;
   /** Biçimlenmiş değer — para, sayı, yüzde. */
   value: string;
   /** Yüzde değişim; önceki dönem yoksa null. */
-  change: number | null;
-  /** Mini grafiğin noktaları, eskiden yeniye. */
-  series: number[];
-  hint?: string;
+  change?: number | null;
+  /** Yüzde dışında bir değişim (tutar, adet): hazır `DeltaMark`. */
+  delta?: React.ReactNode;
+  hint?: React.ReactNode;
+  /** Önceki dönem yoksa ipucunun yerine yazılır. */
+  emptyHint?: string;
   goodWhen?: 'up' | 'down';
   href?: string;
-  /** Degrade kimliği — sayfada benzersiz olmalı. */
-  id: string;
-  /** Sıranın öne çıkan kartı: köşeden ışık + noktalı ölçek (yalnız bir karta). */
   featured?: { pct: number; label: string };
   className?: string;
 }) {
-  const good = isGood(directionOf(change), goodWhen);
-  const tone: SparkTone = good === null ? 'muted' : good ? 'success' : 'error';
-
-  const icerik = (
+  const body = (
     <>
-      <div className="px-5 pt-4">
-        <p className="truncate text-[13px] text-[var(--color-text-muted)]">
-          {label}
-        </p>
-        <div className="mt-2.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-          <span className={cn('leading-none tabular-nums text-[var(--color-text-primary)]', featured ? 'text-[32px]' : 'text-[28px]')}>
-            {value}
-          </span>
-          {!featured && <Trend change={change} goodWhen={goodWhen} />}
-        </div>
-        {hint && (
-          <p className="mt-2 truncate text-xs text-[var(--color-text-muted)]">{hint}</p>
-        )}
+      <div className="flex items-start justify-between gap-2">
+        <p className="truncate text-sm text-[var(--color-text-secondary)]">{label}</p>
+        <InfoHint text={info} />
       </div>
-      {featured ? <DotMeter {...featured} className="mx-5 mb-5 mt-5" /> : (
-        // Grafik kartın dibine yapışır: kenarlardan taşsın, kutu içinde kutu olmasın.
-        <div className="mt-3"><Sparkline data={series} tone={tone} id={id} /></div>
+      {featured ? (
+        <>
+          <p className="mt-3 flex items-baseline gap-2.5">
+            <span className="text-[34px] leading-none tabular-nums text-[var(--color-text-primary)]">{value}</span>
+            <span className="truncate text-xs text-[var(--color-text-muted)]">{hint}</span>
+          </p>
+          <div className="mt-auto pt-4"><DotMeter {...featured} /></div>
+        </>
+      ) : (
+        <>
+          <p className="mt-auto truncate pt-5 text-[26px] leading-none tabular-nums text-[var(--color-text-primary)]">{value}</p>
+          <p className="mt-2.5 flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
+            {delta}
+            {change != null && <Trend change={change} goodWhen={goodWhen} />}
+            <span className="truncate">{change === null ? emptyHint : hint}</span>
+          </p>
+        </>
       )}
     </>
   );
 
-  const taban = cn(
-    'surface-card block overflow-hidden',
-    featured && 'surface-glow',
-    href && 'transition-colors hover:border-[var(--color-border-hover)]',
-    className
-  );
+  const tone = !featured ? undefined : featured.pct < 40 ? 'error' : featured.pct < 75 ? 'warning' : undefined;
+  const cls = cn('surface-card flex min-h-[124px] flex-col p-4', featured && 'surface-glow',
+    href && 'transition-colors hover:border-[var(--color-border-hover)]', className);
 
-  const ton = !featured ? undefined : featured.pct < 40 ? 'error' : featured.pct < 75 ? 'warning' : undefined;
-
-  return href ? (
-    <Link href={href} className={taban} data-tone={ton}>{icerik}</Link>
-  ) : (
-    <div className={taban} data-tone={ton}>{icerik}</div>
-  );
+  return href
+    ? <Link href={href} className={cls} data-tone={tone}>{body}</Link>
+    : <div className={cls} data-tone={tone}>{body}</div>;
 }

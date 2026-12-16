@@ -6,7 +6,6 @@
  */
 
 import { redirect } from 'next/navigation';
-import { CalendarClock } from 'lucide-react';
 import { PageShell } from '@/components/layout';
 import { userService } from '@/services';
 import { clientService } from '@/services/client.service';
@@ -27,7 +26,7 @@ export default async function StreamPlansPage() {
   ]);
 
   return (
-    <PageShell icon={CalendarClock} title="Planlı yayınlar" description="Yaklaşan yayınları yayıncılara ata">
+    <PageShell back={{ href: '/work-items' }} title="Planlı yayınlar" description="Yaklaşan yayınları yayıncılara ata">
       <PlanManager publishers={publishers} clients={clients} plans={plans.filter((p) => p.content_type === 'STREAM')} />
     </PageShell>
   );

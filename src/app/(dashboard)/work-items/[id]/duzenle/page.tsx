@@ -3,7 +3,6 @@
  * TASLAK iken. Onaylanan iş kilitlidir. Ücret yeniden sunucuda çözülür.
  */
 
-import { Pencil as PageIcon } from 'lucide-react';
 import { notFound, redirect } from 'next/navigation';
 import { PageShell } from '@/components/layout';
 import { userService, workItemService } from '@/services';
@@ -41,7 +40,7 @@ export default async function EditWorkItemPage({ params }: { params: Promise<{ i
 
   return (
     <PageShell
-      icon={PageIcon}
+      back={{ href: '/work-items' }}
       title="İşi düzenle"
       description="Onaylanana kadar bilgileri düzeltebilirsin. Ücret yeniden hesaplanır."
     >

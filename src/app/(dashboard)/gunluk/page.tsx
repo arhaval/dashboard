@@ -1,4 +1,3 @@
-import { NotebookPen as PageIcon } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { PageShell } from '@/components/layout';
 import { userService } from '@/services';
@@ -36,7 +35,6 @@ export default async function GunlukPage({ searchParams }: { searchParams: Promi
 
   return (
     <PageShell
-      icon={PageIcon}
       title="Günlük"
       description="Her akşam üç soru: ne yaptık, ne öğrendik, yarın ne yapacağız. Yarının maddeleri sabah ana ekranda plan olur."
     >

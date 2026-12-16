@@ -83,11 +83,11 @@ function FormatPlaybookForm({ format }: { format: FormatDTO }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-semibold text-[var(--color-text-primary)]">{format.label}</h3>
+        <h3 className="text-base font-medium text-[var(--color-text-primary)]">{format.label}</h3>
         <span className="text-xs text-[var(--color-text-muted)]">v{format.version}</span>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-2 md:grid-cols-2">
         {PLAYBOOK_SECTIONS.map((s) => (
           <div
             key={s.key}

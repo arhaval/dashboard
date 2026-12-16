@@ -3,54 +3,26 @@
  * Büyüme · İçerik · Sosyal · Finans — kapsamlı aylık özet
  */
 
-import { FileOutput as PageIcon } from 'lucide-react';
 import { redirect } from 'next/navigation';
+import { Youtube, Instagram, Tv2 } from 'lucide-react';
 import { PageShell } from '@/components/layout';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { intelligenceReportService } from '@/services/intelligence-report.service';
-import { userService } from '@/services';
-import { MonthPicker } from './month-picker';
-import {
-  
-  Youtube, Instagram, Tv2,
-  BarChart3,
-} from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { PrintButton } from '@/components/ui/print-button';
+import { BarPlot } from '@/components/charts/bar-plot';
+import { KpiCard } from '@/components/ui/kpi-card';
 import { LinkTabs } from '@/components/ui/link-tabs';
+import { PrintButton } from '@/components/ui/print-button';
+import { SectionHeader } from '@/components/ui/section';
+import { pctChange } from '@/components/ui/trend';
 import { REPORT_TABS } from '@/constants/report-tabs';
-import { Trend } from '@/components/ui/trend';
+import { formatCurrency } from '@/lib/utils';
+import { userService } from '@/services';
+import { intelligenceReportService } from '@/services/intelligence-report.service';
+import { MonthPicker } from './month-picker';
+import { MeterLine, PlatformReport, ReportCard, compactNumber } from './report-parts';
 
-// ─── Helpers ──────────────────────────────────────────
-
-function fmt(n: number) {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
-  return n.toLocaleString('tr-TR');
+/** Büyüme skorunun karşılığı (0-100). */
+function scoreLabel(score: number) {
+  return score >= 75 ? 'İyi' : score >= 40 ? 'Orta' : 'Dikkat';
 }
-
-function fmtCurrency(n: number) {
-  return `₺${Math.abs(n).toLocaleString('tr-TR', { minimumFractionDigits: 0 })}`;
-}
-
-function MetricRow({ label, value, prev, unit = '' }: {
-  label: string; value: number; prev: number; unit?: string;
-}) {
-  const pct = prev > 0 ? Math.round(((value - prev) / prev) * 100) : 0;
-  return (
-    <div className="flex items-center justify-between py-2 border-b border-[var(--color-border)] last:border-0">
-      <span className="text-xs text-[var(--color-text-secondary)]">{label}</span>
-      <div className="flex items-center gap-2">
-        <span className="text-sm font-semibold tabular-nums text-[var(--color-text-primary)]">
-          {fmt(value)}{unit}
-        </span>
-        {prev > 0 && <Trend change={pct} />}
-      </div>
-    </div>
-  );
-}
-
-// ─── Page ─────────────────────────────────────────────
 
 interface ReportsPageProps {
   searchParams: Promise<{ month?: string }>;
@@ -77,233 +49,110 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
     intelligenceReportService.getGrowthTrend(6),
   ]);
 
+  const { youtube, instagram, twitch } = report;
+  const views = trend.map((t) => ({ label: t.label.split(' ')[0], value: t.ytViews + t.igViews }));
+  const selected = trend.findIndex((t) => t.month === month);
+  const lead = selected >= 0 ? selected : trend.length - 1;
+  const KIYAS = 'geçen aya göre';
+
   return (
-    <PageShell icon={PageIcon}
+    <PageShell
       title="Aylık Rapor"
-      description={`${report.monthLabel} — kapsamlı performans analizi`}
-    >
-      {/* ── Nav ── */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <LinkTabs items={REPORT_TABS} />
-        <div className="flex items-center gap-2">
+      description={report.monthLabel}
+      actions={
+        <>
           <MonthPicker months={months} currentMonth={month} />
           <PrintButton label="PDF" />
-        </div>
+        </>
+      }
+    >
+      <div className="mb-3 print:hidden"><LinkTabs items={REPORT_TABS} /></div>
+
+      <div className="grid grid-cols-2 gap-2 xl:grid-cols-[1.7fr_repeat(3,minmax(0,1fr))]">
+        <KpiCard className="max-xl:col-span-2" label="Büyüme skoru" info="YouTube, Instagram ve içerik sayısındaki büyümenin ortalaması; 50 geçen ayla aynı demek"
+          value={String(report.growthScore)} hint="/ 100" featured={{ pct: report.growthScore, label: scoreLabel(report.growthScore) }} />
+        <KpiCard label="İçerik üretimi" info="Bu ay tamamlanan içerikler" value={String(report.contentTotal)}
+          change={pctChange(report.contentTotal, report.contentPrevTotal)} hint={KIYAS} />
+        <KpiCard label="Hedef başarısı" info="Bu ayın hedeflerinden ulaşılan oran" value={`%${report.goalAchievementPct}`}
+          hint={`${report.overdueCount} gecikmiş görev`} />
+        <KpiCard className="max-xl:col-span-2" label="Net" info="Bu ayın geliri eksi gideri" value={formatCurrency(report.net)}
+          change={pctChange(report.net, report.prevNet)} hint={KIYAS} />
       </div>
 
-      {/* ── Büyüme Skoru ── */}
-      <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-        {[
-          {
-            label: 'Büyüme Skoru', value: `${report.growthScore}/100`,
-            sub: report.growthScore >= 70 ? 'İyi gidiyorsunuz' : report.growthScore >= 50 ? 'Geliştirilmeli' : 'Acil önlem gerekli',
-            color: report.growthScore >= 70 ? 'text-[var(--color-success)]' : report.growthScore >= 50 ? 'text-[var(--color-warning)]' : 'text-[var(--color-error)]',
-          },
-          {
-            label: 'İçerik Üretimi', value: String(report.contentTotal),
-            sub: `Geçen ay: ${report.contentPrevTotal}`,
-            pct: report.contentGrowthPct,
-          },
-          {
-            label: 'Hedef Başarısı', value: `%${report.goalAchievementPct}`,
-            sub: `${report.overdueCount} gecikmiş görev`,
-            color: report.goalAchievementPct >= 80 ? 'text-[var(--color-success)]' : 'text-[var(--color-warning)]',
-          },
-          {
-            label: 'Net Gelir', value: fmtCurrency(report.net),
-            sub: `Gelir: ${fmtCurrency(report.income)} · Gider: ${fmtCurrency(report.expense)}`,
-            pct: report.netPct,
-          },
-        ].map((card) => (
-          <Card key={card.label}>
-            <CardContent className="p-4">
-              <p className="text-xs text-[var(--color-text-muted)]">{card.label}</p>
-              <p className={cn('mt-3 text-[28px] leading-none tabular-nums', card.color ?? 'text-[var(--color-text-primary)]')}>
-                {card.value}
-              </p>
-              <div className="mt-1.5 flex items-center gap-2">
-                {card.pct !== undefined && <Trend change={card.pct} />}
-                <p className="text-xs text-[var(--color-text-muted)]">{card.sub}</p>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      <div className="mt-2 grid gap-2 lg:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]">
+        <ReportCard title="Görüntülenme · son 6 ay" info="YouTube video ve Shorts ile Instagram görüntülenmelerinin toplamı">
+          <p className="mt-3 flex items-baseline gap-2.5 text-xs text-[var(--color-text-muted)]">
+            <span className="text-[34px] leading-none tabular-nums text-[var(--color-text-primary)]">{compactNumber(views[lead]?.value ?? 0)}</span>
+            {trend[lead]?.label} · {trend[lead]?.content ?? 0} içerik
+          </p>
+          <BarPlot className="mt-6 min-h-[220px] flex-1" data={views} highlightIndex={lead} format={compactNumber} />
+        </ReportCard>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-
-        {/* ── Sosyal Medya ── */}
-        <div className="lg:col-span-2 space-y-4">
-
-          {/* YouTube */}
-          <Card>
-            <CardHeader className="border-b border-[var(--color-border)] pb-3">
-              <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center surface-control">
-                  <Youtube className="h-4 w-4 text-[var(--color-text-secondary)]" />
-                </div>
-                <CardTitle className="text-sm font-semibold text-[var(--color-text-primary)]">YouTube</CardTitle>
-              </div>
-            </CardHeader>
-            <CardContent className="p-4">
-              <div className="mb-3 flex items-end justify-between">
-                <div>
-                  <p className="text-3xl tabular-nums text-[var(--color-text-primary)]">
-                    {fmt(report.youtube.videoViews + report.youtube.shortsViews)}
-                  </p>
-                  <p className="text-xs text-[var(--color-text-muted)]">toplam görüntüleme</p>
-                </div>
-                <Trend change={report.youtube.prevVideoViews > 0 ? Math.round(((report.youtube.videoViews - report.youtube.prevVideoViews) / report.youtube.prevVideoViews) * 100) : 0} />
-              </div>
-              <MetricRow label="Video görüntüleme" value={report.youtube.videoViews} prev={report.youtube.prevVideoViews} />
-              <MetricRow label="Shorts görüntüleme" value={report.youtube.shortsViews} prev={report.youtube.prevShortsViews} />
-              <MetricRow label="Canlı görüntüleme" value={report.youtube.liveViews} prev={0} />
-              <MetricRow label="Beğeni" value={report.youtube.totalLikes} prev={0} />
-              <MetricRow label="Yorum" value={report.youtube.totalComments} prev={0} />
-              <MetricRow label="Toplam abone" value={report.youtube.subscribersTotal} prev={report.youtube.prevSubscribersTotal} />
-            </CardContent>
-          </Card>
-
-          {/* Instagram */}
-          <Card>
-            <CardHeader className="border-b border-[var(--color-border)] pb-3">
-              <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center surface-control">
-                  <Instagram className="h-4 w-4 text-[var(--color-text-secondary)]" />
-                </div>
-                <CardTitle className="text-sm font-semibold text-[var(--color-text-primary)]">Instagram</CardTitle>
-              </div>
-            </CardHeader>
-            <CardContent className="p-4">
-              <div className="mb-3 flex items-end justify-between">
-                <div>
-                  <p className="text-3xl tabular-nums text-[var(--color-text-primary)]">
-                    {fmt(report.instagram.views)}
-                  </p>
-                  <p className="text-xs text-[var(--color-text-muted)]">görüntüleme</p>
-                </div>
-                <Trend change={report.instagram.prevViews > 0 ? Math.round(((report.instagram.views - report.instagram.prevViews) / report.instagram.prevViews) * 100) : 0} />
-              </div>
-              <MetricRow label="Beğeni" value={report.instagram.likes} prev={0} />
-              <MetricRow label="Yorum" value={report.instagram.comments} prev={0} />
-              <MetricRow label="Kaydetme" value={report.instagram.saves} prev={0} />
-              <MetricRow label="Paylaşım" value={report.instagram.shares} prev={0} />
-              <MetricRow label="Takipçi" value={report.instagram.followersTotal} prev={report.instagram.prevFollowersTotal} />
-            </CardContent>
-          </Card>
-
-          {/* Twitch */}
-          <Card>
-            <CardHeader className="border-b border-[var(--color-border)] pb-3">
-              <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center surface-control">
-                  <Tv2 className="h-4 w-4 text-[var(--color-text-secondary)]" />
-                </div>
-                <CardTitle className="text-sm font-semibold text-[var(--color-text-primary)]">Twitch</CardTitle>
-              </div>
-            </CardHeader>
-            <CardContent className="p-4">
-              <div className="mb-3 flex items-end justify-between">
-                <div>
-                  <p className="text-3xl tabular-nums text-[var(--color-text-primary)]">
-                    {fmt(report.twitch.liveViews)}
-                  </p>
-                  <p className="text-xs text-[var(--color-text-muted)]">canlı izlenme</p>
-                </div>
-                <Trend change={report.twitch.prevLiveViews > 0 ? Math.round(((report.twitch.liveViews - report.twitch.prevLiveViews) / report.twitch.prevLiveViews) * 100) : 0} />
-              </div>
-              <MetricRow label="Ort. izleyici" value={report.twitch.avgViewers} prev={0} />
-              <MetricRow label="Zirve izleyici" value={report.twitch.peakViewers} prev={0} />
-              <MetricRow label="Abone" value={report.twitch.subsTotal} prev={0} />
-              <MetricRow label="Yayın süresi" value={Math.round(report.twitch.totalStreamMinutes / 60)} prev={0} unit=" sa" />
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* ── Sağ Panel ── */}
-        <div className="space-y-4">
-          {/* Finans */}
-          <Card>
-            <CardHeader className="border-b border-[var(--color-border)] pb-3">
-              <CardTitle className="text-sm font-semibold text-[var(--color-text-primary)]">Finansal Özet</CardTitle>
-            </CardHeader>
-            <CardContent className="p-4 space-y-3">
+        <div className="flex flex-col gap-2">
+          <ReportCard title="Para" info="Deftere girilen gelir ve gider" className="flex-1">
+            <dl className="mt-3 divide-y divide-[var(--color-border)]">
               {[
-                { label: 'Gelir', value: report.income, prev: report.prevIncome, pct: report.incomePct, color: 'text-[var(--color-success)]' },
-                { label: 'Gider', value: report.expense, prev: report.prevExpense, pct: report.expensePct, color: 'text-[var(--color-error)]' },
-                { label: 'Net', value: report.net, prev: report.prevNet, pct: report.netPct, color: report.net >= 0 ? 'text-[var(--color-success)]' : 'text-[var(--color-error)]' },
+                { label: 'Gelir', value: report.income, prev: report.prevIncome },
+                { label: 'Gider', value: report.expense, prev: report.prevExpense },
+                { label: 'Net', value: report.net, prev: report.prevNet },
               ].map((row) => (
-                <div key={row.label} className="flex items-center justify-between">
-                  <span className="text-xs text-[var(--color-text-muted)]">{row.label}</span>
-                  <div className="flex items-center gap-2">
-                    <span className={cn('text-sm font-semibold tabular-nums', row.color)}>
-                      {fmtCurrency(row.value)}
-                    </span>
-                    <Trend change={row.pct} goodWhen={row.label === 'Gider' ? 'down' : 'up'} />
-                  </div>
+                <div key={row.label} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                  <dt className="text-[var(--color-text-secondary)]">{row.label}</dt>
+                  <dd className="text-right tabular-nums text-[var(--color-text-primary)]">
+                    {formatCurrency(row.value)}
+                    <span className="ml-2 text-xs text-[var(--color-text-muted)]">geçen ay {formatCurrency(row.prev)}</span>
+                  </dd>
                 </div>
               ))}
-            </CardContent>
-          </Card>
-
-          {/* İçerik Dağılımı */}
-          <Card>
-            <CardHeader className="border-b border-[var(--color-border)] pb-3">
-              <CardTitle className="text-sm font-semibold text-[var(--color-text-primary)]">İçerik Dağılımı</CardTitle>
-              <p className="text-xs text-[var(--color-text-muted)]">Tamamlanan içerikler</p>
-            </CardHeader>
-            <CardContent className="p-4 space-y-3">
+            </dl>
+          </ReportCard>
+          <ReportCard title="İçerik dağılımı" info="Tamamlanan içerikler, iş türüne göre" className="flex-1">
+            <ul className="mt-4 space-y-3.5">
               {[
-                { label: 'Kurgu', value: report.byType.EDIT, color: 'bg-[var(--color-success)]' },
-                { label: 'Seslendirme', value: report.byType.VOICE, color: 'bg-[var(--color-warning)]' },
-                { label: 'Yayın', value: report.byType.STREAM, color: 'bg-[var(--color-info)]' },
-              ].map((row) => {
-                const pct = report.contentTotal > 0 ? Math.round((row.value / report.contentTotal) * 100) : 0;
-                return (
-                  <div key={row.label}>
-                    <div className="mb-1 flex items-center justify-between">
-                      <span className="text-xs text-[var(--color-text-secondary)]">{row.label}</span>
-                      <span className="text-xs font-semibold tabular-nums text-[var(--color-text-primary)]">
-                        {row.value} <span className="text-[var(--color-text-muted)] font-normal">(%{pct})</span>
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-bg-tertiary)]">
-                      <div className={cn('h-full rounded-full transition-all', row.color)} style={{ width: `${pct}%` }} />
-                    </div>
-                  </div>
-                );
-              })}
-            </CardContent>
-          </Card>
-
-          {/* 6 Aylık Trend */}
-          <Card>
-            <CardHeader className="border-b border-[var(--color-border)] pb-3">
-              <CardTitle className="flex items-center gap-2 text-sm font-semibold text-[var(--color-text-primary)]">
-                <BarChart3 className="h-4 w-4 text-[var(--color-text-muted)]" />
-                6 Aylık Trend
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-4 space-y-2">
-              {trend.map((t) => (
-                <div key={t.month} className="flex items-center justify-between py-1">
-                  <span className={cn('text-xs font-medium', t.month === month ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]')}>
-                    {t.label}
-                  </span>
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs tabular-nums text-[var(--color-text-secondary)]">
-                      {t.content} içerik
-                    </span>
-                    <span className="text-xs tabular-nums text-[var(--color-text-muted)]">
-                      {fmt(t.ytViews + t.igViews)} görüntüleme
-                    </span>
-                  </div>
-                </div>
+                { label: 'Kurgu', value: report.byType.EDIT, tone: 'success' as const },
+                { label: 'Seslendirme', value: report.byType.VOICE, tone: 'warning' as const },
+                { label: 'Yayın', value: report.byType.STREAM, tone: 'info' as const },
+              ].map((row) => (
+                <MeterLine key={row.label} label={row.label} value={String(row.value)} tone={row.tone}
+                  pct={report.contentTotal > 0 ? Math.round((row.value / report.contentTotal) * 100) : 0} />
               ))}
-            </CardContent>
-          </Card>
+            </ul>
+          </ReportCard>
         </div>
       </div>
+
+      <section className="mt-6">
+        <SectionHeader title="Platformlar" hint={report.monthLabel} />
+        <div className="grid gap-2 lg:grid-cols-3">
+          <PlatformReport name="YouTube" icon={Youtube} headlineLabel="video + Shorts görüntülenmesi"
+            headline={youtube.videoViews + youtube.shortsViews} prevHeadline={youtube.prevVideoViews + youtube.prevShortsViews}
+            lines={[
+              { label: 'Video', value: youtube.videoViews, prev: youtube.prevVideoViews },
+              { label: 'Shorts', value: youtube.shortsViews, prev: youtube.prevShortsViews },
+              { label: 'Canlı', value: youtube.liveViews },
+              { label: 'Beğeni', value: youtube.totalLikes },
+              { label: 'Yorum', value: youtube.totalComments },
+              { label: 'Toplam abone', value: youtube.subscribersTotal, prev: youtube.prevSubscribersTotal },
+            ]} />
+          <PlatformReport name="Instagram" icon={Instagram} headlineLabel="görüntülenme"
+            headline={instagram.views} prevHeadline={instagram.prevViews}
+            lines={[
+              { label: 'Beğeni', value: instagram.likes },
+              { label: 'Yorum', value: instagram.comments },
+              { label: 'Kaydetme', value: instagram.saves },
+              { label: 'Paylaşım', value: instagram.shares },
+              { label: 'Takipçi', value: instagram.followersTotal, prev: instagram.prevFollowersTotal },
+            ]} />
+          <PlatformReport name="Twitch" icon={Tv2} headlineLabel="canlı izlenme"
+            headline={twitch.liveViews} prevHeadline={twitch.prevLiveViews}
+            lines={[
+              { label: 'Ortalama izleyici', value: twitch.avgViewers },
+              { label: 'Zirve izleyici', value: twitch.peakViewers },
+              { label: 'Abone', value: twitch.subsTotal },
+              { label: 'Yayın süresi', value: Math.round(twitch.totalStreamMinutes / 60), unit: ' sa' },
+            ]} />
+        </div>
+      </section>
     </PageShell>
   );
 }

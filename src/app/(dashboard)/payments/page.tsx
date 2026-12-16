@@ -5,7 +5,7 @@
  * Three tabs: Planned Payments (PENDING), Completed Payments (PAID), Realized Transactions
  */
 
-import { CreditCard as PageIcon } from 'lucide-react';
+import { EmptyState } from '@/components/ui/empty-state';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { PageShell } from '@/components/layout';
@@ -13,11 +13,11 @@ import { Pager } from '@/components/ui/pager';
 import { paginate, parsePage } from '@/lib/paginate';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { StatCard } from '@/components/ui/stat-card';
+import { KpiCard } from '@/components/ui/kpi-card';
 import { paymentService, userService, financeService, workItemService } from '@/services';
 import { cn, formatDate, formatCurrency } from '@/lib/utils';
 import { tr } from '@/lib/i18n';
-import { Plus, Clock, CheckCircle2, DollarSign, TrendingUp } from 'lucide-react';
+import { Wallet, Plus } from 'lucide-react';
 import { PaymentFilters } from './filters';
 import { PaymentDeleteButton } from './delete-button';
 import { FinanceHubTabs } from '../finance/finance-hub-tabs';
@@ -54,8 +54,8 @@ interface PaymentsTableProps {
 function CompletedPaymentsTable({ payments }: PaymentsTableProps) {
   if (payments.length === 0) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center gap-4 surface-card text-[var(--color-text-muted)]">
-        <p>{tr.table.noData}</p>
+      <div className="surface-card">
+        <EmptyState icon={Wallet} title="Yapılmış ödeme yok" text="Bekleyen bir ödemeyi tamamladığında buraya geçer." />
       </div>
     );
   }
@@ -210,7 +210,7 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
     const financeStats = await financeService.getStats();
 
     return (
-      <PageShell icon={PageIcon}
+      <PageShell
         title={tr.pages.payments.title}
         description={tr.pages.payments.subtitle}
       >
@@ -218,11 +218,11 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
         <PaymentsTabs activeTab={activeTab} />
 
         {/* Stats Summary for Realized Transactions */}
-        <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard title="Toplam İşlem" value={financeStats.transactionCount.toString()} description="Kayıtlı işlem" icon={CheckCircle2} />
-          <StatCard title="Gelir" value={formatCurrency(financeStats.totalIncome)} description="Toplam" icon={TrendingUp} />
-          <StatCard title="Gider" value={formatCurrency(financeStats.totalExpenses)} description="Toplam" icon={DollarSign} />
-          <StatCard title="Net Bakiye" value={formatCurrency(financeStats.netBalance)} description={financeStats.netBalance >= 0 ? 'Kârlı' : 'Zararlı'} icon={DollarSign} />
+        <div className="mb-6 grid grid-cols-2 gap-2 lg:grid-cols-4">
+          <KpiCard label="Toplam İşlem" info="Defterdeki gelir ve gider kayıtlarının sayısı" value={financeStats.transactionCount.toString()} hint="Kayıtlı işlem" />
+          <KpiCard label="Gelir" info="Defterdeki bütün gelirlerin toplamı" value={formatCurrency(financeStats.totalIncome)} hint="Toplam" />
+          <KpiCard label="Gider" info="Defterdeki bütün giderlerin toplamı" value={formatCurrency(financeStats.totalExpenses)} hint="Toplam" />
+          <KpiCard label="Net Bakiye" info="Toplam gelir eksi toplam gider" value={formatCurrency(financeStats.netBalance)} hint={financeStats.netBalance >= 0 ? 'Kârlı' : 'Zararlı'} />
         </div>
 
         {/* Add Transaction Form */}
@@ -256,7 +256,7 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
     const paged = paginate(payments, parsePage(params.sayfa));
 
     return (
-      <PageShell icon={PageIcon}
+      <PageShell
         title={tr.pages.payments.title}
         description={tr.pages.payments.subtitle}
       >
@@ -264,9 +264,9 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
         <PaymentsTabs activeTab={activeTab} />
 
         {/* Stats Summary */}
-        <div className="mb-6 grid gap-4 sm:grid-cols-2">
-          <StatCard title="Tamamlanan Ödeme" value={payments.length.toString()} description="Tüm zamanlar" icon={CheckCircle2} />
-          <StatCard title="Toplam Ödenen" value={formatCurrency(totalPaidAmount)} description="Kümülatif" icon={DollarSign} />
+        <div className="mb-6 grid grid-cols-2 gap-2">
+          <KpiCard label="Tamamlanan Ödeme" info="Ekibe yapılan ödemelerin sayısı" value={payments.length.toString()} hint="Tüm zamanlar" />
+          <KpiCard label="Toplam Ödenen" info="Ekibe bugüne kadar ödenen toplam" value={formatCurrency(totalPaidAmount)} hint="Kümülatif" />
         </div>
 
         {/* User filter only (no status filter) */}
@@ -300,7 +300,7 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
   ]);
 
   return (
-    <PageShell icon={PageIcon}
+    <PageShell
       title={tr.pages.payments.title}
       description={tr.pages.payments.subtitle}
       actions={
@@ -316,30 +316,26 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
       <PaymentsTabs activeTab={activeTab} />
 
       {/* ── Stat Cards ── */}
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          title="Bekleyen Ödeme"
+      <div className="mb-6 grid grid-cols-2 gap-2 lg:grid-cols-4">
+        <KpiCard
+          label="Bekleyen Ödeme" info="Oluşturulmuş ama henüz yapılmamış ödemeler"
           value={stats.pending.toString()}
-          description="İşlem bekliyor"
-          icon={Clock}
+          hint="İşlem bekliyor"
         />
-        <StatCard
-          title="Tamamlanan"
+        <KpiCard
+          label="Tamamlanan" info="Yapılmış ödemelerin sayısı"
           value={stats.paid.toString()}
-          description="Ödenmiş"
-          icon={CheckCircle2}
+          hint="Ödenmiş"
         />
-        <StatCard
-          title="Toplam Ödenen"
+        <KpiCard
+          label="Toplam Ödenen" info="Ekibe bugüne kadar ödenen toplam"
           value={formatCurrency(stats.totalAmount)}
-          description="Tüm zamanlar"
-          icon={DollarSign}
+          hint="Tüm zamanlar"
         />
-        <StatCard
-          title="Bu Sefer Ödenecek"
+        <KpiCard
+          label="Bu Sefer Ödenecek" info="Aşağıdaki listede bekleyen ödemelerin toplamı"
           value={formatCurrency(payments.reduce((s, p) => s + (p.amount || 0), 0))}
-          description={`${payments.length} ödeme seçili`}
-          icon={TrendingUp}
+          hint={`${payments.length} ödeme seçili`}
         />
       </div>
 
@@ -358,7 +354,7 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
         return (
           <Card className="mb-6">
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-semibold text-[var(--color-text-primary)]">
+              <CardTitle>
                 Kişi Bazlı Ödeme Özeti
               </CardTitle>
               <p className="text-xs text-[var(--color-text-muted)]">Bekleyen ödemeler kişiye göre</p>

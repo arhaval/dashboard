@@ -4,7 +4,6 @@
  * uygulanır. Dış ortakta iki rakam: hak ediş + faturalanan (kâr = fark).
  */
 
-import { Coins as PageIcon } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { PageShell } from '@/components/layout';
 import { userService } from '@/services';
@@ -29,7 +28,7 @@ export default async function RateCardsPage() {
   const activeUsers = users.filter((u) => u.is_active);
 
   return (
-    <PageShell icon={PageIcon}
+    <PageShell
       title="Ücretler"
       description="Her çalışanın iş başına fiyatı. İş girildiğinde otomatik uygulanır; dış ortakta hem hak ediş hem faturalanan tutar girilir."
       actions={<RepriceButton />}

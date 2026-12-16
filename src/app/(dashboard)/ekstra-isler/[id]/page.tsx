@@ -4,15 +4,15 @@
  * Kolonlar: Tarih · Yayıncı · Harita Sayısı · Ücret (ortağın ödediği).
  */
 
-import { Building2 as PageIcon } from 'lucide-react';
 import { redirect, notFound } from 'next/navigation';
-import Link from 'next/link';
+import { KpiCard } from '@/components/ui/kpi-card';
+import { EmptyState } from '@/components/ui/empty-state';
 import { PageShell } from '@/components/layout';
 import { Card, CardContent } from '@/components/ui/card';
 import { userService, workItemService } from '@/services';
 import { clientService } from '@/services/client.service';
 import { formatCurrency } from '@/lib/utils';
-import { ArrowLeft } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import { ReportMonthNav } from './month-nav';
 import { ReportExport } from './report-export';
 
@@ -72,29 +72,26 @@ export default async function ClientReportPage({
   const label = monthLabel(month);
 
   return (
-    <PageShell icon={PageIcon}
-      title={`${client.name} — İş Raporu`}
-      description={`${label} · ortağa gönderilecek döküm`}
+    <PageShell
+      back={{ href: '/ekstra-isler' }}
+      title={client.name}
+      description={`İş raporu · ${label}`}
       actions={
-        <ReportExport clientName={client.name} monthLabel={label} rows={rows} total={total} />
+        <>
+          <ReportMonthNav month={month} />
+          <ReportExport clientName={client.name} monthLabel={label} rows={rows} total={total} />
+        </>
       }
-        >
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <Link
-          href="/ekstra-isler"
-          className="inline-flex items-center gap-1.5 text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
-        >
-          <ArrowLeft className="h-4 w-4" /> Ekstra İşler
-        </Link>
-        <ReportMonthNav month={month} />
+    >
+      <div className="mb-2 grid grid-cols-2 gap-2 lg:grid-cols-3">
+        <KpiCard label="İş" info="Bu ay bu müşteri için yapılan yayınlar" value={String(rows.length)} hint={label} />
+        <KpiCard label="Harita" info="Yayınlardaki toplam harita sayısı" value={String(rows.reduce((s, r) => s + (r.maps ?? 0), 0))} hint={label} />
+        <KpiCard label="Toplam ücret" info="Ortağın ödeyeceği tutar" value={formatCurrency(total)} hint={label} />
       </div>
-
       <Card>
         <CardContent className="pt-6">
           {rows.length === 0 ? (
-            <p className="py-10 text-center text-sm text-[var(--color-text-muted)]">
-              {label} için {client.name} işi yok.
-            </p>
+            <EmptyState icon={FileText} title="Bu ay iş yok" text={`${label} için ${client.name} adına girilmiş iş bulunmuyor.`} />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -125,10 +122,10 @@ export default async function ClientReportPage({
                 </tbody>
                 <tfoot>
                   <tr>
-                    <td colSpan={3} className="pt-3 text-right text-sm font-semibold text-[var(--color-text-secondary)]">
+                    <td colSpan={3} className="pt-3 text-right text-sm text-[var(--color-text-secondary)]">
                       Toplam
                     </td>
-                    <td className="pt-3 text-right text-base font-semibold text-[var(--color-text-primary)]">
+                    <td className="pt-3 text-right text-base text-[var(--color-text-primary)]">
                       {formatCurrency(total)}
                     </td>
                   </tr>

@@ -7,7 +7,9 @@ import { cn } from '@/lib/utils';
 import { visibleSections } from './nav-config';
 
 /** Bu kadar sayfası olmayan rollerde arama gösterilmez. */
-const MIN_PAGES_FOR_SEARCH = 8;
+export const MIN_PAGES_FOR_SEARCH = 8;
+/** Yan menüdeki görünüm satırı aramayı bu olayla açar. */
+export const OPEN_PALETTE_EVENT = 'arhaval:sayfa-ara';
 
 interface CommandPaletteProps {
   userRole: string;
@@ -42,8 +44,13 @@ export function CommandPalette({ userRole, allowedPages }: CommandPaletteProps) 
         setOpen((v) => !v);
       }
     };
+    const show = () => setOpen(true);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener(OPEN_PALETTE_EVENT, show);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener(OPEN_PALETTE_EVENT, show);
+    };
   }, [items.length]);
 
   React.useEffect(() => {
@@ -76,12 +83,11 @@ export function CommandPalette({ userRole, allowedPages }: CommandPaletteProps) 
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="surface-control flex h-9 items-center gap-2 px-2.5 text-sm text-[var(--color-text-muted)] transition hover:border-[var(--color-border-hover)] hover:text-[var(--color-text-primary)]"
+        className="surface-control flex h-10 w-10 items-center justify-center text-[var(--color-text-secondary)] transition hover:border-[var(--color-border-hover)] hover:text-[var(--color-text-primary)]"
         aria-label="Sayfa ara"
         title="Sayfa ara (Ctrl+K)"
       >
         <Search className="h-4 w-4" />
-        <kbd className="hidden text-xs xl:inline">Ctrl K</kbd>
       </button>
 
       {open && (

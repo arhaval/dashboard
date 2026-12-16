@@ -1,9 +1,12 @@
 /**
  * Dashboard görsel parçaları — yayıncı, admin ve diğer roller
- * aynı parçaları kullanır: OverviewCard · WorkloadStrip · CapacityCard · BarsChart
+ * aynı parçaları kullanır: WorkloadStrip · CapacityCard · BarsChart
  */
 
-import { Info, TrendingUp, TrendingDown, Cloud, Clock, type LucideIcon } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronRight } from 'lucide-react';
+import { BarPlot } from '@/components/charts/bar-plot';
+import { InfoHint } from '@/components/ui/info-hint';
 
 /** İnce çapraz tarama — iz/boş alan dokusu */
 const HATCH = 'var(--hatch)';
@@ -15,106 +18,33 @@ export function shortTL(n: number): string {
   return `₺${Math.round(n).toLocaleString('tr-TR')}`;
 }
 
-/** Kart başlığı + sağda küçük etiket (chip) */
+/** Kart başlığı (soluk) + sağda dönem */
 function Head({ title, subtitle, chip }: { title: string; subtitle?: string; chip?: string }) {
   return (
     <div className="flex items-start justify-between gap-3">
-      <div className="min-w-0">
-        <h3 className="truncate text-sm font-semibold text-[var(--color-text-primary)]">{title}</h3>
-        {subtitle && <p className="mt-0.5 truncate text-xs text-[var(--color-text-muted)]">{subtitle}</p>}
-      </div>
-      {chip && (
-        <span className="flex flex-shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] px-2.5 py-1 text-xs text-[var(--color-text-secondary)]">
-            <Clock className="h-3.5 w-3.5" /> {chip}
-          </span>
-      )}
+      <h3 className="min-w-0 truncate text-sm text-[var(--color-text-secondary)]">{title}{chip && ` · ${chip.toLocaleLowerCase('tr-TR')}`}</h3>
+      {subtitle && <InfoHint text={subtitle} />}
     </div>
   );
 }
 
-/* ── Bölüm başlığı ── */
+/* ── Bölüm başlığı: başlık · soluk bilgi, sağda "Tümü ›" ── */
 
-export function SectionHead({ title, chip }: { title: string; chip?: string }) {
-  return (
-    <div className="mb-3 flex items-center justify-between">
-      <h2 className="text-[15px] font-semibold text-[var(--color-text-primary)]">{title}</h2>
-      {chip && (
-        <span className="flex items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] px-2.5 py-1 text-xs text-[var(--color-text-secondary)]">
-          <Clock className="h-3.5 w-3.5" /> {chip}
-        </span>
-      )}
-    </div>
-  );
-}
-
-/* ── Genel bakış kartı ─────────────────────────────────────────── */
-
-export function OverviewCard({
-  label, hint, value, trend, trendText, icon: Icon,
-}: {
-  label: string; hint: string; value: string;
-  trend: 'up' | 'down' | 'neutral'; trendText: string;
-  icon: LucideIcon;
+export function SectionHead({ title, chip, action, children }: {
+  title: string; chip?: string; action?: { label: string; href: string }; children?: React.ReactNode;
 }) {
-  const TrendIcon = trend === 'down' ? TrendingDown : TrendingUp;
-  const trendColor = trend === 'down' ? 'var(--color-error)' : trend === 'up' ? 'var(--color-success)' : 'var(--color-text-muted)';
   return (
-    <div className={`${CARD} p-4`}>
-      <div className="flex items-start justify-between gap-2">
-        <p className="flex min-w-0 items-center gap-1.5 truncate text-sm text-[var(--color-text-secondary)]">
-          {label}
-          <Info className="h-3.5 w-3.5 flex-shrink-0 text-[var(--color-text-muted)]" aria-label={hint}>
-            <title>{hint}</title>
-          </Info>
-        </p>
-        <Icon className="h-5 w-5 flex-shrink-0 text-[var(--color-text-muted)]" />
-      </div>
-      <p className="mt-5 truncate text-[28px] leading-none tabular-nums text-[var(--color-text-primary)]">
-        {value}
-      </p>
-      <p className="mt-2.5 flex items-center gap-1.5 truncate text-xs" style={{ color: trendColor }}>
-        {trend !== 'neutral' && <TrendIcon className="h-3.5 w-3.5 flex-shrink-0" />}
-        <span className={trend === 'neutral' ? '' : 'font-medium'}>{trendText}</span>
-      </p>
-    </div>
-  );
-}
-
-/* ── Dönem kartı: bu ay (büyük) + toplam (küçük) ────────────────
- * Telefonda 2×2 ızgarada sığacak kadar kompakt; büyük ekranda ferahlar. */
-
-export function PeriodStatCard({
-  label, icon: Icon, month, monthLabel = 'Bu ay', total, totalLabel = 'Toplam', note,
-}: {
-  label: string; icon: LucideIcon;
-  /** Bu ayın değeri (biçimlenmiş). */
-  month: string;
-  monthLabel?: string;
-  /** Tüm zamanların değeri (biçimlenmiş). */
-  total: string;
-  totalLabel?: string;
-  /** İsteğe bağlı kısa not (ör. "+2 geçen aya göre"). */
-  note?: { text: string; tone: 'up' | 'down' | 'neutral' };
-}) {
-  const noteColor = note?.tone === 'down' ? 'var(--color-error)' : note?.tone === 'up' ? 'var(--color-success)' : 'var(--color-text-muted)';
-  return (
-    <div className={`${CARD} p-3 sm:p-4`}>
-      <div className="flex items-center justify-between gap-2">
-        <p className="truncate text-xs text-[var(--color-text-secondary)] sm:text-sm">{label}</p>
-        <Icon className="h-4 w-4 flex-shrink-0 sm:h-5 sm:w-5 text-[var(--color-text-muted)]" />
-      </div>
-      <p className="mt-2 text-xs text-[var(--color-text-muted)] sm:mt-3">{monthLabel}</p>
-      <p className="truncate text-xl leading-tight tabular-nums text-[var(--color-text-primary)] sm:text-[28px]">
-        {month}
-      </p>
-      {note && (
-        <p className="mt-0.5 truncate text-[11px] sm:text-xs" style={{ color: noteColor }}>{note.text}</p>
+    <div className="mb-3 flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <h2 className="text-[17px] text-[var(--color-text-primary)]">
+        {title}
+        {chip && <span className="ml-2 text-[13px] text-[var(--color-text-muted)]">· {chip}</span>}
+      </h2>
+      {action && (
+        <Link href={action.href} className="flex flex-shrink-0 items-center gap-1.5 text-sm text-[var(--color-text-primary)] hover:underline">
+          {action.label} <ChevronRight className="h-4 w-4" />
+        </Link>
       )}
-      {/* Telefonda etiket üstte, tutar altta — dar kartta para tutarı kesilmesin */}
-      <div className="mt-2.5 flex flex-col gap-0.5 border-t border-[var(--color-border)] pt-2 sm:mt-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-2">
-        <span className="text-[11px] text-[var(--color-text-muted)] sm:text-xs">{totalLabel}</span>
-        <span className="text-sm font-medium tabular-nums text-[var(--color-text-secondary)]">{total}</span>
-      </div>
+      {children}
     </div>
   );
 }
@@ -130,12 +60,7 @@ export function WorkloadStrip({
   const C = 2 * Math.PI * 14;
   return (
     <section>
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-[15px] font-semibold text-[var(--color-text-primary)]">{title}</h2>
-        <span className="flex items-center gap-1.5 text-xs text-[var(--color-text-secondary)]">
-          <Cloud className="h-3.5 w-3.5" /> {openLabel}
-        </span>
-      </div>
+      <SectionHead title={title} chip={openLabel} />
       {/* gap-px + kenar rengi zemin = her kolon sayısında 1px iç ayraç */}
       <div className={`grid gap-px overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-border)] ${items.length === 3 ? 'sm:grid-cols-3' : items.length === 5 ? 'lg:grid-cols-5' : 'sm:grid-cols-2 2xl:grid-cols-4'}`}>
         {items.map((it) => (
@@ -220,9 +145,6 @@ export function CapacityCard({
 
 /* ── Sütun grafik: taralı sütunlar, yalnız öne çıkan dolu ve renkli ── */
 
-/** Izgara çizgilerinin yerleri (grafik yüksekliğinin yüzdesi). */
-const GRID_LINES = [0, 25, 50, 75];
-
 export function BarsChart({
   title, subtitle, chip, data, highlightIndex, callout, avgPrefix = 'Ort.', emptyText = 'Henüz veri yok', format = String,
 }: {
@@ -240,52 +162,14 @@ export function BarsChart({
   const hi = highlightIndex ?? data.length - 1;
   const active = data.filter((d) => d.value > 0);
   const avg = active.length ? active.reduce((s, d) => s + d.value, 0) / active.length : 0;
-  const top = Math.max(...data.map((d) => d.value), avg, 1) * 1.25;
-
   return (
     <div className={`${CARD} flex flex-col p-5`}>
       <Head title={title} subtitle={subtitle} chip={chip} />
       {data.length === 0 ? (
         <p className="flex flex-1 items-center justify-center py-16 text-sm text-[var(--color-text-muted)]">{emptyText}</p>
       ) : (
-        <>
-          <div className="relative mt-6 flex h-52 gap-3 sm:gap-4">
-            {GRID_LINES.map((y) => (
-              <div key={y} className="pointer-events-none absolute inset-x-0 border-t border-dashed border-[var(--color-border)]" style={{ bottom: `${y}%` }} />
-            ))}
-            {avg > 0 && (
-              <div className="pointer-events-none absolute inset-x-0 z-10 border-t border-dashed border-[var(--color-text-muted)]" style={{ bottom: `${(avg / top) * 100}%` }}>
-                <span className="absolute right-0 -translate-y-1/2 rounded-full border border-[var(--color-border-hover)] bg-[var(--color-bg-tertiary)] px-2 py-0.5 text-[11px] text-[var(--color-text-secondary)]">
-                  {avgPrefix} {format === String ? avg.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) : format(avg)}
-                </span>
-              </div>
-            )}
-            {data.map((d, i) => {
-              const height = `max(${(d.value / top) * 100}%, 14px)`;
-              const lead = i === hi;
-              return (
-                <div key={i} className="relative h-full flex-1" title={`${d.label}: ${format(d.value)}`}>
-                  {d.value > 0 && (
-                    <>
-                      <div className={`absolute inset-x-0 bottom-0 mx-auto max-w-[72px] rounded-[10px] ${lead ? 'bg-[var(--color-accent)]' : ''}`}
-                        style={{ height, ...(lead ? {} : { backgroundImage: HATCH }) }} />
-                      <i className="absolute left-1/2 z-20 h-2.5 w-2.5 -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-white bg-[var(--color-bg-primary)]" style={{ bottom: height }} />
-                      <span className={`absolute left-1/2 z-20 -translate-x-1/2 whitespace-nowrap text-xs tabular-nums ${lead ? 'rounded-full bg-[var(--color-bg-tertiary)] px-2 py-0.5 text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)]'}`}
-                        style={{ bottom: `calc(${height} + 10px)` }}>
-                        {lead && callout ? `${callout} · ` : ''}{format(d.value)}
-                      </span>
-                    </>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-          <div className="mt-3 flex gap-3 sm:gap-4">
-            {data.map((d, i) => (
-              <span key={i} className={`min-w-0 flex-1 truncate text-center text-xs ${i === hi ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]'}`}>{d.label}</span>
-            ))}
-          </div>
-        </>
+        <BarPlot className="mt-6 h-[220px]" data={data} highlightIndex={hi} format={format} calloutPrefix={callout}
+            average={avg} averageLabel={`${avgPrefix} ${format === String ? avg.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) : format(avg)}`} />
       )}
     </div>
   );

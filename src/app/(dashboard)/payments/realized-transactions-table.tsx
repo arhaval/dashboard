@@ -5,11 +5,12 @@
  * Shows list of manual income/expense transactions
  */
 
+import { EmptyState } from '@/components/ui/empty-state';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { tr } from '@/lib/i18n';
-import { Trash2, ArrowUpCircle, ArrowDownCircle } from 'lucide-react';
+import { ReceiptText, Trash2, ArrowUpCircle, ArrowDownCircle } from 'lucide-react';
 import { deleteRealizedTransaction } from './realized-actions';
 import type { Transaction } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -85,8 +86,8 @@ interface RealizedTransactionsTableProps {
 export function RealizedTransactionsTable({ transactions }: RealizedTransactionsTableProps) {
   if (transactions.length === 0) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center gap-4 surface-card text-[var(--color-text-muted)]">
-        <p>{tr.payment.realized.noTransactions}</p>
+      <div className="surface-card">
+        <EmptyState icon={ReceiptText} title={tr.payment.realized.noTransactions} />
       </div>
     );
   }

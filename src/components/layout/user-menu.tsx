@@ -16,8 +16,8 @@ import type { User } from '@/types';
 interface UserMenuProps {
   user: User;
   onSignOut?: () => void;
-  /** card: yan menü altı, menü yukarı açılır. compact: yalnız avatar, menü aşağı açılır. */
-  variant: 'card' | 'compact';
+  /** card: yan menü altı, menü yukarı açılır; rail: daraltılmış menüde yalnız avatar. compact: yalnız avatar, menü aşağı açılır. */
+  variant: 'card' | 'compact' | 'rail';
 }
 
 export function UserMenu({ user, onSignOut, variant }: UserMenuProps) {
@@ -40,8 +40,8 @@ export function UserMenu({ user, onSignOut, variant }: UserMenuProps) {
   return (
     <div className="relative" ref={ref}>
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label="Kullanıcı menüsü"
-        className={cn('flex items-center gap-2.5 text-left transition', card ? 'surface-card w-full p-2.5 hover:border-[var(--color-border-hover)]' : 'rounded-[var(--radius-md)] p-0.5')}>
-        <Avatar src={user.avatar_url} name={user.full_name} size={card ? 'md' : 'sm'} />
+        className={cn('flex items-center gap-2.5 text-left transition', variant !== 'compact' ? cn('surface-card w-full p-2.5 hover:border-[var(--color-border-hover)]', !card && 'justify-center') : 'rounded-[var(--radius-md)] p-0.5')}>
+        <Avatar src={user.avatar_url} name={user.full_name} size={variant === 'compact' ? 'sm' : 'md'} />
         {card && (
           <>
             <span className="min-w-0 flex-1">
@@ -54,7 +54,7 @@ export function UserMenu({ user, onSignOut, variant }: UserMenuProps) {
       </button>
 
       {open && (
-        <div className={cn('surface-card absolute z-50 w-60 max-w-[calc(100vw-1rem)] p-1.5 animate-fade-in', card ? 'bottom-full left-0 mb-2' : 'right-0 top-full mt-2')}>
+        <div className={cn('surface-card absolute z-50 w-60 max-w-[calc(100vw-1rem)] p-1.5 animate-fade-in', variant !== 'compact' ? 'bottom-full left-0 mb-2' : 'right-0 top-full mt-2')}>
           <div className="mb-1 border-b border-[var(--color-border)] px-3 pb-2.5 pt-1.5">
             <p className="truncate text-sm text-[var(--color-text-primary)]">{user.full_name}</p>
             <p className="truncate text-xs text-[var(--color-text-muted)]">{user.email}</p>

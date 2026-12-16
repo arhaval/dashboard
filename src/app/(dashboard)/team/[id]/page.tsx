@@ -4,16 +4,15 @@
  * Üye: sadece kendi profilini görebilir
  */
 
-import { Users as PageIcon } from 'lucide-react';
 import { redirect, notFound } from 'next/navigation';
-import Link from 'next/link';
 import { PageShell } from '@/components/layout';
-import { Button } from '@/components/ui/button';
+import { Avatar } from '@/components/ui/avatar';
+import { SectionHeader } from '@/components/ui/section';
+import { formatDate } from '@/lib/utils';
 import { userService, financeService, workItemService } from '@/services';
 import { contentQueueService } from '@/services/content-queue.service';
 import { ideaService } from '@/services/idea.service';
 import { tr } from '@/lib/i18n';
-import { ArrowLeft } from 'lucide-react';
 import { InstallCard } from '@/components/notifications/install-card';
 import { MemberProfileCard } from './member-profile-card';
 import { MemberTransactions } from './member-transactions';
@@ -60,18 +59,13 @@ export default async function TeamMemberProfilePage({ params }: PageProps) {
   const showAssignedContent = canSeeWork && (assignedContent.length > 0 || ['PUBLISHER', 'YOUTUBER', 'VOICE', 'EDITOR'].includes(member.role));
 
   return (
-    <PageShell icon={PageIcon}
-      title={isOwnProfile ? 'Profilim' : tr.team.memberDetails}
-      description={member.full_name}
-      actions={
-        <Link href={isAdmin ? '/team' : '/'}>
-          <Button variant="secondary">
-            <ArrowLeft className="h-4 w-4" />
-            {tr.actions.back}
-          </Button>
-        </Link>
-      }
-            >
+    <PageShell
+      back={{ href: isAdmin ? '/team' : '/' }}
+      leading={<Avatar src={member.avatar_url} name={member.full_name} />}
+      title={member.full_name}
+      description={`${tr.roles[member.role as keyof typeof tr.roles] ?? member.role} · ${tr.team.joined.toLocaleLowerCase('tr-TR')} ${formatDate(member.created_at)}`}
+      status={member.is_active ? { label: tr.team.active, tone: 'success' } : { label: tr.team.inactive, tone: 'error' }}
+    >
       <MemberProfileCard member={member} stats={stats} />
 
       {/* Install the PWA — own profile only; hides itself once installed. */}
@@ -79,36 +73,28 @@ export default async function TeamMemberProfilePage({ params }: PageProps) {
 
       {showAssignedContent && (
         <div className="mt-6">
-          <h3 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
-            Sana Düşen İçerikler
-          </h3>
+          <SectionHeader title="Sana Düşen İçerikler" />
           <MemberAssignedContent items={assignedContent} />
         </div>
       )}
 
       {canSeeWork && ideaStats.length > 0 && (
         <div className="mt-6">
-          <h3 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
-            Fikirlerinin Getirisi
-          </h3>
+          <SectionHeader title="Fikirlerinin Getirisi" />
           <MemberIdeaStats stats={ideaStats} />
         </div>
       )}
 
       {canSeeWork && (
         <div className="mt-6">
-          <h3 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
-            İş Takibi
-          </h3>
+          <SectionHeader title="İş Takibi" />
           <MemberWork workItems={workItems} />
         </div>
       )}
 
       {isAdmin && (
         <div className="mt-6">
-          <h3 className="mb-4 text-lg font-medium text-[var(--color-text-primary)]">
-            Son İşlemler
-          </h3>
+          <SectionHeader title="Son İşlemler" />
           <MemberTransactions transactions={transactions} />
         </div>
       )}

@@ -4,11 +4,12 @@
  * alacak ve ödenen listeleri.
  */
 
-import { CreditCard as PageIcon, Banknote, Wallet, TrendingUp, Radio, Mic, Scissors, Receipt } from 'lucide-react';
+import { Banknote, Radio, Mic, Scissors, Receipt } from 'lucide-react';
 import { formatCurrency, getWorkTypeLabel } from '@/lib/utils';
 import { tr } from '@/lib/i18n';
 import { PageShell } from '@/components/layout';
-import { OverviewCard, CapacityCard, BarsChart, SectionHead, shortTL } from '@/components/dashboard/widgets';
+import { CapacityCard, BarsChart, SectionHead, shortTL } from '@/components/dashboard/widgets';
+import { KpiCard } from '@/components/ui/kpi-card';
 import { LedgerList, type LedgerRow } from '@/components/dashboard/ledger-list';
 import { TR_MONTHS, shortDate } from '@/components/dashboard/utils';
 import type { User, WorkItem, Payment, Transaction, WorkType } from '@/types';
@@ -87,24 +88,19 @@ export function UserPaymentsView({
   }));
 
   return (
-    <PageShell icon={PageIcon} title={tr.pages.payments.title} description="Ödeme durumun">
+    <PageShell title={tr.pages.payments.title} description="Ödeme durumun">
       <div className="space-y-6">
         <section>
           <SectionHead title="Genel bakış" chip="Tüm zamanlar" />
-          <div className="grid gap-3 md:grid-cols-3">
-            <OverviewCard label="Toplam ödenen" hint="Hesabına geçen tüm ödemeler" value={formatCurrency(totalPaid)}
-              trend={paidRows.length ? 'up' : 'neutral'} trendText={`${paidRows.length} ödeme alındı`}
-              icon={Banknote} />
-            <OverviewCard label="Bekleyen alacak" hint="Onaylanmış ama henüz ödenmemiş işlerin" value={formatCurrency(totalPending)}
-              trend={approvedWorkItems.length ? 'up' : 'neutral'}
-              trendText={approvedWorkItems.length ? `${approvedWorkItems.length} iş ödeme bekliyor` : 'Bekleyen yok'}
-              icon={Wallet} />
-            <OverviewCard label="Toplam kazanç" hint="Ödenen + bekleyen alacak" value={formatCurrency(totalPaid + totalPending)}
-              trend="neutral" trendText="Ödenen + alacak" icon={TrendingUp} />
+          <div className="grid grid-cols-2 gap-2 max-md:[&>:last-child]:col-span-2 md:grid-cols-3">
+            <KpiCard label="Toplam ödenen" info="Hesabına geçen tüm ödemeler" value={formatCurrency(totalPaid)} hint={`${paidRows.length} ödeme alındı`} />
+            <KpiCard label="Bekleyen alacak" info="Onaylanmış ama henüz ödenmemiş işlerin" value={formatCurrency(totalPending)}
+              hint={approvedWorkItems.length ? `${approvedWorkItems.length} iş ödeme bekliyor` : 'Bekleyen yok'} />
+            <KpiCard label="Toplam kazanç" info="Ödenen + bekleyen alacak" value={formatCurrency(totalPaid + totalPending)} hint="Ödenen + alacak" />
           </div>
         </section>
 
-        <div className="grid gap-3 lg:grid-cols-2">
+        <div className="grid gap-2 lg:grid-cols-2">
           <CapacityCard
             title="Kazanç dağılımı"
             subtitle="Ödenen ve bekleyen"

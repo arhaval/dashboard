@@ -4,10 +4,11 @@
  * Server component - no 'use client' needed.
  */
 
+import { EmptyState } from '@/components/ui/empty-state';
 import { cn, formatDate, formatCurrency } from '@/lib/utils';
 import { PAGINATION } from '@/constants';
 import { tr } from '@/lib/i18n';
-import { ArrowUpCircle, ArrowDownCircle } from 'lucide-react';
+import { ReceiptText, ArrowUpCircle, ArrowDownCircle } from 'lucide-react';
 import type { Transaction } from '@/types';
 
 interface MemberTransactionsProps {
@@ -17,9 +18,7 @@ interface MemberTransactionsProps {
 export function MemberTransactions({ transactions }: MemberTransactionsProps) {
   if (transactions.length === 0) {
     return (
-      <div className="surface-card p-8 text-center text-[var(--color-text-muted)]">
-        Bu kullanıcıya ait işlem bulunamadı
-      </div>
+      <div className="surface-card"><EmptyState icon={ReceiptText} title="İşlem yok" text="Bu kişiye bağlı gelir ya da gider girilince burada görünür." /></div>
     );
   }
 

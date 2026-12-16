@@ -3,29 +3,23 @@
  * İçerik + Finans + Ekip — haftalık performans özeti
  */
 
-import { FileOutput as PageIcon } from 'lucide-react';
 import { redirect } from 'next/navigation';
-import { PageShell } from '@/components/layout';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { intelligenceReportService, getPrevWeekRange } from '@/services/intelligence-report.service';
-import { userService } from '@/services';
-import {
-  CheckCircle2, XCircle, AlertCircle,
-  ChevronLeft,
-} from 'lucide-react';
-import { cn } from '@/lib/utils';
 import Link from 'next/link';
-import { DotMeter } from '@/components/ui/dot-meter';
-import { PrintButton } from '@/components/ui/print-button';
-import { LinkTabs } from '@/components/ui/link-tabs';
-import { REPORT_TABS } from '@/constants/report-tabs';
+import { CalendarRange, ChevronLeft, Target } from 'lucide-react';
+import { PageShell } from '@/components/layout';
+import { Badge } from '@/components/ui/badge';
 import { buttonClass } from '@/components/ui/button';
-
-// ─── Helpers ──────────────────────────────────────────
-
-function fmtCurrency(n: number) {
-  return `₺${Math.abs(n).toLocaleString('tr-TR', { minimumFractionDigits: 0 })}`;
-}
+import { EmptyState } from '@/components/ui/empty-state';
+import { KpiCard } from '@/components/ui/kpi-card';
+import { LinkTabs } from '@/components/ui/link-tabs';
+import { PrintButton } from '@/components/ui/print-button';
+import { SectionHeader } from '@/components/ui/section';
+import { TickMeter } from '@/components/ui/tick-meter';
+import { REPORT_TABS } from '@/constants/report-tabs';
+import { cn, formatCurrency } from '@/lib/utils';
+import { userService } from '@/services';
+import { intelligenceReportService, getPrevWeekRange } from '@/services/intelligence-report.service';
+import { ReportCard } from '../report-parts';
 
 const PLATFORM_LABEL: Record<string, string> = {
   YOUTUBE: 'YouTube', INSTAGRAM: 'Instagram', X: 'Twitter/X',
@@ -34,16 +28,23 @@ const SUBTYPE_LABEL: Record<string, string> = {
   VIDEO: 'Video', SHORTS: 'Shorts', REELS: 'Reels', POST: 'Gönderi',
 };
 
-function ScoreBadge({ score }: { score: number }) {
-  const tone = score >= 80 ? undefined : score >= 60 ? 'warning' : 'error';
-  const label = score >= 80 ? 'İyi' : score >= 60 ? 'Orta' : 'Dikkat';
+const STATUS: Record<string, { label: string; tone: 'success' | 'warning' | 'error' }> = {
+  hit: { label: 'Tutturuldu', tone: 'success' },
+  close: { label: 'Yakın', tone: 'warning' },
+  miss: { label: 'Eksik', tone: 'error' },
+};
 
+function NoteList({ title, info, items, dot }: { title: string; info: string; items: string[]; dot: string }) {
   return (
-    <div className="surface-card surface-glow p-4" data-tone={tone}>
-      <p className="text-xs text-[var(--color-text-muted)]">Haftalık skor</p>
-      <p className="mt-2 text-[32px] leading-none tabular-nums text-[var(--color-text-primary)]">{score}</p>
-      <DotMeter pct={score} label={label} className="mt-5" />
-    </div>
+    <ReportCard title={title} info={info}>
+      <ul className="mt-3 space-y-2.5 text-sm text-[var(--color-text-primary)]">
+        {items.map((text) => (
+          <li key={text} className="flex items-start gap-2.5">
+            <i className={cn('mt-[7px] h-1.5 w-1.5 flex-shrink-0 rounded-full', dot)} aria-hidden /> {text}
+          </li>
+        ))}
+      </ul>
+    </ReportCard>
   );
 }
 
@@ -61,239 +62,85 @@ export default async function WeeklyReportPage({ searchParams }: WeeklyReportPag
   const report = await intelligenceReportService.getWeeklyReport(params.week);
   const prevWeek = getPrevWeekRange();
 
+  const scoreLabel = report.score >= 75 ? 'İyi' : report.score >= 40 ? 'Orta' : 'Dikkat';
+  const empty = report.highlights.length === 0 && report.gaps.length === 0;
+
   return (
-    <PageShell icon={PageIcon}
+    <PageShell
       title="Haftalık Rapor"
       description={report.week.label}
+      actions={
+        <>
+          <Link href={`/reports/weekly?week=${prevWeek.start}`} title={prevWeek.label} className={buttonClass({ variant: 'secondary', className: 'print:hidden' })}>
+            <ChevronLeft className="h-4 w-4" /> Geçen hafta
+          </Link>
+          <PrintButton label="PDF" />
+        </>
+      }
     >
-      {/* ── Nav ── */}
-      <div className="mb-6 flex items-center justify-between">
-        <LinkTabs items={REPORT_TABS} />
-        <PrintButton label="Yazdır / PDF" />
+      <div className="mb-3 print:hidden"><LinkTabs items={REPORT_TABS} /></div>
+
+      <div className="grid grid-cols-2 gap-2 xl:grid-cols-[1.7fr_repeat(3,minmax(0,1fr))]">
+        <KpiCard className="max-xl:col-span-2" label="Haftalık skor" info="İçerik hedefi, para ve tamamlanan işlerden hesaplanan 100 üzerinden puan"
+          value={String(report.score)} hint="/ 100" featured={{ pct: report.score, label: scoreLabel }} />
+        <KpiCard label="İçerik üretimi" info="Haftanın içerik hedefinden yapılanlar" value={`${report.totalDone}/${report.totalTarget}`} hint={`%${report.contentAchievementPct} tamamlandı`} />
+        <KpiCard label="İşler" info="Bu hafta tamamlanan iş kayıtları" value={String(report.completedWorkItems)} hint={`${report.pendingWorkItems} iş bekliyor`} />
+        <KpiCard className="max-xl:col-span-2" label="Net" info="Bu haftanın geliri eksi gideri" value={formatCurrency(report.weekNet)}
+          hint={`gelir ${formatCurrency(report.weekIncome)} · gider ${formatCurrency(report.weekExpense)}`} />
       </div>
 
-      {/* ── Üst Özet ── */}
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-4">
-        <ScoreBadge score={report.score} />
-
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-[var(--color-text-muted)]">İçerik Üretimi</p>
-            <p className="mt-2 text-2xl tabular-nums text-[var(--color-text-primary)]">
-              {report.totalDone}
-              <span className="text-sm font-normal text-[var(--color-text-muted)]">/{report.totalTarget}</span>
-            </p>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-bg-tertiary)]">
-              <div
-                className={cn('h-full rounded-full transition-all',
-                  report.contentAchievementPct >= 100 ? 'bg-[var(--color-success)]' :
-                  report.contentAchievementPct >= 75 ? 'bg-[var(--color-warning)]' :
-                  'bg-[var(--color-error)]'
-                )}
-                style={{ width: `${Math.min(report.contentAchievementPct, 100)}%` }}
-              />
-            </div>
-            <p className="mt-1 text-xs text-[var(--color-text-muted)]">%{report.contentAchievementPct} tamamlandı</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-[var(--color-text-muted)]">Bu Hafta Net</p>
-            <p className={cn('mt-2 text-2xl tabular-nums',
-              report.weekNet >= 0 ? 'text-[var(--color-success)]' : 'text-[var(--color-error)]'
-            )}>
-              {report.weekNet >= 0 ? '+' : '-'}{fmtCurrency(report.weekNet)}
-            </p>
-            <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-              Gelir: {fmtCurrency(report.weekIncome)} · Gider: {fmtCurrency(report.weekExpense)}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs text-[var(--color-text-muted)]">İş Kalemleri</p>
-            <p className="mt-2 text-2xl tabular-nums text-[var(--color-text-primary)]">
-              {report.completedWorkItems}
-            </p>
-            <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-              tamamlandı · {report.pendingWorkItems} bekliyor
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* ── İçerik Hedef Tablosu ── */}
-        <div className="lg:col-span-2 space-y-4">
-          <Card>
-            <CardHeader className="border-b border-[var(--color-border)] pb-3">
-              <CardTitle className="text-sm font-semibold text-[var(--color-text-primary)]">
-                İçerik Üretim Tablosu
-              </CardTitle>
-              <p className="text-xs text-[var(--color-text-muted)]">{report.week.label}</p>
-            </CardHeader>
-            <CardContent className="p-0">
-              {report.contentRows.length === 0 ? (
-                <div className="py-8 text-center text-sm text-[var(--color-text-muted)]">
-                  Haftalık hedef belirlenmemiş
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                <table className="w-full min-w-[420px]">
+      <div className="mt-6 grid items-start gap-2 lg:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]">
+        <section>
+          <SectionHeader title="İçerik hedefleri" hint={report.week.label} />
+          <div className="surface-card overflow-hidden">
+            {report.contentRows.length === 0 ? (
+              <EmptyState icon={Target} title="Haftalık hedef yok" text="Bu hafta için içerik hedefi belirlenmemiş." />
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[560px] text-sm">
                   <thead>
                     <tr className="border-b border-[var(--color-border)]">
-                      {['Platform', 'Tür', 'Hedef', 'Yapılan', 'Fark', 'Durum'].map((h) => (
-                        <th key={h} className="px-4 py-2.5 text-left text-xs font-medium text-[var(--color-text-muted)]">
-                          {h}
-                        </th>
+                      {['Platform', 'Tür', 'Yapılan', 'İlerleme', 'Durum'].map((h) => (
+                        <th key={h} className="px-4 py-3 text-left text-xs font-medium text-[var(--color-text-muted)]">{h}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
-                    {report.contentRows.map((row) => (
-                      <tr key={`${row.platform}-${row.sub_type}`}
-                        className="border-b border-[var(--color-border)] last:border-0 hover:bg-[var(--color-bg-secondary)] transition-colors">
-                        <td className="px-4 py-3 text-sm font-medium text-[var(--color-text-primary)]">
-                          {PLATFORM_LABEL[row.platform]}
-                        </td>
-                        <td className="px-4 py-3 text-sm text-[var(--color-text-secondary)]">
-                          {SUBTYPE_LABEL[row.sub_type]}
-                        </td>
-                        <td className="px-4 py-3 text-sm tabular-nums text-[var(--color-text-muted)]">
-                          {row.target}
-                        </td>
-                        <td className="px-4 py-3 text-sm font-semibold tabular-nums text-[var(--color-text-primary)]">
-                          {row.done}
-                        </td>
-                        <td className={cn('px-4 py-3 text-sm font-semibold tabular-nums',
-                          row.diff > 0 ? 'text-[var(--color-success)]' :
-                          row.diff === 0 ? 'text-[var(--color-text-muted)]' :
-                          'text-[var(--color-error)]'
-                        )}>
-                          {row.diff > 0 ? `+${row.diff}` : row.diff}
-                        </td>
-                        <td className="px-4 py-3">
-                          {row.status === 'hit' ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-success-muted)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-success)]">
-                              <CheckCircle2 className="h-3 w-3" /> Tutturuldu
-                            </span>
-                          ) : row.status === 'close' ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-warning-muted)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-warning)]">
-                              <AlertCircle className="h-3 w-3" /> Yakın
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-error-muted)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-error)]">
-                              <XCircle className="h-3 w-3" /> Eksik
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
+                    {report.contentRows.map((row) => {
+                      const status = STATUS[row.status] ?? STATUS.miss;
+                      return (
+                        <tr key={`${row.platform}-${row.sub_type}`} className="border-b border-[var(--color-border)] last:border-0">
+                          <td className="px-4 py-3 text-[var(--color-text-primary)]">{PLATFORM_LABEL[row.platform]}</td>
+                          <td className="px-4 py-3 text-[var(--color-text-secondary)]">{SUBTYPE_LABEL[row.sub_type]}</td>
+                          <td className="px-4 py-3 tabular-nums text-[var(--color-text-primary)]">{row.done} <span className="text-[var(--color-text-muted)]">/ {row.target}</span></td>
+                          <td className="w-2/5 px-4 py-3">
+                            <TickMeter pct={row.target > 0 ? (row.done / row.target) * 100 : 0} tone={status.tone} label={PLATFORM_LABEL[row.platform]} />
+                          </td>
+                          <td className="px-4 py-3"><Badge tone={status.tone}>{status.label}</Badge></td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
-                  <tfoot>
-                    <tr className="bg-[var(--color-bg-secondary)]">
-                      <td colSpan={2} className="px-4 py-2.5 text-xs font-semibold text-[var(--color-text-muted)]">TOPLAM</td>
-                      <td className="px-4 py-2.5 text-sm font-semibold tabular-nums text-[var(--color-text-primary)]">{report.totalTarget}</td>
-                      <td className="px-4 py-2.5 text-sm font-semibold tabular-nums text-[var(--color-text-primary)]">{report.totalDone}</td>
-                      <td className={cn('px-4 py-2.5 text-sm font-semibold tabular-nums',
-                        report.totalDone >= report.totalTarget ? 'text-[var(--color-success)]' : 'text-[var(--color-error)]'
-                      )}>
-                        {report.totalDone - report.totalTarget > 0 ? '+' : ''}{report.totalDone - report.totalTarget}
-                      </td>
-                      <td className="px-4 py-2.5">
-                        <span className={cn('text-sm font-semibold', report.contentAchievementPct >= 100 ? 'text-[var(--color-success)]' : 'text-[var(--color-text-primary)]')}>
-                          %{report.contentAchievementPct}
-                        </span>
-                      </td>
-                    </tr>
-                  </tfoot>
                 </table>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* ── Finans Özeti ── */}
-          <Card>
-            <CardHeader className="border-b border-[var(--color-border)] pb-3">
-              <CardTitle className="text-sm font-semibold text-[var(--color-text-primary)]">Haftalık Finans</CardTitle>
-            </CardHeader>
-            <CardContent className="p-4">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-                {[
-                  { label: 'Gelir', value: report.weekIncome, color: 'text-[var(--color-success)]' },
-                  { label: 'Gider', value: report.weekExpense, color: 'text-[var(--color-error)]' },
-                  { label: 'Net', value: report.weekNet, color: report.weekNet >= 0 ? 'text-[var(--color-success)]' : 'text-[var(--color-error)]' },
-                ].map((item) => (
-                  <div key={item.label} className="text-center">
-                    <p className="text-xs text-[var(--color-text-muted)]">{item.label}</p>
-                    <p className={cn('text-lg font-semibold tabular-nums mt-1', item.color)}>
-                      {item.value >= 0 ? '' : '-'}{fmtCurrency(item.value)}
-                    </p>
-                  </div>
-                ))}
               </div>
-            </CardContent>
-          </Card>
-        </div>
+            )}
+          </div>
+        </section>
 
-        {/* ── Sağ Panel: Vurgular & Eksikler ── */}
-        <div className="space-y-4">
-          {report.highlights.length > 0 && (
-            <Card className="border-[var(--color-success)]/20">
-              <CardHeader className="pb-2">
-                <CardTitle className="flex items-center gap-2 text-sm font-semibold text-[var(--color-success)]">
-                  <CheckCircle2 className="h-4 w-4" /> Bu Hafta İyi Gitti
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                {report.highlights.map((h, i) => (
-                  <div key={i} className="flex items-start gap-2 text-xs text-[var(--color-text-secondary)]">
-                    <span className="mt-0.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[var(--color-success)]" />
-                    {h}
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-          )}
-
-          {report.gaps.length > 0 && (
-            <Card className="border-[var(--color-error)]/20">
-              <CardHeader className="pb-2">
-                <CardTitle className="flex items-center gap-2 text-sm font-semibold text-[var(--color-error)]">
-                  <XCircle className="h-4 w-4" /> Eksikler
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                {report.gaps.map((g, i) => (
-                  <div key={i} className="flex items-start gap-2 text-xs text-[var(--color-text-secondary)]">
-                    <span className="mt-0.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[var(--color-error)]" />
-                    {g}
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-          )}
-
-          {report.highlights.length === 0 && report.gaps.length === 0 && (
-            <Card>
-              <CardContent className="py-8 text-center text-sm text-[var(--color-text-muted)]">
-                Bu hafta henüz veri yok
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Geçen haftaya git */}
-          <Link
-            href={`/reports/weekly?week=${prevWeek.start}`}
-            className={buttonClass({ variant: 'secondary', size: 'sm' })}
-          >
-            <ChevronLeft className="h-3.5 w-3.5" />
-            Geçen Haftayı Gör ({prevWeek.label})
-          </Link>
-        </div>
+        <section>
+          <SectionHeader title="Haftanın özeti" />
+          <div className="space-y-2">
+            {report.highlights.length > 0 && (
+              <NoteList title="İyi gidenler" info="Bu hafta hedefini tutan ya da artan şeyler" items={report.highlights} dot="bg-[var(--color-success)]" />
+            )}
+            {report.gaps.length > 0 && (
+              <NoteList title="Eksikler" info="Bu hafta hedefin altında kalan şeyler" items={report.gaps} dot="bg-[var(--color-error)]" />
+            )}
+            {empty && (
+              <div className="surface-card"><EmptyState icon={CalendarRange} title="Henüz veri yok" text="Hafta ilerledikçe öne çıkanlar burada toplanır." /></div>
+            )}
+          </div>
+        </section>
       </div>
     </PageShell>
   );

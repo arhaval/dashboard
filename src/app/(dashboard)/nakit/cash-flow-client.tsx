@@ -1,10 +1,8 @@
 'use client';
 
+import { EmptyState } from '@/components/ui/empty-state';
 import { useState, useTransition } from 'react';
-import {
-  TrendingUp, TrendingDown, Wallet, Calendar,
-  CheckCircle2, XCircle, Plus, ArrowUpRight, ArrowDownRight,
-} from 'lucide-react';
+import { TrendingUp, TrendingDown, Calendar, CheckCircle2, XCircle, Plus, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import { AddEntryModal } from './add-entry-modal';
 import {
   markIncomeReceivedAction,
@@ -16,7 +14,7 @@ import type { CashFlowSummary, ExpectedIncome, ExpectedExpense, MonthlyPoint } f
 import { formatCurrency } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { SegmentedControl } from '@/components/ui/tabs';
-import { StatCard } from '@/components/ui/stat-card';
+import { KpiCard } from '@/components/ui/kpi-card';
 import { PageAction } from '@/components/layout/page-action';
 
 // ── Yardımcılar ───────────────────────────────────────────────────────────────
@@ -181,10 +179,7 @@ function MonthlyChart({ points }: { points: MonthlyPoint[] }) {
 
 function Empty({ label }: { label: string }) {
   return (
-    <div className="flex flex-col items-center gap-2 py-10 text-[var(--color-text-muted)]">
-      <Calendar size={28} strokeWidth={1.5} />
-      <p className="text-sm">{label}</p>
-    </div>
+    <EmptyState icon={Calendar} title={label} text="Yeni Kayıt ile beklenen gelir ya da gider ekle." />
   );
 }
 
@@ -204,37 +199,34 @@ export function CashFlowClient({ data }: { data: CashFlowSummary }) {
     <>
       <AddEntryModal open={modal} onClose={() => setModal(false)} />
 
-      <div className="space-y-5">
+      <div className="space-y-2">
 
         <PageAction>
           <Button onClick={() => setModal(true)} type="button"><Plus className="h-4 w-4" /> Yeni Kayıt</Button>
         </PageAction>
 
         {/* Özet kartlar */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <StatCard
-            title="Beklenen Gelir"
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <KpiCard
+            label="Beklenen Gelir" info="Henüz tahsil edilmemiş beklenen gelirlerin toplamı"
             value={formatCurrency(data.totalExpectedIncome)}
-            description={`${data.pendingIncomes.length} kayıt bekliyor`}
-            icon={TrendingUp}
+            hint={`${data.pendingIncomes.length} kayıt bekliyor`}
           />
-          <StatCard
-            title="Bekleyen Gider"
+          <KpiCard
+            label="Bekleyen Gider" info="Henüz ödenmemiş planlı giderlerin toplamı"
             value={formatCurrency(data.totalExpectedExpense)}
-            description={`${data.pendingExpenses.length} ödeme planlandı`}
-            icon={TrendingDown}
+            hint={`${data.pendingExpenses.length} ödeme planlandı`}
           />
-          <StatCard
-            title="Tahmini Dönem Sonu"
+          <KpiCard
+            label="Tahmini Dönem Sonu" info="Beklenen gelirler girip giderler ödendiğinde kalacak tutar"
             value={formatCurrency(data.projectedBalance)}
-            description={pos ? 'Pozitif tahmini bakiye' : 'Dikkat: açık pozisyon'}
-            icon={Wallet}
+            hint={pos ? 'Pozitif tahmini bakiye' : 'Dikkat: açık pozisyon'}
           />
         </div>
 
         {/* Bu ay gerçekleşen */}
         {(data.currentMonthIncome > 0 || data.currentMonthExpense > 0) && (
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2">
             {[
               { label: 'Bu Ay Tahsil Edildi', val: data.currentMonthIncome,  icon: <ArrowUpRight   size={16} />, color: 'var(--color-success)' },
               { label: 'Bu Ay Ödendi',         val: data.currentMonthExpense, icon: <ArrowDownRight size={16} />, color: 'var(--color-error)'   },
@@ -260,7 +252,7 @@ export function CashFlowClient({ data }: { data: CashFlowSummary }) {
         <div className="surface-card p-5"
         >
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
+            <h2 className="text-sm font-medium text-[var(--color-text-primary)]">
               Aylık Projeksiyon (6 ay)
             </h2>
             <div className="flex items-center gap-4 text-xs text-[var(--color-text-muted)]">

@@ -5,7 +5,6 @@
  * tarih ve müşteri bilgileriyle önceden dolu açılır; kaydedince plan kapanır.
  */
 
-import { FileText as PageIcon } from 'lucide-react';
 import { PageShell } from '@/components/layout';
 import { tr } from '@/lib/i18n';
 import { userService } from '@/services';
@@ -40,7 +39,7 @@ export default async function NewWorkItemPage({
 
   return (
     <PageShell
-      icon={PageIcon}
+      back={{ href: '/work-items' }}
       title={prefill ? 'Yayını gir' : tr.work.addItem}
       description={prefill ? `Planlı yayın: ${prefill.title}` : tr.work.createItem}
     >

@@ -4,8 +4,10 @@
  * Server component; receives pre-fetched work items.
  */
 
+import { EmptyState } from '@/components/ui/empty-state';
 import { cn, formatDate, formatCurrency } from '@/lib/utils';
-import { Radio, Mic, Scissors } from 'lucide-react';
+import { FileText, Radio, Mic, Scissors } from 'lucide-react';
+import { KpiCard } from '@/components/ui/kpi-card';
 import type { WorkItem, WorkType, WorkStatus } from '@/types';
 
 const TYPE_LABELS: Record<WorkType, string> = {
@@ -53,30 +55,19 @@ export function MemberWork({ workItems }: MemberWorkProps) {
 
   if (total === 0) {
     return (
-      <div className="surface-control p-8 text-center">
-        <p className="text-sm text-[var(--color-text-muted)]">Bu üyeye ait iş kaydı yok.</p>
-      </div>
+      <div className="surface-card"><EmptyState icon={FileText} title="İş kaydı yok" text="Girilen işler burada listelenir." /></div>
     );
   }
 
   return (
     <div className="space-y-6">
       {/* Summary */}
-      <div className="grid gap-4 sm:grid-cols-4">
-        <div className="surface-control p-4">
-          <p className="text-sm text-[var(--color-text-muted)]">Toplam İş</p>
-          <p className="text-2xl text-[var(--color-text-primary)]">{total}</p>
-        </div>
-        <div className="surface-control p-4">
-          <p className="text-sm text-[var(--color-text-muted)]">Bekleyen ({approved.length})</p>
-          <p className="text-2xl text-[var(--color-warning)]">{formatCurrency(pendingAmount)}</p>
-        </div>
-        <div className="surface-control p-4">
-          <p className="text-sm text-[var(--color-text-muted)]">Ödenen ({paid.length})</p>
-          <p className="text-2xl text-[var(--color-success)]">{formatCurrency(paidAmount)}</p>
-        </div>
-        <div className="surface-control p-4">
-          <p className="mb-2 text-sm text-[var(--color-text-muted)]">Tür Dağılımı</p>
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+        <KpiCard label="Toplam iş" info="Bugüne kadar girilen bütün işler" value={String(total)} hint="Tüm zamanlar" />
+        <KpiCard label="Bekleyen" info="Onaylanmış ama ödenmemiş işlerin tutarı" value={formatCurrency(pendingAmount)} hint={`${approved.length} iş`} />
+        <KpiCard label="Ödenen" info="Ödemesi yapılmış işlerin tutarı" value={formatCurrency(paidAmount)} hint={`${paid.length} iş`} />
+        <div className="surface-card p-4">
+          <p className="mb-3 text-sm text-[var(--color-text-secondary)]">Tür dağılımı</p>
           <div className="flex flex-wrap gap-2">
             {byType.filter((b) => b.count > 0).map((b) => (
               <span
@@ -106,13 +97,12 @@ export function MemberWork({ workItems }: MemberWorkProps) {
             </tr>
           </thead>
           <tbody>
-            {recent.map((item, idx) => {
+            {recent.map((item) => {
               const status = STATUS_STYLES[item.status];
               return (
                 <tr
                   key={item.id}
                   className="border-b border-[var(--color-border)] last:border-0"
-                  style={{ backgroundColor: idx % 2 === 0 ? 'var(--color-table-row-odd)' : 'var(--color-table-row-even)' }}
                 >
                   <td className="whitespace-nowrap px-4 py-3 text-[var(--color-text-muted)]">
                     {formatDate(item.work_date)}

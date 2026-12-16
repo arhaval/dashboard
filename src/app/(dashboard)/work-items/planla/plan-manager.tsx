@@ -4,6 +4,7 @@
  * Planlı yayın yönetimi (admin): yeni plan formu + açık planlar listesi.
  */
 
+import { EmptyState } from '@/components/ui/empty-state';
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { Radio, CalendarPlus } from 'lucide-react';
@@ -55,7 +56,7 @@ export function PlanManager({ publishers, clients, plans }: Props) {
   return (
     <div className="space-y-6">
       <form onSubmit={submit} className="surface-card p-5">
-        <h2 className="mb-4 flex items-center gap-2 text-[15px] font-semibold text-[var(--color-text-primary)]">
+        <h2 className="mb-4 flex items-center gap-2 text-[15px] font-medium text-[var(--color-text-primary)]">
           <CalendarPlus className="h-4 w-4 text-[var(--color-text-secondary)]" /> Yeni planlı yayın
         </h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -88,14 +89,12 @@ export function PlanManager({ publishers, clients, plans }: Props) {
       </form>
 
       <section>
-        <h2 className="mb-3 flex items-center gap-2 text-[15px] font-semibold text-[var(--color-text-primary)]">
+        <h2 className="mb-3 flex items-center gap-2 text-[15px] font-medium text-[var(--color-text-primary)]">
           Açık planlar
           <span className="rounded-full bg-[var(--color-bg-tertiary)] px-2 py-0.5 text-xs font-medium tabular-nums text-[var(--color-text-secondary)]">{plans.length}</span>
         </h2>
         {plans.length === 0 ? (
-          <p className="surface-card py-10 text-center text-sm text-[var(--color-text-muted)]">
-            Açık plan yok. Yukarıdan yaklaşan bir yayını planla.
-          </p>
+          <div className="surface-card"><EmptyState icon={CalendarPlus} title="Açık plan yok" text="Yukarıdan yaklaşan bir yayını planla." /></div>
         ) : (
           <ul className="divide-y divide-[var(--color-border)] overflow-hidden surface-card">
             {plans.map((p) => {

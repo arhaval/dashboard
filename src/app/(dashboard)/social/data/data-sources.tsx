@@ -36,7 +36,7 @@ export function DataSources({ statuses }: { statuses: SourceStatus[] }) {
     <section
       className="surface-card p-4"
     >
-      <h3 className="mb-3 text-sm font-semibold text-[var(--color-text-primary)]">
+      <h3 className="mb-3 text-sm font-medium text-[var(--color-text-primary)]">
         Veri Kaynakları
       </h3>
 

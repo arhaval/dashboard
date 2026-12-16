@@ -22,7 +22,7 @@ export function TopbarTools() {
   return (
     <div className="hidden items-center gap-2 lg:flex">
       <CommandPalette userRole={access.role} allowedPages={access.allowedPages} />
-      <InstallButton />
+      <InstallButton iconOnly />
       <NotificationButton />
     </div>
   );

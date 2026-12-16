@@ -26,7 +26,7 @@ export default function AuthError({
         <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-error-muted)]">
           <AlertTriangle className="h-6 w-6 text-[var(--color-error)]" />
         </div>
-        <h2 className="mb-2 text-lg font-semibold text-[var(--color-text-primary)]">
+        <h2 className="mb-2 text-lg font-medium text-[var(--color-text-primary)]">
           Giriş hatası
         </h2>
         <p className="mb-6 text-sm text-[var(--color-text-muted)]">

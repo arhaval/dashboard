@@ -52,7 +52,7 @@ export function ProfilePanel(p: ProfilePanelProps) {
         <div className="px-3">
           <Avatar src={p.avatarUrl} name={p.fullName} size="xl" className="relative z-10 -mt-10 ring-4 ring-[var(--color-bg-primary)]" />
           <div className="mt-3 flex items-center gap-1.5">
-            <h2 className="truncate text-lg font-semibold text-[var(--color-text-primary)]">{p.fullName}</h2>
+            <h2 className="truncate text-lg font-medium text-[var(--color-text-primary)]">{p.fullName}</h2>
             <BadgeCheck className="h-5 w-5 flex-shrink-0 text-[var(--color-text-primary)]" style={{ fill: 'var(--color-accent)' }} />
           </div>
           <div className="mt-1 flex items-center gap-2 text-sm text-[var(--color-text-muted)]">
@@ -88,7 +88,7 @@ export function ProfilePanel(p: ProfilePanelProps) {
 
       {p.upcoming && (
       <div className="px-3">
-        <h3 className="mb-3 text-[15px] font-semibold text-[var(--color-text-primary)]">Yaklaşan</h3>
+        <h3 className="mb-3 text-[15px] font-medium text-[var(--color-text-primary)]">Yaklaşan</h3>
         {p.upcoming.length === 0 ? (
           <p className="text-sm text-[var(--color-text-muted)]">Planlı iş yok</p>
         ) : (

@@ -6,6 +6,8 @@
 
 'use client';
 
+import { Wallet } from 'lucide-react';
+import { EmptyState } from '@/components/ui/empty-state';
 import * as React from 'react';
 import { cn, formatDate, formatCurrency, getPaymentStatusBadgeClass } from '@/lib/utils';
 import { tr } from '@/lib/i18n';
@@ -78,8 +80,8 @@ export function SelectablePaymentsTable({ payments }: SelectablePaymentsTablePro
 
   if (payments.length === 0) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center gap-4 surface-card text-[var(--color-text-muted)]">
-        <p>{tr.table.noData}</p>
+      <div className="surface-card">
+        <EmptyState icon={Wallet} title="Bekleyen ödeme yok" text="Onaylanan işlerden ödeme oluşturunca burada görünür." />
       </div>
     );
   }

@@ -47,12 +47,6 @@ export function daysLeftInMonth(month: string, today = todayStr()): number {
   return new Date(y, m, 0).getDate() - Number(today.slice(8, 10));
 }
 
-/** Geçen aya göre fark satırı (trend + metin) */
-export function diffText(diff: number) {
-  if (diff === 0) return { trend: 'neutral' as const, text: 'geçen ayla aynı' };
-  return { trend: diff > 0 ? ('up' as const) : ('down' as const), text: `${diff > 0 ? '+' : ''}${diff} geçen aya göre` };
-}
-
 /** "Engin Can Avcı" → "EC" */
 export const initialsOf = (name: string) =>
   name.split(' ').filter(Boolean).map((n) => n[0]).join('').toUpperCase().slice(0, 2);

@@ -1,5 +1,6 @@
 'use client';
 
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useState, useActionState } from 'react';
 import { addDatHostServer, removeDatHostServer } from '../match-actions';
 import { tr } from '@/lib/i18n';
@@ -32,16 +33,6 @@ export function ServerManagement({ servers }: ServerManagementProps) {
     },
     null,
   );
-
-  const [removeState, setRemoveState] = useState<{ id: string; error?: string } | null>(null);
-
-  async function handleRemove(id: string) {
-    if (!confirm('Bu sunucuyu silmek istediğinize emin misiniz?')) return;
-    const result = await removeDatHostServer(id);
-    if ('error' in result) {
-      setRemoveState({ id, error: result.error as string });
-    }
-  }
 
   return (
     <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg-tertiary)]">
@@ -109,21 +100,19 @@ export function ServerManagement({ servers }: ServerManagementProps) {
                         {statusLabel}
                       </span>
                     </div>
-                    <Button
-                      onClick={() => handleRemove(server.id)}
-                      disabled={server.server_status === 'IN_MATCH'}
-                      variant="danger" size="sm" type="button"
-                    >
-                      Sil
-                    </Button>
+                    <ConfirmDialog
+                      title="Sunucuyu sil"
+                      description={`"${server.name}" silinecek.`}
+                      onConfirm={async () => {
+                        const result = await removeDatHostServer(server.id);
+                        return 'error' in result ? { success: false, error: String(result.error) } : { success: true };
+                      }}
+                      trigger={<Button disabled={server.server_status === 'IN_MATCH'} variant="danger" size="sm" type="button">Sil</Button>}
+                    />
                   </div>
                 );
               })}
             </div>
-          )}
-
-          {removeState?.error && (
-            <p className="text-sm text-[var(--color-error)]">{removeState.error}</p>
           )}
         </div>
       )}

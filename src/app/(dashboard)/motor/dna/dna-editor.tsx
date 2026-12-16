@@ -45,7 +45,7 @@ export function DnaEditor({
         </span>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-2 md:grid-cols-2">
         {DNA_SECTIONS.map((s) => (
           <div
             key={s.key}

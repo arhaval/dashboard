@@ -5,10 +5,13 @@
  * İşler ve maliyet en altta, kapalı bölümde (kendi sayfaları var).
  */
 
-import { ChevronDown, LayoutGrid } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { PageShell } from '@/components/layout/page-shell';
 import { DataFreshnessStrip } from '@/components/dashboard/data-freshness-strip';
 import { ProductionPanel } from '@/components/dashboard/production-panel';
+import { IncomePanel } from '@/components/dashboard/income-panel';
+import { BalancePanel } from '@/components/dashboard/balance-panel';
+import { NewTaskButton } from '@/components/daily/new-task-button';
 import { KpiRow, type FinancePoint } from '@/components/dashboard/kpi-row';
 import type { DataFreshnessReport } from '@/services/data-freshness.service';
 import { formatCurrency, getWorkTypeLabel } from '@/lib/utils';
@@ -54,7 +57,7 @@ export interface DashboardAdminProps {
   growth: GrowthGoalsView;
   /** Hangi platformdan ne kadar süredir veri geliyor. */
   freshness: DataFreshnessReport;
-  /** Altı aylık gelir/gider/net — rakam şeridinin mini grafikleri. */
+  /** Son 12 ayın geliri, gideri, neti — rakam şeridi ve gelir grafiği. */
   financeTrend: FinancePoint[];
 }
 
@@ -112,9 +115,21 @@ function buildAdminView(p: DashboardAdminProps) {
     // İçerik üreten ekip: yönetici kendi üretmiyor, pasif üye de sayılmaz.
     activeMembers: p.allUsers.filter((u) => u.is_active && u.role !== 'ADMIN').length,
     // Akış son 40 işi gösterir; sayı tüm taslaklardan gelmeli (Bugün panosuyla aynı).
+    workLines: [
+      { label: 'iş onay bekliyor', count: p.allWorkItems.filter((i) => i.status === 'DRAFT').length, color: 'var(--color-warning)' },
+      { label: 'iş ödemeye hazır', count: p.allWorkItems.filter((i) => i.status === 'APPROVED').length, color: 'var(--color-info)' },
+      { label: 'iş ödendi', count: p.allWorkItems.filter((i) => i.status === 'PAID').length, color: 'var(--color-accent)' },
+    ],
     draftCount: p.allWorkItems.filter((i) => i.status === 'DRAFT').length,
     team: p.teamContentStats.slice(0, 6).map((t) => ({ label: t.name.split(' ')[0], value: t.total })),
   };
+}
+
+/** Başlıktaki durum hapı: ekrandaki sayıların arkasındaki veri akıyor mu. */
+function freshnessStatus({ summary }: DataFreshnessReport): React.ComponentProps<typeof PageShell>['status'] {
+  if (summary.severity === 'ALERT') return { label: 'veri akışı durdu', tone: 'error', title: 'Ayrıntısı sayfanın altındaki veri akışında' };
+  if (summary.severity === 'WARN') return { label: 'veri gecikti', tone: 'warning', title: 'Ayrıntısı sayfanın altındaki veri akışında' };
+  return { label: 'veri güncel', tone: 'success' };
 }
 
 export function DashboardAdmin(props: DashboardAdminProps) {
@@ -123,12 +138,18 @@ export function DashboardAdmin(props: DashboardAdminProps) {
   return (
     <PageShell
       title="Genel bakış"
-      icon={LayoutGrid}
+      description={props.board.todayLabel}
+      status={freshnessStatus(props.freshness)}
+      actions={!props.board.tasksMissing && <NewTaskButton users={props.board.users} today={props.board.today} />}
     >
       <div className="space-y-6">
-        {/* Rakam şeridi: her sayının yanında değişim ve altı aylık seyir.
-            Değer tek başına bilgi değil — iyi mi kötü mü, bu şerit söyler. */}
-        <KpiRow content={props.contentTrend} finance={props.financeTrend} goals={v.goals} />
+        <div className="space-y-2">
+          <KpiRow content={props.contentTrend} finance={props.financeTrend} goals={v.goals} />
+          <div className="grid gap-2 xl:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]">
+            <IncomePanel trend={props.financeTrend} />
+            <BalancePanel receivable={props.board.money.receivable} payable={props.board.money.payable} lines={v.workLines} />
+          </div>
+        </div>
 
         <TodayBoard {...props.board}
           growth={<GrowthGoals {...props.growth} monthName={TR_MONTHS[Number(props.growth.month.slice(5, 7)) - 1]} />} />
@@ -150,7 +171,7 @@ export function DashboardAdmin(props: DashboardAdminProps) {
         {/* İşler ve maliyet: kendi sayfaları var (İş Takibi, Finans). Ana sayfa
             planlamaya ayrıldı; bunlar istenince açılır. */}
         <details className="surface-card group">
-          <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold text-[var(--color-text-primary)]">
+          <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-[15px] font-medium text-[var(--color-text-primary)]">
             İşler ve ekip
             <span className="text-xs font-normal text-[var(--color-text-muted)]">
               {v.draftCount} onay bekleyen · {v.monthName} ekip performansı

@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { useState } from 'react';
 import Link from 'next/link';
 import { Plus, Pencil, Trash2, Building2, CalendarDays } from 'lucide-react';
 import { Button, buttonClass } from '@/components/ui/button';
@@ -18,7 +20,7 @@ function formatDate(d: string | null): string {
   return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
 }
 
-function SponsorCard({ s, onEdit, onDelete }: { s: SponsorWithLogo; onEdit: () => void; onDelete: () => void }) {
+function SponsorCard({ s, onEdit }: { s: SponsorWithLogo; onEdit: () => void }) {
   const meta = STATUS_META[s.status];
   return (
     <div
@@ -59,9 +61,16 @@ function SponsorCard({ s, onEdit, onDelete }: { s: SponsorWithLogo; onEdit: () =
           <Button onClick={onEdit} variant="ghost" size="icon-sm" type="button" title="Düzenle">
             <Pencil className="h-3.5 w-3.5" />
           </Button>
-          <Button onClick={onDelete} variant="danger" size="icon-sm" type="button" title="Sil">
-            <Trash2 className="h-3.5 w-3.5" />
-          </Button>
+          <ConfirmDialog
+            title="Sponsoru sil"
+            description={`${s.name} ve bütün dosyaları silinecek. Bu işlem geri alınamaz.`}
+            onConfirm={async () => { const res = await deleteSponsor(s.id); return { success: !res.error, error: res.error }; }}
+            trigger={(
+              <Button variant="danger" size="icon-sm" type="button" title="Sil">
+                <Trash2 className="h-3.5 w-3.5" />
+              </Button>
+            )}
+          />
         </div>
       </div>
     </div>
@@ -71,15 +80,9 @@ function SponsorCard({ s, onEdit, onDelete }: { s: SponsorWithLogo; onEdit: () =
 export function SponsorsGrid({ sponsors }: { sponsors: SponsorWithLogo[] }) {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Sponsor | null>(null);
-  const [, startTransition] = useTransition();
 
   function openAdd() { setEditing(null); setFormOpen(true); }
   function openEdit(s: Sponsor) { setEditing(s); setFormOpen(true); }
-  function handleDelete(s: Sponsor) {
-    if (!confirm(`${s.name} sponsorunu ve tüm dosyalarını silmek istediğine emin misin?`)) return;
-    startTransition(async () => { await deleteSponsor(s.id); });
-  }
-
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
@@ -88,13 +91,13 @@ export function SponsorsGrid({ sponsors }: { sponsors: SponsorWithLogo[] }) {
       </div>
 
       {sponsors.length === 0 ? (
-        <div className="surface-card p-10 text-center">
-          <p className="text-sm text-[var(--color-text-muted)]">Henüz sponsor yok. “Yeni Sponsor” ile ekle.</p>
+        <div className="surface-card">
+          <EmptyState icon={Building2} title="Henüz sponsor yok" text="Yeni Sponsor ile ilk anlaşmayı ekle." />
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {sponsors.map((s) => (
-            <SponsorCard key={s.id} s={s} onEdit={() => openEdit(s)} onDelete={() => handleDelete(s)} />
+            <SponsorCard key={s.id} s={s} onEdit={() => openEdit(s)} />
           ))}
         </div>
       )}

@@ -87,7 +87,7 @@ export function ContentBoard({ cards, nameOf, today, canEdit, onOpen, onMove, ar
                 className="flex max-h-[calc(100dvh-260px)] min-h-72 min-w-[216px] flex-1 basis-0 flex-col rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-sunken)]">
                 <header className="flex items-center gap-2 border-b border-[var(--color-border)] px-3 py-2.5">
                   <StageDot stage={col.key} />
-                  <h2 className="truncate text-[13px] font-semibold text-[var(--color-text-primary)]">{col.label}</h2>
+                  <h2 className="truncate text-[13px] font-medium text-[var(--color-text-primary)]">{col.label}</h2>
                   <span className="ml-auto text-xs tabular-nums text-[var(--color-text-muted)]">{col.cards.length}</span>
                 </header>
                 <Column stage={col.key} dragged={dragged}>

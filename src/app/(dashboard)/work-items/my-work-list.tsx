@@ -5,8 +5,9 @@
  * telefondan bakılacak ekran.
  */
 
+import { EmptyState } from '@/components/ui/empty-state';
 import Link from 'next/link';
-import { Plus } from 'lucide-react';
+import { FileText, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatCurrency, getWorkTypeLabel } from '@/lib/utils';
 import { shortDate } from '@/components/dashboard/utils';
@@ -17,14 +18,15 @@ import { OwnItemActions } from './own-item-actions';
 export function MyWorkList({ items, emptyText }: { items: WorkItem[]; emptyText: string }) {
   if (items.length === 0) {
     return (
-      <div className="flex h-48 flex-col items-center justify-center gap-4 surface-card text-sm text-[var(--color-text-muted)]">
-        <p>{emptyText}</p>
+      <div className="surface-card">
+        <EmptyState icon={FileText} title={emptyText}>
         <Link href="/work-items/new">
           <Button size="sm">
             <Plus className="h-4 w-4" />
             Yeni iş gir
           </Button>
         </Link>
+        </EmptyState>
       </div>
     );
   }

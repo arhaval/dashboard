@@ -12,7 +12,7 @@ export default function NotFound() {
         <span className="mb-4 text-5xl font-semibold text-[var(--color-text-muted)]">
           404
         </span>
-        <h2 className="mb-2 text-lg font-semibold text-[var(--color-text-primary)]">
+        <h2 className="mb-2 text-lg font-medium text-[var(--color-text-primary)]">
           Sayfa bulunamadı
         </h2>
         <p className="mb-6 text-sm text-[var(--color-text-muted)]">

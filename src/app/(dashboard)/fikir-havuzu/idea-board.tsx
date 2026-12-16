@@ -1,8 +1,10 @@
 'use client';
 
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, ThumbsUp, ThumbsDown, HelpCircle, Sparkles, Trash2, ArrowRight, Users, X, Check, Pencil, Archive, ArchiveRestore, Magnet } from 'lucide-react';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Lightbulb, Plus, ThumbsUp, ThumbsDown, HelpCircle, Sparkles, Trash2, ArrowRight, Users, X, Check, Pencil, Archive, ArchiveRestore, Magnet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -211,7 +213,7 @@ function IdeaCard({ idea, onOpen }: { idea: IdeaDTO; onOpen: () => void }) {
         ) : null}
       </div>
 
-      <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-[var(--color-text-primary)]">{idea.title}</h3>
+      <h3 className="line-clamp-2 text-sm font-medium leading-snug text-[var(--color-text-primary)]">{idea.title}</h3>
 
       <div className="mt-auto flex items-center gap-1.5 border-t pt-2 border-[var(--color-border)]">
         {VOTE_BUTTONS.map(({ type, icon: Icon }) => {
@@ -282,7 +284,7 @@ function IdeaDetail({ idea, isAdmin, commentsEnabled, onClose, onEdit }: {
         )}
       </div>
 
-      <h2 className="text-lg font-semibold leading-snug text-[var(--color-text-primary)]">{idea.title}</h2>
+      <h2 className="text-lg font-medium leading-snug text-[var(--color-text-primary)]">{idea.title}</h2>
 
       {idea.summary && (
         <p className="mt-2 whitespace-pre-wrap text-[13px] leading-relaxed text-[var(--color-text-secondary)]">{idea.summary}</p>
@@ -438,10 +440,17 @@ function IdeaDetail({ idea, isAdmin, commentsEnabled, onClose, onEdit }: {
                 : <><Archive className="h-3.5 w-3.5" /> Arşivle</>}
             </Button>
           )}
-          <Button onClick={() => { if (confirm('Fikri sil?')) { run(() => deleteIdea(idea.id)); onClose(); } }} disabled={isPending}
-            variant="danger" size="sm" type="button">
-            <Trash2 className="h-3.5 w-3.5" /> {isAdmin ? 'Fikri sil' : 'Fikrimi sil'}
-          </Button>
+          <ConfirmDialog
+            title="Fikri sil"
+            description={`"${idea.title}" silinecek. Bu işlem geri alınamaz.`}
+            onConfirm={async () => { run(() => deleteIdea(idea.id)); return { success: true }; }}
+            onSuccess={onClose}
+            trigger={(
+              <Button disabled={isPending} variant="danger" size="sm" type="button">
+                <Trash2 className="h-3.5 w-3.5" /> {isAdmin ? 'Fikri sil' : 'Fikrimi sil'}
+              </Button>
+            )}
+          />
         </div>
       )}
     </Dialog>
@@ -503,17 +512,15 @@ export function IdeaBoard({ ideas, isAdmin, commentsEnabled }: { ideas: IdeaDTO[
       </div>
 
       {visible.length === 0 ? (
-        <div className="surface-card p-10 text-center">
-          <p className="text-sm text-[var(--color-text-muted)]">
-            {ideas.length === 0
-              ? 'Havuz boş. İlk fikri sen ekle.'
-              : status === 'OPEN'
-                ? 'Havuzda bekleyen fikir yok — hepsi karara bağlanmış ya da arşivde.'
-                : 'Bu filtreyle eşleşen fikir yok.'}
-          </p>
+        <div className="surface-card">
+          {ideas.length === 0
+            ? <EmptyState icon={Lightbulb} title="Havuz boş" text="İlk fikri sen ekle." />
+            : status === 'OPEN'
+              ? <EmptyState icon={Lightbulb} title="Bekleyen fikir yok" text="Hepsi karara bağlanmış ya da arşivde." />
+              : <EmptyState icon={Lightbulb} title="Eşleşen fikir yok" text="Filtreyi değiştirip yeniden bak." />}
         </div>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {visible.map((idea) => (
             <IdeaCard key={idea.id} idea={idea} onOpen={() => setDetailId(idea.id)} />
           ))}

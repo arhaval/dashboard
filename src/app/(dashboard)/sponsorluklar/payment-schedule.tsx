@@ -1,5 +1,6 @@
 'use client';
 
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { CheckCircle2, Circle, Plus, Trash2, ListPlus, Pencil, Check, X } from 'lucide-react';
@@ -96,7 +97,7 @@ export function PaymentSchedule({ sponsor, payments }: Props) {
     <div className="surface-card mb-6 p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">Ödeme Planı</h3>
+          <h3 className="text-sm font-medium text-[var(--color-text-primary)]">Ödeme Planı</h3>
           {sponsor.payment_type === 'MONTHLY' && sponsor.monthly_amount != null && (
             <span className="rounded-full px-2.5 py-1 text-xs font-medium bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]">
               Aylık {formatMoney(sponsor.monthly_amount)}
@@ -190,14 +191,21 @@ export function PaymentSchedule({ sponsor, payments }: Props) {
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </Button>
+                          <ConfirmDialog
+                            title="Ödeme kaydını sil"
+                            description={p.is_paid ? 'Bu kayıt ve finansa yazılmış gelir kaydı silinecek.' : 'Bu ödeme kaydı silinecek.'}
+                            onConfirm={async () => { const res = await deleteSponsorPayment(p.id, sponsor.id); return { success: !res.error, error: res.error }; }}
+                            onSuccess={() => router.refresh()}
+                            trigger={(
                           <Button
-                            onClick={() => { if (confirm('Bu ödeme kaydını sil? Ödendiyse gelir kaydı da silinir.')) run(() => deleteSponsorPayment(p.id, sponsor.id)); }}
                             disabled={isPending}
                             variant="danger" size="icon-sm" type="button"
                             title="Sil"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </Button>
+                            )}
+                          />
                         </div>
                       </td>
                     </tr>

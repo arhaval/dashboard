@@ -8,7 +8,7 @@ import {
   LayoutDashboard, Users, FileText, CreditCard, PiggyBank, BarChart3,
   FileOutput, CalendarDays, ClipboardList, Tv2, PlayCircle, Handshake,
   Lightbulb, ShieldCheck, Sparkles, NotebookPen, Wallet,
-  Building2, Coins, Palette, type LucideIcon, ListChecks } from 'lucide-react';
+  Archive, Building2, Coins, Palette, type LucideIcon, ListChecks } from 'lucide-react';
 import { tr } from '@/lib/i18n';
 import type { PageKey } from '@/constants/permissions';
 
@@ -31,8 +31,8 @@ export interface NavSection {
   /** İkon şeridinde bu bölümü temsil eden ikon. */
   icon: LucideIcon;
   items: NavItem[];
-  /** Arşiv: kapalı başlar, başlığına basınca açılır. */
-  archive?: boolean;
+  /** Grup açılmadan düz satırlar hâlinde durur (en sık açılanlar). */
+  main?: boolean;
 }
 
 /**
@@ -44,6 +44,7 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     label: 'Ana menü',
     icon: LayoutDashboard,
+    main: true,
     items: [
       { label: tr.nav.dashboard, href: '/', icon: LayoutDashboard, perm: 'dashboard' },
       { label: 'Görevler', href: '/gorevler', icon: ListChecks, adminOnly: true },
@@ -95,8 +96,7 @@ export const NAV_SECTIONS: NavSection[] = [
   },
   {
     label: 'Arşiv',
-    icon: Handshake,
-    archive: true,
+    icon: Archive,
     items: [
       { label: 'Sponsorluklar', href: '/sponsorluklar', icon: Handshake, perm: 'sponsors' },
       { label: 'Haftalık Program', href: '/content/schedule', icon: CalendarDays, perm: 'schedule' },
@@ -134,4 +134,19 @@ export function visibleSections(role: string, allowedPages: string[] = []) {
 
 export function isActivePath(pathname: string, href: string): boolean {
   return pathname === href || (href !== '/' && pathname.startsWith(href));
+}
+
+/** Açık sayfanın menüdeki karşılığı: en uzun eşleşen adres ("/reports/weekly", "/reports" değil). */
+export function activeNavHref(pathname: string, items: Pick<NavItem, 'href'>[]): string | undefined {
+  return items
+    .map((i) => i.href)
+    .filter((h) => isActivePath(pathname, h))
+    .sort((a, b) => b.length - a.length)[0];
+}
+
+/** Bir bağlantının ait olduğu sayfanın adı ve ikonu ("/icerik-plani?kart=…" → İçerik Takip). */
+export function navItemFor(href: string): NavItem | undefined {
+  const items = NAV_SECTIONS.flatMap((s) => s.items);
+  const found = activeNavHref(href.split(/[?#]/)[0], items);
+  return items.find((i) => i.href === found);
 }

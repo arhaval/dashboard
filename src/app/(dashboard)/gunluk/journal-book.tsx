@@ -88,7 +88,7 @@ export function JournalBook({
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold tracking-tight text-[var(--color-text-primary)]">Geçmiş</h2>
+          <h2 className="text-sm font-medium tracking-tight text-[var(--color-text-primary)]">Geçmiş</h2>
           <label className="relative w-full sm:w-72">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-text-muted)]" />
             <span className="sr-only">Notlarda ara</span>

@@ -69,7 +69,9 @@ Yüzey sınıfları (`globals.css`, `@layer components`):
 | `surface-control` | Kart içi kutu, ikincil düğme, sekme çerçevesi |
 | `surface-metal` | Ana düğme, seçili filtre, baş harf kutusu |
 | `surface-glow` | Sayfada en çok BİR kart; `data-tone` durumu söyler |
+| `surface-promo` | Yan menüdeki "Yeni kayıt" kartı; başka yerde kullanılmaz |
 | `dot-meter` | Noktalı ölçek, `ui/dot-meter.tsx` üzerinden |
+| `tick-meter` | Çentikli ölçek (satır içi ilerleme), `ui/tick-meter.tsx` üzerinden |
 
 ### Typography
 
@@ -85,8 +87,10 @@ sistem yazısından gelir ('Lira' @font-face): Urbanist'inki kalın yazıda topa
 - Büyük rakamlar ince (500), etiketler cümle düzeninde ve soluk; BÜYÜK HARF etiket yok.
 - Sütun grafikte yalnız öne çıkan sütun doludur, kalanı taralıdır (`BarsChart`).
 - Değişim her yerde `Trend` / `DeltaMark` ile gösterilir.
-- Sayı kartlarının ikonu nötrdür; renk yalnız değerde ve değişimde. Sayfanın ana düğmesi hep başlık satırındadır.
-- Tablolar `surface-card` içindedir, satırlar ince çizgiyle ayrılır. Pencereler yalnız `Dialog` ile açılır.
+- Sayı kartı tek biçimdir (`KpiCard`): soluk etiket + bilgi işareti, beyaz değer, altında değişim. İkon ve renkli değer yok. Sayfanın ana düğmesi hep başlık satırındadır.
+- Sayfa başlığında ikon yok: "Başlık · açıklama ● durum". Ayrıntı sayfasında solda `back` ("‹ Geri |"), kişi sayfasında `leading` avatar.
+- Kart ızgaraları `gap-2`, bölümler arası `mt-6`. Sayfa sırası: sayı kartları → büyük grafik + yan kart → tablolar.
+- Tablolar `surface-card` içindedir, satırlar ince çizgiyle ayrılır; dönüşümlü satır zemini `globals.css`'ten gelir, elle yazılmaz. Pencereler yalnız `Dialog` ile açılır.
 - Durum rozetleri: hap, soluk zemin, kenarsız. Uyarı kutuları da kenarsız.
 - Yarıçap: kart 16px, kontrol 10px, küçük öğe 7px. Gölge yok (yalnız üstte tek çizgi ışık).
 - Hardcoded renk yok; Tailwind palet sınıfı (`bg-red-500` gibi) da yok. CSS değişkeni kullan.
@@ -111,7 +115,7 @@ All pages MUST use the shared dashboard layout. No exceptions.
 ```
 
 **Layout Rules:**
-- Layout structure is FIXED: Sidebar (kart) → Content. Masaüstünde ayrı üst çubuk yok; `PageShell` başlık satırı arama ve bildirimi taşır. Telefonda `Header` + alt sekme çubuğu
+- Layout structure is FIXED: Sidebar (kart) → Content. Yan menü: görünüm satırı (aramayı açar), düz satırlar ve açılır gruplar, "Yeni kayıt" kartı, kullanıcı kartı; ikon şeridine daralır. Masaüstünde ayrı üst çubuk yok; `PageShell` başlık satırı arama ve bildirimi taşır. Telefonda `Header` + alt sekme çubuğu
 - Pages must NOT create custom layouts
 - All layout components live in `src/components/layout/`
 - Content area has consistent padding: `p-6` (24px)
@@ -151,7 +155,10 @@ Every page MUST be wrapped in `PageShell`. This component provides:
 ```tsx
 interface PageShellProps {
   title: string;
+  back?: { href: string; label?: string };  // ayrıntı sayfaları
+  leading?: React.ReactNode;                // avatar / logo
   description?: string;
+  status?: { label: string; tone: 'success' | 'warning' | 'error' };
   actions?: React.ReactNode;
   children: React.ReactNode;
 }
@@ -173,7 +180,12 @@ All UI elements MUST use components from `src/components/ui/`:
 | Section headers | `Section`, `SectionHeader` | `ui/section.tsx` | ✅ |
 | Titled panels (header row + rows) | `Panel`, `PanelHeader`, `PanelLabel`, `PanelBody`, `PanelEmpty` | `ui/panel.tsx` | ✅ |
 | Single figures | `Metric`, `MetricRow` | `ui/metric.tsx` | ✅ |
-| Stat boxes | `StatCard` | `ui/stat-card.tsx` | ✅ |
+| Stat boxes | `KpiCard` | `ui/kpi-card.tsx` | ✅ tek sayı kartı; `featured` = ışıklı + noktalı ölçek |
+| Info mark on cards | `InfoHint` | `ui/info-hint.tsx` | ✅ |
+| Progress in rows | `TickMeter` | `ui/tick-meter.tsx` | ✅ |
+| Ring gauge | `Ring` | `ui/ring.tsx` | ✅ |
+| Empty states | `EmptyState` | `ui/empty-state.tsx` | ✅ |
+| Column chart | `BarPlot` | `charts/bar-plot.tsx` | ✅ |
 | Pagination | `Pager` | `ui/pager.tsx` | ✅ |
 | Confirm prompts | `ConfirmDialog` | `ui/confirm-dialog.tsx` | ✅ |
 | Avatars | `Avatar`, `initials` | `ui/avatar.tsx` | ✅ |
@@ -182,7 +194,7 @@ All UI elements MUST use components from `src/components/ui/`:
 | Page / link tabs | `Tabs`, `SegmentedControl`, `LinkTabs` | `ui/tabs.tsx`, `ui/link-tabs.tsx` | ✅ navigation between URLs |
 | In-page tabs | `PanelTabs`, `TabPanel` | `ui/panel-tabs.tsx` | ✅ WAI-ARIA tabs, arrow/Home/End keys; same look as `Tabs` |
 | Links that look like buttons | `buttonClass` | `ui/button.tsx` | ✅ same look as `Button` |
-| Filter pills | `FilterChip` | `ui/filter-chip.tsx` | ✅ |
+| Filter pills | `FilterChip`, `FilterLink` | `ui/filter-chip.tsx` | ✅ seçili olan metaldir |
 | Toggle boxes | `CheckToggle` | `ui/check-toggle.tsx` | ✅ |
 | Page's main button from a client component | `PageAction` | `layout/page-action.tsx` | ✅ draws into the `PageShell` title row |
 | Chart tooltips | `CHART_TOOLTIP` | `charts/chart-tooltip.ts` | ✅ |

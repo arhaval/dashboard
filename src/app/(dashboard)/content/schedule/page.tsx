@@ -3,7 +3,6 @@
  * Admin: düzenler. Herkes görür + kopyalar.
  */
 
-import { CalendarDays as PageIcon } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { PageShell } from '@/components/layout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,7 +18,7 @@ export default async function WeeklySchedulePage() {
   const schedule = await weeklyScheduleService.getAll();
 
   return (
-    <PageShell icon={PageIcon}
+    <PageShell
       title="Haftalık Program"
       description="Sabit haftalık içerik ritmi — ekibinle paylaş"
     >
@@ -27,7 +26,7 @@ export default async function WeeklySchedulePage() {
         <CardHeader className="border-b border-[var(--color-border)] pb-4">
           <div className="flex items-center gap-2">
             <CalendarDays className="h-4 w-4 text-[var(--color-accent)]" />
-            <CardTitle className="text-sm font-semibold text-[var(--color-text-primary)]">
+            <CardTitle>
               Haftalık İçerik Ritmi
             </CardTitle>
           </div>

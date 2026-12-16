@@ -53,7 +53,7 @@ export function ActivityFeed({
   return (
     <section>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-[15px] font-semibold text-[var(--color-text-primary)]">{title}</h2>
+        <h2 className="text-[15px] font-medium text-[var(--color-text-primary)]">{title}</h2>
         <div className="flex items-center gap-3">
           <SegmentedControl
             items={filters.map((f) => ({ key: f.key, label: f.label, active: filter === f.key, onClick: () => setFilter(f.key) }))}

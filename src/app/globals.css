@@ -27,6 +27,7 @@
   --surface-raised: linear-gradient(165deg, #26282B 0%, #1A1C1F 100%);
   --surface-sidebar: linear-gradient(190deg, #212325 0%, #151718 38%, #101213 100%);
   --surface-metal: radial-gradient(130% 190% at 22% 8%, #FFFFFF 0%, #E4E4E4 38%, #A6A7A9 100%);
+  --surface-nav-active: linear-gradient(90deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.095));
   --edge-light: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 
   /* Sidebar */
@@ -342,6 +343,14 @@ input, select, textarea {
   .surface-glow[data-tone='error'] { --glow: 229, 40, 72; }
   .surface-glow[data-tone='muted'] { --glow: 150, 156, 165; }
 
+  /* Yan menünün alt kartı: iki karşı köşeden metalik ışık */
+  .surface-promo {
+    background-image:
+      radial-gradient(46% 34% at 100% 0%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.14) 45%, transparent 100%),
+      radial-gradient(34% 26% at 0% 100%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.10) 50%, transparent 100%),
+      var(--surface-card);
+  }
+
   /* Noktalı ölçek: kırmızıdan yeşile; --pct kadarı yanar */
   .dot-meter {
     height: 9px;
@@ -352,6 +361,14 @@ input, select, textarea {
     background-image:
       linear-gradient(90deg, transparent var(--pct), #2E3236 var(--pct)),
       var(--gradient-progress);
+  }
+
+  /* Çentikli ölçek: tek renk dikey çizgiler; --pct kadarı yanar, --tone rengi */
+  .tick-meter {
+    height: 10px;
+    -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 4px);
+    mask-image: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 4px);
+    background-image: linear-gradient(90deg, var(--tone) var(--pct), #26292C var(--pct));
   }
 }
 
@@ -429,6 +446,10 @@ html {
 @layer base {
   .grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* Tablolar: dönüşümlü satır zemini, tek yerden. */
+  tbody > tr:nth-child(even) {
+    background-color: var(--color-table-row-even);
   }
 }
 

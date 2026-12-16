@@ -5,19 +5,21 @@
  */
 
 import Link from 'next/link';
-import { Plus, Radio, Wallet, User as UserIcon, Map as MapIcon, Briefcase, Banknote } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { PageShell } from '@/components/layout/page-shell';
 import { buttonClass } from '@/components/ui/button';
 import { formatCurrency, getWorkTypeLabel } from '@/lib/utils';
 import type { WorkItem, Payment, Transaction, ContentPlan } from '@/types';
-import { PeriodStatCard, WorkloadStrip, CapacityCard, BarsChart, SectionHead } from '@/components/dashboard/widgets';
+import { WorkloadStrip, CapacityCard, BarsChart, SectionHead } from '@/components/dashboard/widgets';
+import { KpiCard } from '@/components/ui/kpi-card';
+import { pctChange } from '@/components/ui/trend';
 import { ActivityFeed, type ActivityEvent } from './activity-feed';
 import { ProfilePanel } from './profile-panel';
 import { QuickEntry } from './quick-entry';
 import { TaskList } from '@/components/tasks/task-list';
 import type { Task } from '@/constants/tasks';
 import {
-  TR_MONTHS, todayStr, shortDate, relPast, prevMonthOf, daysLeftInMonth, diffText,
+  TR_MONTHS, todayStr, shortDate, relPast, prevMonthOf, daysLeftInMonth,
 } from '@/components/dashboard/utils';
 import { MEMBER_STATUS, isExternalWork, splitByClient } from '@/lib/work-summary';
 
@@ -122,14 +124,12 @@ export function DashboardPersonal(props: DashboardPersonalProps) {
   const v = buildView(props);
   const unit = v.isStream ? 'harita' : 'iş';
 
-  const valueDiff = diffText(v.monthValue - v.prevValue);
-  const countDiff = diffText(v.monthCount - v.prevCount);
   const deltaPct = v.prevValue === 0 ? null : Math.round(((v.monthValue - v.prevValue) / v.prevValue) * 100);
   // "Kimin için" yalnızca birden fazla müşteri varsa bilgi taşır (tek renk çubuk = gürültü).
   const showClients = v.byClient.length > 1;
 
   return (
-    <PageShell title="İşlerin" description={`${v.monthName} özeti`} icon={UserIcon} className="p-0 sm:p-0"
+    <PageShell title="İşlerin" description={`${v.monthName} özeti`} className="p-0 sm:p-0"
       actions={<Link href="/work-items/new" className={buttonClass({ className: 'hidden sm:inline-flex' })}><Plus className="h-4 w-4" /> {v.isStream ? 'Yayın gir' : 'İş gir'}</Link>}>
       <div className="grid xl:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-6 p-4 sm:p-6">
@@ -140,7 +140,7 @@ export function DashboardPersonal(props: DashboardPersonalProps) {
           {props.myTasks.length > 0 && (
             <section className="overflow-hidden surface-card">
               <div className="flex items-center justify-between border-b border-[var(--color-border)] px-4 py-3">
-                <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">Görevlerim</h2>
+                <h2 className="text-sm font-medium text-[var(--color-text-primary)]">Görevlerim</h2>
                 <span className="text-xs text-[var(--color-text-muted)]">
                   {props.myTasks.filter((t) => t.status === 'OPEN').length} açık
                 </span>
@@ -152,38 +152,17 @@ export function DashboardPersonal(props: DashboardPersonalProps) {
           {/* 2. Bu ay + toplam — telefonda 2×2 */}
           <section>
             <SectionHead title="Genel bakış" chip={v.monthName} />
-            <div className={`grid grid-cols-2 gap-2.5 sm:gap-3 ${v.isStream ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
-              <PeriodStatCard
-                label={v.isStream ? 'Harita' : 'İş'}
-                icon={v.isStream ? MapIcon : Briefcase}
-                month={String(v.monthValue)}
-                total={String(v.totalValue)}
-                note={{ text: valueDiff.text, tone: valueDiff.trend }}
-              />
+            <div className={`grid grid-cols-2 gap-2 ${v.isStream ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+              <KpiCard label={v.isStream ? 'Harita · bu ay' : 'İş · bu ay'} info={v.isStream ? 'Bu ay girdiğin yayınların harita toplamı' : 'Bu ay girdiğin işlerin sayısı'}
+                value={String(v.monthValue)} change={pctChange(v.monthValue, v.prevValue)} hint={`toplam ${v.totalValue}`} emptyHint={`toplam ${v.totalValue}`} />
               {v.isStream && (
-                <PeriodStatCard
-                  label="Yayın"
-                  icon={Radio}
-                  month={String(v.monthCount)}
-                  total={String(v.totalCount)}
-                  note={{ text: countDiff.text, tone: countDiff.trend }}
-                />
+                <KpiCard label="Yayın · bu ay" info="Bu ay girdiğin yayınların sayısı"
+                  value={String(v.monthCount)} change={pctChange(v.monthCount, v.prevCount)} hint={`toplam ${v.totalCount}`} emptyHint={`toplam ${v.totalCount}`} />
               )}
-              <PeriodStatCard
-                label="Kazanç"
-                icon={Banknote}
-                month={formatCurrency(v.paidThisMonth)}
-                total={formatCurrency(v.paidTotal)}
-                totalLabel="Toplam ödenen"
-              />
-              <PeriodStatCard
-                label="Alacak"
-                icon={Wallet}
-                monthLabel="Ödeme bekliyor"
-                month={formatCurrency(v.pendingAmount)}
-                totalLabel="Onay bekliyor"
-                total={formatCurrency(v.draftAmount)}
-              />
+              <KpiCard label="Kazanç · bu ay" info="Bu ay hesabına geçen ödemeler"
+                value={formatCurrency(v.paidThisMonth)} hint={`toplam ${formatCurrency(v.paidTotal)}`} />
+              <KpiCard label="Alacak" info="Onaylanmış ve ödemesini bekleyen işlerin"
+                value={formatCurrency(v.pendingAmount)} hint={`onay bekleyen ${formatCurrency(v.draftAmount)}`} />
             </div>
           </section>
 

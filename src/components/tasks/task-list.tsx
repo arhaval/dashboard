@@ -9,28 +9,24 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowUpRight, X } from 'lucide-react';
+import { ArrowUpRight, Clock, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { RowIndex } from '@/components/ui/row-index';
 import { setTaskStatusAction } from '@/app/(dashboard)/gorevler/actions';
-import { taskTiming, TASK_TIMING_LABEL, type Task, type TaskStatus } from '@/constants/tasks';
+import { taskTiming, TASK_TIMING_LABEL, type Task, type TaskStatus, type TaskTiming } from '@/constants/tasks';
 import { Button, buttonClass } from '@/components/ui/button';
+import { Badge, type BadgeTone } from '@/components/ui/badge';
+import { navItemFor } from '@/components/layout/nav-config';
 import { CheckToggle } from '@/components/ui/check-toggle';
 
-const TIMING_TONE: Record<string, string> = {
-  OVERDUE: 'text-[var(--color-error)]',
-  TODAY: 'text-[var(--color-warning)]',
-  UPCOMING: 'text-[var(--color-text-muted)]',
-  DONE: 'text-[var(--color-success)]',
-  CANCELLED: 'text-[var(--color-text-muted)]',
+const TIMING_TONE: Record<TaskTiming, BadgeTone> = {
+  OVERDUE: 'error', TODAY: 'warning', UPCOMING: 'success', DONE: 'success', CANCELLED: 'neutral',
 };
 
-function dueText(task: Task, today: string): string {
-  const timing = taskTiming(task, today);
-  const [, m, d] = task.due_date.split('-');
-  if (timing === 'TODAY' || timing === 'DONE' || timing === 'CANCELLED') return TASK_TIMING_LABEL[timing];
-  return `${TASK_TIMING_LABEL[timing]} · ${d}.${m}`;
-}
+/** Başlığın altındaki küçük bilgi hapı. */
+const TAG = 'inline-flex max-w-full items-center gap-1.5 rounded-full bg-[var(--color-bg-tertiary)] px-2 py-0.5 text-[11px] text-[var(--color-text-secondary)]';
+
+const dateText = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 function TaskRow({ task, today, mode, index }: { task: Task; today: string; mode: 'admin' | 'member'; index?: number }) {
   const router = useRouter();
@@ -38,6 +34,7 @@ function TaskRow({ task, today, mode, index }: { task: Task; today: string; mode
   const [error, setError] = React.useState<string | null>(null);
   const done = task.status === 'DONE';
   const timing = taskTiming(task, today);
+  const page = task.link_href ? navItemFor(task.link_href) : undefined;
 
   const set = (status: TaskStatus) =>
     startTransition(async () => {
@@ -55,10 +52,12 @@ function TaskRow({ task, today, mode, index }: { task: Task; today: string; mode
         <p className={cn('text-sm', done ? 'text-[var(--color-text-muted)] line-through' : 'text-[var(--color-text-primary)]')}>
           {task.title}
         </p>
-        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-[var(--color-text-muted)]">
-          {mode === 'admin' && <span className="text-[var(--color-text-secondary)]">{task.assignee?.full_name ?? '—'}</span>}
-          <span className={TIMING_TONE[timing]}>{dueText(task, today)}</span>
-          {task.notes && <span className="truncate">{task.notes}</span>}
+        <p className="mt-2 flex flex-wrap items-center gap-1.5">
+          <Badge size="sm" tone={TIMING_TONE[timing]} className="px-2">{TASK_TIMING_LABEL[timing]}</Badge>
+          <span className={TAG}><Clock className="h-3 w-3" /> {dateText(task.due_date)}</span>
+          {mode === 'admin' && <span className={TAG}>{task.assignee?.full_name ?? 'Kimse'}</span>}
+          {page && <span className={TAG}>{page.label}</span>}
+          {task.notes && <span className="min-w-0 truncate text-xs text-[var(--color-text-muted)]">{task.notes}</span>}
         </p>
         {error && <p className="mt-1 text-xs text-[var(--color-error)]">{error}</p>}
       </div>

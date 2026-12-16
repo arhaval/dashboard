@@ -61,7 +61,7 @@ export function ScriptList({
           onSubmit={onSubmit}
           className="surface-card p-4 space-y-3"
         >
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid gap-2 md:grid-cols-2">
             <div>
               <label className="text-xs text-[var(--color-text-muted)]">İçerik adı *</label>
               <Input name="title" required placeholder="Panelde bulmak için — ör. XANTARES efsane" />

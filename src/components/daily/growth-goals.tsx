@@ -9,55 +9,53 @@
  */
 
 import * as React from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowUpRight } from 'lucide-react';
 import { cn, getPlatformLabel } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { saveGrowthGoals } from '@/app/(dashboard)/social/metrics-actions';
 import type { GoalState, GoalSuggestion, GrowthGoalRow } from '@/lib/growth-goals';
-import { PANEL, PanelHead } from './board-parts';
+import { Badge, type BadgeTone } from '@/components/ui/badge';
+import { Ring } from '@/components/ui/ring';
+import { TickMeter, type TickTone } from '@/components/ui/tick-meter';
+import { SectionHead } from '@/components/dashboard/widgets';
+import { PANEL } from './board-parts';
 
 const fmt = (n: number) => n.toLocaleString('tr-TR');
 
-const STATE: Record<GoalState, { bar: string; text: string }> = {
-  done: { bar: 'bg-[var(--color-success)]', text: 'text-[var(--color-success)]' },
-  onTrack: { bar: 'bg-[var(--color-accent)]', text: 'text-[var(--color-text-secondary)]' },
-  behind: { bar: 'bg-[var(--color-warning)]', text: 'text-[var(--color-warning)]' },
-  noData: { bar: 'bg-[var(--color-accent)]', text: 'text-[var(--color-text-muted)]' },
+const STATE: Record<GoalState, { tick: TickTone; badge: BadgeTone; label: string; text: string }> = {
+  done: { tick: 'success', badge: 'success', label: 'Tuttu', text: 'text-[var(--color-success)]' },
+  onTrack: { tick: 'success', badge: 'success', label: 'Yolunda', text: 'text-[var(--color-success)]' },
+  behind: { tick: 'warning', badge: 'warning', label: 'Geride', text: 'text-[var(--color-warning)]' },
+  noData: { tick: 'muted', badge: 'neutral', label: 'Veri yok', text: 'text-[var(--color-text-muted)]' },
 };
 
-function stateLine(r: GrowthGoalRow, ahead: boolean): string {
-  if (r.state === 'done') return 'Hedef tuttu';
+function needLine(r: GrowthGoalRow, ahead: boolean): string {
+  if (r.state === 'done') return 'hedef aşıldı';
   const need = r.perDay !== null ? `günde ~${fmt(r.perDay)}` : `${fmt(r.remaining)} kaldı`;
-  if (ahead) return `Ay başlayınca ${need}`;
-  if (r.state === 'noData') return 'Bu ayın verisi henüz gelmedi';
-  return r.state === 'behind' ? `Geride · ${need} gerekiyor` : `Yolunda · ${need}`;
+  if (ahead) return `ay başlayınca ${need}`;
+  return r.state === 'noData' ? 'bu ayın verisi gelmedi' : `${need} gerekiyor`;
 }
 
-function GoalCell({ r, ahead }: { r: GrowthGoalRow; ahead: boolean }) {
+function GoalRow({ r, ahead }: { r: GrowthGoalRow; ahead: boolean }) {
   const s = STATE[r.state];
   const pct = Math.round(r.progress * 100);
   return (
-    <li className="min-w-0 px-4 py-3">
-      <div className="flex items-baseline justify-between gap-2">
-        <p className="truncate text-sm text-[var(--color-text-primary)]">
-          {getPlatformLabel(r.platform)} <span className="text-[var(--color-text-muted)]">· {r.label}</span>
-        </p>
-        <span className={cn('text-xs tabular-nums', s.text)}>%{pct}</span>
-      </div>
-      <div className="relative mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--color-bg-tertiary)]">
-        <div className={cn('h-full rounded-full', s.bar)} style={{ width: `${Math.min(pct, 100)}%` }} />
-        {r.expected > 0 && r.expected < 1 && (
-          <div className="absolute top-0 h-full w-0.5 bg-[var(--color-text-muted)]" style={{ left: `${r.expected * 100}%` }}
-            title="Bugüne kadar olması gereken" />
-        )}
-      </div>
-      <div className="mt-1.5 flex items-baseline justify-between gap-2 text-[11px]">
-        <span className="tabular-nums text-[var(--color-text-muted)]">{fmt(r.actual)} → {fmt(r.target)}</span>
-        <span className={cn('truncate', s.text)}>{stateLine(r, ahead)}</span>
-      </div>
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-2.5 odd:bg-[var(--color-table-row-even)] md:grid-cols-[170px_150px_minmax(80px,1fr)_48px_76px]">
+      <span className="min-w-0">
+        <span className="block truncate text-sm text-[var(--color-text-primary)]">{getPlatformLabel(r.platform)}</span>
+        <span className="block truncate text-xs text-[var(--color-text-muted)]">{r.label}</span>
+      </span>
+      <span className="min-w-0 max-md:text-right">
+        <span className="block truncate text-sm tabular-nums text-[var(--color-text-primary)]">{fmt(r.actual)}<span className="text-[var(--color-text-muted)]"> / {fmt(r.target)}</span></span>
+        <span className="block truncate text-xs text-[var(--color-text-muted)]">{needLine(r, ahead)}</span>
+      </span>
+      <TickMeter pct={pct} tone={s.tick} label={`${getPlatformLabel(r.platform)} ${r.label}`}
+        mark={r.expected > 0 && r.expected < 1 ? { pct: r.expected * 100, title: 'Bugüne kadar olması gereken' } : undefined} />
+      <span className="flex items-center justify-end gap-2 md:contents">
+        <span className={cn('text-right text-sm tabular-nums', s.text)}>%{pct}</span>
+        <Badge tone={s.badge} className="justify-self-start max-md:hidden">{s.label}</Badge>
+      </span>
     </li>
   );
 }
@@ -125,28 +123,31 @@ export function GrowthGoals({
   if (rows.length === 0 && suggestions.length === 0) return null;
   const onTrack = rows.filter((r) => r.state === 'done' || r.state === 'onTrack').length;
 
+  const heading = (
+    <SectionHead title={`${monthName} hedefleri`} chip={rows.length > 0 ? `${rows.length} hedef` : undefined}
+      action={{ label: rows.length ? 'Düzenle' : 'Elle gir', href: `/social/data?month=${month}#hedefler` }} />
+  );
+  if (rows.length === 0) {
+    return <section>{heading}<div className={PANEL}><SuggestForm month={month} monthName={monthName} suggestions={suggestions} /></div></section>;
+  }
+
+  const pct = Math.round((onTrack / rows.length) * 100);
   return (
-    <section className={PANEL}>
-      <PanelHead title={`${monthName} hedefleri`}>
-        <div className="flex items-center gap-3 text-xs">
-          {rows.length > 0 && !ahead && (
-            <span className="text-[var(--color-text-muted)]">
-              <span className="tabular-nums text-[var(--color-text-primary)]">{onTrack}/{rows.length}</span> yolunda
-            </span>
-          )}
-          <Link href={`/social/data?month=${month}#hedefler`}
-            className="inline-flex items-center gap-1 text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]">
-            {rows.length ? 'Düzenle' : 'Elle gir'} <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
+    <section>
+      {heading}
+      <div className="grid gap-2 lg:grid-cols-[minmax(220px,1fr)_minmax(0,3fr)]">
+        <div className="surface-card flex flex-col items-center justify-center gap-4 p-5 text-center">
+          <Ring pct={pct} value={`%${pct}`} label="yolunda"
+            color={pct < 40 ? 'var(--color-error)' : pct < 75 ? 'var(--color-warning)' : 'var(--color-accent)'} />
+          <p className="text-sm text-[var(--color-text-primary)]">
+            <span className="mb-0.5 block text-xs text-[var(--color-text-muted)]">{ahead ? 'Ay henüz başlamadı' : 'Tutan ya da temposunda giden'}</span>
+            {rows.length} hedefin {onTrack} tanesi
+          </p>
         </div>
-      </PanelHead>
-      {rows.length > 0 ? (
-        <ul className="grid divide-y divide-[var(--color-border)] sm:grid-cols-2 sm:divide-y-0 xl:grid-cols-3">
-          {rows.map((r) => <GoalCell key={`${r.platform}-${r.metricKey}`} r={r} ahead={ahead} />)}
+        <ul className={PANEL}>
+          {rows.map((r) => <GoalRow key={`${r.platform}-${r.metricKey}`} r={r} ahead={ahead} />)}
         </ul>
-      ) : (
-        <SuggestForm month={month} monthName={monthName} suggestions={suggestions} />
-      )}
+      </div>
     </section>
   );
 }

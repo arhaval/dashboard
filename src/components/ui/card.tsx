@@ -45,7 +45,7 @@ const CardTitle = React.forwardRef<HTMLParagraphElement, CardTitleProps>(
     <h3
       ref={ref}
       className={cn(
-        'text-[15px] font-semibold leading-tight tracking-tight',
+        'text-[15px] font-medium leading-tight tracking-tight',
         'text-[var(--color-text-primary)]',
         className
       )}

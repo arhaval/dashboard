@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { PageShell } from '@/components/layout/page-shell';
-import { Airplay as PageIcon, Bell, ChartColumn, Check, CircleCheck, CirclePause, Clapperboard, Copy, Crosshair, Flame, Gamepad2, Megaphone, Mic, RectangleHorizontal, Timer, Trophy, X, Zap, type LucideIcon } from 'lucide-react';
+import { Bell, ChartColumn, Check, CircleCheck, CirclePause, Clapperboard, Copy, Crosshair, Flame, Gamepad2, Megaphone, Mic, RectangleHorizontal, Timer, Trophy, X, Zap, type LucideIcon } from 'lucide-react';
 import { FilterChip } from '@/components/ui/filter-chip';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -263,7 +263,6 @@ export default function OBSPage() {
   // ─────────────────────────────────────────────────────────────────────────
   return (
     <PageShell
-      icon={PageIcon}
       title="OBS Overlay"
       description="Yayın ekranını buradan yönet"
       actions={

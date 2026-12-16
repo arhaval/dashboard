@@ -45,7 +45,7 @@ export function Dialog({ open, onClose, title, description, children, className 
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
-      <div className="absolute inset-0 bg-black/65 backdrop-blur-sm" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-md" onClick={onClose} aria-hidden />
       <div
         ref={kutu}
         tabIndex={-1}
@@ -60,7 +60,7 @@ export function Dialog({ open, onClose, title, description, children, className 
       >
         <div className="flex items-start justify-between gap-3 border-b border-[var(--color-border)] px-4 py-3">
           <div className="min-w-0">
-            <h2 id={baslikId} className="text-[15px] font-semibold text-[var(--color-text-primary)]">{title}</h2>
+            <h2 id={baslikId} className="text-[17px] font-medium text-[var(--color-text-primary)]">{title}</h2>
             {description && <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">{description}</p>}
           </div>
           <button

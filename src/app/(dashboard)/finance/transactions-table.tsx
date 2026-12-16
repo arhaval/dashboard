@@ -3,6 +3,8 @@
  * Ödemeye bağlı kayıtlar (payment_id) buradan silinemez; ödemeden yönetilir.
  */
 
+import { ReceiptText } from 'lucide-react';
+import { EmptyState } from '@/components/ui/empty-state';
 import { cn, formatDate, formatCurrency, getTransactionTypeLabel, getTransactionTypeBadgeClass } from '@/lib/utils';
 import { tr } from '@/lib/i18n';
 import { TransactionDeleteButton } from './delete-button';
@@ -11,8 +13,8 @@ import type { Transaction } from '@/types';
 export function TransactionsTable({ transactions }: { transactions: Transaction[] }) {
   if (transactions.length === 0) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center gap-4 surface-card text-[var(--color-text-muted)]">
-        <p>{tr.table.noData}</p>
+      <div className="surface-card">
+        <EmptyState icon={ReceiptText} title="Bu ay hareket yok" text="Gelir ya da gider girildikçe burada listelenir." />
       </div>
     );
   }

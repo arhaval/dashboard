@@ -1,12 +1,12 @@
-import { Handshake as PageIcon } from 'lucide-react';
 import { redirect, notFound } from 'next/navigation';
-import Link from 'next/link';
 import { PageShell } from '@/components/layout';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft, Building2, CalendarDays, User, Banknote } from 'lucide-react';
+import { KpiCard } from '@/components/ui/kpi-card';
+import { SectionHeader } from '@/components/ui/section';
+import { formatCurrency } from '@/lib/utils';
+import { Building2 } from 'lucide-react';
 import { userService } from '@/services';
 import { sponsorService } from '@/services/sponsor.service';
-import { STATUS_META } from '../sponsor.constants';
+import { STATUS_META, type SponsorStatus } from '../sponsor.constants';
 import { FileManager } from '../file-manager';
 import { PaymentSchedule } from '../payment-schedule';
 
@@ -18,6 +18,8 @@ function formatDate(d: string | null): string {
   const months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
   return `${parseInt(day)} ${months[parseInt(m) - 1]} ${y}`;
 }
+
+const STATUS_TONE: Record<SponsorStatus, 'success' | 'warning' | 'error'> = { ACTIVE: 'success', NEGOTIATING: 'warning', ENDED: 'error' };
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -42,44 +44,37 @@ export default async function SponsorDetailPage({ params }: PageProps) {
   const filesWithUrls = files.map((f) => ({ ...f, url: null }));
 
   const meta = STATUS_META[sponsor.status];
+  const paid = payments.filter((x) => x.is_paid);
+  const paidCount = paid.length;
+  const collected = paid.reduce((sum, x) => sum + x.amount, 0);
+  const planned = payments.reduce((sum, x) => sum + x.amount, 0);
 
   return (
-    <PageShell icon={PageIcon}
+    <PageShell
+      back={{ href: '/sponsorluklar' }}
       title={sponsor.name}
-      description="Sponsor detayı, şartlar ve dosyalar"
-      actions={
-        <Link href="/sponsorluklar">
-          <Button variant="secondary"><ArrowLeft className="h-4 w-4" /> Geri</Button>
-        </Link>
-      }
-          >
-      {/* Header */}
-      <div className="surface-card mb-6 flex flex-wrap items-center gap-5 p-5">
-        <div className="flex h-24 w-40 items-center justify-center rounded-[var(--radius-sm)] p-3 bg-[var(--color-bg-tertiary)]">
+      description={`${formatDate(sponsor.start_date)} – ${formatDate(sponsor.end_date)}`}
+      status={{ label: meta.label, tone: STATUS_TONE[sponsor.status] }}
+    >
+      {/* Logo + anlaşmanın rakamları */}
+      <div className="mb-6 grid grid-cols-2 gap-2 lg:grid-cols-4">
+        <div className="surface-card flex min-h-[124px] items-center justify-center p-4">
           {logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoUrl} alt={sponsor.name} className="max-h-full max-w-full object-contain" />
+            <img src={logoUrl} alt={sponsor.name} className="max-h-20 max-w-full object-contain" />
           ) : (
             <Building2 className="h-10 w-10 text-[var(--color-text-muted)]" />
           )}
         </div>
-        <div className="flex-1">
-          <div className="flex items-center gap-3">
-            <h2 className="text-xl text-[var(--color-text-primary)]">{sponsor.name}</h2>
-            <span className="rounded-full px-2.5 py-1 text-xs font-semibold" style={{ backgroundColor: meta.bg, color: meta.color }}>{meta.label}</span>
-          </div>
-          <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm text-[var(--color-text-secondary)]">
-            <span className="flex items-center gap-1.5"><CalendarDays className="h-4 w-4 text-[var(--color-text-muted)]" /> {formatDate(sponsor.start_date)} – {formatDate(sponsor.end_date)}</span>
-            {sponsor.contact && <span className="flex items-center gap-1.5"><User className="h-4 w-4 text-[var(--color-text-muted)]" /> {sponsor.contact}</span>}
-            {sponsor.deal_value != null && <span className="flex items-center gap-1.5"><Banknote className="h-4 w-4 text-[var(--color-text-muted)]" /> {sponsor.deal_value.toLocaleString('tr-TR')} ₺</span>}
-          </div>
-        </div>
+        <KpiCard label="Anlaşma tutarı" info="Sponsorla anlaşılan toplam bedel" value={sponsor.deal_value != null ? formatCurrency(sponsor.deal_value) : '—'} hint={payments.length > 1 ? `${payments.length} taksit` : 'Tek seferlik'} />
+        <KpiCard label="Tahsil edilen" info="Ödeme planında ödendi işaretli taksitler" value={formatCurrency(collected)} hint={`${paidCount}/${payments.length} taksit`} />
+        <KpiCard label="Kalan" info="Ödeme planında henüz ödenmemiş taksitler" value={formatCurrency(planned - collected)} hint={sponsor.contact ? `İlgili: ${sponsor.contact}` : 'Plana göre'} />
       </div>
 
       {/* Terms */}
       {sponsor.terms && (
         <div className="surface-card mb-6 p-5">
-          <h3 className="mb-2 text-sm font-semibold text-[var(--color-text-primary)]">Şartlar / Anlaşma Detayları</h3>
+          <h3 className="mb-2 text-sm font-medium text-[var(--color-text-primary)]">Şartlar / Anlaşma Detayları</h3>
           <p className="whitespace-pre-wrap text-sm leading-relaxed text-[var(--color-text-secondary)]">{sponsor.terms}</p>
         </div>
       )}
@@ -94,7 +89,7 @@ export default async function SponsorDetailPage({ params }: PageProps) {
       <PaymentSchedule sponsor={sponsor} payments={payments} />
 
       {/* Files */}
-      <h3 className="mb-3 text-sm font-semibold text-[var(--color-text-primary)]">Dosyalar</h3>
+      <SectionHeader title="Dosyalar" className="mt-6" />
       <FileManager sponsorId={id} files={filesWithUrls} />
     </PageShell>
   );

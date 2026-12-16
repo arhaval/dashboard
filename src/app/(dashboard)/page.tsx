@@ -64,8 +64,8 @@ export default async function DashboardPage() {
       // Ekrandaki her sayının geçerliliği buna bağlı: hangi platformdan ne
       // kadar süredir veri geliyor. Sessiz çürümeyi görünür kılar.
       dataFreshnessService.getReport(),
-      // Rakam şeridinin mini grafikleri: altı aylık gelir/gider/net.
-      financeService.getMonthlyTrend(6),
+      // Rakam şeridi ve gelir grafiği: son 12 ay.
+      financeService.getMonthlyTrend(12),
     ]);
     // "Bugün" panosu: görevler, gün özetleri, para şeridi, bugünün defter kayıtları
     const [taskBoard, recentReports, writtenDates, pnl, payables, receivables, todayTransactions, growth] = await Promise.all([
