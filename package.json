@@ -12,7 +12,8 @@
     "haftalik": "tsx --env-file=.env.local scripts/haftalik-sosyal.ts",
     "gorsel:tarayici": "playwright-core install chromium",
     "backfill:script-tags": "tsx scripts/backfill-script-tags.ts",
-    "check:content-handoff": "tsx scripts/check-content-handoff.ts",
+    "check:content-board": "tsx scripts/check-content-board.ts",
+    "check:content-board-sql": "tsx scripts/check-content-board-sql.ts",
     "check:content-impact": "tsx scripts/check-content-impact.ts",
     "check:data-freshness": "tsx scripts/check-data-freshness.ts",
     "check:engine-prompt": "tsx scripts/check-engine-prompt.ts",
@@ -39,10 +40,11 @@
     "check:gorsel-sonuc": "tsx scripts/check-gorsel-sonuc.ts",
     "check:growth-goals": "tsx scripts/check-growth-goals.ts",
     "check:social-weekly": "tsx scripts/check-social-weekly.ts",
-    "test": "npm run check:content-handoff && npm run check:gorsel-mac && npm run check:gorsel-sonuc && npm run check:content-impact && npm run check:daily-ops && npm run check:data-freshness && npm run check:engine-prompt && npm run check:idea-fields && npm run check:journal && npm run check:paginate && npm run check:permissions && npm run check:production-panel && npm run check:publication-metrics && npm run check:social-monthly && npm run check:srt-clean && npm run check:trend && npm run check:today-panel && npm run check:growth-goals && npm run check:social-weekly",
+    "test": "npm run check:content-board && npm run check:content-board-sql && npm run check:gorsel-mac && npm run check:gorsel-sonuc && npm run check:content-impact && npm run check:daily-ops && npm run check:data-freshness && npm run check:engine-prompt && npm run check:idea-fields && npm run check:journal && npm run check:paginate && npm run check:permissions && npm run check:production-panel && npm run check:publication-metrics && npm run check:social-monthly && npm run check:srt-clean && npm run check:trend && npm run check:today-panel && npm run check:growth-goals && npm run check:social-weekly",
     "splash": "tsx scripts/generate-splash.ts"
   },
   "dependencies": {
+    "@dnd-kit/core": "6.3.1",
     "@ducanh2912/next-pwa": "^10.2.9",
     "@sparticuz/chromium": "153.0.0",
     "@supabase/ssr": "^0.8.0",
@@ -63,6 +65,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

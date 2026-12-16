@@ -75,6 +75,17 @@ export const userService = {
     return data || [];
   },
 
+  /** Aktif ekip: yalnız ad ve rol (içerik kartında kişi seçimi). Ücret/iletişim bilgisi taşımaz. */
+  async getActivePeople(): Promise<{ id: string; name: string; role: string }[]> {
+    const { data } = await createAdminClient()
+      .from('users')
+      .select('id, full_name, role')
+      .eq('is_active', true)
+      .order('full_name');
+    return ((data ?? []) as { id: string; full_name: string; role: string }[])
+      .map((u) => ({ id: u.id, name: u.full_name, role: u.role }));
+  },
+
   /**
    * Active users of the given roles (id + name), via admin client. Used to
    * populate assignee pickers (e.g. choosing who voices a content card).

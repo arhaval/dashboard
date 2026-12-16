@@ -151,21 +151,17 @@ export async function rejectIdea(ideaId: string): Promise<{ error?: string }> {
   return res;
 }
 
-export async function approveIdea(ideaId: string, formData: FormData): Promise<{ error?: string }> {
+export async function approveIdea(ideaId: string): Promise<{ error?: string }> {
   const user = await currentUser();
   if (user?.role !== 'ADMIN') return { error: 'Yetki yok' };
 
-  const platforms = formData.getAll('platforms').map((p) => String(p)).filter(Boolean);
-  const content_type = str(formData.get('content_type')) ?? 'Video';
-  if (platforms.length === 0) return { error: 'En az bir platform seçin' };
-
   const idea = await ideaService.getRaw(ideaId);
-  const res = await ideaService.approve(ideaId, user.id, { platforms, content_type });
+  const res = await ideaService.approve(ideaId, user.id);
   if (!res.error && idea?.author_id) {
     await notificationService.notify({
       userIds: [idea.author_id],
       title: '🎉 Fikrin onaylandı',
-      body: `"${idea.title}" İçerik Planı'na aktarıldı.`,
+      body: `"${idea.title}" içerik panosuna aktarıldı.`,
       url: '/fikir-havuzu',
       tag: `idea-${ideaId}`,
       excludeUserId: user.id,

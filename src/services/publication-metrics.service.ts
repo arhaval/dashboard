@@ -413,7 +413,7 @@ export const publicationMetricsService = {
 
     const now = new Date();
     const publishedOf = (p: PublicationRef) =>
-      p.published_at ?? videoById.get(p.external_id as string)?.published_at ?? null;
+      videoById.get(p.external_id as string)?.published_at ?? p.published_at ?? null;
 
     // Ölçüm noktası penceresi açıksa yaşam döngüsü aralığı beklenmeden ölçülür —
     // aksi halde 7. gün noktası günlük cron ile kaçırılabilir.
@@ -471,7 +471,7 @@ export const publicationMetricsService = {
 
     // 2. Analytics tarafı — bağımsız. Hata verirse yukarıdaki veri korunur.
     const startDate = due
-      .map((p) => p.published_at ?? videoById.get(p.external_id as string)?.published_at)
+      .map((p) => videoById.get(p.external_id as string)?.published_at ?? p.published_at)
       .filter((d): d is string => Boolean(d))
       .sort()[0] ?? capturedAt;
 
@@ -578,7 +578,7 @@ export const publicationMetricsService = {
 
     const now = new Date();
     const publishedOf = (p: PublicationRef) =>
-      p.published_at ?? findMedia(p.external_id as string)?.published_at ?? null;
+      findMedia(p.external_id as string)?.published_at ?? p.published_at ?? null;
 
     const due = pubs.filter((p) => {
       const prev = snapshots.get(p.id) ?? [];
@@ -823,7 +823,7 @@ export const publicationMetricsService = {
 
     for (const p of pubs) {
       const videoId = p.external_id as string;
-      const published = p.published_at ?? publishedById.get(videoId) ?? null;
+      const published = publishedById.get(videoId) ?? p.published_at ?? null;
       if (!published) { out.skipped += 1; continue; }
 
       const daily = await youtubeAnalyticsService.queryVideoDaily(videoId, published);

@@ -14,7 +14,8 @@ import type { DataFreshnessReport } from '@/services/data-freshness.service';
 import { formatCurrency, getWorkTypeLabel } from '@/lib/utils';
 import type { WorkItem, User, WeeklyGoalProgress, ContentPlan } from '@/types';
 import type { DaySchedule } from '@/services/weekly-schedule.utils';
-import { deriveStage, STAGE_LABELS_MAP, type ContentQueueItem, type ContentStage } from './icerik-plani/content-queue.constants';
+import { STAGES, voicePending } from '@/lib/content-board';
+import type { ContentQueueItem } from './icerik-plani/content-queue.constants';
 import { WorkloadStrip, BarsChart } from '@/components/dashboard/widgets';
 import { ActivityFeed, type ActivityEvent } from './activity-feed';
 import { TodayBoard, type TodayBoardProps } from '@/components/daily/today-board';
@@ -65,12 +66,8 @@ const STATUS = {
 
 const VERB: Record<string, string> = { STREAM: 'yayınını ekledi', VOICE: 'seslendirmesini ekledi', EDIT: 'kurgusunu ekledi' };
 
-const STAGES: { stage: ContentStage; color: string }[] = [
-  { stage: 'METIN', color: 'var(--color-text-secondary)' },
-  { stage: 'SES', color: 'var(--color-warning)' },
-  { stage: 'EDITOR', color: 'var(--color-accent)' },
-  { stage: 'HAZIR', color: 'var(--color-success)' },
-];
+/** Üretimdeki aşamalar: fikirler ve yayınlananlar hat sayılmaz. */
+const PIPELINE = STAGES.filter((s) => s.key !== 'FIKIR' && s.key !== 'YAYINLANDI');
 
 /** Ham veriden admin ekranının ihtiyaç duyduğu her şeyi tek yerde hesaplar. */
 function buildAdminView(p: DashboardAdminProps) {
@@ -80,15 +77,15 @@ function buildAdminView(p: DashboardAdminProps) {
   const nameOf = (id: string | null) => (id ? users.get(id)?.full_name ?? null : null);
 
 
-  const active = p.contentQueue.filter((c) => c.status !== 'YAYINLANDI');
-  const pipeline = STAGES.map(({ stage, color }) => {
-    const items = active.filter((c) => deriveStage(c) === stage);
-    const oldest = items.map((c) => c.created_at).sort()[0];
+  const active = p.contentQueue.filter((c) => PIPELINE.some((s) => s.key === c.stage));
+  const pipeline = PIPELINE.map(({ key, label, color }) => {
+    const items = active.filter((c) => c.stage === key);
+    const oldest = items.map((c) => c.stage_changed_at).sort()[0];
     const avatars = [...new Set(items
-      .map((c) => nameOf(c.assigned_to ?? c.voiced_by ?? c.edited_by))
+      .map((c) => nameOf((voicePending(c) ? c.voiced_by : null) ?? (c.stage === 'KURGUDA' ? c.edited_by : null) ?? c.owner_id))
       .filter((n): n is string => Boolean(n))
       .map(initialsOf))];
-    return { label: STAGE_LABELS_MAP[stage], count: items.length, color, sub: oldest ? `En eski ${relPast(oldest, today)}` : '—', avatars };
+    return { label, count: items.length, color, sub: oldest ? `En eski ${relPast(oldest, today)}` : '—', avatars };
   });
 
   const events: ActivityEvent[] = [...p.allWorkItems]

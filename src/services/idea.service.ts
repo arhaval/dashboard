@@ -14,7 +14,7 @@ import type {
   IdeaDTO, IdeaCategory, VoteType, VoteCounts, VoterDetail, SuggestPlatform,
   IdeaOutcome, PlatformOutcome, HookType,
 } from '@/app/(dashboard)/fikir-havuzu/idea.constants';
-import { hookColumns, parseHookType, transferNote } from '@/app/(dashboard)/fikir-havuzu/idea.constants';
+import { contentTypeFor, hookColumns, parseHookType, transferNote } from '@/app/(dashboard)/fikir-havuzu/idea.constants';
 
 export type { IdeaDTO, IdeaCategory, VoteType };
 
@@ -349,12 +349,8 @@ export const ideaService = {
     return (data as IdeaRow) ?? null;
   },
 
-  /** Approve → create a content_queue card in the "Metin Yazılıyor" stage. */
-  async approve(
-    ideaId: string,
-    adminId: string,
-    transfer: { platforms: string[]; content_type: string }
-  ): Promise<{ error?: string }> {
+  /** Onay → fikir, panonun "Fikirler" sütununa kart olarak düşer. Format önerisi varsa taşınır. */
+  async approve(ideaId: string, adminId: string): Promise<{ error?: string }> {
     const admin = createAdminClient();
     const idea = await this.getRaw(ideaId);
     if (!idea) return { error: 'Fikir bulunamadı' };
@@ -362,20 +358,20 @@ export const ideaService = {
 
     // Karta fikrin neden seçildiği de gider: metni yazan kişi kancayı görsün.
     const note = transferNote({
-      summary: idea.summary,
+      summary: null,
       hookType: parseHookType(idea.hook_type),
       whyItWorks: idea.why_it_works ?? null,
       aiComment: idea.ai_comment,
     });
-    const { data: cq, error: cqError } = await admin.from('content_queue').insert({
+    const { item: cq, error: cqError } = await contentQueueService.create({
       title: idea.title,
-      platforms: transfer.platforms,
-      content_type: transfer.content_type,
-      status: 'HAZIRLANIYOR',          // → "Metin Yazılıyor" stage
-      created_by: adminId,
+      description: idea.summary,
+      content_type: contentTypeFor(idea.suggested_format),
       notes: note,
-    }).select('id').single();
-    if (cqError) return { error: cqError.message };
+      stage: 'FIKIR',
+      created_by: adminId,
+    });
+    if (cqError || !cq) return { error: cqError ?? 'Karta aktarılamadı' };
 
     const { error } = await admin.from('ideas')
       .update({ status: 'APPROVED', approved_by: adminId, content_queue_id: cq.id, updated_at: new Date().toISOString() })

@@ -143,7 +143,7 @@ export function WorkloadStrip({
         </span>
       </div>
       {/* gap-px + kenar rengi zemin = her kolon sayısında 1px iç ayraç */}
-      <div className={`grid gap-px overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-border)] ${items.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2 2xl:grid-cols-4'}`}>
+      <div className={`grid gap-px overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-border)] ${items.length === 3 ? 'sm:grid-cols-3' : items.length === 5 ? 'lg:grid-cols-5' : 'sm:grid-cols-2 2xl:grid-cols-4'}`}>
         {items.map((it) => (
           <div key={it.label} className="flex items-center gap-3 bg-[var(--color-bg-secondary)] px-4 py-3">
             <div className="relative h-9 w-9 flex-shrink-0">

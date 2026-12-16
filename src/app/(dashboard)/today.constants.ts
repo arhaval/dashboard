@@ -12,10 +12,11 @@
 
 import {
   daysWaiting,
-  deriveStage,
   staleLevel,
   type ContentQueueItem,
 } from './icerik-plani/content-queue.constants';
+import { editDue, shouldProgress, voicePending } from '@/lib/content-board';
+import { todayTR } from '@/lib/utils/dates';
 import type { WorkItem } from '@/types';
 
 /** Şeritte bir kutu. */
@@ -51,11 +52,12 @@ export function buildTodaySignals(input: {
   const now = input.now ?? new Date();
   const signals: TodaySignal[] = [];
 
-  const open = input.content.filter((c) => deriveStage(c) !== 'YAYINLANDI');
+  const open = input.content.filter((c) => c.stage !== 'YAYINLANDI');
 
   // ── Takılan içerik: bir haftadan uzun süre hareket etmemiş ───────────────
   const stuck = open
-    .map((c) => ({ item: c, days: daysWaiting(c.updated_at, now) ?? 0 }))
+    .filter((c) => shouldProgress(c, todayTR(now)))
+    .map((c) => ({ item: c, days: daysWaiting(c.stage_changed_at, now) ?? 0 }))
     .filter((x) => x.days >= STUCK_AFTER_DAYS)
     .sort((a, b) => b.days - a.days);
 
@@ -101,7 +103,7 @@ export function buildTodaySignals(input: {
   }
 
   // Yayına hazır: video bitmiş, yayınlanmayı bekliyor.
-  const ready = open.filter((c) => deriveStage(c) === 'HAZIR');
+  const ready = open.filter((c) => c.stage === 'YAYINA_HAZIR');
   if (ready.length > 0) {
     signals.push({
       key: 'READY',
@@ -114,11 +116,11 @@ export function buildTodaySignals(input: {
   }
 
   // ── Akışta olanlar ───────────────────────────────────────────────────────
-  const voicing = open.filter((c) => deriveStage(c) === 'SES');
+  const voicing = open.filter(voicePending);
   if (voicing.length > 0) {
     signals.push({
       key: 'VOICE',
-      label: 'Seslendirmede',
+      label: 'Ses bekleniyor',
       count: voicing.length,
       detail: null,
       href: '/icerik-plani',
@@ -126,7 +128,7 @@ export function buildTodaySignals(input: {
     });
   }
 
-  const editing = open.filter((c) => deriveStage(c) === 'EDITOR');
+  const editing = open.filter(editDue);
   if (editing.length > 0) {
     signals.push({
       key: 'EDIT',

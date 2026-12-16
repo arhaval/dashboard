@@ -6,6 +6,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import type { WorkItem, WorkItemFilters, CreateWorkItemInput } from '@/types';
+import type { BillingPlan, ContentJob } from '@/lib/content-board';
 
 const TR_MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 type WorkItemWithUser = WorkItem & { user?: { full_name?: string } | null };
@@ -192,26 +193,48 @@ export const workItemService = {
   /**
    * Delete work item (only DRAFT status)
    */
+  /** Bir içerik kartına bağlı ücret kayıtları (en çok bir seslendirme + bir kurgu). */
+  async getContentJobs(contentId: string): Promise<ContentJob[]> {
+    const { data, error } = await createAdminClient()
+      .from('work_items')
+      .select('id, user_id, work_type, status')
+      .eq('content_queue_id', contentId);
+    if (error) throw new Error(error.message);
+    return (data ?? []) as ContentJob[];
+  },
+
   /**
-   * Create a DRAFT work item for another user via the admin client (bypasses
-   * RLS). Used when publishing a content card auto-creates the voice/edit jobs.
+   * Yayınlanan içeriğin ses/kurgu işlerini taslak olarak açar; ücreti admin girer.
+   * Tekrar çağırmak zararsızdır: (içerik, iş türü) veritabanında tekildir
+   * (uq_work_items_content_job), var olan kayıt atlanır.
    */
-  async createDraft(input: {
-    user_id: string;
-    work_type: 'VOICE' | 'EDIT' | 'STREAM';
-    content_name: string;
-    work_date: string;
-    notes?: string | null;
-  }): Promise<void> {
-    const admin = createAdminClient();
-    await admin.from('work_items').insert({
-      user_id: input.user_id,
-      work_type: input.work_type,
-      content_name: input.content_name,
-      work_date: input.work_date,
-      notes: input.notes ?? null,
-      status: 'DRAFT',
-    });
+  async openContentDrafts(input: { contentId: string; title: string; jobs: BillingPlan[]; workDate: string }): Promise<{ error?: string }> {
+    if (input.jobs.length === 0) return {};
+    const { error } = await createAdminClient().from('work_items').upsert(
+      input.jobs.map((job) => ({
+        content_queue_id: input.contentId,
+        user_id: job.user_id,
+        work_type: job.work_type,
+        content_name: input.title,
+        work_date: input.workDate,
+        notes: `İçerik Planı — ${job.work_type === 'VOICE' ? 'seslendirme' : 'kurgu'}: ${input.title}`,
+        status: 'DRAFT',
+      })),
+      { onConflict: 'content_queue_id,work_type', ignoreDuplicates: true }
+    );
+    return error ? { error: error.message } : {};
+  },
+
+  /** Henüz onaylanmamış taslağı doğru kişiye çevirir (yanlış seslendiren/kurgucu düzeltmesi). */
+  async reassignContentDraft(jobId: string, userId: string): Promise<{ error?: string }> {
+    const { data, error } = await createAdminClient()
+      .from('work_items')
+      .update({ user_id: userId, cost: null, updated_at: new Date().toISOString() })
+      .eq('id', jobId)
+      .eq('status', 'DRAFT')
+      .select('id');
+    if (error) return { error: error.message };
+    return data?.length ? {} : { error: 'Taslak bu arada onaylanmış; kişi değiştirilemedi' };
   },
 
   async delete(id: string): Promise<boolean> {

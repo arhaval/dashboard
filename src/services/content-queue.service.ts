@@ -1,43 +1,47 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { countWords, editDue, stageLabel, voiceDue, type ContentStage } from '@/lib/content-board';
+import { addDaysISO, todayTR } from '@/lib/utils/dates';
+import type { ContentFieldsInput, CreateContentInput } from '@/lib/validations/content';
 import {
-  deriveStage,
-  ROLE_STAGES,
-  STAGE_LABELS_MAP,
-  type ContentPlatform,
-  type ContentStatus,
-  type ContentQueueItem,
-  type ContentStage,
-  type CreateContentQueueInput,
-  type UpdateContentQueueInput,
   toPublicationInput,
+  type BoardCard,
+  type ContentPlatform,
+  type ContentQueueItem,
   type PublicationInput,
+  type TextVersion,
 } from '@/app/(dashboard)/icerik-plani/content-queue.constants';
 
-export type { ContentPlatform, ContentStatus, ContentQueueItem, CreateContentQueueInput, UpdateContentQueueInput };
+export type { ContentPlatform, ContentQueueItem };
 
 /** A content item surfaced on a member's profile, with its current stage. */
 export interface AssignedContent extends ContentQueueItem {
-  stage: ContentStage;
   stage_label: string;
 }
 
-export const contentQueueService = {
-  async getAll(filters?: {
-    platform?: ContentPlatform;
-    status?: ContentStatus;
-  }): Promise<ContentQueueItem[]> {
-    const supabase = await createClient();
+/** Panonun "Yayınlandı" sütununda kalan son yayınlar; gerisi Arşiv'de. */
+const RECENT_PUBLISHED_DAYS = 14;
+const RECENT_PUBLISHED_MAX = 10;
+export const ARCHIVE_PAGE_SIZE = 20;
 
-    let query = supabase
+/** Veritabanında 20261217_content_board.sql çalıştırılmamışsa Postgres'in verdiği hata. */
+const MISSING_COLUMN = /column .* does not exist|Could not find the '.*' column/i;
+
+function toBoardCard({ content_text, description, notes, edit_notes, media_links, ...card }: ContentQueueItem): BoardCard {
+  void description; void notes; void edit_notes; void media_links;
+  return { ...card, words: countWords(content_text), has_body: Boolean(content_text?.trim()) };
+}
+
+/** PostgREST `or`/`ilike` deseninde anlamı olan karakterleri temizler. */
+const likeTerm = (q: string) => `%${q.replace(/[%_,()\\"*]/g, ' ').trim()}%`;
+
+export const contentQueueService = {
+  async getAll(): Promise<ContentQueueItem[]> {
+    const supabase = await createClient();
+    const { data, error } = await supabase
       .from('content_queue')
       .select('*')
       .order('planned_date', { ascending: true, nullsFirst: false });
-
-    if (filters?.platform) query = query.contains('platforms', [filters.platform]);
-    if (filters?.status)   query = query.eq('status', filters.status);
-
-    const { data, error } = await query;
     if (error) {
       console.error('content_queue getAll error:', error.message);
       return [];
@@ -45,52 +49,63 @@ export const contentQueueService = {
     return (data || []) as ContentQueueItem[];
   },
 
-  /**
-   * Content items whose CURRENT pipeline stage is the responsibility of `role`
-   * (Metin→PUBLISHER, Ses→VOICE, Editörde→EDITOR). Surfaced on member profiles.
-   * Uses the admin client so non-admin roles (VOICE/EDITOR) can be shown their
-   * queue on a page that already gates access to admin-or-self.
-   */
-  async getAssignedForRole(role: string): Promise<AssignedContent[]> {
-    const stages = ROLE_STAGES[role];
-    if (!stages) return [];
+  /** Pano ve liste: yayınlanmamış bütün kartlar + son yayınlananlar (+ arşivdeki toplam). */
+  async getBoard(): Promise<{ cards: BoardCard[]; publishedTotal: number; missingSchema: boolean }> {
+    const supabase = await createClient();
+    const since = addDaysISO(todayTR(), -RECENT_PUBLISHED_DAYS);
+    const [active, recent, total] = await Promise.all([
+      supabase.from('content_queue').select('*').neq('stage', 'YAYINLANDI').order('created_at'),
+      supabase.from('content_queue').select('*').eq('stage', 'YAYINLANDI').gte('published_date', since)
+        .order('published_date', { ascending: false }).limit(RECENT_PUBLISHED_MAX),
+      supabase.from('content_queue').select('id', { count: 'exact', head: true }).eq('stage', 'YAYINLANDI'),
+    ]);
+    if (active.error) {
+      if (MISSING_COLUMN.test(active.error.message)) return { cards: [], publishedTotal: 0, missingSchema: true };
+      throw new Error(active.error.message);
+    }
+    const rows = [...(active.data ?? []), ...(recent.data ?? [])] as ContentQueueItem[];
+    return { cards: rows.map(toBoardCard), publishedTotal: total.count ?? 0, missingSchema: false };
+  },
 
-    const admin = createAdminClient();
-    const { data, error } = await admin
-      .from('content_queue')
-      .select('*')
-      .neq('status', 'YAYINLANDI')
-      .order('planned_date', { ascending: true, nullsFirst: false });
-    if (error || !data) return [];
-
-    return (data as ContentQueueItem[])
-      .map((i) => ({ ...i, stage: deriveStage(i) }))
-      .filter((i) => stages.includes(i.stage))
-      .map((i) => ({ ...i, stage_label: STAGE_LABELS_MAP[i.stage] }));
+  /** Yayınlananlar, en yenisi üstte, sunucuda sayfalı. Arama: başlık, kategori ya da içerik numarası. */
+  async getArchive(input: { page: number; search: string; format: string }): Promise<{ cards: BoardCard[]; total: number }> {
+    const supabase = await createClient();
+    const from = (input.page - 1) * ARCHIVE_PAGE_SIZE;
+    let query = supabase.from('content_queue').select('*', { count: 'exact' }).eq('stage', 'YAYINLANDI');
+    if (input.format) query = query.eq('content_type', input.format);
+    const search = input.search.trim();
+    const no = search.match(/^#?0*(\d{1,6})$/);
+    if (no) query = query.eq('content_no', Number(no[1]));
+    else if (search) query = query.or(`title.ilike.${likeTerm(search)},category.ilike.${likeTerm(search)}`);
+    const { data, count, error } = await query
+      .order('published_date', { ascending: false, nullsFirst: false })
+      .order('content_no', { ascending: false })
+      .range(from, from + ARCHIVE_PAGE_SIZE - 1);
+    if (error?.code === 'PGRST103') return { cards: [], total: 0 }; // son sayfanın ötesi
+    if (error) throw new Error(error.message);
+    return { cards: ((data ?? []) as ContentQueueItem[]).map(toBoardCard), total: count ?? 0 };
   },
 
   /**
-   * Content on a member's plate = cards assigned directly to them, PLUS the
-   * role-owned stages EXCEPT "Ses" (which is assignment-only now). So a voice
-   * person sees only the Ses cards assigned to them, not every Ses card.
+   * Bir kişinin önündeki içerikler: sesi ondan beklenenler, kurgusu onda olanlar
+   * (kurgucu seçilmemişse bütün Editörlerde görünür) ve sorumlusu olduğu kartlar.
    */
   async getAssignedForUser(userId: string, role: string): Promise<AssignedContent[]> {
-    const admin = createAdminClient();
-    const { data } = await admin
+    const { data } = await createAdminClient()
       .from('content_queue')
       .select('*')
       .neq('status', 'YAYINLANDI')
       .order('planned_date', { ascending: true, nullsFirst: false });
-    if (!data) return [];
-
-    const stages = ROLE_STAGES[role] ?? [];
-    return (data as ContentQueueItem[])
-      .map((i) => ({ ...i, stage: deriveStage(i) }))
-      .filter((i) => i.assigned_to === userId || (stages.includes(i.stage) && i.stage !== 'SES'))
-      .map((i) => ({ ...i, stage_label: STAGE_LABELS_MAP[i.stage] }));
+    return ((data ?? []) as ContentQueueItem[])
+      .filter((c) => {
+        const card = { ...c, has_body: Boolean(c.content_text?.trim()) };
+        return (voiceDue(card) && c.voiced_by === userId)
+          || (editDue(card) && (c.edited_by === userId || (!c.edited_by && role === 'EDITOR')))
+          || c.owner_id === userId;
+      })
+      .map((c) => ({ ...c, stage_label: c.stage ? stageLabel(c.stage) : 'İçerik' }));
   },
 
-  /** Replace a card's publication rows (one per platform it went out on). */
   /**
    * Bir kartın yayın satırlarını güncelle.
    *
@@ -241,60 +256,71 @@ export const contentQueueService = {
     return (data as ContentQueueItem) ?? null;
   },
 
-  /** Update via admin client (bypasses RLS) — used for role-based stage handoff. */
-  async updateAdmin(
-    id: string,
-    input: UpdateContentQueueInput
-  ): Promise<{ item: ContentQueueItem | null; error?: string }> {
-    const admin = createAdminClient();
-    const payload: Record<string, unknown> = { ...input, updated_at: new Date().toISOString() };
-    if (input.status === 'YAYINLANDI' && !input.published_date) {
-      payload.published_date = new Date().toISOString().split('T')[0];
-    }
-    const { data, error } = await admin.from('content_queue').update(payload).eq('id', id).select().single();
-    if (error) return { item: null, error: error.message };
-    return { item: data as ContentQueueItem };
-  },
+  // Yazma servis anahtarıyla yapılır: yetkiyi queue-actions denetler (rol + iş kimde).
 
-  async create(
-    input: CreateContentQueueInput
-  ): Promise<{ item: ContentQueueItem | null; error?: string }> {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-      .from('content_queue')
-      .insert(input)
-      .select()
-      .single();
-    if (error) return { item: null, error: error.message };
-    return { item: data as ContentQueueItem };
+  async create(input: CreateContentInput & { created_by: string; stage: ContentStage; platforms?: string[]; notes?: string | null }): Promise<{ item: ContentQueueItem | null; error?: string }> {
+    const { data, error } = await createAdminClient().from('content_queue').insert(input).select().single();
+    return error ? { item: null, error: error.message } : { item: data as ContentQueueItem };
   },
 
   async update(
     id: string,
-    input: UpdateContentQueueInput
+    patch: ContentFieldsInput & { stage?: ContentStage; published_date?: string; platforms?: string[] }
   ): Promise<{ item: ContentQueueItem | null; error?: string }> {
-    const supabase = await createClient();
-    const payload: Record<string, unknown> = {
-      ...input,
-      updated_at: new Date().toISOString(),
-    };
-    if (input.status === 'YAYINLANDI' && !input.published_date) {
-      payload.published_date = new Date().toISOString().split('T')[0];
-    }
-    const { data, error } = await supabase
+    const { data, error } = await createAdminClient()
       .from('content_queue')
-      .update(payload)
+      .update({ ...patch, updated_at: new Date().toISOString() })
       .eq('id', id)
       .select()
       .single();
-    if (error) return { item: null, error: error.message };
-    return { item: data as ContentQueueItem };
+    return error ? { item: null, error: error.message } : { item: data as ContentQueueItem };
+  },
+
+  /**
+   * Seslendirme metnini yazar. Yalnızca `baseVersion` hâlâ günceldeyse yazar;
+   * arada başka biri kaydettiyse `conflict` döner ve hiçbir şey ezilmez.
+   * Önceki metni veritabanı tetikleyicisi sürüm olarak saklar.
+   */
+  async saveText(input: { id: string; text: string; baseVersion: number; userId: string }): Promise<{ version?: number; conflict?: boolean; error?: string }> {
+    const { data, error } = await createAdminClient()
+      .from('content_queue')
+      .update({ content_text: input.text || null, text_updated_by: input.userId, updated_at: new Date().toISOString() })
+      .eq('id', input.id)
+      .eq('text_version', input.baseVersion)
+      .select('text_version')
+      .maybeSingle();
+    if (error) return { error: error.message };
+    return data ? { version: data.text_version as number } : { conflict: true };
+  },
+
+  async getTextVersions(id: string): Promise<TextVersion[]> {
+    const { data } = await createAdminClient()
+      .from('content_text_versions')
+      .select('id, version, content_text, saved_by, created_at')
+      .eq('content_queue_id', id)
+      .order('version', { ascending: false })
+      .limit(50);
+    return (data ?? []) as TextVersion[];
+  },
+
+  /** Şu anki metni sürüm olarak sabitler (eski sürüme dönmeden önce; hiçbir metin kaybolmasın). */
+  async pinCurrentText(card: ContentQueueItem): Promise<{ error?: string }> {
+    if (!card.content_text?.trim()) return {};
+    const { error } = await createAdminClient().from('content_text_versions').upsert(
+      {
+        content_queue_id: card.id,
+        version: card.text_version,
+        content_text: card.content_text,
+        saved_by: card.text_updated_by,
+        created_at: card.text_updated_at ?? card.updated_at,
+      },
+      { onConflict: 'content_queue_id,version', ignoreDuplicates: true }
+    );
+    return error ? { error: error.message } : {};
   },
 
   async delete(id: string): Promise<{ success: boolean; error?: string }> {
-    const supabase = await createClient();
-    const { error } = await supabase.from('content_queue').delete().eq('id', id);
-    if (error) return { success: false, error: error.message };
-    return { success: true };
+    const { error } = await createAdminClient().from('content_queue').delete().eq('id', id);
+    return error ? { success: false, error: error.message } : { success: true };
   },
 };

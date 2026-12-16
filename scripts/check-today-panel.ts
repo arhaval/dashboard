@@ -39,14 +39,13 @@ function card(over: Partial<ContentQueueItem> & { daysAgo?: number }): ContentQu
     content_text: 'metin',
     voice_url: null,
     video_url: null,
-    has_text: true,
-    has_voice: false,
-    has_video: false,
+    content_no: 1, stage: 'KURGUDA', stage_changed_at: updated, category: null, shoot_type: null, timeliness: null, priority: 'NORMAL',
+    shoot_date: null, owner_id: null, voice_status: 'BEKLENIYOR', description: null, edit_notes: null, media_links: [],
+    text_version: 0, text_updated_at: null, text_updated_by: null,
     planned_date: null,
     published_date: null,
     notes: null,
     created_by: null,
-    assigned_to: null,
     voiced_by: null,
     edited_by: null,
     created_at: updated,
@@ -87,7 +86,7 @@ eq('iş de içerik de yoksa sinyal yok',
 eq('yayınlanan içerik ve ödenen iş gündeme girmez',
   buildTodaySignals({
     workItems: [work({ status: 'PAID', cost: 100 })],
-    content: [card({ status: 'YAYINLANDI', has_voice: true, has_video: true, daysAgo: 40 })],
+    content: [card({ stage: 'YAYINLANDI', daysAgo: 40 })],
     now: NOW,
   }), []);
 
@@ -108,6 +107,10 @@ check('takılan sinyali en uzun bekleyeni yazar',
 check('takılan sinyali gün sayısını yazar',
   find(late, 'STUCK')?.detail?.includes('20 gün') === true, find(late, 'STUCK')?.detail);
 
+// Metin havuzunda beklemek normaldir: tarih verilmemiş hazır metin takılmış sayılmaz.
+eq('hazır metin aylarca beklese de takılmaz',
+  find(buildTodaySignals({ workItems: [], content: [card({ stage: 'METIN_HAZIR', daysAgo: 60 })], now: NOW }), 'STUCK'), null);
+
 // En uzun bekleyen seçilir, ilk bulunan değil.
 const many = buildTodaySignals({
   workItems: [],
@@ -122,9 +125,9 @@ check('en uzun bekleyen yazılır', find(many, 'STUCK')?.detail?.includes('Uzun'
 const stages = buildTodaySignals({
   workItems: [],
   content: [
-    card({ has_text: true }),                                       // SES
-    card({ has_text: true, has_voice: true }),                      // EDITOR
-    card({ has_text: true, has_voice: true, has_video: true }),      // HAZIR
+    card({ stage: 'METIN_HAZIR' }),
+    card({ stage: 'KURGUDA', voice_status: 'TAMAMLANDI' }),
+    card({ stage: 'YAYINA_HAZIR', voice_status: 'TAMAMLANDI' }),
   ],
   now: NOW,
 });
@@ -160,7 +163,7 @@ check('ödenen iş sayılmaz',
 
 const ordered = buildTodaySignals({
   workItems: [work({ status: 'APPROVED', cost: 100 }), work({ status: 'DRAFT' })],
-  content: [card({ daysAgo: 30 }), card({ has_text: true, has_voice: true, has_video: true })],
+  content: [card({ daysAgo: 30 }), card({ stage: 'YAYINA_HAZIR', voice_status: 'TAMAMLANDI' })],
   now: NOW,
 });
 eq('ilk sinyal takılan içerik', ordered[0]?.key, 'STUCK');

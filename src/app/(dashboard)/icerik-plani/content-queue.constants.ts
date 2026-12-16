@@ -1,77 +1,68 @@
-// Sabitler ve tipler — client/server her ikisi de import edebilir (next/headers yok)
+// İçerik kartı tipleri, platformlar ve yayın kaydı. Client/server ikisi de import
+// edebilir (next/headers yok). Aşama, seçenek ve taşıma kuralları: src/lib/content-board.ts.
+
+import type { ContentStage, Priority, ShootType, Timeliness, VoiceStatus } from '@/lib/content-board';
 
 export type ContentPlatform = 'YOUTUBE' | 'INSTAGRAM' | 'TIKTOK' | 'TWITCH' | 'X';
+/** Eski durum alanı; veritabanı `stage`'den eşler. Yeni kod `stage` okur/yazar. */
 export type ContentStatus   = 'HAZIRLANIYOR' | 'HAZIR' | 'YAYINLANDI';
 
-export interface ContentQueueItem {
-  id: string;
+export interface MediaLink { label: string; url: string }
+
+/** Kartın elle düzenlenen alanları (metin hariç: o sürümlüdür, saveText ile yazılır). */
+export interface ContentFields {
   title: string;
-  platforms: ContentPlatform[];
-  content_type: string;
-  status: ContentStatus;
-  content_text: string | null;
-  voice_url: string | null;
-  video_url: string | null;
-  has_text: boolean;
-  has_voice: boolean;
-  has_video: boolean;
+  content_type: string | null;
+  category: string | null;
+  shoot_type: ShootType | null;
+  timeliness: Timeliness | null;
+  priority: Priority;
+  shoot_date: string | null;
   planned_date: string | null;
-  published_date: string | null;
-  notes: string | null;
-  created_by: string | null;
-  assigned_to: string | null;
+  owner_id: string | null;
   voiced_by: string | null;
   edited_by: string | null;
+  voice_status: VoiceStatus;
+  description: string | null;
+  notes: string | null;
+  edit_notes: string | null;
+  voice_url: string | null;
+  video_url: string | null;
+  media_links: MediaLink[];
+}
+
+export interface ContentQueueItem extends ContentFields {
+  id: string;
+  content_no: number;
+  stage: ContentStage;
+  stage_changed_at: string;
+  status: ContentStatus;
+  platforms: ContentPlatform[];
+  content_text: string | null;
+  text_version: number;
+  text_updated_at: string | null;
+  text_updated_by: string | null;
+  published_date: string | null;
+  created_by: string | null;
   created_at: string;
   updated_at: string;
 }
 
-export interface CreateContentQueueInput {
-  title: string;
-  platforms: ContentPlatform[];
-  content_type: string;
-  status?: ContentStatus;
-  content_text?: string | null;
-  voice_url?: string | null;
-  video_url?: string | null;
-  has_text?: boolean;
-  has_voice?: boolean;
-  has_video?: boolean;
-  planned_date?: string | null;
-  notes?: string | null;
-  created_by: string;
-  /** Formda seslendiren seçildiyse kart doğrudan ona atanır. */
-  assigned_to?: string | null;
+/** Pano ve listedeki hafif kart: metnin kendisi gitmez, yalnızca kelime sayısı. */
+export interface BoardCard extends Omit<ContentQueueItem, 'content_text' | 'description' | 'notes' | 'edit_notes' | 'media_links'> {
+  words: number;
+  has_body: boolean;
 }
 
-export interface UpdateContentQueueInput {
-  title?: string;
-  platforms?: ContentPlatform[];
-  content_type?: string;
-  status?: ContentStatus;
-  content_text?: string | null;
-  voice_url?: string | null;
-  video_url?: string | null;
-  has_text?: boolean;
-  has_voice?: boolean;
-  has_video?: boolean;
-  planned_date?: string | null;
-  published_date?: string | null;
-  notes?: string | null;
-  assigned_to?: string | null;
-  voiced_by?: string | null;
-  edited_by?: string | null;
+export interface TextVersion {
+  id: string;
+  version: number;
+  content_text: string;
+  saved_by: string | null;
+  created_at: string;
 }
 
-// Tüm platformlarda geçerli genel format tipleri
-export const CONTENT_FORMATS = [
-  'Video',
-  'Short / Reels',
-  'Gönderi / Post',
-  'Tweet / Thread',
-  'Canlı Yayın',
-  'Hikaye / Story',
-] as const;
+export interface Person { id: string; name: string; role: string }
 
 export const PLATFORM_LABELS: Record<ContentPlatform, string> = {
   YOUTUBE:   'YouTube',
@@ -200,26 +191,6 @@ export function extractInstagramShortcode(input: string): string | null {
   return m ? m[1] : null;
 }
 
-export const STATUS_LABELS: Record<ContentStatus, string> = {
-  HAZIRLANIYOR: 'Hazırlanıyor',
-  HAZIR:        'Hazır',
-  YAYINLANDI:   'Yayınlandı',
-};
-
-// ── Pipeline stage (derived) + role responsibility ──────────────────────────
-// Same derivation as the İçerik Planı kanban. Used to auto-surface content on
-// each member's profile by the role responsible for the current stage.
-
-export type ContentStage = 'METIN' | 'SES' | 'EDITOR' | 'HAZIR' | 'YAYINLANDI';
-
-export const STAGE_LABELS_MAP: Record<ContentStage, string> = {
-  METIN:      'Metin Yazılıyor',
-  SES:        'Ses Bekleniyor',
-  EDITOR:     'Editörde',
-  HAZIR:      'Hazır',
-  YAYINLANDI: 'Yayınlandı',
-};
-
 // ── Takip: is ne kadar bekliyor, gecikti mi ─────────────────────────────────
 // Takip merkezinin asil sorusu "hangi is takildi". Asama kimde oldugunu
 // soyler; bu iki olcu ne kadar suredir orada durdugunu soyler.
@@ -228,15 +199,15 @@ export const STAGE_LABELS_MAP: Record<ContentStage, string> = {
 const DAY_MS = 86_400_000;
 
 /**
- * Kart en son hareket ettiğinden beri geçen tam gün sayısı.
+ * Kartın bulunduğu aşamada geçirdiği tam gün sayısı.
  *
- * Hareket = updated_at. Her aşama geçişi, atama ve düzenleme bunu günceller,
- * yani "3 gündür Ses Bekleniyor'da duruyor" cümlesinin dayanağı bu.
+ * stage_changed_at kullanılır, updated_at değil: metin otomatik kaydedildiği
+ * için her harf updated_at'i tazeler ve takılı iş hep "bugün" görünürdü.
  * Gelecek bir tarih için 0 döner (saat farkından negatif gün çıkmasın).
  */
-export function daysWaiting(updatedAt: string | null | undefined, now: Date = new Date()): number | null {
-  if (!updatedAt) return null;
-  const then = new Date(updatedAt).getTime();
+export function daysWaiting(since: string | null | undefined, now: Date = new Date()): number | null {
+  if (!since) return null;
+  const then = new Date(since).getTime();
   if (Number.isNaN(then)) return null;
   return Math.max(0, Math.floor((now.getTime() - then) / DAY_MS));
 }
@@ -251,80 +222,10 @@ export function staleLevel(days: number | null): StaleLevel {
   return 'OK';
 }
 
-/**
- * Planlanan yayın günü geçmiş ama içerik hâlâ yayınlanmamış mı.
- * Yayınlanan içerik için gecikme kavramı yoktur.
- */
-export function isOverdue(
-  plannedDate: string | null | undefined,
-  stage: ContentStage,
-  today: string
-): boolean {
+/** Planlanan yayın günü geçmiş ama içerik hâlâ yayınlanmamış mı. */
+export function isOverdue(plannedDate: string | null | undefined, stage: ContentStage, today: string): boolean {
   if (!plannedDate || stage === 'YAYINLANDI') return false;
   return plannedDate < today;
-}
-
-/** Aşamaların hat sırası — pano kolonları ve liste sıralaması bunu kullanır. */
-export const STAGE_ORDER: ContentStage[] = ['METIN', 'SES', 'EDITOR', 'HAZIR', 'YAYINLANDI'];
-
-export interface StageStyle {
-  color: string;
-  bg: string;
-  borderColor: string;
-}
-
-/**
- * Aşama renkleri — pano ve liste aynı renkleri kullanır.
- *
- * Tek kaynak olması önemli: iki görünüm aynı işi farklı renkte gösterirse
- * "hangisi doğru" sorusu çıkar. Renkler panonun özgün renkleri.
- */
-export const STAGE_STYLES: Record<ContentStage, StageStyle> = {
-  METIN:      { color: '#EAB308', bg: 'rgba(234,179,8,0.07)',   borderColor: 'rgba(234,179,8,0.25)' },
-  SES:        { color: '#3B82F6', bg: 'rgba(59,130,246,0.07)',  borderColor: 'rgba(59,130,246,0.25)' },
-  EDITOR:     { color: '#9146FF', bg: 'rgba(145,70,255,0.07)',  borderColor: 'rgba(145,70,255,0.25)' },
-  HAZIR:      { color: '#22C55E', bg: 'rgba(34,197,94,0.07)',   borderColor: 'rgba(34,197,94,0.25)' },
-  YAYINLANDI: { color: '#6B6B6B', bg: 'rgba(107,107,107,0.05)', borderColor: 'rgba(107,107,107,0.2)' },
-};
-
-/** Aşamayı ileri taşıyan düğmenin metni. */
-export const STAGE_ADVANCE_LABELS: Record<ContentStage, string> = {
-  METIN:      'Metin Tamam →',
-  SES:        'Ses Atıldı →',
-  EDITOR:     'Video Hazır →',
-  HAZIR:      'Yayınlandı ✓',
-  YAYINLANDI: '',
-};
-
-/**
- * Bu aşamada ileri taşınacak bir adım var mı. Yayınlanan içerik hattın sonu.
- */
-export function canAdvanceStage(stage: ContentStage): boolean {
-  return stage !== 'YAYINLANDI';
-}
-
-/**
- * İleri taşımak için bu aşamada neyin girilmesi gerekir.
- *
- * Liste görünümü buna bakarak satır içinde düğme mi göstereceğine, yoksa
- * satırı açıp kutu mu isteyeceğine karar verir.
- */
-export type StageRequirement = 'ASSIGNEE' | 'LINK' | 'PUBLISH' | null;
-
-export function stageRequirement(stage: ContentStage): StageRequirement {
-  if (stage === 'METIN')  return 'ASSIGNEE'; // seslendirecek kişi seçilmeli
-  if (stage === 'SES')    return 'LINK';     // ses linki
-  if (stage === 'EDITOR') return 'LINK';     // video linki
-  if (stage === 'HAZIR')  return 'PUBLISH';  // yayın bilgileri (modal)
-  return null;
-}
-
-export function deriveStage(item: Pick<ContentQueueItem, 'status' | 'has_text' | 'has_voice' | 'has_video'>): ContentStage {
-  if (item.status === 'YAYINLANDI') return 'YAYINLANDI';
-  if (item.has_video) return 'HAZIR';
-  if (item.has_voice) return 'EDITOR';
-  if (item.has_text) return 'SES';
-  return 'METIN';
 }
 
 /**
@@ -339,71 +240,14 @@ export function extractYouTubeId(input: string): string | null {
   return m ? m[1] : null;
 }
 
-/**
- * Yayın linkinden yayın kaydı kurar — elle sayı girmeden.
- *
- * Yayınlamak iki işi birden yapar: kartı kapatır ve seslendirme/kurgu iş
- * kalemlerini açar (ödeme tarafı oradan besleniyor). Ama eski yayın ekranı
- * bunun için platform platform metrik girmeyi istiyordu. Gerekli olan tek şey
- * linkte zaten var: platform ve içeriğin kimliği. Kimlik yazılınca YouTube ve
- * Instagram sayıları senkrondan kendiliğinden geliyor.
- *
- * Link tanınmazsa ve kartın tek platformu varsa o platforma linksiz-kimliksiz
- * bir kayıt yazılır (hangi platformda yayınlandığı bilgisi korunur). Link boşsa
- * hiç kayıt yazılmaz: kart yine kapanır, iş kalemleri yine açılır.
- */
-export function publicationsFromUrl(
-  url: string | null | undefined,
-  cardPlatforms: ContentPlatform[]
-): PublicationInput[] {
-  const link = url?.trim();
-  if (!link) return [];
-
-  const base = { views: null, likes: null, comments: null };
-
-  const youtubeId = extractYouTubeId(link);
-  // Çıplak 11 karakterlik kimlik de YouTube sayılır, ama yalnızca bağlantı
-  // gerçekten YouTube'u gösteriyorsa: başka platformun linkinde 11 karakterlik
-  // bir parça yakalanıp YouTube'a yazılmasın.
-  const looksYouTube = /youtu\.?be/i.test(link) || link === youtubeId;
-  if (youtubeId && looksYouTube) {
-    return [{ platform: 'YOUTUBE', url: link, external_id: youtubeId, ...base }];
-  }
-
-  const igCode = extractInstagramShortcode(link);
-  if (igCode) {
-    return [{ platform: 'INSTAGRAM', url: link, external_id: igCode, ...base }];
-  }
-
-  if (/tiktok\.com/i.test(link))            return [{ platform: 'TIKTOK',  url: link, external_id: null, ...base }];
-  if (/(?:^|\/\/|\.)(?:x|twitter)\.com/i.test(link)) return [{ platform: 'X', url: link, external_id: null, ...base }];
-  if (/twitch\.tv/i.test(link))             return [{ platform: 'TWITCH',  url: link, external_id: null, ...base }];
-
-  // Tanınmayan link: kartın tek platformu varsa ona yaz, birden fazlaysa
-  // hangisi olduğunu uydurmak yerine kayıt yazmayız.
-  if (cardPlatforms.length === 1) {
-    return [{ platform: cardPlatforms[0], url: link, external_id: null, ...base }];
-  }
-  return [];
-}
-
-/** Roles that may write/edit content cards and hand off the Metin stage. */
+/** Kartları ekleyip düzenleyebilen ve taşıyabilen roller. */
 export const CONTENT_EDITOR_ROLES = ['ADMIN', 'PUBLISHER', 'YOUTUBER'] as const;
-
-/** Which pipeline stages a given user role is responsible for. */
-export const ROLE_STAGES: Record<string, ContentStage[]> = {
-  PUBLISHER: ['METIN'],   // metni yazan
-  YOUTUBER:  ['METIN'],   // metni yazan + seslendirmen atayan
-  VOICE:     ['SES'],     // seslendiren
-  EDITOR:    ['EDITOR'],  // kurgulayan
-};
+export const isContentEditor = (role: string): boolean => (CONTENT_EDITOR_ROLES as readonly string[]).includes(role);
 
 /**
  * "Seslendirme senden bekleniyor" bildirimi.
  *
- * Üç yerden gönderilir: yeni içerik formunda seslendiren seçildiğinde, kartın
- * seslendireni değiştirildiğinde ve panoda Metin→Ses teslimi yapıldığında.
- * Metin tek yerde dursun ki üçü ayrışmasın.
+ * Metin hazır olduğunda ya da seslendiren seçildiğinde/değiştiğinde gider.
  */
 export function voiceRequestNotification(title: string): { title: string; body: string } {
   return {
@@ -412,43 +256,10 @@ export function voiceRequestNotification(title: string): { title: string; body: 
   };
 }
 
-/**
- * Formdan gelen veri hatta nasıl düşer.
- *
- * "Metni yaz, seçtiğin kişiye gitsin" akışının kuralı burada: metin VE kişi
- * doluysa kart Metin adımını atlayıp doğrudan "Ses Bekleniyor"da açılır ve o
- * kişiye bildirim gider. İkisinden biri eksikse kart taslak kalır — metni
- * olmayan bir kartı seslendirmene göndermek onu boş yere uyandırmak olurdu.
- */
-export interface HandoffDecision {
-  /** Kartın has_text değeri. */
-  hasText: boolean;
-  assignedTo: string | null;
-  /** Seçilen kişiye bildirim gidecek mi. */
-  notify: boolean;
-  /** Gönderilemiyorsa nedeni — düğme metnini ve uyarıyı bu belirler. */
-  blocked: 'NO_TEXT' | 'NO_PERSON' | null;
-}
-
-export function decideHandoff(input: {
-  text: string | null | undefined;
-  assigneeId: string | null | undefined;
-  /** Formdaki "Metin yazıldı" kutusu — kişi seçilmediğinde geçerli kalır. */
-  hasTextChecked?: boolean;
-}): HandoffDecision {
-  const hasBody = Boolean(input.text && input.text.trim());
-  const person = input.assigneeId?.trim() || null;
-  const fallback = { hasText: input.hasTextChecked ?? false, assignedTo: null, notify: false };
-
-  if (!person)  return { ...fallback, blocked: 'NO_PERSON' };
-  if (!hasBody) return { ...fallback, assignedTo: person, blocked: 'NO_TEXT' };
-  return { hasText: true, assignedTo: person, notify: true, blocked: null };
-}
-
 export const PLATFORM_COLORS: Record<ContentPlatform, { bg: string; color: string }> = {
   YOUTUBE:   { bg: 'rgba(255,0,0,0.12)',    color: '#FF4444' },
   INSTAGRAM: { bg: 'rgba(225,48,108,0.12)', color: '#E1306C' },
-  TIKTOK:    { bg: 'rgba(0,0,0,0.08)',      color: '#111111' },
+  TIKTOK:    { bg: 'rgba(161,161,161,0.12)', color: '#D0D5DD' },
   TWITCH:    { bg: 'rgba(145,70,255,0.12)', color: '#9146FF' },
   X:         { bg: 'rgba(161,161,161,0.12)',color: '#A1A1A1' },
 };

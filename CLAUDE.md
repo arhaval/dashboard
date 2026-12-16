@@ -802,6 +802,16 @@ Player B: 2 maps, 90K/60D → KDA per map = 0.75 (better per-map performance)
 - Claude Code'dan üretim: `pnpm gorsel ...` (skill: `.claude/skills/gorsel-studyosu`). Panelle aynı şablon ve aynı çizim hattı.
 - Sunucu çizimi: Chromium 2x, GPU taklidi kapalı (bellek < 1 GB) → `src/lib/gorsel/birlestir.ts` (1080 çıktıda mitchell küçültme, keskinleştirme YOK — yazı ve logo kenarında hale bırakıyordu; zemine birleştirme). Maç sonucu varsayılan olarak HD (2160×2880) iner. Görsel hiçbir zaman kaynağından büyük gösterilmez.
 
+### İçerik Panosu (`/icerik-plani`)
+
+Fikirden yayına 7 aşama: Fikirler → Metin hazırlanıyor → Metin hazır → Çekim planlandı → Kurguda → Yayına hazır → Yayınlandı. Görünümler: Pano, Liste, Arşiv.
+
+- Kurallar TEK yerde: `src/lib/content-board.ts` (taşıma, filtre, metin havuzu, ücret). İstemci de sunucu da oradan okur. Testler: `check:content-board`, `check:content-board-sql` (migration'ı bellekteki Postgres'te sınar).
+- Aşama `content_queue.stage`'dir. `status` ve `has_*` eski alanlardır; `sync_content_stage` tetikleyicisi eşler, yeni kod yazmaz.
+- Seslendirme aşama değil, karttaki `voice_status`'tur. Ücret taslağı kartı taşıyana değil `voiced_by` / `edited_by`'a açılır; `work_items (content_queue_id, work_type)` tekildir, mükerrer ücreti veritabanı reddeder.
+- Seslendirme metni yalnız `saveText` ile yazılır (`text_version` eşleşmezse yazmaz). Eski metinler `content_text_versions`'ta.
+- "Kaç gündür bekliyor" `stage_changed_at`'ten hesaplanır; `updated_at` otomatik kayıtla sürekli tazelenir.
+
 ### Work Item Flow
 
 ```

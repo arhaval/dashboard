@@ -54,19 +54,32 @@ eq(
 const now = new Date('2026-11-28T09:00:00Z');
 const content = (over: Partial<ContentQueueItem>): ContentQueueItem => ({
   id: 'c1', title: 'Video', platforms: ['YOUTUBE'], content_type: 'Video', status: 'HAZIRLANIYOR',
-  content_text: null, voice_url: null, video_url: null, has_text: true, has_voice: false, has_video: false,
-  planned_date: null, published_date: null, notes: null, created_by: 'a', assigned_to: 'v1', voiced_by: null, edited_by: null,
+  content_text: null, voice_url: null, video_url: null, content_no: 1, stage: 'KURGUDA', stage_changed_at: '2026-11-26T09:00:00Z', category: null, shoot_type: null, timeliness: null, priority: 'NORMAL',
+  shoot_date: null, owner_id: null, voice_status: 'BEKLENIYOR', description: null, edit_notes: null, media_links: [],
+  text_version: 0, text_updated_at: null, text_updated_by: null,
+  planned_date: null, published_date: null, notes: null, created_by: 'a', voiced_by: 'v1', edited_by: null,
   created_at: '2026-11-26T09:00:00Z', updated_at: '2026-11-26T09:00:00Z', ...over,
 });
 
-const stuck = content({ id: 's1', title: 'Eski', updated_at: '2026-11-10T09:00:00Z' });
-const voiceWaiting = content({ id: 'v', title: 'Ses', updated_at: '2026-11-27T09:00:00Z' });
-const ready = content({ id: 'r', title: 'Hazır', has_voice: true, has_video: true });
+const stuck = content({ id: 's1', title: 'Eski', stage_changed_at: '2026-11-10T09:00:00Z' });
+const voiceWaiting = content({ id: 'v', title: 'Ses', stage_changed_at: '2026-11-27T09:00:00Z' });
+const ready = content({ id: 'r', title: 'Hazır', stage: 'YAYINA_HAZIR', voice_status: 'TAMAMLANDI' });
 const noOverdue = { count: 0, amount: 0 };
 
 const must = buildMustDo({ today, now, workItems: [], content: [stuck, voiceWaiting], streamPlans: [], tasks: [], sponsorOverdue: noOverdue });
 eq('takılan içerik mustDo', must.map((m) => m.key), ['STUCK_s1']);
 eq('takılana öneri sahibi', must[0].assign?.suggestedAssigneeId, 'v1');
+
+const shoots = buildMustDo({
+  today, now, workItems: [], streamPlans: [], tasks: [], sponsorOverdue: noOverdue,
+  content: [
+    content({ id: 'bugun', stage: 'CEKIM_PLANLANDI', shoot_date: today }),
+    content({ id: 'gecen', stage: 'CEKIM_PLANLANDI', shoot_date: '2026-11-27' }),
+    content({ id: 'ileri', stage: 'CEKIM_PLANLANDI', shoot_date: '2026-12-20', stage_changed_at: '2026-10-01T09:00:00Z' }),
+    content({ id: 'havuz', stage: 'METIN_HAZIR', stage_changed_at: '2026-09-01T09:00:00Z' }),
+  ],
+});
+eq('çekimi gelen ve geçen uyarır; ileri tarihli çekim ve metin havuzu uyarmaz', shoots.map((m) => [m.key, m.tone]), [['SHOOT_gecen', 'LATE'], ['SHOOT_bugun', 'WARN']]);
 
 const withTask = buildMustDo({
   today, now, workItems: [], content: [stuck], streamPlans: [],
@@ -212,17 +225,18 @@ const wk = buildWeek({
   ],
   content: [
     content({ id: 'k1', title: 'Video', planned_date: '2026-12-01' }),
-    content({ id: 'k2', title: 'Yayında', planned_date: '2026-12-01', status: 'YAYINLANDI' }),
+    content({ id: 'k2', title: 'Yayında', planned_date: '2026-12-01', stage: 'YAYINLANDI' }),
+    content({ id: 'k3', title: 'Çekim', stage: 'CEKIM_PLANLANDI', shoot_date: '2026-12-02' }),
   ],
   tasks: [task({ id: 'g1', title: 'Post', due_date: '2026-11-30' }), task({ id: 'g2', due_date: '2026-11-30', status: 'DONE' })],
   tomorrowPlan: [P('Sangal ara'), P('bitti', true), P('vazgeç', false, true)],
 });
 eq('hafta 7 gün, bugünden', [wk.days.length, wk.days[0].date, wk.days[6].date], [7, '2026-11-28', '2026-12-04']);
 eq('hafta günlere dağılım', wk.days.map((d) => d.items.map((i) => i.kind).join(',')),
-  ['', 'STREAM,PLAN', 'TASK', 'CONTENT', '', '', '']);
+  ['', 'STREAM,PLAN', 'TASK', 'CONTENT', 'SHOOT', '', '']);
 eq('hafta: kim', wk.days[1].items[0].meta, 'Engin');
 eq('hafta özeti', [wk.summary.streams, wk.summary.content, wk.summary.tasks, wk.summary.noStreamDays.length, wk.summary.emptyDays.length, wk.summary.tomorrowPlanned],
-  [1, 1, 1, 5, 3, true]);
+  [1, 1, 1, 5, 2, true]);
 
 if (failures.length) {
   console.error(`✗ ${failures.length} hata (${passed} geçti)`);

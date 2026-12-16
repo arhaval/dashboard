@@ -1,287 +1,306 @@
 'use server';
 
+/**
+ * İçerik panosunun sunucu eylemleri. Her eylem oturumu, yetkiyi ve girdiyi
+ * burada denetler; taşıma ve ücret kuralları src/lib/content-board.ts'ten gelir
+ * (istemcinin gösterdiğiyle aynı kural).
+ *
+ * Yetki: Admin/Yayıncı/Youtuber her kartı yönetir. Seslendiren yalnız kendi
+ * sesini, kurgucu yalnız kendi kurgusunu teslim eder.
+ */
+
 import { revalidatePath } from 'next/cache';
-import { contentQueueService } from '@/services/content-queue.service';
 import { userService, workItemService } from '@/services';
+import { contentQueueService } from '@/services/content-queue.service';
+import { permissionService } from '@/services/permission.service';
 import { notificationService } from '@/services/notification.service';
 import { publicationMetricsService } from '@/services/publication-metrics.service';
 import {
-  deriveStage,
-  decideHandoff,
-  voiceRequestNotification,
-  ROLE_STAGES,
-  CONTENT_EDITOR_ROLES,
+  billingChange, billingPlan, checkMove, editDue, resolvePublishedDate, suggestedVoiceStatus, voiceDue,
+  type ContentStage,
+} from '@/lib/content-board';
+import {
+  contentIdSchema, createContentSchema, publicationsSchema, saveTextSchema, stageSchema, updateContentSchema,
+  type ContentFieldsInput,
+} from '@/lib/validations/content';
+import { todayTR, trDayOf } from '@/lib/utils/dates';
+import type { User } from '@/types';
+import {
+  isContentEditor, voiceRequestNotification,
+  type ContentQueueItem, type PublicationInput, type TextVersion,
 } from './content-queue.constants';
-import type { PublicationInput } from './content-queue.constants';
-import type {
-  ContentStatus,
-  CreateContentQueueInput,
-  UpdateContentQueueInput,
-} from './content-queue.constants';
 
+type Result<T = object> = ({ error: string } & Partial<T>) | ({ error?: undefined } & T);
 
-export async function createContentItem(input: Omit<CreateContentQueueInput, 'created_by'>) {
+const PATH = '/icerik-plani';
+const NO_ACCESS = { error: 'Bu işlem için yetkin yok' };
+const withBody = (c: ContentQueueItem) => ({ ...c, has_body: Boolean(c.content_text?.trim()) });
+
+async function pageUser(): Promise<User | null> {
   const user = await userService.getCurrentUser();
-  if (!user) return { error: 'Oturum gerekli' };
-  if (!(CONTENT_EDITOR_ROLES as readonly string[]).includes(user.role)) return { error: 'Yetki yok' };
+  if (!user) return null;
+  const pages = await permissionService.getAllowedPages(user.role);
+  return pages.includes('content-plan') ? user : null;
+}
 
-  // "Metni yaz, seçtiğin kişiye gitsin": karar saf katmanda, burada yalnızca
-  // uygulanır. Kişi + metin varsa kart Ses adımında açılır (has_text=true).
-  const handoff = decideHandoff({
-    text: input.content_text,
-    assigneeId: input.assigned_to,
-    hasTextChecked: input.has_text,
-  });
-  if (handoff.blocked === 'NO_TEXT') {
-    return { error: 'Seslendirmeye göndermek için metni de yaz' };
+/** Oturum + kart; ikisinden biri yoksa hata. */
+async function openCard(id: unknown): Promise<{ error: string } | { error?: undefined; user: User; card: ContentQueueItem }> {
+  const user = await pageUser();
+  if (!user) return NO_ACCESS;
+  const parsed = contentIdSchema.safeParse(id);
+  const card = parsed.success ? await contentQueueService.getByIdAdmin(parsed.data) : null;
+  return card ? { user, card } : { error: 'İçerik bulunamadı' };
+}
+
+const ownsVoice = (u: User, c: ContentQueueItem) => c.voiced_by === u.id && c.stage !== 'YAYINLANDI';
+const ownsEdit = (u: User, c: ContentQueueItem) =>
+  c.stage === 'KURGUDA' && (c.edited_by === u.id || (!c.edited_by && u.role === 'EDITOR'));
+
+/** Sıra kime geçtiyse ona haber verir. Aynı kişiye aynı iş için ikinci bildirim gitmez. */
+async function notifyNext(beforeRow: ContentQueueItem | null, afterRow: ContentQueueItem, byUserId: string) {
+  const before = beforeRow && withBody(beforeRow);
+  const after = withBody(afterRow);
+  const base = { url: PATH, tag: `content-${after.id}`, excludeUserId: byUserId };
+  if (voiceDue(after) && after.voiced_by && !(before && voiceDue(before) && before.voiced_by === after.voiced_by)) {
+    await notificationService.notify({ ...base, ...voiceRequestNotification(after.title), userIds: [after.voiced_by] });
   }
-
-  const result = await contentQueueService.create({
-    ...input,
-    has_text: handoff.hasText,
-    assigned_to: handoff.assignedTo,
-    created_by: user.id,
-  });
-  if (result.error) return { error: result.error };
-
-  if (handoff.notify && handoff.assignedTo) {
+  if (editDue(after) && !(before && editDue(before) && before.edited_by === after.edited_by)) {
     await notificationService.notify({
-      ...voiceRequestNotification(input.title),
-      userIds: [handoff.assignedTo],
-      url: '/icerik-plani',
-      tag: `content-${result.item?.id ?? 'new'}`,
-      excludeUserId: user.id,
-    });
-  }
-
-  revalidatePath('/icerik-plani');
-  return { success: true, sent: handoff.notify };
-}
-
-export async function updateContentItem(id: string, input: UpdateContentQueueInput) {
-  const user = await userService.getCurrentUser();
-  if (!user) return { error: 'Oturum gerekli' };
-  if (!(CONTENT_EDITOR_ROLES as readonly string[]).includes(user.role)) return { error: 'Yetki yok' };
-
-  // Seslendiren değiştiyse yeni kişiye haber ver — formdan değiştirip
-  // "neden haberi olmadı" durumuna düşmeyelim. Aynı kişiyse bildirim yok.
-  const before = input.assigned_to !== undefined ? await contentQueueService.getByIdAdmin(id) : null;
-
-  const result = await contentQueueService.update(id, input);
-  if (result.error) return { error: result.error };
-
-  const newAssignee = input.assigned_to ?? null;
-  const changed = before && newAssignee && newAssignee !== before.assigned_to;
-  const hasBody = Boolean((input.content_text ?? before?.content_text ?? '').trim());
-  if (changed && hasBody) {
-    await notificationService.notify({
-      ...voiceRequestNotification(input.title ?? before.title),
-      userIds: [newAssignee],
-      url: '/icerik-plani',
-      tag: `content-${id}`,
-      excludeUserId: user.id,
-    });
-  }
-
-  revalidatePath('/icerik-plani');
-  return { success: true };
-}
-
-export async function updateContentStatus(id: string, status: ContentStatus) {
-  return updateContentItem(id, { status });
-}
-
-/**
- * Assign (or reassign) who voices a card. Content editors only. Notifies the
- * chosen person. Also fixes older cards that reached "Ses" before assignees.
- */
-export async function assignContentPerson(id: string, assigneeId: string | null) {
-  const user = await userService.getCurrentUser();
-  if (!user || !(CONTENT_EDITOR_ROLES as readonly string[]).includes(user.role)) return { error: 'Yetki yok' };
-
-  const item = await contentQueueService.getByIdAdmin(id);
-  if (!item) return { error: 'İçerik bulunamadı' };
-
-  const result = await contentQueueService.updateAdmin(id, { assigned_to: assigneeId });
-  if (result.error) return { error: result.error };
-
-  if (assigneeId) {
-    await notificationService.notify({
-      ...voiceRequestNotification(item.title),
-      userIds: [assigneeId],
-      url: '/icerik-plani',
-      tag: `content-${id}`,
-      excludeUserId: user.id,
-    });
-  }
-  revalidatePath('/icerik-plani');
-  return { success: true };
-}
-
-/**
- * Publishing a card: record which platforms it went out on (YouTube/Instagram
- * resolve their metrics live; TikTok/X/Twitch carry hand-typed numbers), flip
- * it to YAYINLANDI, and open the voice/edit work items for billing.
- */
-export async function publishContent(id: string, publications: PublicationInput[]) {
-  const user = await userService.getCurrentUser();
-  if (!user) return { error: 'Oturum gerekli' };
-  if (!(CONTENT_EDITOR_ROLES as readonly string[]).includes(user.role)) return { error: 'Yetki yok' };
-
-  const item = await contentQueueService.getByIdAdmin(id);
-  if (!item) return { error: 'İçerik bulunamadı' };
-  if (deriveStage(item) !== 'HAZIR') return { error: 'Yalnızca "Hazır" içerik yayınlanabilir' };
-
-  const saved = await contentQueueService.savePublications(id, publications);
-  if (saved.error) return { error: saved.error };
-
-  // Auto-add to the content library: put the card's script on the published
-  // video/post so it shows in İçerik Performansı without a manual re-paste.
-  await contentQueueService.linkScriptToContent(publications, item.content_text);
-
-  // Yayın anındaki elle girilmiş sayılar (varsa) geçmişin başlangıç noktası olur.
-  await publicationMetricsService.recordManualEntry(id).catch(() => null);
-
-  const result = await contentQueueService.updateAdmin(id, { status: 'YAYINLANDI' });
-  if (result.error) return { error: result.error };
-
-  // Voice + edit jobs land in İş Takibi as DRAFT (admin prices or deletes them).
-  const today = new Date().toISOString().slice(0, 10);
-  if (item.voiced_by) {
-    await workItemService.createDraft({
-      user_id: item.voiced_by, work_type: 'VOICE', content_name: item.title, work_date: today,
-      notes: `İçerik Planı — seslendirme: ${item.title}`,
-    });
-  }
-  if (item.edited_by) {
-    await workItemService.createDraft({
-      user_id: item.edited_by, work_type: 'EDIT', content_name: item.title, work_date: today,
-      notes: `İçerik Planı — kurgu: ${item.title}`,
-    });
-  }
-
-  revalidatePath('/icerik-plani');
-  revalidatePath('/work-items');
-  revalidatePath('/fikir-havuzu');
-  // Yayın kayıtları İçerik Bazlı performansın kaynağı — o sayfa da tazelenmeli.
-  revalidatePath('/icerik-performansi');
-  return { success: true };
-}
-
-/**
- * Edit a published card's platform records — fix a link, attach one that was
- * missed, or refresh the hand-entered TikTok/X numbers (those never auto-update).
- */
-export async function updatePublications(id: string, publications: PublicationInput[]) {
-  const user = await userService.getCurrentUser();
-  if (!user) return { error: 'Oturum gerekli' };
-  if (!(CONTENT_EDITOR_ROLES as readonly string[]).includes(user.role)) return { error: 'Yetki yok' };
-
-  const item = await contentQueueService.getByIdAdmin(id);
-  if (!item) return { error: 'İçerik bulunamadı' };
-
-  const saved = await contentQueueService.savePublications(id, publications);
-  if (saved.error) return { error: saved.error };
-
-  // Keep the library link current if a platform link was fixed/added.
-  await contentQueueService.linkScriptToContent(publications, item.content_text);
-
-  // TikTok/X/Twitch sayılarının API karşılığı yok — geçmişin tek kaynağı bu
-  // giriş anı. Ölçüm noktası penceresindeyse o noktaya da bağlanır.
-  await publicationMetricsService.recordManualEntry(id).catch(() => null);
-
-  revalidatePath('/icerik-plani');
-  revalidatePath('/fikir-havuzu');
-  revalidatePath('/icerik-performansi');
-  return { success: true };
-}
-
-/**
- * Advance an item to the next pipeline stage (hand off). Rules:
- * - Metin → Ses: Admin/Yayıncı/Youtuber completes the text AND picks who voices it
- *   (assigneeId, a Seslendirmen or Yayıncı). Card is assigned to that person;
- *   only they get notified.
- * - Ses → Kurgu: the ASSIGNED voice person (or Admin/Yayıncı) drops the link;
- *   assignment clears and all Editörs are notified (role-based).
- * - Kurgu → Hazır: an Editör (or Admin/Yayıncı) drops the video link.
- * - Hazır → Yayınlandı: Admin/Yayıncı only.
- * The server rebuilds the patch by stage — clients only pass the link/assignee.
- */
-export async function advanceContentStage(id: string, link?: string | null, assigneeId?: string | null) {
-  const user = await userService.getCurrentUser();
-  if (!user) return { error: 'Oturum gerekli' };
-
-  const item = await contentQueueService.getByIdAdmin(id);
-  if (!item) return { error: 'İçerik bulunamadı' };
-
-  const stage = deriveStage(item);
-  const isFull = (CONTENT_EDITOR_ROLES as readonly string[]).includes(user.role);
-
-  // Permission by stage
-  if (stage === 'METIN' && !isFull) return { error: 'Metni yalnızca Yayıncı/Youtuber/Admin tamamlar' };
-  if (stage === 'SES' && !isFull && item.assigned_to !== user.id) return { error: 'Bu ses işini ilerletme yetkin yok' };
-  if (stage === 'EDITOR' && !isFull && !(ROLE_STAGES[user.role] ?? []).includes('EDITOR')) return { error: 'Bu kurgu işini ilerletme yetkin yok' };
-  if (stage === 'HAZIR' && !isFull) return { error: 'Yayına almayı yalnızca Yayıncı/Admin yapabilir' };
-
-  const url = link && link.trim() ? link.trim() : null;
-  let patch: UpdateContentQueueInput;
-  if (stage === 'METIN') {
-    if (!assigneeId) return { error: 'Seslendirecek kişiyi seç' };
-    patch = { has_text: true, assigned_to: assigneeId };
-  } else if (stage === 'SES') {
-    // Record who voiced it (the assigned person) for later billing.
-    patch = { has_voice: true, voice_url: url ?? item.voice_url, assigned_to: null, voiced_by: item.assigned_to ?? user.id };
-  } else if (stage === 'EDITOR') {
-    // Whoever handed off the edit is the editor.
-    patch = { has_video: true, status: 'HAZIR', video_url: url ?? item.video_url, edited_by: user.id };
-  } else if (stage === 'HAZIR') {
-    return { error: 'Yayınlamak için "Yayınla" butonunu kullan' };
-  } else {
-    return { error: 'İlerletilecek aşama yok' };
-  }
-
-  const result = await contentQueueService.updateAdmin(id, patch);
-  if (result.error) return { error: result.error };
-
-  // Notify whoever is now responsible for the new stage — say what to do next.
-  const notifyBase = { url: '/icerik-plani', tag: `content-${id}`, excludeUserId: user.id };
-  if (stage === 'METIN' && assigneeId) {
-    await notificationService.notify({
-      ...notifyBase,
-      ...voiceRequestNotification(item.title),
-      userIds: [assigneeId],
-    });
-  } else if (stage === 'SES') {
-    await notificationService.notify({
-      ...notifyBase,
-      roles: ['EDITOR'],
+      ...base,
+      ...(after.edited_by ? { userIds: [after.edited_by] } : { roles: ['EDITOR'] }),
       title: '🎬 Kurgu senden bekleniyor',
-      body: `Metin ve ses hazır. "${item.title}" için her şey hazır, kurguya başlayabilirsin.`,
-    });
-  } else if (stage === 'EDITOR') {
-    // Video ready to publish → only the admin is notified.
-    await notificationService.notify({
-      ...notifyBase,
-      roles: ['ADMIN'],
-      title: '✅ Yayına hazır',
-      body: `"${item.title}" videosu hazır — yayınlanmayı bekliyor.`,
+      body: `"${after.title}" için her şey hazır, kurguya başlayabilirsin.`,
     });
   }
-
-  revalidatePath('/icerik-plani');
-  return { success: true };
+  if (after.stage === 'YAYINA_HAZIR' && before?.stage !== 'YAYINA_HAZIR') {
+    await notificationService.notify({
+      ...base, roles: ['ADMIN'], title: '✅ Yayına hazır', body: `"${after.title}" yayınlanmayı bekliyor.`,
+    });
+  }
 }
 
-export async function deleteContentItem(id: string) {
-  const user = await userService.getCurrentUser();
-  if (!user) return { error: 'Oturum gerekli' };
-  if (!(CONTENT_EDITOR_ROLES as readonly string[]).includes(user.role)) return { error: 'Yetki yok' };
+// ── Okuma ───────────────────────────────────────────────────────────────────
 
-  const result = await contentQueueService.delete(id);
-  if (!result.success) return { error: result.error };
+export interface ContentDetail { card: ContentQueueItem; versions: TextVersion[]; publications: PublicationInput[] }
 
-  revalidatePath('/icerik-plani');
-  return { success: true };
+export async function loadContent(id: string): Promise<Result<ContentDetail>> {
+  const opened = await openCard(id);
+  if (opened.error !== undefined) return { error: opened.error };
+  const [versions, publications] = await Promise.all([
+    contentQueueService.getTextVersions(id),
+    contentQueueService.getPublicationsForCards([id]),
+  ]);
+  return { card: opened.card, versions, publications };
 }
 
-export type { ContentPlatform, ContentStatus } from './content-queue.constants';
+// ── Ekleme ve düzenleme ─────────────────────────────────────────────────────
+
+export async function createContent(input: unknown): Promise<Result<{ id: string }>> {
+  const user = await pageUser();
+  if (!user || !isContentEditor(user.role)) return NO_ACCESS;
+  const parsed = createContentSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  const fields = parsed.data;
+  const voice_status = suggestedVoiceStatus(fields.shoot_type ?? null, {
+    voice_status: fields.voice_status ?? 'BEKLENIYOR',
+    voiced_by: fields.voiced_by ?? null,
+  });
+  const res = await contentQueueService.create({ ...fields, voice_status, stage: 'FIKIR', created_by: user.id });
+  if (res.error || !res.item) return { error: res.error ?? 'İçerik eklenemedi' };
+  revalidatePath(PATH);
+  return { id: res.item.id };
+}
+
+/** Rolün değiştirebileceği alanlar; yetkisiz alan gelirse null. */
+function allowedPatch(user: User, card: ContentQueueItem, patch: ContentFieldsInput): ContentFieldsInput | null {
+  if (isContentEditor(user.role)) return patch;
+  const own = new Set<string>([
+    ...(ownsVoice(user, card) ? ['voice_url', 'voice_status'] : []),
+    ...(ownsEdit(user, card) ? ['video_url'] : []),
+  ]);
+  const keys = Object.keys(patch);
+  if (keys.length === 0 || !keys.every((k) => own.has(k))) return null;
+  return patch.voice_status === 'GEREKLI_DEGIL' ? null : patch;
+}
+
+/** Yayınlanmış kartta kişi düzeltmesi: ücret kaydı da düzelir, ikincisi açılmaz. */
+async function correctBilling(card: ContentQueueItem, patch: ContentFieldsInput): Promise<{ error?: string; apply: () => Promise<{ error?: string }> }> {
+  const none = { apply: async () => ({}) };
+  if (card.stage !== 'YAYINLANDI') return none;
+  const next = { ...card, ...patch };
+  const before = billingPlan(card);
+  const after = billingPlan(next);
+  const jobs = await workItemService.getContentJobs(card.id);
+  const changes = (['VOICE', 'EDIT'] as const).map((t) => billingChange(t, before, after, jobs));
+  const blocked = changes.find((c) => c.kind === 'BLOCKED');
+  if (blocked?.kind === 'BLOCKED') return { error: blocked.reason, ...none };
+  return {
+    apply: async () => {
+      for (const c of changes) {
+        const res = c.kind === 'REASSIGN' ? await workItemService.reassignContentDraft(c.jobId, c.userId)
+          : c.kind === 'OPEN' ? await workItemService.openContentDrafts({ contentId: card.id, title: next.title, jobs: [c.job], workDate: todayTR() })
+          : {};
+        if (res.error) return res;
+      }
+      return {};
+    },
+  };
+}
+
+export async function updateContent(id: string, input: unknown): Promise<Result<{ card: ContentQueueItem }>> {
+  const opened = await openCard(id);
+  if (opened.error !== undefined) return { error: opened.error };
+  const { user, card } = opened;
+  const parsed = updateContentSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const patch = allowedPatch(user, card, parsed.data);
+  if (!patch) return NO_ACCESS;
+
+  // Çekim türü değişti, ses durumu elle verilmedi → uygun durumu öner.
+  if (patch.shoot_type !== undefined && patch.voice_status === undefined && card.stage !== 'YAYINLANDI') {
+    patch.voice_status = suggestedVoiceStatus(patch.shoot_type, { voice_status: card.voice_status, voiced_by: patch.voiced_by ?? card.voiced_by });
+  }
+
+  const billing = await correctBilling(card, patch);
+  if (billing.error) return { error: billing.error };
+  const applied = await billing.apply();
+  if (applied.error) return { error: applied.error };
+
+  const res = await contentQueueService.update(card.id, patch);
+  if (res.error || !res.item) return { error: res.error ?? 'Kaydedilemedi' };
+  await notifyNext(card, res.item, user.id);
+  revalidatePath(PATH);
+  return { card: res.item };
+}
+
+// ── Metin ───────────────────────────────────────────────────────────────────
+
+export async function saveContentText(input: unknown): Promise<Result<{ version: number }> & { conflict?: boolean }> {
+  const parsed = saveTextSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const user = await pageUser();
+  if (!user || !isContentEditor(user.role)) return NO_ACCESS;
+  const res = await contentQueueService.saveText({ ...parsed.data, userId: user.id });
+  if (res.conflict) return { error: 'Bu metni sen yazarken başka biri değiştirdi.', conflict: true };
+  if (res.error || res.version === undefined) return { error: res.error ?? 'Metin kaydedilemedi' };
+  revalidatePath(PATH);
+  return { version: res.version };
+}
+
+/** Eski sürüme döner. Şu anki metin önce sürüm olarak saklanır, kaybolmaz. */
+export async function restoreTextVersion(id: string, versionId: string): Promise<Result<ContentDetail>> {
+  const opened = await openCard(id);
+  if (opened.error !== undefined) return { error: opened.error };
+  const { user, card } = opened;
+  if (!isContentEditor(user.role)) return NO_ACCESS;
+  const version = (await contentQueueService.getTextVersions(card.id)).find((v) => v.id === versionId);
+  if (!version) return { error: 'Sürüm bulunamadı' };
+  const pinned = await contentQueueService.pinCurrentText(card);
+  if (pinned.error) return { error: pinned.error };
+  const saved = await saveContentText({ id: card.id, text: version.content_text, baseVersion: card.text_version });
+  return saved.error ? { error: saved.error } : loadContent(card.id);
+}
+
+// ── Aşama ───────────────────────────────────────────────────────────────────
+
+export async function moveContent(id: string, target: ContentStage, options: { shootDate?: string } = {}): Promise<Result<{ card: ContentQueueItem }>> {
+  const opened = await openCard(id);
+  if (opened.error !== undefined) return { error: opened.error };
+  const { user, card } = opened;
+  const stage = stageSchema.safeParse(target);
+  const extra = updateContentSchema.safeParse(options.shootDate ? { shoot_date: options.shootDate } : {});
+  if (!stage.success || !extra.success) return { error: 'Geçersiz aşama ya da tarih' };
+
+  const editorDelivery = stage.data === 'YAYINA_HAZIR' && ownsEdit(user, card);
+  if (!isContentEditor(user.role) && !editorDelivery) return NO_ACCESS;
+
+  const check = checkMove({ ...withBody(card), ...extra.data }, stage.data);
+  if (check.kind === 'BLOCKED') return { error: check.reason };
+  if (check.kind === 'ASK') return { error: check.what === 'SHOOT_DATE' ? 'Çekim tarihi gerekli' : 'Yayınlamak için platformları gir' };
+
+  // Kurgucusu seçilmemiş işi teslim eden editör, kurgucudur. Başkası taşırsa
+  // kişi boş kalır: ücret kartı taşıyana değil işi yapana açılır.
+  const claim = editorDelivery && !card.edited_by && user.role === 'EDITOR' ? { edited_by: user.id } : {};
+  const res = await contentQueueService.update(card.id, { ...extra.data, ...claim, stage: stage.data });
+  if (res.error || !res.item) return { error: res.error ?? 'Taşınamadı' };
+  await notifyNext(card, res.item, user.id);
+  revalidatePath(PATH);
+  return { card: res.item };
+}
+
+// ── Yayın ───────────────────────────────────────────────────────────────────
+
+function revalidatePublished() {
+  for (const path of [PATH, '/work-items', '/fikir-havuzu', '/icerik-performansi']) revalidatePath(path);
+}
+
+/** Platform kayıtlarını yazar; metni içerik kütüphanesine bağlar ve elle girilen sayıyı ölçüm geçmişine ekler. */
+async function writePublications(card: ContentQueueItem, publications: PublicationInput[]): Promise<{ error?: string }> {
+  const saved = await contentQueueService.savePublications(card.id, publications);
+  if (saved.error) return saved;
+  await contentQueueService.linkScriptToContent(publications, card.content_text);
+  await publicationMetricsService.recordManualEntry(card.id).catch(() => null);
+  return {};
+}
+
+const publishedFields = (card: ContentQueueItem, publications: PublicationInput[]) => ({
+  platforms: publications.map((p) => p.platform),
+  published_date: resolvePublishedDate(
+    publications.map((p) => (p.published_at ? trDayOf(p.published_at) : null)), card.published_date, todayTR()
+  ),
+});
+
+/** Yayınlar: platform kayıtları + kart kapanır + işi yapanlara ücret taslağı açılır. */
+export async function publishContent(id: string, input: unknown): Promise<Result> {
+  const opened = await openCard(id);
+  if (opened.error !== undefined) return { error: opened.error };
+  const { user, card } = opened;
+  if (!isContentEditor(user.role)) return NO_ACCESS;
+  const parsed = publicationsSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const check = checkMove(withBody(card), 'YAYINLANDI');
+  if (card.stage === 'YAYINLANDI') return { error: 'Bu içerik zaten yayınlanmış' };
+  if (check.kind === 'BLOCKED') return { error: check.reason };
+
+  const written = await writePublications(card, parsed.data);
+  if (written.error) return { error: written.error };
+  // Önce taslaklar, sonra kartı kapatma: arada hata olursa yeniden "Yayınla"
+  // demek yeterli. Taslak içerik başına tekildir, tekrar denemek çoğaltmaz.
+  const drafts = await workItemService.openContentDrafts({
+    contentId: card.id, title: card.title, jobs: billingPlan(card), workDate: todayTR(),
+  });
+  if (drafts.error) return { error: `Ücret taslağı açılamadı, içerik yayınlanmadı: ${drafts.error}` };
+  const res = await contentQueueService.update(card.id, { stage: 'YAYINLANDI', ...publishedFields(card, parsed.data) });
+  if (res.error) return { error: res.error };
+  revalidatePublished();
+  return {};
+}
+
+/** Yayınlanmış kartın link, tarih ve elle girilen sayılarını düzeltir. Ücret kaydına dokunmaz. */
+export async function updatePublications(id: string, input: unknown): Promise<Result> {
+  const opened = await openCard(id);
+  if (opened.error !== undefined) return { error: opened.error };
+  const { user, card } = opened;
+  if (!isContentEditor(user.role)) return NO_ACCESS;
+  if (card.stage !== 'YAYINLANDI') return { error: 'İçerik henüz yayınlanmadı' };
+  const parsed = publicationsSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const written = await writePublications(card, parsed.data);
+  if (written.error) return { error: written.error };
+  const res = await contentQueueService.update(card.id, publishedFields(card, parsed.data));
+  if (res.error) return { error: res.error };
+  revalidatePublished();
+  return {};
+}
+
+// ── Silme ───────────────────────────────────────────────────────────────────
+
+export async function deleteContent(id: string): Promise<{ success: boolean; error?: string }> {
+  const opened = await openCard(id);
+  if (opened.error !== undefined) return { success: false, error: opened.error };
+  if (!isContentEditor(opened.user.role)) return { success: false, ...NO_ACCESS };
+  const res = await contentQueueService.delete(opened.card.id);
+  if (res.success) revalidatePath(PATH);
+  return res;
+}

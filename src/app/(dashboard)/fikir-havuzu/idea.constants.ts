@@ -199,3 +199,12 @@ export function transferNote(input: {
   ].filter(Boolean);
   return parts.length > 0 ? parts.join('\n\n') : null;
 }
+
+const SHORT_FORMATS = ['Short', 'Reels'];
+
+/** Fikirde önerilen format → panodaki format. Karşılığı yoksa boş: kartta seçilir. */
+export function contentTypeFor(suggested: string | null | undefined): string | null {
+  if (!suggested) return null;
+  if (SHORT_FORMATS.includes(suggested)) return 'Short / Reels';
+  return suggested === 'Uzun Video' ? 'Video' : null;
+}

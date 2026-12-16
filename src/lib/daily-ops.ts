@@ -14,10 +14,10 @@
 
 import {
   daysWaiting,
-  deriveStage,
   staleLevel,
   type ContentQueueItem,
 } from '@/app/(dashboard)/icerik-plani/content-queue.constants';
+import { editDue, isShootOverdue, shouldProgress, stageLabel, voicePending } from '@/lib/content-board';
 import { taskTiming, type Task } from '@/constants/tasks';
 import { addDaysISO, trDayOf, weekStartOf } from '@/lib/utils/dates';
 
@@ -122,11 +122,14 @@ const firstName = (n: string | null | undefined) => (n ?? '').split(' ')[0] || '
 
 /** İçeriğin şu anki aşamasında topun kimde olduğu. */
 function ownerOf(c: ContentQueueItem): string | null {
-  const stage = deriveStage(c);
-  if (stage === 'EDITOR') return c.edited_by ?? c.assigned_to;
-  if (stage === 'SES') return c.voiced_by ?? c.assigned_to;
-  return c.assigned_to ?? c.created_by;
+  if (voicePending(c) && c.voiced_by) return c.voiced_by;
+  if (c.stage === 'KURGUDA' && c.edited_by) return c.edited_by;
+  return c.owner_id ?? c.created_by;
 }
+
+/** Kaç gündür ilerlemiyor; beklemenin normal olduğu aşamalarda (fikir, metin havuzu) 0. */
+const stuckDays = (c: ContentQueueItem, today: string, now: Date): number =>
+  shouldProgress(c, today) ? daysWaiting(c.stage_changed_at, now) ?? 0 : 0;
 
 /** Açık görevi öneriye bağlar: aynı source_key ile açık görev varsa işaretler. */
 function attachOpenTasks(items: OpsItem[], tasks: Task[]): OpsItem[] {
@@ -179,9 +182,9 @@ export function buildMustDo(input: {
   }
 
   // Takılan içerik — en uzun bekleyenler, ekibe atanabilir
-  const open = input.content.filter((c) => deriveStage(c) !== 'YAYINLANDI');
+  const open = input.content.filter((c) => c.stage !== 'YAYINLANDI');
   open
-    .map((c) => ({ c, days: daysWaiting(c.updated_at, now) ?? 0 }))
+    .map((c) => ({ c, days: stuckDays(c, today, now) }))
     .filter((x) => x.days >= STUCK_AFTER_DAYS)
     .sort((a, b) => b.days - a.days)
     .slice(0, MAX_PER_KIND)
@@ -189,7 +192,7 @@ export function buildMustDo(input: {
       items.push({
         key: `STUCK_${c.id}`,
         title: `“${c.title}” ${days} gündür ilerlemiyor`,
-        detail: deriveStageLabel(c),
+        detail: stageLabel(c.stage),
         href: '/icerik-plani',
         tone: staleLevel(days) === 'LATE' ? 'LATE' : 'WARN',
         assign: {
@@ -204,7 +207,7 @@ export function buildMustDo(input: {
   // Planlanan yayın günü bugün ya da geçmiş, hâlâ yayınlanmamış içerik
   open
     .filter((c) => c.planned_date && c.planned_date <= today)
-    .filter((c) => (daysWaiting(c.updated_at, now) ?? 0) < STUCK_AFTER_DAYS) // takılanlarda zaten var
+    .filter((c) => stuckDays(c, today, now) < STUCK_AFTER_DAYS) // takılanlarda zaten var
     .sort((a, b) => (a.planned_date ?? '').localeCompare(b.planned_date ?? ''))
     .slice(0, MAX_PER_KIND)
     .forEach((c) => {
@@ -212,7 +215,7 @@ export function buildMustDo(input: {
       items.push({
         key: `DUE_${c.id}`,
         title: late ? `“${c.title}” yayın tarihi geçti` : `“${c.title}” bugün yayınlanmalı`,
-        detail: deriveStageLabel(c),
+        detail: stageLabel(c.stage),
         href: '/icerik-plani',
         tone: late ? 'LATE' : 'WARN',
         assign: {
@@ -221,6 +224,23 @@ export function buildMustDo(input: {
           suggestedAssigneeId: ownerOf(c),
           sourceKey: `content:${c.id}:due`,
         },
+      });
+    });
+
+  // Çekim günü bugün ya da geçmiş, kart hâlâ çekimde
+  open
+    .filter((c) => c.stage === 'CEKIM_PLANLANDI' && c.shoot_date && c.shoot_date <= today && stuckDays(c, today, now) < STUCK_AFTER_DAYS)
+    .sort((a, b) => (a.shoot_date ?? '').localeCompare(b.shoot_date ?? ''))
+    .slice(0, MAX_PER_KIND)
+    .forEach((c) => {
+      const late = isShootOverdue(c, today);
+      items.push({
+        key: `SHOOT_${c.id}`,
+        title: late ? `“${c.title}” çekim tarihi geçti` : `“${c.title}” çekimi bugün`,
+        detail: late ? 'Çekildiyse Kurguda\'ya taşı, çekilmediyse tarihi güncelle' : null,
+        href: '/icerik-plani',
+        tone: late ? 'LATE' : 'WARN',
+        assign: { title: `“${c.title}” çekimi`, href: '/icerik-plani', suggestedAssigneeId: ownerOf(c), sourceKey: `content:${c.id}:shoot` },
       });
     });
 
@@ -259,11 +279,6 @@ export function buildMustDo(input: {
   return attachOpenTasks(items, input.tasks);
 }
 
-function deriveStageLabel(c: ContentQueueItem): string {
-  const s = deriveStage(c);
-  return s === 'METIN' ? 'Metin yazılıyor' : s === 'SES' ? 'Seslendirme bekliyor' : s === 'EDITOR' ? 'Kurguda' : 'Hazır, yayınlanmadı';
-}
-
 // ── 2. Ne yapabiliriz ───────────────────────────────────────────────────────
 
 export function buildCanDo(input: {
@@ -281,15 +296,15 @@ export function buildCanDo(input: {
   // Önceki listede zaten olanları (takılan / tarihi gelen) tekrar önermeyelim.
   const fresh = input.content.filter(
     (c) =>
-      deriveStage(c) !== 'YAYINLANDI' &&
-      (daysWaiting(c.updated_at, now) ?? 0) < STUCK_AFTER_DAYS &&
+      c.stage !== 'YAYINLANDI' &&
+      stuckDays(c, today, now) < STUCK_AFTER_DAYS &&
       !(c.planned_date && c.planned_date <= today)
   );
 
-  const byStage = (stage: ReturnType<typeof deriveStage>) =>
-    fresh.filter((c) => deriveStage(c) === stage).sort((a, b) => a.updated_at.localeCompare(b.updated_at));
+  const pick = (test: (c: ContentQueueItem) => boolean) =>
+    fresh.filter(test).sort((a, b) => a.stage_changed_at.localeCompare(b.stage_changed_at)).slice(0, MAX_PER_KIND);
 
-  byStage('HAZIR').slice(0, MAX_PER_KIND).forEach((c) =>
+  pick((c) => c.stage === 'YAYINA_HAZIR').forEach((c) =>
     items.push({
       key: `READY_${c.id}`,
       title: `“${c.title}” hazır — yayınlanabilir`,
@@ -300,18 +315,18 @@ export function buildCanDo(input: {
     })
   );
 
-  byStage('SES').slice(0, MAX_PER_KIND).forEach((c) =>
+  pick(voicePending).forEach((c) =>
     items.push({
       key: `VOICE_${c.id}`,
       title: `“${c.title}” seslendirme bekliyor`,
-      detail: c.voiced_by || c.assigned_to ? null : 'Kimseye atanmamış',
+      detail: c.voiced_by ? null : 'Kimseye atanmamış',
       href: '/icerik-plani',
-      tone: c.voiced_by || c.assigned_to ? 'OK' : 'WARN',
-      assign: { title: `“${c.title}” seslendir`, href: '/icerik-plani', suggestedAssigneeId: c.voiced_by ?? c.assigned_to, sourceKey: `content:${c.id}:voice` },
+      tone: c.voiced_by ? 'OK' : 'WARN',
+      assign: { title: `“${c.title}” seslendir`, href: '/icerik-plani', suggestedAssigneeId: c.voiced_by, sourceKey: `content:${c.id}:voice` },
     })
   );
 
-  byStage('EDITOR').slice(0, MAX_PER_KIND).forEach((c) =>
+  pick(editDue).forEach((c) =>
     items.push({
       key: `EDIT_${c.id}`,
       title: `“${c.title}” kurgu bekliyor`,
@@ -336,10 +351,7 @@ export function buildCanDo(input: {
   }
 
   // Hat boş: üretimde (metin → kurgu) hiç içerik yok
-  const inPipeline = input.content.filter((c) => {
-    const s = deriveStage(c);
-    return s !== 'YAYINLANDI' && s !== 'HAZIR';
-  });
+  const inPipeline = input.content.filter((c) => !['FIKIR', 'YAYINA_HAZIR', 'YAYINLANDI'].includes(c.stage));
   if (!inPipeline.length) {
     items.push({
       key: 'PIPELINE_EMPTY',

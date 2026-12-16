@@ -9,7 +9,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { CalendarPlus, CheckSquare, Film, NotebookPen, Plus, Radio, Swords, type LucideIcon } from 'lucide-react';
+import { CalendarPlus, CheckSquare, Clapperboard, Film, NotebookPen, Plus, Radio, Swords, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { trDayOf } from '@/lib/utils/dates';
 import { useYaklasanMaclar } from '@/hooks/use-yaklasan-maclar';
@@ -21,10 +21,11 @@ const KIND: Record<WeekItemKind, { icon: LucideIcon; color: string; label: strin
   PLAN: { icon: NotebookPen, color: 'var(--color-accent-light)', label: 'Plan' },
   STREAM: { icon: Radio, color: 'var(--color-error)', label: 'Yayın' },
   MATCH: { icon: Swords, color: 'var(--color-warning)', label: 'Maç' },
+  SHOOT: { icon: Clapperboard, color: 'var(--color-info)', label: 'Çekim' },
   CONTENT: { icon: Film, color: 'var(--color-success)', label: 'İçerik' },
   TASK: { icon: CheckSquare, color: 'var(--color-text-secondary)', label: 'Görev' },
 };
-const ORDER: WeekItemKind[] = ['PLAN', 'STREAM', 'MATCH', 'CONTENT', 'TASK'];
+const ORDER: WeekItemKind[] = ['PLAN', 'STREAM', 'MATCH', 'SHOOT', 'CONTENT', 'TASK'];
 
 function Item({ item }: { item: WeekItem }) {
   const k = KIND[item.kind];

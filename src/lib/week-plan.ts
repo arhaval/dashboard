@@ -12,13 +12,14 @@
  */
 
 import { addDaysISO } from '@/lib/utils/dates';
-import { deriveStage, STAGE_LABELS_MAP, type ContentQueueItem } from '@/app/(dashboard)/icerik-plani/content-queue.constants';
+import { stageLabel } from '@/lib/content-board';
+import type { ContentQueueItem } from '@/app/(dashboard)/icerik-plani/content-queue.constants';
 import type { Task } from '@/constants/tasks';
 import type { PlanItem } from '@/lib/day-journal';
 
 export const WEEK_DAYS = 7;
 
-export type WeekItemKind = 'STREAM' | 'CONTENT' | 'TASK' | 'PLAN' | 'MATCH';
+export type WeekItemKind = 'STREAM' | 'SHOOT' | 'CONTENT' | 'TASK' | 'PLAN' | 'MATCH';
 
 export interface WeekItem {
   key: string;
@@ -75,8 +76,12 @@ export function buildWeek(input: {
     push(p.planned_date, { key: `s-${p.id}`, kind: 'STREAM', title: p.title, meta: first(p.assignee?.full_name), href: '/work-items/planla' });
   }
   for (const c of input.content) {
-    if (c.status === 'YAYINLANDI' || !inWeek(c.planned_date)) continue;
-    push(c.planned_date, { key: `c-${c.id}`, kind: 'CONTENT', title: c.title, meta: STAGE_LABELS_MAP[deriveStage(c)], href: '/icerik-plani' });
+    if (c.stage === 'YAYINLANDI') continue;
+    if (c.stage === 'CEKIM_PLANLANDI' && inWeek(c.shoot_date)) {
+      push(c.shoot_date, { key: `x-${c.id}`, kind: 'SHOOT', title: c.title, meta: 'Çekim', href: '/icerik-plani' });
+    }
+    if (!inWeek(c.planned_date)) continue;
+    push(c.planned_date, { key: `c-${c.id}`, kind: 'CONTENT', title: c.title, meta: stageLabel(c.stage), href: '/icerik-plani' });
   }
   for (const t of input.tasks) {
     if (t.status !== 'OPEN' || !inWeek(t.due_date)) continue;

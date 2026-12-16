@@ -14,7 +14,7 @@ import {
   HOOK_TYPES, HOOK_TYPE_LABELS, HOOK_FILTER_NONE, WHY_IT_WORKS_MAX, matchesHookFilter,
   type IdeaDTO, type IdeaCategory, type VoteType, type IdeaStatus, type HookFilter, type HookType,
 } from './idea.constants';
-import { CONTENT_FORMATS, PLATFORM_LABELS, PLATFORM_COLORS, type ContentPlatform } from '../icerik-plani/content-queue.constants';
+import { PLATFORM_LABELS, PLATFORM_COLORS, type ContentPlatform } from '../icerik-plani/content-queue.constants';
 import { LABEL_META } from '../icerik-performansi/perf.constants';
 import { createIdea, updateIdea, voteIdea, deleteIdea, rejectIdea, approveIdea, evaluateIdea, archiveIdea } from './actions';
 
@@ -133,68 +133,6 @@ function IdeaFormModal({ idea, onClose }: { idea?: IdeaDTO | null; onClose: () =
         <div className="flex justify-end gap-2 pt-1">
           <Button type="button" variant="ghost" onClick={onClose} disabled={isPending}>İptal</Button>
           <Button type="submit" disabled={isPending}>{isPending ? 'Kaydediliyor…' : editing ? 'Kaydet' : 'Havuza Ekle'}</Button>
-        </div>
-      </form>
-    </Sheet>
-  );
-}
-
-// ── Transfer (approve) modal ─────────────────────────────────────────────────
-
-const SUGGEST_TO_FORMAT: Record<string, string> = {
-  'Uzun Video': 'Video', 'Short': 'Short / Reels', 'Reels': 'Short / Reels',
-  'Gönderi': 'Gönderi / Post', 'Canlı': 'Canlı Yayın',
-};
-
-function TransferModal({ idea, onClose }: { idea: IdeaDTO; onClose: () => void }) {
-  const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, start] = useTransition();
-  const platforms = Object.keys(PLATFORM_LABELS) as ContentPlatform[];
-
-  const suggested = idea.suggested_platforms as string[];
-  const overlap = platforms.filter((p) => suggested.includes(p));
-  const isChecked = (p: ContentPlatform) => (overlap.length > 0 ? overlap.includes(p) : p === 'YOUTUBE');
-  const defaultFormat = (idea.suggested_format && SUGGEST_TO_FORMAT[idea.suggested_format]) || 'Video';
-
-  function submit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    setError(null);
-    start(async () => {
-      const res = await approveIdea(idea.id, fd);
-      if (res.error) setError(res.error);
-      else { onClose(); router.refresh(); }
-    });
-  }
-
-  return (
-    <Sheet onClose={() => !isPending && onClose()} maxWidth="max-w-md">
-      <h3 className="mb-1 text-base font-semibold" style={{ color: 'var(--color-text-primary)' }}>İçerik Planı&apos;na Aktar</h3>
-      <p className="mb-4 text-xs" style={{ color: 'var(--color-text-muted)' }}>Kart &quot;Metin Yazılıyor&quot; aşamasında açılır.</p>
-      <form onSubmit={submit} className="space-y-4">
-        <div>
-          <label className="mb-1.5 block text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Platform(lar) <span style={{ color: 'var(--color-error)' }}>*</span></label>
-          <div className="grid grid-cols-2 gap-2">
-            {platforms.map((p) => (
-              <label key={p} className="flex cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] px-2.5 py-2.5 text-sm"
-                style={{ backgroundColor: 'var(--color-bg-tertiary)', color: 'var(--color-text-primary)' }}>
-                <input type="checkbox" name="platforms" value={p} defaultChecked={isChecked(p)} className="accent-[var(--color-accent)]" />
-                {PLATFORM_LABELS[p]}
-              </label>
-            ))}
-          </div>
-        </div>
-        <div>
-          <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>Format</label>
-          <Select name="content_type" defaultValue={defaultFormat}>
-            {CONTENT_FORMATS.map((f) => <option key={f} value={f}>{f}</option>)}
-          </Select>
-        </div>
-        {error && <p className="text-sm" style={{ color: 'var(--color-error)' }}>{error}</p>}
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="ghost" onClick={onClose} disabled={isPending}>İptal</Button>
-          <Button type="submit" disabled={isPending}>{isPending ? 'Aktarılıyor…' : 'Onayla → Aktar'}</Button>
         </div>
       </form>
     </Sheet>
@@ -320,9 +258,9 @@ function IdeaCard({ idea, onOpen }: { idea: IdeaDTO; onOpen: () => void }) {
 
 // ── Detail sheet: full text + AI + voting + admin decision ───────────────────
 
-function IdeaDetail({ idea, isAdmin, commentsEnabled, onClose, onTransfer, onEdit }: {
+function IdeaDetail({ idea, isAdmin, commentsEnabled, onClose, onEdit }: {
   idea: IdeaDTO; isAdmin: boolean; commentsEnabled: boolean; onClose: () => void;
-  onTransfer: (idea: IdeaDTO) => void; onEdit: (idea: IdeaDTO) => void;
+  onEdit: (idea: IdeaDTO) => void;
 }) {
   const router = useRouter();
   const [isPending, start] = useTransition();
@@ -502,8 +440,8 @@ function IdeaDetail({ idea, isAdmin, commentsEnabled, onClose, onTransfer, onEdi
       {/* admin decision */}
       {isAdmin && idea.status === 'OPEN' && (
         <div className="mt-4 flex flex-wrap gap-2 border-t pt-4" style={{ borderColor: 'var(--color-border)' }}>
-          <Button onClick={() => onTransfer(idea)} disabled={isPending} className="flex-1">
-            <ArrowRight className="mr-1.5 h-4 w-4" /> Onayla → Aktar
+          <Button onClick={() => run(() => approveIdea(idea.id))} disabled={isPending} className="flex-1">
+            <ArrowRight className="mr-1.5 h-4 w-4" /> Onayla ve panoya aktar
           </Button>
           <Button variant="secondary" onClick={() => run(() => rejectIdea(idea.id))} disabled={isPending}>
             <X className="mr-1 h-4 w-4" /> Reddet
@@ -511,7 +449,7 @@ function IdeaDetail({ idea, isAdmin, commentsEnabled, onClose, onTransfer, onEdi
         </div>
       )}
       {idea.status === 'APPROVED' && (
-        <p className="mt-3 text-[11px]" style={{ color: 'var(--color-success)' }}>İçerik Planı&apos;na aktarıldı — &quot;Metin Yazılıyor&quot; aşamasında.</p>
+        <p className="mt-3 text-[11px]" style={{ color: 'var(--color-success)' }}>İçerik panosuna aktarıldı, &quot;Fikirler&quot; sütununda.</p>
       )}
 
       {/* Admins act on anything; authors on their own idea. */}
@@ -545,7 +483,6 @@ export function IdeaBoard({ ideas, isAdmin, commentsEnabled }: { ideas: IdeaDTO[
   const [hookFilter, setHookFilter] = useState<HookFilter>('ALL');
   const [adding, setAdding] = useState(false);
   const [editIdea, setEditIdea] = useState<IdeaDTO | null>(null);
-  const [transferIdea, setTransferIdea] = useState<IdeaDTO | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
 
   const visible = ideas.filter(
@@ -624,11 +561,9 @@ export function IdeaBoard({ ideas, isAdmin, commentsEnabled }: { ideas: IdeaDTO[
           isAdmin={isAdmin}
           commentsEnabled={commentsEnabled}
           onClose={() => setDetailId(null)}
-          onTransfer={setTransferIdea}
           onEdit={setEditIdea}
         />
       )}
-      {transferIdea && <TransferModal idea={transferIdea} onClose={() => setTransferIdea(null)} />}
     </div>
   );
 }

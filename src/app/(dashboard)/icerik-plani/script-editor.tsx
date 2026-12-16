@@ -1,0 +1,93 @@
+'use client';
+
+/**
+ * Seslendirme metni: otomatik kayıt, kelime sayısı, tahmini süre, kopyalama ve
+ * önceki sürümler. Arada başka biri kaydettiyse yazmayı durdurur; kullanıcı
+ * kendi metnini kopyalayıp güncel metni yükleyebilir.
+ */
+
+import { useRef, useState } from 'react';
+import { Check, Copy, History } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { useAutosave } from '@/hooks/use-autosave';
+import { WORDS_PER_MINUTE, countWords, speechDuration } from '@/lib/content-board';
+import { SaveState } from './save-state';
+import { TextVersions } from './text-versions';
+import { restoreTextVersion, saveContentText, type ContentDetail } from './queue-actions';
+import type { Person } from './content-queue.constants';
+
+interface ScriptEditorProps {
+  detail: ContentDetail;
+  people: Person[];
+  readOnly: boolean;
+  /** Sunucudaki güncel kartı yeniden yükler (sürüme dönüş / çakışma sonrası). */
+  onReload: () => void;
+  /** Metin kaydedildi; taşıma kuralları güncel metne baksın. */
+  onSaved: (text: string) => void;
+}
+
+export function ScriptEditor({ detail, people, readOnly, onReload, onSaved }: ScriptEditorProps) {
+  const { card, versions } = detail;
+  const version = useRef(card.text_version);
+  const [conflict, setConflict] = useState(false);
+  const [showVersions, setShowVersions] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const save = async (text: string) => {
+    const res = await saveContentText({ id: card.id, text, baseVersion: version.current });
+    if (res.version !== undefined) { version.current = res.version; onSaved(text); }
+    if (res.conflict) setConflict(true);
+    return { error: res.error, stop: res.conflict };
+  };
+  const text = useAutosave({ initial: card.content_text ?? '', save });
+  const words = countWords(text.value);
+
+  async function copy() {
+    await navigator.clipboard.writeText(text.value).then(() => setCopied(true), () => setCopied(false));
+    window.setTimeout(() => setCopied(false), 1500);
+  }
+
+  async function restore(versionId: string) {
+    await text.flush();
+    const res = await restoreTextVersion(card.id, versionId);
+    if (!res.error) onReload();
+    return res.error ?? null;
+  }
+
+  return (
+    <div className="space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-[var(--color-text-secondary)]" title={`Dakikada ${WORDS_PER_MINUTE} kelime hızıyla`}>
+          <span className="font-mono tabular-nums">{words}</span> kelime
+          {words > 0 && <> · yaklaşık <span className="font-mono tabular-nums">{speechDuration(words)}</span></>}
+        </p>
+        <div className="flex items-center gap-1">
+          {!readOnly && !conflict && <SaveState status={text.status} error={text.error} onRetry={() => void text.flush()} />}
+          <Button variant="ghost" size="sm" onClick={copy} disabled={!text.value}>
+            {copied ? <Check className="mr-1.5 h-3.5 w-3.5" /> : <Copy className="mr-1.5 h-3.5 w-3.5" />}{copied ? 'Kopyalandı' : 'Kopyala'}
+          </Button>
+          <Button variant="ghost" size="sm" aria-expanded={showVersions} disabled={versions.length === 0} onClick={() => setShowVersions((v) => !v)}>
+            <History className="mr-1.5 h-3.5 w-3.5" /> Sürümler{versions.length > 0 ? ` (${versions.length})` : ''}
+          </Button>
+        </div>
+      </div>
+
+      {conflict && (
+        <div role="alert" className="space-y-2 rounded-[var(--radius-md)] border border-[var(--color-warning)] bg-[var(--color-warning-muted)] p-3 text-xs text-[var(--color-text-primary)]">
+          <p>Bu metni sen yazarken başka biri değiştirdi. Onun yazdığını ezmemek için kayıt durdu.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" onClick={copy}>{copied ? 'Kopyalandı' : 'Benim metnimi kopyala'}</Button>
+            <Button size="sm" onClick={onReload}>Güncel metni yükle</Button>
+          </div>
+        </div>
+      )}
+
+      {showVersions && <TextVersions versions={versions} people={people} readOnly={readOnly || conflict} onRestore={restore} />}
+
+      <Textarea value={text.value} readOnly={readOnly || conflict} onChange={(e) => text.change(e.target.value)} onBlur={() => void text.flush()}
+        aria-label="Seslendirme metni" placeholder={readOnly ? 'Bu kartta metin yok.' : 'Seslendirilecek metni buraya yaz…'}
+        className="min-h-[46dvh] text-[15px] leading-7" />
+    </div>
+  );
+}
