@@ -1,16 +1,16 @@
-// Arhaval Dashboard — Service Worker v4
+// Arhaval Dashboard — Service Worker v5
+// v5: ana sayfa kurulumda saklanmaz (o kopya hep yenisinin önüne geçiyordu)
 // v4: yeni tasarım (2026-12-17) — eski çevrimdışı ekran ve açılış görselleri silinsin.
 // Görünüm değişen her yayında bu sürüm artırılır.
 // v3: sürüm artışı eski önbellekleri siler (dev'de takılı kalan eski CSS dahil);
 // localhost istekleri hiç yakalanmaz — dev'de dosya adları sabit, cache-first
 // eski stili vermeye devam ediyordu.
-const CACHE_VERSION = 'arhaval-v4';
+const CACHE_VERSION = 'arhaval-v5';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const DYNAMIC_CACHE = `${CACHE_VERSION}-dynamic`;
 
 // Shell assets to pre-cache on install
 const PRECACHE_ASSETS = [
-  '/',
   '/offline',
   '/manifest.json',
   '/icons/icon-192.png',

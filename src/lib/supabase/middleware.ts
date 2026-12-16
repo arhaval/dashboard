@@ -47,7 +47,9 @@ export async function updateSession(request: NextRequest) {
   // /api/cron is not user-facing: Vercel Cron calls it with no session, so it
   // must bypass the login redirect. Those routes authenticate themselves with
   // CRON_SECRET (Vercel sends it as `Authorization: Bearer <secret>`).
-  const publicRoutes = ['/login', '/auth/callback', '/api/cron'];
+  // /offline holds no data; the service worker stores it at install time, which
+  // can happen before login. A stored redirect cannot be shown offline.
+  const publicRoutes = ['/login', '/auth/callback', '/api/cron', '/offline'];
   const isPublicRoute = publicRoutes.some((route) =>
     request.nextUrl.pathname.startsWith(route)
   );
