@@ -48,6 +48,13 @@ export function formatDate(dateString: string): string {
 }
 
 /** Format a large number with K/M suffix (e.g. 1.2K, 3.5M) */
+/** Okunur kısa sayı: "52,3 bin", "1,23 milyon", "840". */
+export function compactTR(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toLocaleString('tr-TR', { maximumFractionDigits: 2 })} milyon`;
+  if (n >= 1_000) return `${(n / 1_000).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} bin`;
+  return n.toLocaleString('tr-TR');
+}
+
 export function formatNumber(num: number): string {
   if (num >= 1_000_000) {
     return (num / 1_000_000).toFixed(1).replace('.0', '') + 'M';

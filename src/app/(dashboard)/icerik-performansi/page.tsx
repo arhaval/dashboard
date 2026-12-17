@@ -7,6 +7,8 @@ import { ideaService } from '@/services/idea.service';
 import { contentImpactService } from '@/services/content-impact.service';
 import { integrationHealthService } from '@/services/integration-health.service';
 import { PerformanceTabs } from './performance-tabs';
+import { toPerfItems } from './what-works.adapter';
+import { whatWorks } from '@/lib/what-works';
 
 export const dynamic = 'force-dynamic';
 // Geri doldurma server action'ı video başına birkaç Analytics sorgusu yapar;
@@ -32,6 +34,8 @@ export default async function IcerikPerformansiPage() {
   const impactPage = await contentImpactService.getPage(undefined, { videos, media });
   // Bağlantı sağlığı: bir platform sessizce kopmuşsa kullanıcı bunu ekranda görsün.
   const health = await integrationHealthService.getPlatformHealth();
+  // "Ne tutuyor?": aynı skorlu listelerden, ek sorgu yok.
+  const works = whatWorks(toPerfItems(videos, media));
 
   return (
     <PageShell
@@ -45,6 +49,7 @@ export default async function IcerikPerformansiPage() {
         authorsByExternalId={authorsByExternalId}
         impactPage={impactPage}
         health={health}
+        whatWorks={works}
       />
     </PageShell>
   );

@@ -816,6 +816,10 @@ Fikirden yayına 7 aşama: Fikirler → Metin hazırlanıyor → Metin hazır �
 - Fikir Havuzu'ndaki "Bu haftanın konuları" açık fikirleri son bir yılın izlenmesine göre sıralar (`src/lib/topic-suggest.ts`, `check:topic-suggest`). "Metin yaz" İçerik Motoru'nu fikirle dolu açar.
 - "Kaç gündür bekliyor" `stage_changed_at`'ten hesaplanır; `updated_at` otomatik kayıtla sürekli tazelenir.
 
+### Ne tutuyor? (`/icerik-performansi`, ilk sekme)
+
+Son bir yılın YouTube ve Instagram içeriklerinden (14 günden yeni ve canlı yayın hariç) tutan / tutmayan konu, tür ve formatlar. Her içeriğin izlenmesi kendi formatının ortancasına bölünür (kat); grubun katı içeriklerinin ortancasıdır, en az 5 içerik gerekir. Hesap `src/lib/what-works.ts` (`check:what-works`), konu sözlüğü `src/constants/content-topics.ts` — yeni konu oraya bir satırdır. Ek tablo yok; sayfanın zaten çektiği skorlu listelerden hesaplanır.
+
 ### Zamanlanmış görevler
 
 `vercel.json`. Instagram gönderileri `instagram-sync` ile, sponsor taksiti hatırlatması `sponsor-reminder` ile her sabah çalışır. Instagram sabah özeti `instagram-daily` (10:00 TR): dünün görüntülenme/beğeni/yorumu ve haftalık 300–500 bin hedefine göre durum (`src/lib/instagram-goal.ts`). Pazar 20:00 TR `weekly-entry-reminder`: TikTok, X ve Kick sayıları `/social/haftalik` sayfasından girilir (her bilgisayar ve telefondan; Kick yayınları satır satır, ortalama süreyle ağırlıklı). Hatırlatma takvimi `src/lib/sponsor-reminders.ts`: 3 gün önce, vade günü, ertesi gün, sonra pazartesileri. Her gün tekrarlanan bildirim eklenmez.

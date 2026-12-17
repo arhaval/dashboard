@@ -6,6 +6,8 @@
  * `/api/cron/instagram-daily` getirir; testi `scripts/check-instagram-goal.ts`.
  */
 
+import { compactTR } from '@/lib/utils/formatters';
+
 export const IG_WEEKLY_VIEW_GOAL = { min: 300_000, stretch: 500_000 } as const;
 
 const DAYS_IN_WEEK = 7;
@@ -39,12 +41,7 @@ export function goalPace(weekViews: number, daysElapsed: number): GoalPace {
   };
 }
 
-/** "52,3 bin", "1,2 milyon", "840". */
-export function compactTR(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toLocaleString('tr-TR', { maximumFractionDigits: 2 })} milyon`;
-  if (n >= 1_000) return `${(n / 1_000).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} bin`;
-  return n.toLocaleString('tr-TR');
-}
+export { compactTR };
 
 export interface DayTotals { views: number; likes: number; comments: number }
 
