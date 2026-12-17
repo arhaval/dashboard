@@ -361,6 +361,24 @@ export const instagramService = {
     const CHUNK = 10;
     const targets = rows.slice(0, INSIGHT_LIMIT).map((r) => r.media_id as string);
 
+    // A post that slips out of the recent window before its views were read
+    // would stay at 0 forever and count as a flop in the performance report.
+    // Each run also fills a few of those, oldest gaps included.
+    const BACKFILL_LIMIT = 40;
+    const { data: unread } = await admin
+      .from('instagram_media')
+      .select('media_id')
+      .or('view_count.is.null,view_count.eq.0')
+      .order('published_at', { ascending: false })
+      .limit(INSIGHT_LIMIT + BACKFILL_LIMIT);
+    const recent = new Set(targets);
+    targets.push(
+      ...((unread ?? []) as { media_id: string }[])
+        .map((r) => r.media_id)
+        .filter((id) => !recent.has(id))
+        .slice(0, BACKFILL_LIMIT)
+    );
+
     const views: { media_id: string; view_count: number }[] = [];
     for (let i = 0; i < targets.length; i += CHUNK) {
       const chunk = targets.slice(i, i + CHUNK);
