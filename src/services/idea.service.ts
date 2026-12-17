@@ -10,6 +10,7 @@ import { classifyVideoGenre, VIDEO_GENRE_LABELS, type VideoGenre, type PerfLabel
 type PerfLabelLike = PerfLabel;
 import { videoPerformanceService } from '@/services/video-performance.service';
 import { contentQueueService } from '@/services/content-queue.service';
+import { suggestTopics, weeklyPicks, type CorpusItem, type TopicSuggestion } from '@/lib/topic-suggest';
 import type {
   IdeaDTO, IdeaCategory, VoteType, VoteCounts, VoterDetail, SuggestPlatform,
   IdeaOutcome, PlatformOutcome, HookType,
@@ -168,6 +169,37 @@ export const ideaService = {
       created_at: i.created_at,
       outcome: outcomes.get(i.id) ?? null,
     }));
+  },
+
+  /**
+   * "Bu haftanın konuları": açık fikirler, son bir yılın YouTube ve Instagram
+   * izlenmesine göre sıralı. En az 14 günlük içerik sayılır (izlenme oturmuş olsun).
+   * Kurallar `src/lib/topic-suggest.ts`'te.
+   */
+  async suggestTopics(ideas: IdeaDTO[]): Promise<{ picks: TopicSuggestion[]; weak: TopicSuggestion[] }> {
+    const open = ideas.filter((i) => i.status === 'OPEN');
+    if (open.length === 0) return { picks: [], weak: [] };
+    const admin = createAdminClient();
+    const DAY = 864e5;
+    const since = new Date(Date.now() - 365 * DAY).toISOString();
+    const settled = new Date(Date.now() - 14 * DAY).toISOString();
+    const [{ data: yt }, { data: ig }] = await Promise.all([
+      admin.from('video_performance').select('title, view_count, content_type')
+        .gte('published_at', since).lte('published_at', settled),
+      admin.from('instagram_media').select('caption, view_count, content_type')
+        .gte('published_at', since).lte('published_at', settled).gt('view_count', 0),
+    ]);
+    const corpus: CorpusItem[] = [
+      ...((yt ?? []) as { title: string; view_count: number; content_type: string }[])
+        .map((v) => ({ text: v.title, views: v.view_count, kind: `yt_${v.content_type}` })),
+      ...((ig ?? []) as { caption: string | null; view_count: number; content_type: string }[])
+        .map((m) => ({ text: m.caption ?? '', views: m.view_count, kind: `ig_${m.content_type}` })),
+    ];
+    const sorted = suggestTopics(
+      open.map((i) => ({ id: i.id, title: i.title, created_at: i.created_at, up: i.counts.up, down: i.counts.down })),
+      corpus,
+    );
+    return { picks: weeklyPicks(sorted), weak: sorted.filter((s) => s.weak) };
   },
 
   async getAllForUser(user: Caller): Promise<IdeaDTO[]> {
