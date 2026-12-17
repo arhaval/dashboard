@@ -26,6 +26,7 @@ import { NewContentDialog } from './new-content-dialog';
 import { PlanShootsDialog } from './plan-shoots-dialog';
 import { PublishDialog } from './publish-dialog';
 import { ShootDateDialog } from './shoot-date-dialog';
+import { MyTurn } from './my-turn';
 import { TextPoolBar } from './text-pool-bar';
 import { moveContent } from './queue-actions';
 import type { BoardCard, ContentQueueItem, Person, PublicationInput } from './content-queue.constants';
@@ -153,6 +154,7 @@ export function ContentWorkspace({ cards, publishedTotal, people, userId, userRo
         </>
       ) : (
         <>
+          <MyTurn cards={live} userId={userId} userRole={userRole} onOpen={openCard} />
           <TextPoolBar pool={textPool(live)} onPick={(cekim) => setQuery({ ...EMPTY_FILTERS, asama: 'METIN_HAZIR', cekim, gorunum: 'liste' })} />
           <ContentFilterBar value={filters} onChange={setQuery} />
           {view === 'pano' ? (

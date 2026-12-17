@@ -38,10 +38,17 @@ export const FORMAT_OPTIONS = [
   { value: 'Video',         label: 'YouTube uzun video', tone: 'neutral' },
 ] as const satisfies readonly Option[];
 
+/**
+ * Çekim türü = içerik nasıl üretilir. Adlar ekibin ilk bakışta anlayacağı
+ * dildedir (kod değerleri değişmez):
+ *   STOK   → stok görüntü üstüne seslendirme; çekim yok, seslendirmen bekler.
+ *   STUDYO → stüdyoda kamera önünde çekim; ses çekimde alınır.
+ *   HIBRIT → çekim + stok görüntü; ses çekimde alınır.
+ */
 export const SHOOT_OPTIONS = [
-  { value: 'STOK',   label: 'Stok',   tone: 'info' },
-  { value: 'STUDYO', label: 'Stüdyo', tone: 'accent' },
-  { value: 'HIBRIT', label: 'Hibrit', tone: 'warning' },
+  { value: 'STOK',   label: 'Yalnız ses',    tone: 'info' },
+  { value: 'STUDYO', label: 'Stüdyo çekimi', tone: 'accent' },
+  { value: 'HIBRIT', label: 'Çekim + stok',  tone: 'warning' },
 ] as const satisfies readonly Option[];
 
 export const TIMELINESS_OPTIONS = [
@@ -143,7 +150,7 @@ export function checkMove(card: StageCard, target: ContentStage): MoveResult {
     return { kind: 'BLOCKED', reason: 'Metin boş. Önce seslendirme metnini yaz.' };
   }
   if (target === 'CEKIM_PLANLANDI' && card.shoot_type === 'STOK') {
-    return { kind: 'BLOCKED', reason: 'Stok görüntülü içerikte çekim yok. Doğrudan Kurguda\'ya taşı.' };
+    return { kind: 'BLOCKED', reason: 'Yalnız ses içeriğinde çekim yok. Seslendirme bitince doğrudan Kurguda\'ya taşı.' };
   }
   if (target === 'YAYINLANDI' && card.voice_status === 'BEKLENIYOR') {
     return { kind: 'BLOCKED', reason: 'Seslendirme hâlâ bekleniyor. Önce "Tamamlandı" ya da "Gerekli değil" seç.' };
@@ -184,6 +191,25 @@ export const voiceDue = (c: StageCard & { voiced_by: string | null }): boolean =
 
 /** Kurguda ve sesi de hazır (ya da gereksiz): top kurgucuda. */
 export const editDue = (c: { stage: ContentStage; voice_status: VoiceStatus }): boolean => c.stage === 'KURGUDA' && c.voice_status !== 'BEKLENIYOR';
+
+/** Sırası gelen işin türü: seslendirme ya da kurgu. */
+export type TurnKind = 'VOICE' | 'EDIT';
+
+type TurnCard = StageCard & { voiced_by: string | null; edited_by: string | null };
+
+/**
+ * "Sıra sende": bu kişinin şimdi teslim etmesi gereken kartlar. Kartın içindeki
+ * teslim çubuğuyla aynı kural: seslendirme atanana, kurgu atanana ya da
+ * atanmamışsa kurgucu rolüne düşer.
+ */
+export function myTurn<C extends TurnCard>(cards: C[], userId: string, role: string): { card: C; kind: TurnKind }[] {
+  const out: { card: C; kind: TurnKind }[] = [];
+  for (const card of cards) {
+    if (voiceDue(card) && card.voiced_by === userId) out.push({ card, kind: 'VOICE' });
+    else if (editDue(card) && (card.edited_by === userId || (!card.edited_by && role === 'EDITOR'))) out.push({ card, kind: 'EDIT' });
+  }
+  return out;
+}
 
 // ── Bildirim: sıra kime geçti ───────────────────────────────────────────────
 

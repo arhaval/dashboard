@@ -10,7 +10,7 @@
 
 import {
   billingChange, billingPlan, canPlanShoot, checkMove, compareCards, contentNo, countWords, editDue, formatLabel, initialStage, kindLabel, matchesFilters, notices,
-  moveTargets, resolvePublishedDate, shouldProgress, speechDuration, suggestedVoiceStatus, textPool, voiceDue,
+  moveTargets, myTurn, resolvePublishedDate, shouldProgress, speechDuration, suggestedVoiceStatus, textPool, voiceDue,
   EMPTY_FILTERS, KIND_OPTIONS, type FilterableCard, type StageCard,
 } from '../src/lib/content-board';
 import { daysWaiting, isOverdue, staleLevel, voiceRequestNotification, type PublicationInput } from '../src/app/(dashboard)/icerik-plani/content-queue.constants';
@@ -214,6 +214,21 @@ const notice = voiceRequestNotification('Soulfly');
 check('bildirim başlığı seslendirmeyi söyler', notice.title.includes('Seslendirme'), notice.title);
 check('bildirim gövdesi içerik adını taşır', notice.body.includes('Soulfly'), notice.body);
 check('bildirim ne yapılacağını söyler', notice.body.includes('link'), notice.body);
+
+// ── Sıra sende ──────────────────────────────────────────────────────────────
+
+const turn = (over: Partial<StageCard & { voiced_by: string | null; edited_by: string | null; id: string }>) =>
+  ({ id: 'x', voiced_by: null, edited_by: null, ...card(over), ...over });
+const turnCards = [
+  turn({ id: 'ses', stage: 'METIN_HAZIR', voice_status: 'BEKLENIYOR', voiced_by: 'mete' }),
+  turn({ id: 'metinsiz', stage: 'METIN_HAZIR', voice_status: 'BEKLENIYOR', voiced_by: 'mete', has_body: false }),
+  turn({ id: 'baskasi', stage: 'METIN_HAZIR', voice_status: 'BEKLENIYOR', voiced_by: 'ali' }),
+  turn({ id: 'kurgu', stage: 'KURGUDA', voice_status: 'TAMAMLANDI' }),
+  turn({ id: 'kurgu-sesbekler', stage: 'KURGUDA', voice_status: 'BEKLENIYOR', voiced_by: 'mete' }),
+];
+eq('seslendiren yalnız kendi metni hazır kartını görür', myTurn(turnCards, 'mete', 'VOICE').map((t) => [t.card.id, t.kind]), [['ses', 'VOICE'], ['kurgu-sesbekler', 'VOICE']]);
+eq('atanmamış kurgu kurgucu rolüne düşer, ses bekleyen düşmez', myTurn(turnCards, 'huzeyfe', 'EDITOR').map((t) => t.card.id), ['kurgu']);
+eq('yönetici atanmamış kurguyu görmez', myTurn(turnCards, 'hamit', 'ADMIN').length, 0);
 
 // ── Sonuç ───────────────────────────────────────────────────────────────────
 
