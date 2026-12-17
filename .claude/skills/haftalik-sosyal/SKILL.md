@@ -30,7 +30,7 @@ Okurken yalnız ekranda yazan sayıyı al; tahmin etme, yuvarlama. "12,4B / 12.4
 | TikTok | `https://www.tiktok.com/tiktokstudio/analytics` (Genel bakış) | `views` video izlenme, `likes`, `comments`, `shares`, `profile_views` (varsa), `followers_total` (Takipçiler sekmesi, toplam) |
 | X | `https://x.com/i/account_analytics` | `impressions`, `engagements`, `likes`, `replies`, `reposts`, `profile_visits`, `followers_total` (profil sayfasındaki toplam takipçi) |
 | Twitch | `https://dashboard.twitch.tv/u/arhavalcom/analytics/channel-analytics` | `stream_count` (yayın sayısı), `stream_minutes` (yayın süresi, saat ise ×60), `avg_viewers`, `peak_viewers` (en yüksek izleyici), `live_views`, `unique_viewers`, `unique_chatters` |
-| Kick | `https://dashboard.kick.com/analytics/streams?start-date=<Pzt>&end-date=<Paz>&filter=all` | `stream_count` (5 dakikadan kısa denemeler sayılmaz), `stream_minutes` (listedeki sürelerin toplamı), `avg_viewers` ve `peak_viewers` (sayfadaki Özet), `live_views` (varsa) |
+| Kick | `https://dashboard.kick.com/analytics/streams?start-date=<Pzt>&end-date=<Paz>&filter=all` | `stream_count` (5 dakikadan kısa denemeler sayılmaz), `stream_minutes` (listedeki sürelerin toplamı), `avg_viewers` (her yayının Ortalama CCV'si, yayın süresiyle ağırlıklı; Özet'teki düz ortalama 10 saniyelik denemelerle düşer, kullanılmaz), `peak_viewers` (Özet'teki En Yüksek CCV), `live_views` (varsa) |
 
 Notlar:
 - Twitch şimdilik kullanılmıyor (`PAUSED_PLATFORMS`, `src/lib/social-weekly.ts`): tarayıcı adımında atlanır, `durum` onu eksik saymaz.
