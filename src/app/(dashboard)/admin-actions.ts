@@ -215,6 +215,5 @@ export async function deleteSocialMetric(id: string): Promise<{ success: boolean
   }
 
   revalidatePath('/social');
-  revalidatePath('/reports');
   return { success: true };
 }

@@ -6,7 +6,7 @@
 
 import {
   LayoutDashboard, Users, FileText, CreditCard, PiggyBank, BarChart3,
-  FileOutput, ClipboardList, PlayCircle, Handshake, Lightbulb, ShieldCheck,
+  ClipboardList, PlayCircle, Handshake, Lightbulb, ShieldCheck,
   Sparkles, NotebookPen, Wallet, Building2, Coins, Palette, ListChecks, type LucideIcon,
 } from 'lucide-react';
 import { tr } from '@/lib/i18n';
@@ -87,7 +87,6 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: 'Ücretlerim', href: '/ucretlerim', icon: Coins, memberOnly: true },
       { label: tr.nav.team, href: '/team', icon: Users, perm: 'team' },
       { label: 'Roller & Yetkiler', href: '/ayarlar/yetkiler', icon: ShieldCheck, adminOnly: true, hub: '/team' },
-      { label: 'Raporlar', href: '/reports', icon: FileOutput, perm: 'reports' },
     ],
   },
 ];
@@ -129,7 +128,7 @@ export function isActivePath(pathname: string, href: string): boolean {
   return pathname === href || (href !== '/' && pathname.startsWith(href));
 }
 
-/** Açık sayfanın menüdeki karşılığı: en uzun eşleşen adres ("/reports/weekly", "/reports" değil). */
+/** Açık sayfanın menüdeki karşılığı: en uzun eşleşen adres ("/ayarlar/yetkiler", "/" değil). */
 export function activeNavHref(pathname: string, items: Pick<NavItem, 'href'>[]): string | undefined {
   return items
     .map((i) => i.href)

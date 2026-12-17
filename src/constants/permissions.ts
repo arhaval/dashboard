@@ -21,8 +21,7 @@ export type PageKey =
   | 'content-performance'
   | 'content-engine'
   | 'journal'
-  | 'visual-studio'
-  | 'reports';
+  | 'visual-studio';
 
 export interface PageDef {
   key: PageKey;
@@ -46,7 +45,6 @@ export const PAGE_DEFS: PageDef[] = [
   { key: 'content-engine',      label: 'İçerik Motoru',      route: '/motor',             group: 'Analitik' },
   { key: 'journal',             label: 'Günlük',             route: '/gunluk',            group: 'Genel' },
   { key: 'visual-studio',       label: 'Görsel Stüdyosu',    route: '/gorsel-studyosu',   group: 'Yayın' },
-  { key: 'reports',             label: 'Raporlar',           route: '/reports',           group: 'Diğer' },
 ];
 
 export const ALL_PAGE_KEYS: PageKey[] = PAGE_DEFS.map((p) => p.key);

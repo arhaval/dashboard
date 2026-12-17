@@ -306,7 +306,6 @@ arhaval-dashboard/
 │   │   │   ├── payments/       # Payment processing
 │   │   │   ├── finance/        # Financial ledger
 │   │   │   ├── social/         # Social media stats
-│   │   │   └── reports/        # PDF report generation
 │   │   ├── api/                # API routes
 │   │   └── layout.tsx          # Root layout
 │   │
@@ -785,11 +784,11 @@ YOUTUBE_API_KEY=
 
 ### Kaldırılan modüller (2026-12-16)
 
-Maçlar/Turnuva (cs2, DatHost), OBS Overlay, Haftalık Program ve Nakit Akışı sayfaları silindi; kod git geçmişinde, tabloları (`cs2_*`, `dathost_*`, `weekly_schedule`, `special_posts`) veritabanında durur. Nakit Akışı'nın işi Finans'taki Borç / Alacak kartlarında: "Alacak ekle" ve "Gider ekle" (`finance/add-entry-modal.tsx`).
+Maçlar/Turnuva (cs2, DatHost), OBS Overlay, Haftalık Program ve Nakit Akışı sayfaları silindi; kod git geçmişinde, tabloları (`cs2_*`, `dathost_*`, `weekly_schedule`, `special_posts`) veritabanında durur. Raporlar sayfası (`/reports`, aylık/haftalık) 2026-12-18'de kullanılmadığı için kaldırıldı; `role_access`'teki `reports` satırları zararsızdır. Nakit Akışı'nın işi Finans'taki Borç / Alacak kartlarında: "Alacak ekle" ve "Gider ekle" (`finance/add-entry-modal.tsx`).
 
 ### Menü: konu başına tek satır
 
-Bir konunun sayfaları menüde tek satırdır, aralarında sekmeyle geçilir. Sekmeler `src/constants/hub-tabs.ts` (`MONEY_TABS`, `TEAM_TABS`, `REPORT_TABS`), menüdeki karşılığı `nav-config.ts`'te `hub`. Ana sayfayı göremeyen rolde sekme kendi satırıyla görünür (yayıncının "Ödemelerim"i). Yeni sayfa önce mevcut bir konunun sekmesi olmalı; yeni menü satırı son çaredir.
+Bir konunun sayfaları menüde tek satırdır, aralarında sekmeyle geçilir. Sekmeler `src/constants/hub-tabs.ts` (`MONEY_TABS`, `TEAM_TABS`), menüdeki karşılığı `nav-config.ts`'te `hub`. Ana sayfayı göremeyen rolde sekme kendi satırıyla görünür (yayıncının "Ödemelerim"i). Yeni sayfa önce mevcut bir konunun sekmesi olmalı; yeni menü satırı son çaredir.
 
 ### Görsel Stüdyosu (sosyal medya şablonları)
 
