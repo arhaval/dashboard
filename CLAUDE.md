@@ -805,13 +805,15 @@ Bir konunun sayfaları menüde tek satırdır, aralarında sekmeyle geçilir. Se
 
 ### İçerik Panosu (`/icerik-plani`)
 
-Fikirden yayına 7 aşama: Fikirler → Metin hazırlanıyor → Metin hazır → Çekim planlandı → Kurguda → Yayına hazır → Yayınlandı. Görünümler: Pano, Liste, Arşiv.
+Fikirden yayına 7 aşama: Fikirler → Metin hazırlanıyor → Metin hazır → Çekim planlandı → Kurguda → Yayına hazır → Yayınlandı. Görünümler: Pano, Liste, Takvim (6 hafta; uzun videosuz hafta işaretli), Arşiv. Panonun üstündeki "Sıra sende" seslendiren ve kurgucuya düşen kartlardır (`myTurn`).
 
 - Kurallar TEK yerde: `src/lib/content-board.ts` (taşıma, filtre, metin havuzu, ücret). İstemci de sunucu da oradan okur. Testler: `check:content-board`, `check:content-board-sql` (migration'ı bellekteki Postgres'te sınar).
 - Aşama `content_queue.stage`'dir. `status` ve `has_*` eski alanlardır; `sync_content_stage` tetikleyicisi eşler, yeni kod yazmaz.
 - Seslendirme aşama değil, karttaki `voice_status`'tur. Ücret taslağı kartı taşıyana değil `voiced_by` / `edited_by`'a açılır; `work_items (content_queue_id, work_type)` tekildir, mükerrer ücreti veritabanı reddeder.
 - İçerik türü `content_queue.category`'dir (sabit kod: HIKAYE, HABER…); liste `KIND_OPTIONS`. Yeni tür oraya bir satırdır, kullanılmış kod değiştirilmez. Format (`content_type`), güncellik, çekim türü ve öncelikten bağımsızdır; "Metin hazır"a geçerken zorunludur, çizgiyi geçmiş eski kartlarda değildir.
 - Seslendirme metni yalnız `saveText` ile yazılır (`text_version` eşleşmezse yazmaz). Eski metinler `content_text_versions`'ta.
+- Çekim türü adları: STOK = "Yalnız ses", STUDYO = "Stüdyo çekimi", HIBRIT = "Çekim + stok".
+- Fikir Havuzu'ndaki "Bu haftanın konuları" açık fikirleri son bir yılın izlenmesine göre sıralar (`src/lib/topic-suggest.ts`, `check:topic-suggest`). "Metin yaz" İçerik Motoru'nu fikirle dolu açar.
 - "Kaç gündür bekliyor" `stage_changed_at`'ten hesaplanır; `updated_at` otomatik kayıtla sürekli tazelenir.
 
 ### Zamanlanmış görevler
