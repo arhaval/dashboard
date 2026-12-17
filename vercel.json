@@ -47,6 +47,14 @@
     {
       "path": "/api/cron/daily-report",
       "schedule": "45 20 * * *"
+    },
+    {
+      "path": "/api/cron/instagram-daily",
+      "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/cron/weekly-entry-reminder",
+      "schedule": "0 17 * * 0"
     }
   ]
 }

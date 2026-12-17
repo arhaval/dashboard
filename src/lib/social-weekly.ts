@@ -106,6 +106,16 @@ export function lastCompleteWeek(today: string = todayTR()): WeekRange {
   return weekOf(addDaysISO(weekStartOf(today), -7));
 }
 
+/**
+ * Elle girişin haftası: Pazar akşamı (hatırlatma 20:00'de) içinde bulunulan
+ * hafta, diğer günler biten son hafta. Pazar 20:00'de girilen sayı pazar
+ * gecesinin son saatlerini kapsamaz; bu bilinçli bir takastır.
+ */
+export function entryWeek(today: string = todayTR()): WeekRange {
+  const start = weekStartOf(today);
+  return addDaysISO(start, 6) === today ? weekOf(start) : lastCompleteWeek(today);
+}
+
 /** Haftanın sınırları Unix saniye olarak (Türkiye = UTC+3, yaz saati yok): [since, until). */
 export function weekUnixRange(w: WeekRange): { since: number; until: number } {
   const toUnix = (day: string) => Math.floor(Date.parse(`${day}T00:00:00+03:00`) / 1000);
@@ -159,4 +169,42 @@ export function weekCompleteness(rows: { platform: string; metrics: WeeklyValues
 
 export function isWeekComplete(status: WeeklyPlatformStatus[]): boolean {
   return status.every((s) => s.missingApi.length === 0 && s.missingBrowser.length === 0);
+}
+
+// -- elle giriş: Kick yayın listesi --------------------------------------------
+
+/** Bu süreden kısa yayın deneme sayılır: yayın sayısına ve ortalamaya girmez. */
+export const TEST_STREAM_MINUTES = 5;
+
+export interface StreamRow {
+  minutes: number;
+  avgViewers: number;
+  peakViewers: number;
+}
+
+/**
+ * Haftanın yayınlarından Kick alanları. Ortalama izleyici süreyle ağırlıklıdır:
+ * Kick'in Özet'teki ortalaması yayınların düz ortalaması olduğu için 10 saniyelik
+ * deneme yayını onu yarıya düşürebiliyor (2026-12 düzeltmesi, haftalik-sosyal skill).
+ */
+export function streamTotals(rows: StreamRow[]): WeeklyValues {
+  const real = rows.filter((r) => r.minutes >= TEST_STREAM_MINUTES);
+  const minutes = real.reduce((n, r) => n + r.minutes, 0);
+  return {
+    stream_count: real.length,
+    stream_minutes: Math.round(minutes),
+    avg_viewers: minutes > 0 ? Math.round(real.reduce((n, r) => n + r.avgViewers * r.minutes, 0) / minutes) : 0,
+    peak_viewers: real.reduce((n, r) => Math.max(n, r.peakViewers), 0),
+  };
+}
+
+/** Elle girilen platformların analiz sayfaları; tarih aralığı varsa hafta yazılır. */
+export function analyticsUrl(platform: WeeklyPlatform, week: WeekRange): string | null {
+  switch (platform) {
+    case 'TIKTOK': return 'https://www.tiktok.com/tiktokstudio/analytics';
+    case 'X': return 'https://x.com/i/account_analytics';
+    case 'KICK': return `https://dashboard.kick.com/analytics/streams?start-date=${week.start}&end-date=${week.end}&filter=all`;
+    case 'TWITCH': return 'https://dashboard.twitch.tv/u/arhavalcom/analytics/channel-analytics';
+    default: return null;
+  }
 }

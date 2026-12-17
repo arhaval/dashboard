@@ -8,6 +8,8 @@
  */
 
 import {
+  entryWeek,
+  streamTotals,
   isWeekComplete,
   lastCompleteWeek,
   valuesSchema,
@@ -60,6 +62,26 @@ check('takipçi API, izleyici tarayıcı (Twitch API, Kick tarayıcı)',
 check('isteğe bağlı alan eksik sayılmaz', !empty.find((s) => s.platform === 'KICK')!.missingBrowser.includes('live_views'));
 check('duraklatılmış platformun tarayıcı alanı eksik sayılmaz', empty.find((s) => s.platform === 'TWITCH')!.missingBrowser.length === 0);
 check('duraklatılmış platformun API alanı yine eksik sayılır', empty.find((s) => s.platform === 'TWITCH')!.missingApi.includes('followers_total'));
+
+// elle giriş haftası
+const sunday = entryWeek('2026-12-20');
+check('Pazar: içinde bulunulan hafta', sunday.start === '2026-12-14' && sunday.end === '2026-12-20', sunday);
+const monday = entryWeek('2026-12-21');
+check('Pazartesi: biten hafta', monday.start === '2026-12-14', monday);
+const midweek = entryWeek('2026-12-17');
+check('Çarşamba: biten son hafta', midweek.start === '2026-12-07', midweek);
+
+// Kick yayın listesi
+const totals = streamTotals([
+  { minutes: 300, avgViewers: 400, peakViewers: 900 },
+  { minutes: 100, avgViewers: 200, peakViewers: 500 },
+  { minutes: 0.2, avgViewers: 3, peakViewers: 5000 },
+]);
+check('deneme yayını sayılmaz', totals.stream_count === 2, totals);
+check('süre toplanır', totals.stream_minutes === 400, totals);
+check('ortalama süreyle ağırlıklı', totals.avg_viewers === 350, totals);
+check('zirve denemeden gelmez', totals.peak_viewers === 900, totals);
+check('yayın yoksa sıfır', JSON.stringify(streamTotals([])) === '{"stream_count":0,"stream_minutes":0,"avg_viewers":0,"peak_viewers":0}');
 
 if (failures.length) {
   console.error(`✗ ${failures.length} hata, ${passed} geçti\n  - ${failures.join('\n  - ')}`);

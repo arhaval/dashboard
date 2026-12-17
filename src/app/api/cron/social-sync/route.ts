@@ -8,7 +8,7 @@
  *      Her gün yeniden yazılır: YouTube Analytics 2–3 gün gecikmeyle oturur,
  *      Pazartesi yazılan sayı Perşembe'ye kadar tamamlanır. Takipçi ilk yazılanda kalır.
  *   3) Geçen hafta eksikse admine hatırlatma (tarayıcıdan okunacaklar:
- *      Claude'a "haftalık çek"). Tamamlanınca kendiliğinden susar.
+ *      /social/haftalik). Tamamlanınca kendiliğinden susar.
  *
  * SESSİZ BAŞARI YOK: bir adım düştüyse 207, hepsi düştüyse 500 döner.
  */
@@ -47,8 +47,8 @@ export async function GET(request: Request) {
         await notificationService.notify({
           roles: ['ADMIN'],
           title: `📊 ${weekLabel(week)} haftalık çekim bekliyor`,
-          body: `Bilgisayarı açıp Claude'a "haftalık çek" de. Eksik: ${missing.join(', ')}`,
-          url: '/social',
+          body: `Eksik: ${missing.join(', ')}. Haftalık giriş sayfasından 3 dakikada girilir.`,
+          url: '/social/haftalik',
           // Hafta başına tek etiket: cihazda yığılmaz, her gün üstüne yazar.
           tag: `weekly-social-${week.start}`,
         });

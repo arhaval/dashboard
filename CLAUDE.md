@@ -818,7 +818,7 @@ Fikirden yayına 7 aşama: Fikirler → Metin hazırlanıyor → Metin hazır �
 
 ### Zamanlanmış görevler
 
-`vercel.json`. Instagram gönderileri `instagram-sync` ile, sponsor taksiti hatırlatması `sponsor-reminder` ile her sabah çalışır. Hatırlatma takvimi `src/lib/sponsor-reminders.ts`: 3 gün önce, vade günü, ertesi gün, sonra pazartesileri. Her gün tekrarlanan bildirim eklenmez.
+`vercel.json`. Instagram gönderileri `instagram-sync` ile, sponsor taksiti hatırlatması `sponsor-reminder` ile her sabah çalışır. Instagram sabah özeti `instagram-daily` (10:00 TR): dünün görüntülenme/beğeni/yorumu ve haftalık 300–500 bin hedefine göre durum (`src/lib/instagram-goal.ts`). Pazar 20:00 TR `weekly-entry-reminder`: TikTok, X ve Kick sayıları `/social/haftalik` sayfasından girilir (her bilgisayar ve telefondan; Kick yayınları satır satır, ortalama süreyle ağırlıklı). Hatırlatma takvimi `src/lib/sponsor-reminders.ts`: 3 gün önce, vade günü, ertesi gün, sonra pazartesileri. Her gün tekrarlanan bildirim eklenmez.
 
 ### Work Item Flow
 

@@ -7,16 +7,18 @@
  *   Genel Bakış  → ne durumdayız
  *   Analiz       → neden böyle oldu
  *   Veri Merkezi → neyi tamamlamam gerekiyor
+ *   Haftalık giriş → TikTok, X, Kick'in elle girilen haftalık sayıları
  */
 
 import { usePathname, useSearchParams } from 'next/navigation';
-import { BarChart3, Database, LayoutDashboard } from 'lucide-react';
+import { BarChart3, CalendarCheck, Database, LayoutDashboard } from 'lucide-react';
 import { Tabs } from '@/components/ui/tabs';
 
 const TABS = [
   { href: '/social', label: 'Genel Bakış', icon: LayoutDashboard },
   { href: '/social/analytics', label: 'Analiz', icon: BarChart3 },
   { href: '/social/data', label: 'Veri Merkezi', icon: Database },
+  { href: '/social/haftalik', label: 'Haftalık giriş', icon: CalendarCheck },
 ];
 
 export function SocialNav() {

@@ -43,7 +43,8 @@
     "check:growth-goals": "tsx scripts/check-growth-goals.ts",
     "check:social-weekly": "tsx scripts/check-social-weekly.ts",
     "check:topic-suggest": "tsx scripts/check-topic-suggest.ts",
-    "test": "npm run check:content-board && npm run check:content-board-sql && npm run check:gorsel-mac && npm run check:gorsel-sonuc && npm run check:content-impact && npm run check:daily-ops && npm run check:data-freshness && npm run check:engine-prompt && npm run check:idea-fields && npm run check:journal && npm run check:paginate && npm run check:payables && npm run check:payment-sql && npm run check:permissions && npm run check:production-panel && npm run check:publication-metrics && npm run check:social-monthly && npm run check:srt-clean && npm run check:trend && npm run check:today-panel && npm run check:growth-goals && npm run check:social-weekly && npm run check:topic-suggest",
+    "check:instagram-goal": "tsx scripts/check-instagram-goal.ts",
+    "test": "npm run check:content-board && npm run check:content-board-sql && npm run check:gorsel-mac && npm run check:gorsel-sonuc && npm run check:content-impact && npm run check:daily-ops && npm run check:data-freshness && npm run check:engine-prompt && npm run check:idea-fields && npm run check:journal && npm run check:paginate && npm run check:payables && npm run check:payment-sql && npm run check:permissions && npm run check:production-panel && npm run check:publication-metrics && npm run check:social-monthly && npm run check:srt-clean && npm run check:trend && npm run check:today-panel && npm run check:growth-goals && npm run check:social-weekly && npm run check:topic-suggest && npm run check:instagram-goal",
     "splash": "tsx scripts/generate-splash.ts"
   },
   "dependencies": {
