@@ -33,6 +33,7 @@ Okurken yalnız ekranda yazan sayıyı al; tahmin etme, yuvarlama. "12,4B / 12.4
 | Kick | `https://dashboard.kick.com/analytics/streams?start-date=<Pzt>&end-date=<Paz>&filter=all` | `stream_count` (5 dakikadan kısa denemeler sayılmaz), `stream_minutes` (listedeki sürelerin toplamı), `avg_viewers` ve `peak_viewers` (sayfadaki Özet), `live_views` (varsa) |
 
 Notlar:
+- Twitch şimdilik kullanılmıyor (`PAUSED_PLATFORMS`, `src/lib/social-weekly.ts`): tarayıcı adımında atlanır, `durum` onu eksik saymaz.
 - X Analytics açılmazsa (hesap türü desteklemiyor olabilir) yalnız profildeki `followers_total`'ı yaz ve `--not "X Analytics erişilemedi"` ekle.
 - O hafta Twitch/Kick'te hiç yayın yoksa `stream_count: 0, stream_minutes: 0, avg_viewers: 0, peak_viewers: 0` yaz; bu da bir veridir.
 - Kick süreleri "6s 36d 51sn" (saat, dakika, saniye) ya da "1 sa 7d 15sn" biçimindedir; `sn` saniyedir, saat değil.

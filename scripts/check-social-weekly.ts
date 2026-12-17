@@ -54,10 +54,12 @@ check('boş reddedilir', !valuesSchema('X').safeParse({}).success);
 const empty = weekCompleteness([]);
 check('boş hafta tamamlanmamış', !isWeekComplete(empty));
 check('TikTok tamamen tarayıcı', empty.find((s) => s.platform === 'TIKTOK')!.missingApi.length === 0);
-check('Twitch takipçi API, izleyici tarayıcı',
+check('takipçi API, izleyici tarayıcı (Twitch API, Kick tarayıcı)',
   empty.find((s) => s.platform === 'TWITCH')!.missingApi.join() === 'followers_total'
-  && empty.find((s) => s.platform === 'TWITCH')!.missingBrowser.includes('avg_viewers'));
-check('isteğe bağlı alan eksik sayılmaz', !empty.find((s) => s.platform === 'TWITCH')!.missingBrowser.includes('unique_chatters'));
+  && empty.find((s) => s.platform === 'KICK')!.missingBrowser.includes('avg_viewers'));
+check('isteğe bağlı alan eksik sayılmaz', !empty.find((s) => s.platform === 'KICK')!.missingBrowser.includes('live_views'));
+check('duraklatılmış platformun tarayıcı alanı eksik sayılmaz', empty.find((s) => s.platform === 'TWITCH')!.missingBrowser.length === 0);
+check('duraklatılmış platformun API alanı yine eksik sayılır', empty.find((s) => s.platform === 'TWITCH')!.missingApi.includes('followers_total'));
 
 if (failures.length) {
   console.error(`✗ ${failures.length} hata, ${passed} geçti\n  - ${failures.join('\n  - ')}`);

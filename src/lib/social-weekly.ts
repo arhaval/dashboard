@@ -81,6 +81,13 @@ export const WEEKLY_METRICS: Record<WeeklyPlatform, WeeklyMetricDef[]> = {
 
 export type WeeklyValues = Record<string, number>;
 
+/**
+ * Şimdilik yayın yapılmayan platformlar: tarayıcıdan okunan alanları eksik
+ * sayılmaz, sabah bildirimi onlar için çalmaz. API'nin yazdığı takipçi sürer.
+ * Platforma dönülünce buradan silinir. (Twitch: 2026-12-18 kullanıcı kararı)
+ */
+export const PAUSED_PLATFORMS: ReadonlySet<WeeklyPlatform> = new Set<WeeklyPlatform>(['TWITCH']);
+
 // -- hafta -------------------------------------------------------------------
 
 export interface WeekRange {
@@ -145,7 +152,7 @@ export function weekCompleteness(rows: { platform: string; metrics: WeeklyValues
     return {
       platform,
       missingApi: missing.filter((m) => m.source === 'api').map((m) => m.key),
-      missingBrowser: missing.filter((m) => m.source === 'tarayici').map((m) => m.key),
+      missingBrowser: PAUSED_PLATFORMS.has(platform) ? [] : missing.filter((m) => m.source === 'tarayici').map((m) => m.key),
     };
   });
 }
