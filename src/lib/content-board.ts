@@ -8,6 +8,7 @@
  */
 
 import type { BadgeTone } from '@/components/ui/badge';
+import { addDaysISO, weekStartOf } from '@/lib/utils/dates';
 
 // ── Aşamalar ────────────────────────────────────────────────────────────────
 
@@ -386,3 +387,48 @@ export function resolvePublishedDate(days: (string | null)[], current: string | 
   if (known.length < days.length && current && current < known[0]) return current;
   return known[0];
 }
+
+// ── Takvim: önümüzdeki haftalar ─────────────────────────────────────────────
+
+/** Takvimde gösterilen hafta sayısı (bu hafta dahil). */
+export const CALENDAR_WEEKS = 6;
+/** Uzun video formatı: takvimde boş haftası uyarılan tek format. */
+export const LONG_FORMAT = 'Video';
+
+export const isLongVideo = (c: { content_type: string | null }): boolean => c.content_type === LONG_FORMAT;
+
+type CalendarCard = { id: string; stage: ContentStage; content_type: string | null; planned_date: string | null; shoot_date: string | null };
+
+export interface CalendarEntry<C> { card: C; date: string; kind: 'YAYIN' | 'CEKIM' }
+export interface CalendarWeek<C> {
+  start: string;
+  end: string;
+  entries: CalendarEntry<C>[];
+  /** Bu hafta yayına çıkacak uzun video var mı. */
+  hasLong: boolean;
+}
+
+/**
+ * Bu haftadan başlayıp CALENDAR_WEEKS hafta: her haftada yayın tarihi ve çekim
+ * günü o haftaya düşen kartlar, tarih sırasıyla. Yayınlanmış kart yayın olarak
+ * yalnız kendi haftasında görünür, çekimi gösterilmez.
+ */
+export function calendarWeeks<C extends CalendarCard>(cards: C[], today: string, weeks = CALENDAR_WEEKS): CalendarWeek<C>[] {
+  const first = weekStartOf(today);
+  return Array.from({ length: weeks }, (_, i) => {
+    const start = addDaysISO(first, i * 7);
+    const end = addDaysISO(start, 6);
+    const inWeek = (d: string | null): d is string => Boolean(d) && (d as string) >= start && (d as string) <= end;
+    const entries: CalendarEntry<C>[] = [];
+    for (const card of cards) {
+      if (inWeek(card.planned_date)) entries.push({ card, date: card.planned_date, kind: 'YAYIN' });
+      if (card.stage === 'CEKIM_PLANLANDI' && inWeek(card.shoot_date)) entries.push({ card, date: card.shoot_date, kind: 'CEKIM' });
+    }
+    entries.sort((a, b) => a.date.localeCompare(b.date) || (a.kind === b.kind ? 0 : a.kind === 'CEKIM' ? -1 : 1));
+    return { start, end, entries, hasLong: entries.some((e) => e.kind === 'YAYIN' && isLongVideo(e.card)) };
+  });
+}
+
+/** Yolda olan ama yayın tarihi verilmemiş uzun videolar: takvime yerleştirilmeyi bekler. */
+export const unscheduledLong = <C extends CalendarCard>(cards: C[]): C[] =>
+  cards.filter((c) => isLongVideo(c) && !c.planned_date && c.stage !== 'YAYINLANDI');

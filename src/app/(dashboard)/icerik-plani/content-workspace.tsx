@@ -9,7 +9,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Archive, Clapperboard, Columns3, List, Plus, X } from 'lucide-react';
+import { Archive, CalendarDays, Clapperboard, Columns3, List, Plus, X } from 'lucide-react';
 import { Button, buttonClass } from '@/components/ui/button';
 import { Pager } from '@/components/ui/pager';
 import { SegmentedControl } from '@/components/ui/tabs';
@@ -27,6 +27,7 @@ import { PlanShootsDialog } from './plan-shoots-dialog';
 import { PublishDialog } from './publish-dialog';
 import { ShootDateDialog } from './shoot-date-dialog';
 import { MyTurn } from './my-turn';
+import { ContentCalendar } from './content-calendar';
 import { TextPoolBar } from './text-pool-bar';
 import { moveContent } from './queue-actions';
 import type { BoardCard, ContentQueueItem, Person, PublicationInput } from './content-queue.constants';
@@ -65,7 +66,8 @@ export function ContentWorkspace({ cards, publishedTotal, people, userId, userRo
   /** Açık kart adreste durur (?kart=…): ana sayfadan, bildirimden ve paylaşılan bağlantıdan doğrudan açılır. */
   const detailId = params.get('kart');
 
-  const view = archive ? 'arsiv' : params.get('gorunum') === 'liste' ? 'liste' : 'pano';
+  const asked = params.get('gorunum');
+  const view = archive ? 'arsiv' : asked === 'liste' || asked === 'takvim' ? asked : 'pano';
   const filters = useMemo(
     () => Object.fromEntries(Object.keys(EMPTY_FILTERS).map((k) => [k, params.get(k) ?? ''])) as unknown as ContentFilters,
     [params],
@@ -134,6 +136,7 @@ export function ContentWorkspace({ cards, publishedTotal, people, userId, userRo
         <SegmentedControl items={[
           { key: 'pano', label: 'Pano', icon: Columns3, active: view === 'pano', ...(archive ? { href: '/icerik-plani' } : { onClick: () => setQuery({ gorunum: '' }) }) },
           { key: 'liste', label: 'Liste', icon: List, active: view === 'liste', ...(archive ? { href: '/icerik-plani?gorunum=liste' } : { onClick: () => setQuery({ gorunum: 'liste' }) }) },
+          { key: 'takvim', label: 'Takvim', icon: CalendarDays, active: view === 'takvim', ...(archive ? { href: '/icerik-plani?gorunum=takvim' } : { onClick: () => setQuery({ gorunum: 'takvim' }) }) },
           { key: 'arsiv', label: 'Arşiv', icon: Archive, active: view === 'arsiv', count: publishedTotal, href: ARCHIVE_HREF },
         ]} />
         {canEdit && (
@@ -151,6 +154,11 @@ export function ContentWorkspace({ cards, publishedTotal, people, userId, userRo
           {archive.search}
           <ContentTable {...table} cards={cards} archive emptyText="Bu aramayla eşleşen yayın yok." />
           {archive.pager}
+        </>
+      ) : view === 'takvim' ? (
+        <>
+          <MyTurn cards={live} userId={userId} userRole={userRole} onOpen={openCard} />
+          <ContentCalendar cards={live} today={today} onOpen={openCard} />
         </>
       ) : (
         <>

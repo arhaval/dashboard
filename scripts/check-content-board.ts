@@ -9,9 +9,9 @@
  */
 
 import {
-  billingChange, billingPlan, canPlanShoot, checkMove, compareCards, contentNo, countWords, editDue, formatLabel, initialStage, kindLabel, matchesFilters, notices,
+  billingChange, billingPlan, calendarWeeks, unscheduledLong, canPlanShoot, checkMove, compareCards, contentNo, countWords, editDue, formatLabel, initialStage, kindLabel, matchesFilters, notices,
   moveTargets, myTurn, resolvePublishedDate, shouldProgress, speechDuration, suggestedVoiceStatus, textPool, voiceDue,
-  EMPTY_FILTERS, KIND_OPTIONS, type FilterableCard, type StageCard,
+  EMPTY_FILTERS, KIND_OPTIONS, type ContentStage, type FilterableCard, type StageCard,
 } from '../src/lib/content-board';
 import { daysWaiting, isOverdue, staleLevel, voiceRequestNotification, type PublicationInput } from '../src/app/(dashboard)/icerik-plani/content-queue.constants';
 import { initialRows, rowsToPublications } from '../src/app/(dashboard)/icerik-plani/publish-form';
@@ -229,6 +229,27 @@ const turnCards = [
 eq('seslendiren yalnız kendi metni hazır kartını görür', myTurn(turnCards, 'mete', 'VOICE').map((t) => [t.card.id, t.kind]), [['ses', 'VOICE'], ['kurgu-sesbekler', 'VOICE']]);
 eq('atanmamış kurgu kurgucu rolüne düşer, ses bekleyen düşmez', myTurn(turnCards, 'huzeyfe', 'EDITOR').map((t) => t.card.id), ['kurgu']);
 eq('yönetici atanmamış kurguyu görmez', myTurn(turnCards, 'hamit', 'ADMIN').length, 0);
+
+// ── Takvim ──────────────────────────────────────────────────────────────────
+
+type Cal = { id: string; stage: ContentStage; content_type: string | null; planned_date: string | null; shoot_date: string | null };
+const cal = (id: string, over: Partial<Cal> = {}): Cal => ({ id, stage: 'METIN_HAZIR', content_type: 'Video', planned_date: null, shoot_date: null, ...over });
+const calCards = [
+  cal('uzun', { planned_date: '2026-12-19' }),
+  cal('reels', { content_type: 'Short / Reels', planned_date: '2026-12-22' }),
+  cal('cekim', { stage: 'CEKIM_PLANLANDI', shoot_date: '2026-12-18', planned_date: '2026-12-30' }),
+  cal('tarihsiz'),
+  cal('eski', { stage: 'YAYINLANDI', planned_date: '2026-12-01' }),
+];
+const weeks = calendarWeeks(calCards, '2026-12-17');
+eq('takvim bu haftanın pazartesisinden başlar', [weeks[0].start, weeks[0].end], ['2026-12-14', '2026-12-20']);
+eq('altı hafta', weeks.length, 6);
+eq('hafta içi sıra tarihe göre, çekim ayrı satır', weeks[0].entries.map((e) => [e.card.id, e.kind]), [['cekim', 'CEKIM'], ['uzun', 'YAYIN']]);
+check('uzun video olan hafta işaretli', weeks[0].hasLong);
+check('yalnız Reels olan hafta uzun videosuz', !weeks[1].hasLong);
+check('çekimdeki kartın yayını kendi haftasında', weeks[2].entries.some((e) => e.card.id === 'cekim' && e.kind === 'YAYIN'));
+check('geçmiş hafta takvimde yok', !weeks.some((w) => w.entries.some((e) => e.card.id === 'eski')));
+eq('tarihsiz uzun video ayrıca listelenir', unscheduledLong(calCards).map((c) => c.id), ['tarihsiz']);
 
 // ── Sonuç ───────────────────────────────────────────────────────────────────
 
