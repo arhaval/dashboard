@@ -45,6 +45,7 @@ export const WEEKLY_METRICS: Record<WeeklyPlatform, WeeklyMetricDef[]> = {
   TWITCH: [
     { key: 'followers_total', label: 'Takipçi', source: 'api' },
     { key: 'stream_minutes', label: 'Yayın süresi (dk)', source: 'tarayici' },
+    { key: 'stream_count', label: 'Yayın sayısı', source: 'tarayici' },
     { key: 'avg_viewers', label: 'Ort. izleyici', source: 'tarayici' },
     { key: 'peak_viewers', label: 'Zirve izleyici', source: 'tarayici' },
     { key: 'live_views', label: 'Canlı izlenme', source: 'tarayici' },
@@ -54,6 +55,7 @@ export const WEEKLY_METRICS: Record<WeeklyPlatform, WeeklyMetricDef[]> = {
   KICK: [
     { key: 'followers_total', label: 'Takipçi', source: 'api' },
     { key: 'stream_minutes', label: 'Yayın süresi (dk)', source: 'tarayici' },
+    { key: 'stream_count', label: 'Yayın sayısı', source: 'tarayici' },
     { key: 'avg_viewers', label: 'Ort. izleyici', source: 'tarayici' },
     { key: 'peak_viewers', label: 'Zirve izleyici', source: 'tarayici' },
     { key: 'live_views', label: 'Canlı izlenme', source: 'tarayici', optional: true },

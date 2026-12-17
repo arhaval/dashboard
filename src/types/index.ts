@@ -305,8 +305,10 @@ export interface XMetrics {
 
 // Combined type with all possible fields
 export interface SocialMonthlyMetrics extends SocialMonthlyMetricsBase {
-  // Twitch
+  // Twitch / Kick
   total_stream_time_minutes?: number;
+  /** Ayda kaç yayın açıldı (5 dakikadan kısa denemeler sayılmaz). */
+  stream_count?: number;
   avg_viewers?: number;
   peak_viewers?: number;
   unique_viewers?: number;
@@ -343,6 +345,7 @@ export interface CreateSocialMonthlyMetricsInput {
   followers_total: number;
   // Platform-specific (all optional)
   total_stream_time_minutes?: number;
+  stream_count?: number;
   avg_viewers?: number;
   peak_viewers?: number;
   unique_viewers?: number;

@@ -75,6 +75,7 @@ export function toInputValue(field: Pick<MonthlyField, 'unit'>, stored: number):
 export const MONTHLY_FIELDS: Record<MonthlyPlatform, MonthlyField[]> = {
   TWITCH: [
     { name: 'total_stream_time_minutes', label: 'Toplam Yayın Süresi (saat)', type: 'number', source: 'MANUAL', unit: 'HOURS_STORED_AS_MINUTES', csvKey: 'total_stream_time_minutes' },
+    { name: 'stream_count',              label: 'Yayın sayısı',                 type: 'number', source: 'MANUAL' },
     { name: 'avg_viewers',               label: tr.metricsForm.avgViewers,      type: 'number', source: 'MANUAL', csvKey: 'avg_viewers' },
     { name: 'peak_viewers',              label: tr.metricsForm.peakViewers,     type: 'number', source: 'MANUAL', csvKey: 'peak_viewers' },
     { name: 'unique_viewers',            label: tr.metricsForm.uniqueViewers,   type: 'number', source: 'MANUAL' },
@@ -89,6 +90,7 @@ export const MONTHLY_FIELDS: Record<MonthlyPlatform, MonthlyField[]> = {
     { name: 'unique_viewers',            label: tr.metricsForm.uniqueViewers,   type: 'number', source: 'MANUAL' },
     { name: 'live_views',                label: tr.metricsForm.liveViews,       type: 'number', source: 'MANUAL', csvKey: 'live_views' },
     { name: 'total_stream_time_minutes', label: 'Toplam Yayın Süresi (saat)',   type: 'number', source: 'MANUAL', unit: 'HOURS_STORED_AS_MINUTES', csvKey: 'total_stream_time_minutes' },
+    { name: 'stream_count',              label: 'Yayın sayısı',                 type: 'number', source: 'MANUAL' },
   ],
   // Abone/izlenme/beğeni/yorum cron ile otomatik dolar; elle sadece canlı
   // izleyici girilir.
@@ -295,6 +297,7 @@ export const ANALYTICS_METRICS: Record<MonthlyPlatform, AnalyticsMetric[]> = {
     { key: 'unique_chatters',           label: tr.metricsForm.uniqueChatters },
     { key: 'subs_total',                label: tr.metricsForm.subsTotal },
     { key: 'total_stream_time_minutes', label: 'Yayın Süresi (saat)', factor: 1 / 60 },
+    { key: 'stream_count',              label: 'Yayın sayısı' },
   ],
   KICK: [
     { key: 'followers_total',           label: tr.metricsForm.followersTotal },
@@ -303,6 +306,7 @@ export const ANALYTICS_METRICS: Record<MonthlyPlatform, AnalyticsMetric[]> = {
     { key: 'peak_viewers',              label: tr.metricsForm.peakViewers },
     { key: 'unique_viewers',            label: tr.metricsForm.uniqueViewers },
     { key: 'total_stream_time_minutes', label: 'Yayın Süresi (saat)', factor: 1 / 60 },
+    { key: 'stream_count',              label: 'Yayın sayısı' },
   ],
   WEBSITE: [
     { key: 'members_total',       label: 'Toplam Üye' },
