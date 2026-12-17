@@ -13,6 +13,10 @@
       "schedule": "20 6 * * *"
     },
     {
+      "path": "/api/cron/content-insights",
+      "schedule": "40 6 * * *"
+    },
+    {
       "path": "/api/cron/sponsor-reminder",
       "schedule": "0 6 * * *"
     },

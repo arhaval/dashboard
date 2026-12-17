@@ -88,7 +88,7 @@ function classifyError(err: MetaError | undefined): 'PERMISSION_MISSING' | 'UNSU
   return 'FAILED';
 }
 
-async function requestInsights(
+export async function requestInsights(
   mediaId: string,
   metrics: string[],
   token: string
