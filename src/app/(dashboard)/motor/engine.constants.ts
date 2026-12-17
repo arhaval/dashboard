@@ -61,6 +61,23 @@ export const PLATFORM_LABELS: Record<EnginePlatform, string> = {
 /** Reels/Shorts-heavy channel → sensible default. */
 export const DEFAULT_PLATFORM: EnginePlatform = 'REELS';
 
+/** Fikir Havuzu'nun format önerisi → motorun platformu ("Metin yaz" ile gelen fikir). */
+const IDEA_FORMAT_PLATFORM: Record<string, EnginePlatform> = {
+  'Uzun Video': 'YOUTUBE_LONG',
+  Short: 'SHORTS',
+  Reels: 'REELS',
+};
+
+export const platformForIdeaFormat = (format: string | null | undefined): EnginePlatform =>
+  (format && IDEA_FORMAT_PLATFORM[format]) || DEFAULT_PLATFORM;
+
+/** Fikirden açılan yeni metnin dolu gelen alanları. */
+export interface ScriptPrefill {
+  title: string;
+  topic: string;
+  platform: EnginePlatform;
+}
+
 /** Target duration as choices, not free text — so it's usable as data later. */
 export const DURATION_OPTIONS = ['30 sn', '45 sn', '60 sn', '90 sn', '2 dk', '2.5 dk', '3 dk'] as const;
 

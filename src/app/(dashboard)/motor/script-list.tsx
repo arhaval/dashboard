@@ -16,6 +16,7 @@ import {
   type EnginePlatform,
   type FormatDTO,
   type ScriptDTO,
+  type ScriptPrefill,
 } from './engine.constants';
 import { DurationSelect } from './duration-select';
 import { createScript } from './actions';
@@ -25,12 +26,14 @@ import { PageAction } from '@/components/layout/page-action';
 export function ScriptList({
   scripts,
   formats,
+  prefill,
 }: {
   scripts: ScriptDTO[];
   formats: FormatDTO[];
+  prefill?: ScriptPrefill;
 }) {
   const router = useRouter();
-  const [showForm, setShowForm] = React.useState(scripts.length === 0);
+  const [showForm, setShowForm] = React.useState(scripts.length === 0 || Boolean(prefill));
   const [isPending, startTransition] = React.useTransition();
   const [err, setErr] = React.useState<string | null>(null);
 
@@ -64,11 +67,11 @@ export function ScriptList({
           <div className="grid gap-2 md:grid-cols-2">
             <div>
               <label className="text-xs text-[var(--color-text-muted)]">İçerik adı *</label>
-              <Input name="title" required placeholder="Panelde bulmak için — ör. XANTARES efsane" />
+              <Input name="title" required defaultValue={prefill?.title} placeholder="Panelde bulmak için — ör. XANTARES efsane" />
             </div>
             <div>
               <label className="text-xs text-[var(--color-text-muted)]">Konu / Bağlam (opsiyonel)</label>
-              <Input name="topic" placeholder="AI’ya kısa açıklama — çoğu zaman gerekmez" />
+              <Input name="topic" defaultValue={prefill?.topic} placeholder="AI’ya kısa açıklama — çoğu zaman gerekmez" />
             </div>
             <div>
               <label className="text-xs text-[var(--color-text-muted)]">Format *</label>
@@ -86,7 +89,7 @@ export function ScriptList({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="text-xs text-[var(--color-text-muted)]">Platform</label>
-                <Select name="platform" defaultValue={DEFAULT_PLATFORM}>
+                <Select name="platform" defaultValue={prefill?.platform ?? DEFAULT_PLATFORM}>
                   <option value="">—</option>
                   {PLATFORM_OPTIONS.map((p) => (
                     <option key={p.value} value={p.value}>

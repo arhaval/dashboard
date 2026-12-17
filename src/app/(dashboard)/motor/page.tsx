@@ -2,12 +2,18 @@ import { redirect } from 'next/navigation';
 import { PageShell } from '@/components/layout';
 import { userService } from '@/services';
 import { aiEngineService } from '@/services/ai-engine.service';
+import { ideaService } from '@/services/idea.service';
+import { platformForIdeaFormat, type ScriptPrefill } from './engine.constants';
 import { MotorTabs } from './motor-tabs';
 import { ScriptList } from './script-list';
 
 export const dynamic = 'force-dynamic';
 
-export default async function MotorPage() {
+export default async function MotorPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ fikir?: string }>;
+}) {
   const user = await userService.getCurrentUser();
   if (!user) redirect('/login');
   if (user.role !== 'ADMIN') redirect('/');
@@ -17,6 +23,13 @@ export default async function MotorPage() {
     aiEngineService.getFormats(),
   ]);
   const keyReady = Boolean(process.env.OPENAI_API_KEY);
+
+  // Fikir Havuzu'ndaki "Metin yaz": yeni metin formu fikrin başlığıyla açılır.
+  const { fikir } = await searchParams;
+  const idea = fikir ? await ideaService.getRaw(fikir) : null;
+  const prefill: ScriptPrefill | undefined = idea
+    ? { title: idea.title, topic: idea.summary ?? '', platform: platformForIdeaFormat(idea.suggested_format) }
+    : undefined;
 
   return (
     <PageShell
@@ -29,7 +42,7 @@ export default async function MotorPage() {
           OPENAI_API_KEY tanımlı değil — metin yazıp saklayabilirsin, ama “Arhavalize Et” anahtar eklenene kadar çalışmaz.
         </div>
       )}
-      <ScriptList scripts={scripts} formats={formats} />
+      <ScriptList key={idea?.id ?? 'yeni'} scripts={scripts} formats={formats} prefill={prefill} />
     </PageShell>
   );
 }

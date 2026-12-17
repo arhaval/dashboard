@@ -3,9 +3,10 @@
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Lightbulb, Plus, ThumbsUp, ThumbsDown, HelpCircle, Sparkles, Trash2, ArrowRight, Users, X, Check, Pencil, Archive, ArchiveRestore, Magnet } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, buttonClass } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import {
@@ -426,6 +427,13 @@ function IdeaDetail({ idea, isAdmin, commentsEnabled, onClose, onEdit }: {
       )}
       {idea.status === 'APPROVED' && (
         <p className="mt-3 text-[11px] text-[var(--color-success)]">İçerik panosuna aktarıldı, &quot;Fikirler&quot; sütununda.</p>
+      )}
+
+      {/* Fikirden metne: motor, başlığı ve konusu dolu yeni metinle açılır. */}
+      {isAdmin && idea.status !== 'ARCHIVED' && (
+        <Link href={`/motor?fikir=${idea.id}`} className={cn(buttonClass({ variant: 'secondary' }), 'mt-3 w-full')}>
+          <Sparkles className="h-4 w-4" /> Metin yaz
+        </Link>
       )}
 
       {/* Admins act on anything; authors on their own idea. */}
