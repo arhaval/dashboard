@@ -154,7 +154,7 @@ check('tanınmayan süre yine de prompt\'a yazılır',
   buildArhavalizePrompt(ctx('4 dk')).user.includes('# Hedef süre/uzunluk: 4 dk'));
 
 // Prompt biçimi değiştiği için sürüm ilerlemiş olmalı.
-eq('prompt sürümü', PROMPT_VERSION, 'v8');
+eq('prompt sürümü', PROMPT_VERSION, 'v9');
 
 // ── Öğrenme sinyalleri ──────────────────────────────────────────────────────
 
@@ -588,6 +588,21 @@ eq("boş metinde hook raporu boş",
   const r = checkGeneratedText("Bazen hayatta bizim için neyin daha iyi olacağını hiçbir zaman bilemeyiz. Gerisi sade.", "3 dk");
   check("uzun hook bağlaç sayımını etkilemez", r.connectors.count === 0);
   check("uzun hook klişe kapanış üretmez", r.clichePayoff.hits.length === 0);
+}
+
+// ── Prompt: ölçülmüş açılışlar ──────────────────────────────────────────────
+
+{
+  const evidence = {
+    sample: 40, medianSkip: 44,
+    good: [{ opening: 'Hiç duydunuz mu?', skipRate: 23 }],
+    bad: [{ opening: 'Eternal Fire ilk haritayı kaybetti.', skipRate: 61 }],
+  };
+  const withHooks = buildArhavalizePrompt({ ...ctx('60 sn'), hookEvidence: evidence }).system;
+  check('açılış kanıtı bölümü yazılır', withHooks.includes('## ÖLÇÜLMÜŞ AÇILIŞLAR'));
+  check('iyi ve kötü örnek görünür', withHooks.includes('%23 · Hiç duydunuz mu?') && withHooks.includes('%61 · Eternal Fire'));
+  check('kanıt taslak bölümünden önce', withHooks.indexOf('ÖLÇÜLMÜŞ AÇILIŞLAR') < withHooks.indexOf('## TASLAK ELE ALMA'));
+  check('kanıt yoksa bölüm yok', !buildArhavalizePrompt(ctx('60 sn')).system.includes('ÖLÇÜLMÜŞ AÇILIŞLAR'));
 }
 
 // ── Sonuç ───────────────────────────────────────────────────────────────────

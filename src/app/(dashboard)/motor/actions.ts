@@ -234,6 +234,7 @@ export async function arhavalize(
     golds: ctx.golds,
     references: ctx.references,
     recentTags: ctx.recentTags,
+    hookEvidence: ctx.hookEvidence,
     input: {
       title: script.title,
       topic: script.topic,

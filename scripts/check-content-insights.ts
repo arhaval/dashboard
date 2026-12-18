@@ -1,5 +1,5 @@
 /** İçerik giriş/kurgu ölçüleri kurallarının testi: src/lib/content-insights.ts */
-import { igInsightColumns, ytInsightColumns, pickDue, REFRESH_DAYS, isIgInsightKind, openingLine, pickTranscribeDue } from '../src/lib/content-insights';
+import { igInsightColumns, ytInsightColumns, pickDue, REFRESH_DAYS, isIgInsightKind, openingLine, pickTranscribeDue, hookEvidence } from '../src/lib/content-insights';
 
 let failed = 0;
 function check(name: string, ok: boolean) {
@@ -44,6 +44,7 @@ check('sınır', pickDue(items, NOW, 2).length === 2);
 check('açılış: ilk cümle', openingLine('Bir zamanlar Cobblestone vardı. Sonra her şey değişti.') === 'Bir zamanlar Cobblestone vardı.');
 check('açılış: soru işaretiyle biter', openingLine('Hatırlıyor musun? O raund…') === 'Hatırlıyor musun?');
 check('açılış: uzun cümle kısalır', (openingLine(Array.from({ length: 30 }, (_, i) => `k${i}`).join(' ')) ?? '').split(' ').length === 14);
+check('açılış: sayıdan sonraki nokta bölmez', openingLine("Daha 16 yaşındaki oyuncu FACEIT'in 6. sırasında. Devamı.") === "Daha 16 yaşındaki oyuncu FACEIT'in 6. sırasında.");
 check('açılış: boş', openingLine('  ') === null && openingLine(null) === null);
 const tr = pickTranscribeDue([
   { id: 'eski', publishedAt: '2025-01-01', hasScript: false },
@@ -51,6 +52,21 @@ const tr = pickTranscribeDue([
   { id: 'metinli', publishedAt: '2025-06-01', hasScript: true },
 ], 3).map((i) => i.id);
 check('döküm: önce metni olan, sonra yeniden eskiye', tr.join() === 'metinli,yeni,eski');
+
+const hookRows = Array.from({ length: 20 }, (_, i) => ({
+  transcript: `Açılış cümlesi numara ${i} burada. Devamı.`, skipRate: 20 + i * 2, publishedAt: ago(24 * 30),
+}));
+const ev = hookEvidence([
+  ...hookRows,
+  { transcript: 'Açılış cümlesi numara 0 burada. Tekrar paylaşım.', skipRate: 60, publishedAt: ago(24 * 30) },
+  { transcript: 'Çok yeni bir video açılışı burada.', skipRate: 5, publishedAt: ago(24) },
+  { transcript: 'واضح۔', skipRate: 1, publishedAt: ago(24 * 30) },
+], NOW, 4);
+check('kanıt: en az geçilen başta', ev?.good[0].opening === 'Açılış cümlesi numara 1 burada.');
+check('kanıt: aynı açılış birleşir (ortanca)', ev?.sample === 20 && ev?.good.every((h) => h.opening !== 'Açılış cümlesi numara 0 burada.') === true);
+check('kanıt: en çok geçilen başta', ev?.bad[0].skipRate === 58);
+check('kanıt: yeni video ve Türkçe olmayan girmez', ev?.good.every((h) => h.skipRate > 5) === true);
+check('kanıt: az veri → null', hookEvidence(hookRows.slice(0, 5), NOW, 4) === null);
 
 if (failed) { process.stdout.write(`\n${failed} test başarısız\n`); process.exit(1); }
 process.stdout.write('\nhepsi geçti\n');

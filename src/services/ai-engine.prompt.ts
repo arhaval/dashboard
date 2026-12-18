@@ -18,6 +18,7 @@ import {
   wordTargetFor,
   type VarietyTags,
 } from '@/app/(dashboard)/motor/engine.constants';
+import type { HookEvidence } from '@/lib/content-insights';
 
 export interface PromptContext {
   dnaSections: Record<string, string> | null;
@@ -30,6 +31,11 @@ export interface PromptContext {
    * içerikte kullanılan aile tekrarlanmaz" diyor; bu liste o kuralın verisidir.
    */
   recentTags: { title: string; tags: VarietyTags }[];
+  /**
+   * Kanalın kendi Reels'lerinden ölçülmüş açılışlar (ilk 3 sn'de geçen oranı).
+   * Yoksa bölüm yazılmaz.
+   */
+  hookEvidence?: HookEvidence | null;
   input: {
     title: string;
     topic: string | null;
@@ -95,6 +101,21 @@ export function buildArhavalizePrompt(ctx: PromptContext): { system: string; use
       ]
     : [];
 
+  const ev = ctx.hookEvidence;
+  const hooks = ev
+    ? [
+        `## ÖLÇÜLMÜŞ AÇILIŞLAR (kanalın ${ev.sample} Reels'i; oran = ilk 3 saniyede kaydırıp geçen izleyici, ortanca %${ev.medianSkip})`,
+        'Geçen oranı düşük olan açılış, izleyiciyi tutan açılıştır. Instagram geçilmeyen videoyu daha çok kişiye gösterir.',
+        'EN AZ GEÇİLENLER (bu mekanikle aç):',
+        ...ev.good.map((h) => `- %${h.skipRate} · ${h.opening}`),
+        'EN ÇOK GEÇİLENLER (böyle açma):',
+        ...ev.bad.map((h) => `- %${h.skipRate} · ${h.opening}`),
+        'Ortak ders: tutan açılış merak açığı yaratır (cevabı merak edilen soru, "ya … ise?", "hiç duydunuz mu?", şaşırtıcı somut bir olay ya da sayı). Tutmayan açılış düz haber cümlesidir (tarih, skor, "X şunu yaptı") ya da konunun adıdır.',
+        'Hook alternatiflerinin hepsi bu derse uyar. Bu örneklerdeki OLAYLARI ve bilgileri metne taşıma; yalnız açılış mekaniğini al.',
+        '',
+      ]
+    : [];
+
   const system = [
     'Sen Arhaval adlı Türk CS2/espor içerik kanalının editöryel yazarısın.',
     'Görevin: kullanıcının verdiği taslağı ve bilgileri, Arhaval kimliğine ve seçilen formatın kurallarına göre yeniden yazmak (Arhavalize etmek).',
@@ -109,6 +130,7 @@ export function buildArhavalizePrompt(ctx: PromptContext): { system: string; use
     playbook,
     '',
     ...variety,
+    ...hooks,
     '## TASLAK ELE ALMA',
     'Kullanıcının taslağı ham malzemedir, taslak metnin kendisi değildir.',
     'Taslaktaki bilgiler, isimler, sayılar ve görüşler korunur — hiçbiri atılmaz, hiçbiri değiştirilmez. Taslakta olmayan olgu eklenmez.',

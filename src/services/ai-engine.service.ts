@@ -13,6 +13,7 @@
  *  4. Generations  — ai_generations (every Arhavalize run, with versions)
  */
 
+import { hookEvidence, type HookEvidence } from '@/lib/content-insights';
 import { createAdminClient } from '@/lib/supabase/admin';
 import type {
   DnaDTO,
@@ -465,6 +466,7 @@ export const aiEngineService = {
     golds: { id: string; title: string; text: string }[];
     references: { id: string; title: string; text: string }[];
     recentTags: { title: string; tags: VarietyTags }[];
+    hookEvidence: HookEvidence | null;
   }> {
     const admin = createAdminClient();
     const dna = await this.getActiveDna();
@@ -517,7 +519,22 @@ export const aiEngineService = {
       tags: readVarietyTags(r),
     }));
 
-    return { dna, format, golds, references, recentTags };
+    // Ölçülmüş açılışlar: her üretimde güncel veriden (her sabah yeni Reels eklenir).
+    const { data: hookRows } = await admin
+      .from('instagram_media')
+      .select('transcript, skip_rate, published_at')
+      .eq('content_type', 'reels')
+      .not('transcript', 'is', null)
+      .not('skip_rate', 'is', null);
+    const evidence = hookEvidence(
+      ((hookRows ?? []) as Row[]).map((r) => ({
+        transcript: r.transcript as string | null,
+        skipRate: r.skip_rate == null ? null : Number(r.skip_rate),
+        publishedAt: r.published_at as string | null,
+      })),
+    );
+
+    return { dna, format, golds, references, recentTags, hookEvidence: evidence };
   },
 };
 
