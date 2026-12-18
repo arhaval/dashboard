@@ -820,6 +820,10 @@ Fikirden yayına 7 aşama: Fikirler → Metin hazırlanıyor → Metin hazır �
 
 Son bir yılın YouTube ve Instagram içeriklerinden (14 günden yeni ve canlı yayın hariç) tutan / tutmayan konu, tür ve formatlar. Her içeriğin izlenmesi kendi formatının ortancasına bölünür (kat); grubun katı içeriklerinin ortancasıdır, en az 5 içerik gerekir. Hesap `src/lib/what-works.ts` (`check:what-works`), konu sözlüğü `src/constants/content-topics.ts` — yeni konu oraya bir satırdır. Ek tablo yok; sayfanın zaten çektiği skorlu listelerden hesaplanır.
 
+### İçerik ölçüleri (`content-insights` cron, her sabah 09:40 TR)
+
+İçerik başına giriş ve kurgu ölçüleri `video_performance` / `instagram_media` satırlarına yazılır (migration'lar `20261221`–`20261223`). Instagram: erişim, kaydetme, paylaşım; Reels'te ilk 3 sn'de geçen oranı (`skip_rate`), ortalama ve toplam izlenme süresi, video süresi (dosyanın `mvhd` kutusundan) ve seslendirme dökümü (OpenAI, oyuncu adları `content-topics` sözlüğünden); gönderi/karuselde gelen takipçi ve profil ziyareti (Reels için API vermiyor). YouTube: izlenen yüzde, devam eden izlenme, abone ve izlenme eğrisi (`retention`, her %1). Kurallar `src/lib/content-insights.ts` (`check:content-insights`). İçerik Motoru her üretimde en az ve en çok geçilen açılışları görür (`hookEvidence`, PROMPT_VERSION v9). TikTok ve X içerik bazında ölçülmez (kullanıcı kararı 2026-12-18).
+
 ### Zamanlanmış görevler
 
 `vercel.json`. Instagram gönderileri `instagram-sync` ile, sponsor taksiti hatırlatması `sponsor-reminder` ile her sabah çalışır. Instagram sabah özeti `instagram-daily` (10:00 TR): dünün görüntülenme/beğeni/yorumu ve haftalık 300–500 bin hedefine göre durum (`src/lib/instagram-goal.ts`). Pazar 20:00 TR `weekly-entry-reminder`: TikTok, X ve Kick sayıları `/social/haftalik` sayfasından girilir (her bilgisayar ve telefondan; Kick yayınları satır satır, ortalama süreyle ağırlıklı). Hatırlatma takvimi `src/lib/sponsor-reminders.ts`: 3 gün önce, vade günü, ertesi gün, sonra pazartesileri. Her gün tekrarlanan bildirim eklenmez.
