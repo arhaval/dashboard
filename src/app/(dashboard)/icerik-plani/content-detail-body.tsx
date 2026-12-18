@@ -9,6 +9,7 @@ import { Select } from '@/components/ui/select';
 import { editDue, moveTargets, needsKind, stageLabel, voiceDue, type ContentStage } from '@/lib/content-board';
 import type { ContentFieldsInput } from '@/lib/validations/content';
 import { AutoField } from './auto-field';
+import { CardResults } from './card-results';
 import { ContentFieldsForm } from './content-fields';
 import { DeliveryBar } from './delivery-bar';
 import { MediaPanel } from './media-panel';
@@ -100,6 +101,7 @@ export function ContentDetailBody({ detail, people, userId, userRole, canEdit, o
               </Select>
             </div>
           )}
+          <CardResults results={detail.results} />
           {published && <PublicationList card={card} publications={publications} onEdit={canEdit ? () => onEditPublications(card, publications) : undefined} />}
           <ContentFieldsForm value={card} onChange={(patch) => void change(patch)} people={people} disabled={!canEdit} kindRequired={needsKind(card.stage)} />
           {error && <p role="alert" className="text-xs text-[var(--color-error)]">{error}</p>}

@@ -71,6 +71,33 @@ const IDEA_FORMAT_PLATFORM: Record<string, EnginePlatform> = {
 export const platformForIdeaFormat = (format: string | null | undefined): EnginePlatform =>
   (format && IDEA_FORMAT_PLATFORM[format]) || DEFAULT_PLATFORM;
 
+/**
+ * İçerik panosundaki "Motor'la yaz": kartın türü (content_queue.category) →
+ * Motor formatı (ai_formats.key). Listede olmayan tür bilgi anlatımıyla yazılır;
+ * kullanıcı pencerede değiştirebilir.
+ */
+const KIND_FORMAT_KEY: Record<string, string> = {
+  HIKAYE: 'player_story',
+  BELGESEL: 'player_story',
+  HABER: 'news',
+  ANALIZ: 'player_analysis',
+  YORUM_TARTISMA: 'player_analysis',
+  BILGI: 'info',
+};
+export const formatKeyForKind = (kind: string | null | undefined): string =>
+  (kind && KIND_FORMAT_KEY[kind]) || 'info';
+
+/** Kartın formatı (content_type) → Motor platformu. */
+export const platformForCard = (contentType: string | null | undefined): EnginePlatform =>
+  contentType === 'Video' ? 'YOUTUBE_LONG' : DEFAULT_PLATFORM;
+
+/**
+ * Kartın formatına göre varsayılan süre. Reels'te 60 sn: kanalın en çok tutan
+ * Reels metinleri 160–200 kelime (60 sn bandı 150–190).
+ */
+export const durationForCard = (contentType: string | null | undefined): DurationOption =>
+  contentType === 'Video' ? '3 dk' : '60 sn';
+
 /** Fikirden açılan yeni metnin dolu gelen alanları. */
 export interface ScriptPrefill {
   title: string;

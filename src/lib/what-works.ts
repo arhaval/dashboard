@@ -91,6 +91,18 @@ export interface WhatWorks {
   worst: Example[];
 }
 
+/** Kat yazımı: "2,1×", birin altında iki hane ("0,55×"). */
+export function formatRatio(r: number): string {
+  return `${r.toLocaleString('tr-TR', { maximumFractionDigits: r < 1 ? 2 : 1 })}×`;
+}
+
+/** Tek içeriğin katı: tuttu (≥ 1,2), tutmadı (≤ 0,8), ortada. */
+export function ratioVerdict(r: number): 'works' | 'fails' | 'even' {
+  if (r >= WORKS_RATIO) return 'works';
+  if (r <= FAILS_RATIO) return 'fails';
+  return 'even';
+}
+
 export function median(values: number[]): number {
   if (values.length === 0) return 0;
   const s = [...values].sort((a, b) => a - b);

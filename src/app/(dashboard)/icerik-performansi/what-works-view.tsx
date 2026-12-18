@@ -7,10 +7,10 @@ import { Badge } from '@/components/ui/badge';
 import { Panel, PanelEmpty, PanelHeader } from '@/components/ui/panel';
 import { compactTR } from '@/lib/utils/formatters';
 import {
-  EXAMPLE_DAYS, HIT_RATIO, MIN_AGE_DAYS, PERF_KIND_LABELS, type Example, type GroupStat, type WhatWorks,
+  EXAMPLE_DAYS, HIT_RATIO, formatRatio, MIN_AGE_DAYS, PERF_KIND_LABELS, type Example, type GroupStat, type WhatWorks,
 } from '@/lib/what-works';
 
-const kat = (r: number) => `${r.toLocaleString('tr-TR', { maximumFractionDigits: r < 1 ? 2 : 1 })}×`;
+const kat = formatRatio;
 const pct = (r: number) => `%${Math.round(r * 100)}`;
 
 function GroupRows({ rows, tone, empty }: { rows: GroupStat[]; tone: 'success' | 'error'; empty: string }) {

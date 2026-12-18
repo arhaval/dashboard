@@ -7,7 +7,8 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, History, Maximize2, Minimize2 } from 'lucide-react';
+import dynamic from 'next/dynamic';
+import { Check, Copy, History, Maximize2, Minimize2, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useAutosave } from '@/hooks/use-autosave';
@@ -15,8 +16,10 @@ import { cn } from '@/lib/utils';
 import { WORDS_PER_MINUTE, countWords, speechDuration } from '@/lib/content-board';
 import { SaveState } from './save-state';
 import { TextVersions } from './text-versions';
-import { restoreTextVersion, saveContentText, type ContentDetail } from './queue-actions';
+import { applyMotorText, restoreTextVersion, saveContentText, type ContentDetail } from './queue-actions';
 import type { Person } from './content-queue.constants';
+
+const MotorWriteDialog = dynamic(() => import('./motor-write-dialog').then((m) => m.MotorWriteDialog), { ssr: false });
 
 interface ScriptEditorProps {
   detail: ContentDetail;
@@ -35,6 +38,7 @@ export function ScriptEditor({ detail, people, readOnly, onReload, onSaved }: Sc
   const [showVersions, setShowVersions] = useState(false);
   const [copied, setCopied] = useState(false);
   const [full, setFull] = useState(false);
+  const [motor, setMotor] = useState(false);
 
   // Tam ekranda Esc yalnız tam ekranı kapatır; kart penceresine ulaşmaz.
   useEffect(() => {
@@ -69,6 +73,15 @@ export function ScriptEditor({ detail, people, readOnly, onReload, onSaved }: Sc
     return res.error ?? null;
   }
 
+  /** Motor'un metni karttakinin yerine geçer; eskisi sürüm olarak kalır. */
+  async function applyMotor(next: string): Promise<string | null> {
+    await text.flush();
+    const res = await applyMotorText(card.id, next, version.current);
+    if (res.error !== undefined) return res.error;
+    onReload();
+    return null;
+  }
+
   return (
     <div className={cn(full
       ? 'fixed inset-0 z-50 flex flex-col gap-3 overflow-y-auto bg-[var(--color-bg-primary)] px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-[max(12px,env(safe-area-inset-top))] sm:px-8'
@@ -80,6 +93,11 @@ export function ScriptEditor({ detail, people, readOnly, onReload, onSaved }: Sc
           {words > 0 && <> · yaklaşık <span className="tabular-nums">{speechDuration(words)}</span></>}
         </p>
         <div className="flex items-center gap-1">
+          {detail.motor && !readOnly && !conflict && (
+            <Button variant="ghost" size="sm" onClick={() => setMotor(true)} title="Taslaktan, kanalın tutan metinlerine bakarak yazar">
+              <Sparkles className="h-3.5 w-3.5" /> Motor&apos;la yaz
+            </Button>
+          )}
           {!readOnly && !conflict && <SaveState status={text.status} error={text.error} onRetry={() => void text.flush()} />}
           <Button variant="ghost" size="sm" onClick={copy} disabled={!text.value}>
             {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}{copied ? 'Kopyalandı' : 'Kopyala'}
@@ -102,6 +120,8 @@ export function ScriptEditor({ detail, people, readOnly, onReload, onSaved }: Sc
           </div>
         </div>
       )}
+
+      {motor && <MotorWriteDialog cardId={card.id} title={card.title} onClose={() => setMotor(false)} onApply={applyMotor} />}
 
       {showVersions && <TextVersions versions={versions} people={people} readOnly={readOnly || conflict} onRestore={restore} />}
 

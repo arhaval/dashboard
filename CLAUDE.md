@@ -815,6 +815,9 @@ Fikirden yayına 7 aşama: Fikirler → Metin hazırlanıyor → Metin hazır �
 - Çekim türü adları: STOK = "Yalnız ses", STUDYO = "Stüdyo çekimi", HIBRIT = "Çekim + stok".
 - Fikir Havuzu'ndaki "Bu haftanın konuları" açık fikirleri son bir yılın izlenmesine göre sıralar (`src/lib/topic-suggest.ts`, `check:topic-suggest`). "Metin yaz" İçerik Motoru'nu fikirle dolu açar.
 - "Kaç gündür bekliyor" `stage_changed_at`'ten hesaplanır; `updated_at` otomatik kayıtla sürekli tazelenir.
+- Kart ↔ video bağı `content_publications`'tadır (kart × platform tekil). Elle girilmeyen bağı her sabah `content-insights` cron'u kurar (`src/services/content-match.service.ts`, kurallar `src/lib/content-match.ts`, `check:content-match`): Instagram'da kart metni Reels dökümüyle sıralı üç kelimelik parçalarla eşlenir (≥ 0,35; aynı metnin birden çok paylaşımında en çok izlenen, deneme Reels'i değil), YouTube Shorts Reels'in ikizidir (süre ±1,5 sn, yayın ±3 gün). Elle girilen bağın üstüne yazılmaz, bir video iki karta bağlanmaz.
+- Kartın "Sonuç" kutusu (yalnız yönetici) bağlı videoların izlenmesini, katını, ilk 3 sn'de geçenleri ve izlenen yüzdeyi gösterir.
+- Kartta "Motor'la yaz" (yalnız yönetici): taslak kartın metninden ya da fikrinden, format türünden, süre formatından gelir; yazış Motor'da da kayıt açar (`src/services/ai-engine.generate.ts`, Motor sayfasıyla aynı yol). "Metne koy" eski metni sürüm olarak saklar (`applyMotorText`).
 
 ### Ne tutuyor? (`/icerik-performansi`, ilk sekme)
 

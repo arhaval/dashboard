@@ -15,6 +15,8 @@ import { contentQueueService } from '@/services/content-queue.service';
 import { permissionService } from '@/services/permission.service';
 import { notificationService } from '@/services/notification.service';
 import { publicationMetricsService } from '@/services/publication-metrics.service';
+import { contentMatchService } from '@/services/content-match.service';
+import type { CardResult } from '@/lib/content-match';
 import {
   billingChange, billingPlan, canPlanShoot, checkMove, contentHref, initialStage, needsKind, notices, resolvePublishedDate, suggestedVoiceStatus,
   type ContentStage, type Notice,
@@ -77,16 +79,26 @@ async function notifyNext(before: ContentQueueItem | null, after: ContentQueueIt
 
 // ── Okuma ───────────────────────────────────────────────────────────────────
 
-export interface ContentDetail { card: ContentQueueItem; versions: TextVersion[]; publications: PublicationInput[] }
+export interface ContentDetail {
+  card: ContentQueueItem;
+  versions: TextVersion[];
+  publications: PublicationInput[];
+  /** Bağlı videoların sonucu; yalnız yöneticiye (izlenme sayıları). */
+  results: CardResult[];
+  /** "Motor'la yaz" düğmesi: Motor yönetici aracıdır. */
+  motor: boolean;
+}
 
 export async function loadContent(id: string): Promise<Result<ContentDetail>> {
   const opened = await openCard(id);
   if (opened.error !== undefined) return { error: opened.error };
-  const [versions, publications] = await Promise.all([
+  const admin = opened.user.role === 'ADMIN';
+  const [versions, publications, results] = await Promise.all([
     contentQueueService.getTextVersions(id),
     contentQueueService.getPublicationsForCards([id]),
+    admin ? contentMatchService.resultsForCard(opened.card.id) : Promise.resolve([]),
   ]);
-  return { card: opened.card, versions, publications };
+  return { card: opened.card, versions, publications, results, motor: admin };
 }
 
 // ── Ekleme ve düzenleme ─────────────────────────────────────────────────────
@@ -194,7 +206,15 @@ export async function saveContentText(input: unknown): Promise<Result<{ version:
   return { version: res.version };
 }
 
-/** Eski sürüme döner. Şu anki metin önce sürüm olarak saklanır, kaybolmaz. */
+/** Metni bütünüyle değiştirir; şu anki metin önce sürüm olarak saklanır, kaybolmaz. */
+async function replaceText(card: ContentQueueItem, text: string): Promise<Result<ContentDetail>> {
+  const pinned = await contentQueueService.pinCurrentText(card);
+  if (pinned.error) return { error: pinned.error };
+  const saved = await saveContentText({ id: card.id, text, baseVersion: card.text_version });
+  return saved.error ? { error: saved.error } : loadContent(card.id);
+}
+
+/** Eski sürüme döner. */
 export async function restoreTextVersion(id: string, versionId: string): Promise<Result<ContentDetail>> {
   const opened = await openCard(id);
   if (opened.error !== undefined) return { error: opened.error };
@@ -202,10 +222,22 @@ export async function restoreTextVersion(id: string, versionId: string): Promise
   if (!isContentEditor(user.role)) return NO_ACCESS;
   const version = (await contentQueueService.getTextVersions(card.id)).find((v) => v.id === versionId);
   if (!version) return { error: 'Sürüm bulunamadı' };
-  const pinned = await contentQueueService.pinCurrentText(card);
-  if (pinned.error) return { error: pinned.error };
-  const saved = await saveContentText({ id: card.id, text: version.content_text, baseVersion: card.text_version });
-  return saved.error ? { error: saved.error } : loadContent(card.id);
+  return replaceText(card, version.content_text);
+}
+
+/**
+ * Motor'un yazdığını metne koyar. Arada metin değiştiyse yazmaz (karttaki
+ * editörün çakışma kuralı); kullanıcı güncel metni yükleyip yeniden dener.
+ */
+export async function applyMotorText(id: string, text: string, baseVersion: number): Promise<Result<ContentDetail>> {
+  const opened = await openCard(id);
+  if (opened.error !== undefined) return { error: opened.error };
+  const { user, card } = opened;
+  if (user.role !== 'ADMIN') return NO_ACCESS;
+  const parsed = saveTextSchema.safeParse({ id, text, baseVersion });
+  if (!parsed.success || !text.trim()) return { error: 'Metin boş olamaz' };
+  if (card.text_version !== baseVersion) return { error: 'Bu sırada metin değişti. Kartı yeniden aç, sonra tekrar koy.' };
+  return replaceText(card, text);
 }
 
 const ASK_TEXT = { KIND: 'Önce içerik türünü seç', SHOOT_DATE: 'Çekim tarihi gerekli', PUBLISH: 'Yayınlamak için platformları gir' } as const;
