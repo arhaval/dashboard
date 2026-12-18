@@ -12,6 +12,7 @@ import { youtubeAnalyticsService } from './youtube-analytics.service';
 import {
   IG_INSIGHT_METRICS, IG_OPTIONAL_METRIC, igInsightColumns, isIgInsightKind, pickDue, pickTranscribeDue, ytInsightColumns,
 } from '@/lib/content-insights';
+import { CONTENT_TOPICS } from '@/constants/content-topics';
 import { OPENAI_TRANSCRIBE_MAX_BYTES, OPENAI_TRANSCRIBE_MODEL, OPENAI_TRANSCRIBE_URL } from './openai.constants';
 
 /** Bir çalışmada sorulacak en fazla Instagram gönderisi (rate limit). */
@@ -21,6 +22,15 @@ const IG_PARALLEL = 5;
 export const TRANSCRIBE_RUN_LIMIT = 40;
 const TRANSCRIBE_PARALLEL = 4;
 const GRAPH = 'https://graph.instagram.com';
+
+/**
+ * Döküme verilen sözlük: oyuncu ve takım adlarını doğru yazsın ("Zantares" değil
+ * "XANTARES"). Ad listesi konu sözlüğünden gelir; yeni isim oraya eklenir.
+ */
+const TRANSCRIBE_VOCABULARY = `Counter-Strike, CS2, HLTV, Major. ${CONTENT_TOPICS
+  .filter((t) => t.group === 'oyuncu' || t.group === 'takim' || t.group === 'turnuva')
+  .map((t) => t.label)
+  .join(', ')}.`;
 
 /** Reels videosunu indirip seslendirmesini yazıya döker. null: konuşma yok / video alınamadı. */
 async function transcribeReel(mediaId: string, igToken: string, openaiKey: string): Promise<{ text: string | null; error?: string }> {
@@ -35,6 +45,7 @@ async function transcribeReel(mediaId: string, igToken: string, openaiKey: strin
   form.append('file', new Blob([buf], { type: 'video/mp4' }), 'reel.mp4');
   form.append('model', OPENAI_TRANSCRIBE_MODEL);
   form.append('language', 'tr');
+  form.append('prompt', TRANSCRIBE_VOCABULARY);
   const res = await fetch(OPENAI_TRANSCRIBE_URL, { method: 'POST', headers: { Authorization: `Bearer ${openaiKey}` }, body: form });
   const json = (await res.json().catch(() => ({}))) as { text?: string; error?: { message?: string } };
   if (!res.ok) return { text: null, error: json.error?.message ?? `OpenAI HTTP ${res.status}` };
