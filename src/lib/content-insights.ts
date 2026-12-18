@@ -91,3 +91,30 @@ export function pickDue<T extends InsightCandidate>(items: T[], now: number, lim
   const newestFirst = (a: T, b: T) => age(a) - age(b);
   return [...recent.sort(newestFirst), ...backlog.sort(newestFirst)].slice(0, limit);
 }
+
+/** Açılış: dökümün ilk cümlesi, en fazla bu kadar kelime (~3 saniyelik konuşma). */
+export const OPENING_MAX_WORDS = 14;
+
+/** Seslendirmenin açılışı: ilk cümle, uzunsa ilk {@link OPENING_MAX_WORDS} kelime. */
+export function openingLine(transcript: string | null | undefined): string | null {
+  const text = (transcript ?? '').replace(/\s+/g, ' ').trim();
+  if (!text) return null;
+  const sentence = text.split(/(?<=[.!?…])\s/)[0];
+  const words = sentence.split(' ');
+  return words.length > OPENING_MAX_WORDS ? `${words.slice(0, OPENING_MAX_WORDS).join(' ')}…` : sentence;
+}
+
+export interface TranscribeCandidate {
+  id: string;
+  publishedAt: string | null;
+  /** Bizim yazdığımız metin var mı (döküm doğruluğu bunlarla ölçülür). */
+  hasScript: boolean;
+}
+
+/** Yazıya dökülecekler: önce metni bizde olanlar (doğrulama), sonra yeniden eskiye. */
+export function pickTranscribeDue<T extends TranscribeCandidate>(items: T[], limit: number): T[] {
+  const time = (i: T) => (i.publishedAt ? Date.parse(i.publishedAt) : 0);
+  return [...items]
+    .sort((a, b) => Number(b.hasScript) - Number(a.hasScript) || time(b) - time(a))
+    .slice(0, limit);
+}

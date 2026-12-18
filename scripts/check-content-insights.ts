@@ -1,5 +1,5 @@
 /** İçerik giriş/kurgu ölçüleri kurallarının testi: src/lib/content-insights.ts */
-import { igInsightColumns, ytInsightColumns, pickDue, REFRESH_DAYS, isIgInsightKind } from '../src/lib/content-insights';
+import { igInsightColumns, ytInsightColumns, pickDue, REFRESH_DAYS, isIgInsightKind, openingLine, pickTranscribeDue } from '../src/lib/content-insights';
 
 let failed = 0;
 function check(name: string, ok: boolean) {
@@ -40,6 +40,17 @@ check('önce yeniler, yeniden eskiye', due.slice(0, 2).join() === 'yeni-hic,yeni
 check('geçmiş yeniden eskiye', due.indexOf('eski-hic-1') < due.indexOf('eski-hic-2'));
 check('tarihsiz en sona', due[due.length - 1] === 'tarihsiz');
 check('sınır', pickDue(items, NOW, 2).length === 2);
+
+check('açılış: ilk cümle', openingLine('Bir zamanlar Cobblestone vardı. Sonra her şey değişti.') === 'Bir zamanlar Cobblestone vardı.');
+check('açılış: soru işaretiyle biter', openingLine('Hatırlıyor musun? O raund…') === 'Hatırlıyor musun?');
+check('açılış: uzun cümle kısalır', (openingLine(Array.from({ length: 30 }, (_, i) => `k${i}`).join(' ')) ?? '').split(' ').length === 14);
+check('açılış: boş', openingLine('  ') === null && openingLine(null) === null);
+const tr = pickTranscribeDue([
+  { id: 'eski', publishedAt: '2025-01-01', hasScript: false },
+  { id: 'yeni', publishedAt: '2026-12-01', hasScript: false },
+  { id: 'metinli', publishedAt: '2025-06-01', hasScript: true },
+], 3).map((i) => i.id);
+check('döküm: önce metni olan, sonra yeniden eskiye', tr.join() === 'metinli,yeni,eski');
 
 if (failed) { process.stdout.write(`\n${failed} test başarısız\n`); process.exit(1); }
 process.stdout.write('\nhepsi geçti\n');
