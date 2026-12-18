@@ -197,12 +197,14 @@ export const SCRIPT_EXAMPLE_COUNT = 3;
  * izlenir; dil örneği olarak yanıltır.
  */
 const SCRIPT_AD_HINT = /(çekiliş|sponsor|indirim kod|promosyon|kupon|kazanan)/i;
+/** Sponsor, çekiliş, reklam okuması mı (dil ve tahmin örneği sayılmaz). */
+export const isAdScript = (text: string) => SCRIPT_AD_HINT.test(text);
 /**
  * Ortancanın bu katından az izlenen Reels metin yüzünden değil gösterim
  * yüzünden düşmüştür (deneme Reels'i, dağıtıma girmeyen paylaşım: ilk 3 sn
  * oranı normal, izlenme yüzlerde). Kötü metin örneği sayılmaz.
  */
-const SCRIPT_MIN_RATIO = 0.1;
+export const SCRIPT_MIN_RATIO = 0.1;
 
 export interface ScriptRow {
   transcript: string | null;

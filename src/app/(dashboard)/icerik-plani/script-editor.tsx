@@ -14,6 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useAutosave } from '@/hooks/use-autosave';
 import { cn } from '@/lib/utils';
 import { WORDS_PER_MINUTE, countWords, speechDuration } from '@/lib/content-board';
+import { ForecastPanel } from './forecast-panel';
 import { SaveState } from './save-state';
 import { TextVersions } from './text-versions';
 import { applyMotorText, restoreTextVersion, saveContentText, type ContentDetail } from './queue-actions';
@@ -122,6 +123,8 @@ export function ScriptEditor({ detail, people, readOnly, onReload, onSaved }: Sc
       )}
 
       {motor && <MotorWriteDialog cardId={card.id} title={card.title} onClose={() => setMotor(false)} onApply={applyMotor} />}
+
+      {detail.forecastModel && <ForecastPanel title={card.title} text={text.value} model={detail.forecastModel} />}
 
       {showVersions && <TextVersions versions={versions} people={people} readOnly={readOnly || conflict} onRestore={restore} />}
 

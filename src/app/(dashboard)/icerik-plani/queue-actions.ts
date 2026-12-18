@@ -17,8 +17,10 @@ import { notificationService } from '@/services/notification.service';
 import { publicationMetricsService } from '@/services/publication-metrics.service';
 import { contentMatchService } from '@/services/content-match.service';
 import type { CardResult } from '@/lib/content-match';
+import type { ForecastModel } from '@/lib/content-forecast';
+import { contentForecastService } from '@/services/content-forecast.service';
 import {
-  billingChange, billingPlan, canPlanShoot, checkMove, contentHref, initialStage, needsKind, notices, resolvePublishedDate, suggestedVoiceStatus,
+  billingChange, billingPlan, canPlanShoot, checkMove, contentHref, initialStage, LONG_FORMAT, needsKind, notices, resolvePublishedDate, suggestedVoiceStatus,
   type ContentStage, type Notice,
 } from '@/lib/content-board';
 import {
@@ -87,18 +89,22 @@ export interface ContentDetail {
   results: CardResult[];
   /** "Motor'la yaz" düğmesi: Motor yönetici aracıdır. */
   motor: boolean;
+  /** "Tutar mı?" modeli; yalnız yöneticiye ve Reels kartında (model Reels'ten kurulu). */
+  forecastModel: ForecastModel | null;
 }
 
 export async function loadContent(id: string): Promise<Result<ContentDetail>> {
   const opened = await openCard(id);
   if (opened.error !== undefined) return { error: opened.error };
   const admin = opened.user.role === 'ADMIN';
-  const [versions, publications, results] = await Promise.all([
+  const short = opened.card.content_type !== LONG_FORMAT;
+  const [versions, publications, results, forecastModel] = await Promise.all([
     contentQueueService.getTextVersions(id),
     contentQueueService.getPublicationsForCards([id]),
     admin ? contentMatchService.resultsForCard(opened.card.id) : Promise.resolve([]),
+    admin && short ? contentForecastService.model().catch(() => null) : Promise.resolve(null),
   ]);
-  return { card: opened.card, versions, publications, results, motor: admin };
+  return { card: opened.card, versions, publications, results, motor: admin, forecastModel };
 }
 
 // ── Ekleme ve düzenleme ─────────────────────────────────────────────────────

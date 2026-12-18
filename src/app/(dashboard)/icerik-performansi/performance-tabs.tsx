@@ -20,6 +20,7 @@ import type { PlatformHealth } from './integration-health.constants';
 import { IntegrationHealthBanner } from './integration-health-banner';
 import { WhatWorksView } from './what-works-view';
 import type { WhatWorks } from '@/lib/what-works';
+import type { ForecastAccuracy } from '@/lib/content-forecast';
 
 interface Props {
   videos: ScoredVideo[];
@@ -32,9 +33,11 @@ interface Props {
   health: PlatformHealth[];
   /** Tutan / tutmayan özeti (sunucuda hesaplanır). */
   whatWorks: WhatWorks;
+  /** "Tutar mı?" tahmininin geçmişteki isabeti. */
+  forecastAccuracy: ForecastAccuracy | null;
 }
 
-export function PerformanceTabs({ videos, media, commentsEnabled, authorsByExternalId, impactPage, health, whatWorks }: Props) {
+export function PerformanceTabs({ videos, media, commentsEnabled, authorsByExternalId, impactPage, health, whatWorks, forecastAccuracy }: Props) {
   const [mode, setMode] = useState<'works' | 'content' | 'platform'>('works');
   const [tab, setTab] = useState<'youtube' | 'instagram'>('youtube');
 
@@ -60,7 +63,7 @@ export function PerformanceTabs({ videos, media, commentsEnabled, authorsByExter
       />
 
       {mode === 'works' ? (
-        <WhatWorksView data={whatWorks} />
+        <WhatWorksView data={whatWorks} accuracy={forecastAccuracy} />
       ) : mode === 'content' ? (
         <ContentImpactView initialPage={impactPage} />
       ) : (

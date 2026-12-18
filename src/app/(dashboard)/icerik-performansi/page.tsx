@@ -9,6 +9,7 @@ import { integrationHealthService } from '@/services/integration-health.service'
 import { PerformanceTabs } from './performance-tabs';
 import { toPerfItems } from './what-works.adapter';
 import { whatWorks } from '@/lib/what-works';
+import { contentForecastService } from '@/services/content-forecast.service';
 
 export const dynamic = 'force-dynamic';
 // Geri doldurma server action'ı video başına birkaç Analytics sorgusu yapar;
@@ -36,6 +37,8 @@ export default async function IcerikPerformansiPage() {
   const health = await integrationHealthService.getPlatformHealth();
   // "Ne tutuyor?": aynı skorlu listelerden, ek sorgu yok.
   const works = whatWorks(toPerfItems(videos, media));
+  // "Tutar mı?" isabeti: okunamazsa panel boş görünür, sayfa düşmez.
+  const forecastAccuracy = await contentForecastService.accuracy().catch(() => null);
 
   return (
     <PageShell
@@ -50,6 +53,7 @@ export default async function IcerikPerformansiPage() {
         impactPage={impactPage}
         health={health}
         whatWorks={works}
+        forecastAccuracy={forecastAccuracy}
       />
     </PageShell>
   );

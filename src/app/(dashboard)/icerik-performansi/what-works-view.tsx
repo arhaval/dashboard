@@ -6,6 +6,8 @@
 import { Badge } from '@/components/ui/badge';
 import { Panel, PanelEmpty, PanelHeader } from '@/components/ui/panel';
 import { compactTR } from '@/lib/utils/formatters';
+import type { ForecastAccuracy } from '@/lib/content-forecast';
+import { ForecastAccuracyPanel } from './forecast-accuracy-panel';
 import {
   EXAMPLE_DAYS, HIT_RATIO, formatRatio, MIN_AGE_DAYS, PERF_KIND_LABELS, type Example, type GroupStat, type WhatWorks,
 } from '@/lib/what-works';
@@ -49,7 +51,7 @@ function ExampleRows({ rows }: { rows: Example[] }) {
   );
 }
 
-export function WhatWorksView({ data }: { data: WhatWorks }) {
+export function WhatWorksView({ data, accuracy }: { data: WhatWorks; accuracy: ForecastAccuracy | null }) {
   return (
     <div className="space-y-6">
       <p className="text-xs text-[var(--color-text-muted)]">
@@ -91,6 +93,8 @@ export function WhatWorksView({ data }: { data: WhatWorks }) {
           {data.worst.length ? <ExampleRows rows={data.worst} /> : <PanelEmpty>Son {EXAMPLE_DAYS} günde oturmuş içerik yok.</PanelEmpty>}
         </Panel>
       </div>
+
+      <ForecastAccuracyPanel data={accuracy} />
     </div>
   );
 }
