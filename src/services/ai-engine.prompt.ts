@@ -18,7 +18,12 @@ import {
   wordTargetFor,
   type VarietyTags,
 } from '@/app/(dashboard)/motor/engine.constants';
-import type { HookEvidence } from '@/lib/content-insights';
+import type { HookEvidence, ScriptEvidence } from '@/lib/content-insights';
+
+/** Tutan metinlerden Motor'a giden kelime sınırı (tam Reels metni bu kadar). */
+const SCRIPT_GOOD_WORDS = 220;
+/** Tutmayan metinlerden yalnız giriş kısmı yeter. */
+const SCRIPT_BAD_WORDS = 60;
 
 export interface PromptContext {
   dnaSections: Record<string, string> | null;
@@ -36,6 +41,11 @@ export interface PromptContext {
    * Yoksa bölüm yazılmaz.
    */
   hookEvidence?: HookEvidence | null;
+  /**
+   * Kanalın en çok ve en az izlenen Reels seslendirmeleri (tam metin). Kanalın
+   * gerçek dili; yoksa bölüm yazılmaz.
+   */
+  scriptEvidence?: ScriptEvidence | null;
   input: {
     title: string;
     topic: string | null;
@@ -116,6 +126,27 @@ export function buildArhavalizePrompt(ctx: PromptContext): { system: string; use
       ]
     : [];
 
+  const se = ctx.scriptEvidence;
+  const clip = (text: string, max: number) => {
+    const w = text.split(' ');
+    return w.length > max ? `${w.slice(0, max).join(' ')} …` : text;
+  };
+  const scripts = se
+    ? [
+        `## TUTAN METİNLER (kanalın kendi ${se.sample} Reels seslendirmesi; kat = izlenme / kanal ortancası)`,
+        'Bunlar Arhaval\'ın gerçekte konuştuğu dildir: kelime seçimi, cümle uzunluğu, anlatıcının sesi, bilginin veriliş sırası. Yazdığın metin bu sesle konuşur.',
+        'EN ÇOK İZLENENLER (dilini ve kuruluşunu örnek al):',
+        ...se.good.flatMap((x) => [`- ${x.ratio}× · ${x.words} kelime`, `  ${clip(x.text, SCRIPT_GOOD_WORDS)}`]),
+        'EN AZ İZLENENLER (böyle yazma):',
+        ...se.bad.flatMap((x) => [`- ${x.ratio}× · ${x.words} kelime`, `  ${clip(x.text, SCRIPT_BAD_WORDS)}`]),
+        `Ölçü: en çok izlenen üçte birde metin ortanca ${se.wordsGood} kelime ve ${se.numbersGood} somut sayı içeriyor; en az izlenen üçte birde ${se.wordsBad} kelime ve ${se.numbersBad} sayı.`,
+        'Ortak ders: tutan metin bir kişinin ya da anın hikâyesini anlatır, somut ayrıntı ve sayıyla ilerler, izleyiciyi o ana götürür. Tutmayan metin duyuru, tanım ya da genel bilgi cümlesidir.',
+        'Taslakta sayı ve somut ayrıntı varsa öne çıkar; yoksa uydurma. Uzunluk kullanıcının istediği süreden gelir, bu örneklerden değil.',
+        'Bu metinlerdeki OLAYLARI, isimleri ve sayıları bu metne taşıma; yalnız dili ve yapıyı al.',
+        '',
+      ]
+    : [];
+
   const system = [
     'Sen Arhaval adlı Türk CS2/espor içerik kanalının editöryel yazarısın.',
     'Görevin: kullanıcının verdiği taslağı ve bilgileri, Arhaval kimliğine ve seçilen formatın kurallarına göre yeniden yazmak (Arhavalize etmek).',
@@ -131,6 +162,7 @@ export function buildArhavalizePrompt(ctx: PromptContext): { system: string; use
     '',
     ...variety,
     ...hooks,
+    ...scripts,
     '## TASLAK ELE ALMA',
     'Kullanıcının taslağı ham malzemedir, taslak metnin kendisi değildir.',
     'Taslaktaki bilgiler, isimler, sayılar ve görüşler korunur — hiçbiri atılmaz, hiçbiri değiştirilmez. Taslakta olmayan olgu eklenmez.',

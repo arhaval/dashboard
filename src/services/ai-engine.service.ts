@@ -13,7 +13,7 @@
  *  4. Generations  — ai_generations (every Arhavalize run, with versions)
  */
 
-import { hookEvidence, type HookEvidence } from '@/lib/content-insights';
+import { hookEvidence, scriptEvidence, type HookEvidence, type ScriptEvidence } from '@/lib/content-insights';
 import { createAdminClient } from '@/lib/supabase/admin';
 import type {
   DnaDTO,
@@ -467,6 +467,7 @@ export const aiEngineService = {
     references: { id: string; title: string; text: string }[];
     recentTags: { title: string; tags: VarietyTags }[];
     hookEvidence: HookEvidence | null;
+    scriptEvidence: ScriptEvidence | null;
   }> {
     const admin = createAdminClient();
     const dna = await this.getActiveDna();
@@ -520,21 +521,29 @@ export const aiEngineService = {
     }));
 
     // Ölçülmüş açılışlar: her üretimde güncel veriden (her sabah yeni Reels eklenir).
-    const { data: hookRows } = await admin
+    // Tutan metinler de aynı satırlardan: tam seslendirme + izlenme.
+    const { data: reelRows } = await admin
       .from('instagram_media')
-      .select('transcript, skip_rate, published_at')
+      .select('transcript, skip_rate, view_count, published_at')
       .eq('content_type', 'reels')
-      .not('transcript', 'is', null)
-      .not('skip_rate', 'is', null);
+      .not('transcript', 'is', null);
+    const reels = (reelRows ?? []) as Row[];
+    const scripts = scriptEvidence(
+      reels.map((r) => ({
+        transcript: r.transcript as string | null,
+        views: r.view_count == null ? null : Number(r.view_count),
+        publishedAt: r.published_at as string | null,
+      })),
+    );
     const evidence = hookEvidence(
-      ((hookRows ?? []) as Row[]).map((r) => ({
+      reels.filter((r) => r.skip_rate != null).map((r) => ({
         transcript: r.transcript as string | null,
         skipRate: r.skip_rate == null ? null : Number(r.skip_rate),
         publishedAt: r.published_at as string | null,
       })),
     );
 
-    return { dna, format, golds, references, recentTags, hookEvidence: evidence };
+    return { dna, format, golds, references, recentTags, hookEvidence: evidence, scriptEvidence: scripts };
   },
 };
 

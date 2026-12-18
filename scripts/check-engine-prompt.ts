@@ -154,7 +154,7 @@ check('tanınmayan süre yine de prompt\'a yazılır',
   buildArhavalizePrompt(ctx('4 dk')).user.includes('# Hedef süre/uzunluk: 4 dk'));
 
 // Prompt biçimi değiştiği için sürüm ilerlemiş olmalı.
-eq('prompt sürümü', PROMPT_VERSION, 'v9');
+eq('prompt sürümü', PROMPT_VERSION, 'v10');
 
 // ── Öğrenme sinyalleri ──────────────────────────────────────────────────────
 
@@ -603,6 +603,24 @@ eq("boş metinde hook raporu boş",
   check('iyi ve kötü örnek görünür', withHooks.includes('%23 · Hiç duydunuz mu?') && withHooks.includes('%61 · Eternal Fire'));
   check('kanıt taslak bölümünden önce', withHooks.indexOf('ÖLÇÜLMÜŞ AÇILIŞLAR') < withHooks.indexOf('## TASLAK ELE ALMA'));
   check('kanıt yoksa bölüm yok', !buildArhavalizePrompt(ctx('60 sn')).system.includes('ÖLÇÜLMÜŞ AÇILIŞLAR'));
+}
+
+// ── Prompt: tutan metinler ──────────────────────────────────────────────────
+
+{
+  const long = Array.from({ length: 300 }, (_, i) => `k${i}`).join(' ');
+  const scriptEv = {
+    sample: 70, wordsGood: 125, numbersGood: 7, wordsBad: 116, numbersBad: 4,
+    good: [{ text: 'Bir dönem Imor maç izliyordu.', ratio: 11.3, words: 5 }, { text: long, ratio: 5, words: 300 }],
+    bad: [{ text: 'Aurora yarın saat 23.30da başlıyor.', ratio: 0.14, words: 5 }],
+  };
+  const sys = buildArhavalizePrompt({ ...ctx('60 sn'), scriptEvidence: scriptEv }).system;
+  check('metin kanıtı bölümü yazılır', sys.includes('## TUTAN METİNLER'));
+  check('tutan ve tutmayan metin görünür', sys.includes('Bir dönem Imor maç izliyordu.') && sys.includes('Aurora yarın'));
+  check('uzun metin kırpılır', sys.includes('k219 …') && !sys.includes('k220'));
+  check('ölçü satırı yazılır', sys.includes('ortanca 125 kelime ve 7 somut sayı'));
+  check('metin kanıtı taslak bölümünden önce', sys.indexOf('TUTAN METİNLER') < sys.indexOf('## TASLAK ELE ALMA'));
+  check('metin kanıtı yoksa bölüm yok', !buildArhavalizePrompt(ctx('60 sn')).system.includes('TUTAN METİNLER'));
 }
 
 // ── Sonuç ───────────────────────────────────────────────────────────────────

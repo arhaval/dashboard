@@ -183,6 +183,102 @@ export function hookEvidence(rows: HookRow[], now: number = Date.now(), count: n
   };
 }
 
+/** Metin kanıtı: izlenmesi oturmuş sayılması için gereken yaş ve bakılan dönem. */
+export const SCRIPT_MIN_AGE_DAYS = 14;
+export const SCRIPT_WINDOW_DAYS = 365;
+/** Bundan kısa döküm (oyun sesi, tek cümle) metin örneği sayılmaz. */
+const SCRIPT_MIN_WORDS = 40;
+/** Bundan az metinle kıyas yapılmaz; Motor bölümü hiç görmez. */
+const SCRIPT_MIN_SAMPLE = 30;
+/** Motor'a giden tutan ve tutmayan metin sayısı. */
+export const SCRIPT_EXAMPLE_COUNT = 3;
+/**
+ * Sponsor, çekiliş ve reklam okumaları metin yüzünden değil amacı yüzünden az
+ * izlenir; dil örneği olarak yanıltır.
+ */
+const SCRIPT_AD_HINT = /(çekiliş|sponsor|indirim kod|promosyon|kupon|kazanan)/i;
+/**
+ * Ortancanın bu katından az izlenen Reels metin yüzünden değil gösterim
+ * yüzünden düşmüştür (deneme Reels'i, dağıtıma girmeyen paylaşım: ilk 3 sn
+ * oranı normal, izlenme yüzlerde). Kötü metin örneği sayılmaz.
+ */
+const SCRIPT_MIN_RATIO = 0.1;
+
+export interface ScriptRow {
+  transcript: string | null;
+  views: number | null;
+  publishedAt: string | null;
+}
+
+export interface ScriptExample {
+  text: string;
+  /** İzlenme / ortanca izlenme. */
+  ratio: number;
+  words: number;
+}
+
+export interface ScriptEvidence {
+  /** Kaç Reels metnine dayanıyor. */
+  sample: number;
+  good: ScriptExample[];
+  bad: ScriptExample[];
+  /** En çok izlenen üçte birin ortanca kelime ve sayı adedi. */
+  wordsGood: number;
+  numbersGood: number;
+  /** En az izlenen üçte birin. */
+  wordsBad: number;
+  numbersBad: number;
+}
+
+const round2 = (v: number) => Math.round(v * 100) / 100;
+const wordsOf = (t: string) => t.split(/\s+/).filter(Boolean);
+/** Ayrı duran sayılar ("CS2" gibi adların içindeki rakam sayılmaz). */
+const numbersIn = (t: string) => (t.match(/(?<![\p{L}\d])\d+(?:[.,]\d+)*/gu) ?? []).length;
+
+function medianNum(v: number[]): number {
+  const s = [...v].sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+/**
+ * Tutan ve tutmayan metinler: Reels seslendirmelerinin tamamı, izlenmesi
+ * ortancanın kaç katı olduğuna göre sıralı. Aynı metin birden çok kez
+ * paylaşıldıysa en çok izleneni kalır. Yeterli veri yoksa null.
+ */
+export function scriptEvidence(rows: ScriptRow[], now: number = Date.now(), count: number = SCRIPT_EXAMPLE_COUNT): ScriptEvidence | null {
+  const byText = new Map<string, { text: string; views: number }>();
+  for (const r of rows) {
+    if (!r.transcript || !r.views || !r.publishedAt) continue;
+    const age = (now - Date.parse(r.publishedAt)) / DAY_MS;
+    if (age < SCRIPT_MIN_AGE_DAYS || age > SCRIPT_WINDOW_DAYS) continue;
+    const text = r.transcript.trim().replace(/\s+/g, ' ');
+    if (wordsOf(text).length < SCRIPT_MIN_WORDS || !TURKISH_HINT.test(text) || SCRIPT_AD_HINT.test(text)) continue;
+    const prev = byText.get(text);
+    if (!prev || prev.views < r.views) byText.set(text, { text, views: r.views });
+  }
+  const list = [...byText.values()];
+  if (list.length < Math.max(SCRIPT_MIN_SAMPLE, count * 2)) return null;
+
+  const mid = medianNum(list.map((x) => x.views));
+  const ranked = list
+    .filter((x) => x.views >= mid * SCRIPT_MIN_RATIO)
+    .map((x) => ({ text: x.text, ratio: round2(x.views / mid), words: wordsOf(x.text).length }))
+    .sort((a, b) => b.ratio - a.ratio);
+  const third = Math.max(1, Math.floor(ranked.length / 3));
+  const top = ranked.slice(0, third);
+  const bottom = ranked.slice(-third);
+  return {
+    sample: ranked.length,
+    good: ranked.slice(0, count),
+    bad: ranked.slice(-count).reverse(),
+    wordsGood: Math.round(medianNum(top.map((x) => x.words))),
+    numbersGood: Math.round(medianNum(top.map((x) => numbersIn(x.text)))),
+    wordsBad: Math.round(medianNum(bottom.map((x) => x.words))),
+    numbersBad: Math.round(medianNum(bottom.map((x) => numbersIn(x.text)))),
+  };
+}
+
 /**
  * MP4 süresi (sn): dosyadaki `mvhd` kutusundan. Instagram API video süresini
  * vermiyor; döküm için indirilen dosyadan okunur. Bulunamazsa null.

@@ -1,5 +1,5 @@
 /** İçerik giriş/kurgu ölçüleri kurallarının testi: src/lib/content-insights.ts */
-import { igInsightColumns, ytInsightColumns, pickDue, REFRESH_DAYS, isIgInsightKind, openingLine, pickTranscribeDue, hookEvidence, mp4DurationSeconds, retentionCurve, retentionAt } from '../src/lib/content-insights';
+import { igInsightColumns, ytInsightColumns, pickDue, REFRESH_DAYS, isIgInsightKind, openingLine, pickTranscribeDue, hookEvidence, scriptEvidence, mp4DurationSeconds, retentionCurve, retentionAt } from '../src/lib/content-insights';
 
 let failed = 0;
 function check(name: string, ok: boolean) {
@@ -70,6 +70,25 @@ check('kanıt: aynı açılış birleşir (ortanca)', ev?.sample === 20 && ev?.g
 check('kanıt: en çok geçilen başta', ev?.bad[0].skipRate === 58);
 check('kanıt: yeni video ve Türkçe olmayan girmez', ev?.good.every((h) => h.skipRate > 5) === true);
 check('kanıt: az veri → null', hookEvidence(hookRows.slice(0, 5), NOW, 4) === null);
+
+const body = (i: number) => `Metin ${i} ` + Array.from({ length: 45 }, (_, k) => `kelime${k}`).join(' ') + ` ${i} sayısı.`;
+const scriptRows = Array.from({ length: 34 }, (_, i) => ({ transcript: body(i), views: 1000 + i * 100, publishedAt: ago(24 * 30) }));
+const se = scriptEvidence([
+  ...scriptRows,
+  { transcript: body(33), views: 500, publishedAt: ago(24 * 30) },
+  { transcript: body(99), views: 99_999, publishedAt: ago(24 * 3) },
+  { transcript: body(98), views: 99_999, publishedAt: ago(24 * 400) },
+  { transcript: 'Kısa metin.', views: 99_999, publishedAt: ago(24 * 30) },
+  { transcript: body(97) + ' Çekiliş için takip edin.', views: 99_999, publishedAt: ago(24 * 30) },
+  { transcript: body(96), views: 10, publishedAt: ago(24 * 30) },
+], NOW, 3);
+check('metin: en çok izlenen başta', se?.good[0].text.startsWith('Metin 33 ') === true);
+check('metin: aynı metin tek, en çok izleneni kalır', se?.sample === 34 && se?.good[0].ratio > 1);
+check('metin: en az izlenen başta', se?.bad[0].text.startsWith('Metin 0 ') === true);
+check('metin: yeni, eski, kısa ve çekiliş girmez', [99, 98, 97].every((n) => !se?.good.some((g) => g.text.startsWith(`Metin ${n} `))));
+check('metin: gösterim dışı kalan kötü örnek sayılmaz', !se?.bad.some((g) => g.text.startsWith('Metin 96 ')));
+check('metin: ölçüler hesaplanır', se?.wordsGood === 49 && se?.numbersGood === 2);
+check('metin: az veri → null', scriptEvidence(scriptRows.slice(0, 10), NOW, 3) === null);
 
 function mvhd(version: 0 | 1, timescale: number, duration: number): Uint8Array {
   const b = new Uint8Array(200);
