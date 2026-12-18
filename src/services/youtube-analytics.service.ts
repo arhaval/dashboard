@@ -541,6 +541,30 @@ export const youtubeAnalyticsService = {
     return { values };
   },
 
+  /**
+   * Bir videonun izlenme eğrisi: videonun her %1'inde izleyicinin ne kadarı
+   * kalıyor (audienceWatchRatio) ve benzer videolara göre puanı
+   * (relativeRetentionPerformance). Analytics yetkisiyle gelir, ek izin istemez.
+   */
+  async queryRetention(
+    videoId: string,
+    startDate: string
+  ): Promise<{ headers: string[]; rows: unknown[][]; error?: string }> {
+    const accessToken = await this.getAccessToken();
+    if (!accessToken) return { headers: [], rows: [], error: (await this.connectionError()) ?? 'YouTube Analytics bağlı değil' };
+    const url =
+      `${REPORTS_URL}?ids=channel==MINE&startDate=${toDay(startDate)}&endDate=${today()}` +
+      `&metrics=audienceWatchRatio,relativeRetentionPerformance&dimensions=elapsedVideoTimeRatio` +
+      `&filters=video==${videoId}`;
+    const res = await fetchReport(url, accessToken);
+    if (!res.ok) {
+      const err = (res.data.error as { message?: string } | undefined)?.message;
+      return { headers: [], rows: [], error: err ?? `Analytics HTTP ${res.status}` };
+    }
+    const headers = ((res.data.columnHeaders ?? []) as { name: string }[]).map((h) => h.name);
+    return { headers, rows: (res.data.rows ?? []) as unknown[][] };
+  },
+
   /** Current cumulative subscriber count via the Data API (no OAuth needed). */
   async fetchSubscribers(): Promise<number | null> {
     const KEY = process.env.YOUTUBE_API_KEY;

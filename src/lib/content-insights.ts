@@ -21,9 +21,10 @@ export type IgInsightKind = 'reels' | 'post' | 'carousel';
 
 /** Medya türüne göre istenen Instagram metrikleri (denenmiş adlar). */
 export const IG_INSIGHT_METRICS: Record<IgInsightKind, readonly string[]> = {
-  reels: ['reach', 'saved', 'shares', 'ig_reels_avg_watch_time', 'reels_skip_rate'],
-  post: ['reach', 'saved', 'shares'],
-  carousel: ['reach', 'saved', 'shares'],
+  reels: ['reach', 'saved', 'shares', 'ig_reels_avg_watch_time', 'ig_reels_video_view_total_time', 'reels_skip_rate'],
+  // Takipçi ve profil ziyareti Reels'te API'de yok (denendi 2026-12-18).
+  post: ['reach', 'saved', 'shares', 'follows', 'profile_visits'],
+  carousel: ['reach', 'saved', 'shares', 'follows', 'profile_visits'],
 };
 
 /** Toplu istek reddedilirse bu metrik çıkarılıp bir kez daha denenir. */
@@ -38,7 +39,10 @@ export interface IgInsightColumns {
   saves: number | null;
   shares: number | null;
   avg_watch_seconds: number | null;
+  total_watch_seconds: number | null;
   skip_rate: number | null;
+  follows: number | null;
+  profile_visits: number | null;
 }
 
 const num = (v: number | undefined): number | null => (v == null || !Number.isFinite(v) ? null : v);
@@ -46,12 +50,16 @@ const round1 = (v: number) => Math.round(v * 10) / 10;
 
 export function igInsightColumns(values: Record<string, number>): IgInsightColumns {
   const watch = num(values.ig_reels_avg_watch_time);
+  const total = num(values.ig_reels_video_view_total_time);
   return {
     reach: num(values.reach),
     saves: num(values.saved),
     shares: num(values.shares),
     avg_watch_seconds: watch == null ? null : round1(watch / MS_PER_SECOND),
+    total_watch_seconds: total == null ? null : Math.round(total / MS_PER_SECOND),
     skip_rate: num(values.reels_skip_rate),
+    follows: num(values.follows),
+    profile_visits: num(values.profile_visits),
   };
 }
 
@@ -60,6 +68,7 @@ export interface YtInsightColumns {
   avg_view_pct: number | null;
   engaged_views: number | null;
   shares: number | null;
+  subscribers_gained: number | null;
 }
 
 export function ytInsightColumns(values: Record<string, number>): YtInsightColumns {
@@ -69,6 +78,7 @@ export function ytInsightColumns(values: Record<string, number>): YtInsightColum
     avg_view_pct: pct == null ? null : round1(pct),
     engaged_views: num(values.engagedViews),
     shares: num(values.shares),
+    subscribers_gained: num(values.subscribersGained),
   };
 }
 
@@ -171,4 +181,60 @@ export function hookEvidence(rows: HookRow[], now: number = Date.now(), count: n
     good: list.slice(0, count),
     bad: list.slice(-count).reverse(),
   };
+}
+
+/**
+ * MP4 süresi (sn): dosyadaki `mvhd` kutusundan. Instagram API video süresini
+ * vermiyor; döküm için indirilen dosyadan okunur. Bulunamazsa null.
+ */
+export function mp4DurationSeconds(buf: Uint8Array): number | null {
+  const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  for (let i = 4; i + 32 <= buf.length; i += 1) {
+    // 'mvhd' = 0x6d 0x76 0x68 0x64
+    if (buf[i] !== 0x6d || buf[i + 1] !== 0x76 || buf[i + 2] !== 0x68 || buf[i + 3] !== 0x64) continue;
+    const version = buf[i + 4];
+    const timescale = version === 1 ? view.getUint32(i + 24) : view.getUint32(i + 16);
+    const duration = version === 1
+      ? view.getUint32(i + 28) * 2 ** 32 + view.getUint32(i + 32)
+      : view.getUint32(i + 20);
+    if (!timescale || !duration) return null;
+    return round1(duration / timescale);
+  }
+  return null;
+}
+
+/** İzlenme eğrisinin bir noktası: videonun `at` kesrinde izleyicinin `watch` oranı kalıyor. */
+export interface RetentionPoint {
+  at: number;
+  watch: number;
+  /** YouTube'un benzer uzunluktaki videolara göre puanı (0–1, 0,5 ortalama). */
+  relative: number | null;
+}
+
+const round3 = (v: number) => Math.round(v * 1000) / 1000;
+
+/** YouTube audienceRetention satırları → eğri. Sütun sırası başlıklardan okunur. */
+export function retentionCurve(headers: string[], rows: unknown[][]): RetentionPoint[] {
+  const iAt = headers.indexOf('elapsedVideoTimeRatio');
+  const iWatch = headers.indexOf('audienceWatchRatio');
+  const iRel = headers.indexOf('relativeRetentionPerformance');
+  if (iAt < 0 || iWatch < 0) return [];
+  return rows
+    .map((r) => ({
+      at: round3(Number(r[iAt])),
+      watch: round3(Number(r[iWatch])),
+      relative: iRel < 0 || r[iRel] == null ? null : round3(Number(r[iRel])),
+    }))
+    .filter((p) => Number.isFinite(p.at) && Number.isFinite(p.watch))
+    .sort((a, b) => a.at - b.at);
+}
+
+/** Eğride `at` kesrindeki (ya da hemen önceki) noktanın izleyici oranı. */
+export function retentionAt(curve: RetentionPoint[], at: number): number | null {
+  let found: number | null = null;
+  for (const p of curve) {
+    if (p.at > at) break;
+    found = p.watch;
+  }
+  return found;
 }

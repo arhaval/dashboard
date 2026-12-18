@@ -1,5 +1,5 @@
 /** İçerik giriş/kurgu ölçüleri kurallarının testi: src/lib/content-insights.ts */
-import { igInsightColumns, ytInsightColumns, pickDue, REFRESH_DAYS, isIgInsightKind, openingLine, pickTranscribeDue, hookEvidence } from '../src/lib/content-insights';
+import { igInsightColumns, ytInsightColumns, pickDue, REFRESH_DAYS, isIgInsightKind, openingLine, pickTranscribeDue, hookEvidence, mp4DurationSeconds, retentionCurve, retentionAt } from '../src/lib/content-insights';
 
 let failed = 0;
 function check(name: string, ok: boolean) {
@@ -7,7 +7,9 @@ function check(name: string, ok: boolean) {
   process.stdout.write(`${ok ? '✓' : '✗'} ${name}\n`);
 }
 
-const ig = igInsightColumns({ reach: 13097, saved: 37, shares: 24, ig_reels_avg_watch_time: 23428, reels_skip_rate: 39.2 });
+const ig = igInsightColumns({ reach: 13097, saved: 37, shares: 24, ig_reels_avg_watch_time: 23428, ig_reels_video_view_total_time: 316699734, reels_skip_rate: 39.2 });
+check('IG toplam izlenme süresi sn', ig.total_watch_seconds === 316700);
+check('IG takip ve profil (gönderi)', igInsightColumns({ follows: 3, profile_visits: 55 }).follows === 3 && igInsightColumns({ profile_visits: 55 }).profile_visits === 55);
 check('IG izlenme süresi ms → sn', ig.avg_watch_seconds === 23.4);
 check('IG saved → saves', ig.saves === 37);
 check('IG skip rate aynen', ig.skip_rate === 39.2);
@@ -18,6 +20,7 @@ check('gerçek 0 korunur', post.saves === 0);
 const yt = ytInsightColumns({ averageViewDuration: 41, averageViewPercentage: 72.456, engagedViews: 900, shares: 3 });
 check('YT yüzde yuvarlanır', yt.avg_view_pct === 72.5);
 check('YT süre', yt.avg_view_seconds === 41 && yt.engaged_views === 900);
+check('YT abone kazancı', ytInsightColumns({ subscribersGained: 12 }).subscribers_gained === 12);
 check('YT eksik metrik null', ytInsightColumns({}).engaged_views === null);
 
 check('tür süzgeci', isIgInsightKind('reels') && !isIgInsightKind('video') && !isIgInsightKind(null));
@@ -67,6 +70,29 @@ check('kanıt: aynı açılış birleşir (ortanca)', ev?.sample === 20 && ev?.g
 check('kanıt: en çok geçilen başta', ev?.bad[0].skipRate === 58);
 check('kanıt: yeni video ve Türkçe olmayan girmez', ev?.good.every((h) => h.skipRate > 5) === true);
 check('kanıt: az veri → null', hookEvidence(hookRows.slice(0, 5), NOW, 4) === null);
+
+function mvhd(version: 0 | 1, timescale: number, duration: number): Uint8Array {
+  const b = new Uint8Array(200);
+  const v = new DataView(b.buffer);
+  const at = 40;
+  b.set([0x6d, 0x76, 0x68, 0x64], at);
+  b[at + 4] = version;
+  if (version === 1) { v.setUint32(at + 24, timescale); v.setUint32(at + 28, 0); v.setUint32(at + 32, duration); }
+  else { v.setUint32(at + 16, timescale); v.setUint32(at + 20, duration); }
+  return b;
+}
+check('mp4 süre (v0)', mp4DurationSeconds(mvhd(0, 1000, 42_500)) === 42.5);
+check('mp4 süre (v1)', mp4DurationSeconds(mvhd(1, 90_000, 2_700_000)) === 30);
+check('mp4 süre yok → null', mp4DurationSeconds(new Uint8Array(100)) === null);
+
+const curve = retentionCurve(
+  ['elapsedVideoTimeRatio', 'audienceWatchRatio', 'relativeRetentionPerformance'],
+  [[0.5, 0.41234, 0.6], [0, 1.2, 0.5], [0.1, 0.7, null], [1, 0.2, 0.4]],
+);
+check('eğri sıralı', curve.map((p) => p.at).join() === '0,0.1,0.5,1');
+check('eğri yuvarlanır', curve[2].watch === 0.412);
+check('eğri: ara noktada önceki değer', retentionAt(curve, 0.3) === 0.7);
+check('eğri: başlık yoksa boş', retentionCurve(['x'], [[1]]).length === 0);
 
 if (failed) { process.stdout.write(`\n${failed} test başarısız\n`); process.exit(1); }
 process.stdout.write('\nhepsi geçti\n');
