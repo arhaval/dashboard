@@ -49,7 +49,9 @@ export async function updateSession(request: NextRequest) {
   // CRON_SECRET (Vercel sends it as `Authorization: Bearer <secret>`).
   // /offline holds no data; the service worker stores it at install time, which
   // can happen before login. A stored redirect cannot be shown offline.
-  const publicRoutes = ['/login', '/auth/callback', '/api/cron', '/offline'];
+  // /api/ingest de oturum tasimaz: dis servis (Grok) cerezle degil,
+  // Authorization: Bearer <INGEST_TOKEN> ile kendini dogrular.
+  const publicRoutes = ['/login', '/auth/callback', '/api/cron', '/offline', '/api/ingest'];
   const isPublicRoute = publicRoutes.some((route) =>
     request.nextUrl.pathname.startsWith(route)
   );
