@@ -20,7 +20,7 @@ import {
   batchSchema,
   dedupeByTweetId,
   futureWarnings,
-  presentCounters,
+  rowFields,
 } from '@/lib/ingest/x-posts';
 
 export const dynamic = 'force-dynamic';
@@ -67,17 +67,9 @@ export async function POST(request: Request) {
   const simdi = new Date().toISOString();
 
   const satirlar = tweets.map((t) => ({
-    tweet_id: t.tweet_id,
-    tweet_url: t.tweet_url,
-    text: t.text,
-    posted_at: new Date(t.posted_at).toISOString(),
-    post_type: t.post_type,
-    is_thread: t.is_thread,
-    has_media: t.has_media,
-    media_type: t.media_type,
+    ...rowFields(t),
     source: KAYNAK,
     updated_at: simdi,
-    ...presentCounters(t),
   }));
 
   const { error } = await db.from('x_posts').upsert(satirlar, { onConflict: 'tweet_id' });

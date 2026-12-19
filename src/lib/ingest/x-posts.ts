@@ -52,9 +52,13 @@ export const tweetSchema = z.object({
     .string()
     .refine((s) => !Number.isNaN(Date.parse(s)), 'posted_at ISO-8601 olmalı'),
   post_type: z.enum(POST_TYPES),
-  is_thread: z.boolean().optional().default(false),
-  has_media: z.boolean().optional().default(false),
-  media_type: z.enum(MEDIA_TYPES).optional().default('none'),
+  // DİKKAT: burada .default() YOK. Varsayılan verilirse "gönderilmedi" ile
+  // "false" ayrışmaz ve kısmi gönderim mevcut değeri ezer — video olan bir
+  // tweet, medyasız gönderilen bir güncellemede 'none'a düşer. Yeni satırın
+  // varsayılanını veritabanı sütunu veriyor (DEFAULT FALSE / 'none').
+  is_thread: z.boolean().optional(),
+  has_media: z.boolean().optional(),
+  media_type: z.enum(MEDIA_TYPES).optional(),
   ...sayacSekli,
 });
 
@@ -83,6 +87,28 @@ export function presentCounters(input: XPostCountersInput): XPostCounters {
     out[key] = value;
   }
   return out;
+}
+
+/**
+ * Bir tweet'in veritabanına yazılacak alanları.
+ *
+ * Gönderilmeyen alan sonuçta HİÇ yer almaz, böylece upsert mevcut değeri
+ * korur. Zorunlu alanlar (kimlik, metin, tarih, tür) her gönderimde geldiği
+ * için hep yazılır; geri kalanı varsa yazılır.
+ */
+export function rowFields(t: TweetInput): Record<string, unknown> {
+  const row: Record<string, unknown> = {
+    tweet_id: t.tweet_id,
+    tweet_url: t.tweet_url,
+    text: t.text,
+    posted_at: new Date(t.posted_at).toISOString(),
+    post_type: t.post_type,
+    ...presentCounters(t),
+  };
+  if (t.is_thread !== undefined) row.is_thread = t.is_thread;
+  if (t.has_media !== undefined) row.has_media = t.has_media;
+  if (t.media_type !== undefined) row.media_type = t.media_type;
+  return row;
 }
 
 /**

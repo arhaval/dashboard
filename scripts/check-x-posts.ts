@@ -21,6 +21,7 @@ import {
   dedupeByTweetId,
   futureWarnings,
   presentCounters,
+  rowFields,
   tweetSchema,
   type TweetInput,
 } from '../src/lib/ingest/x-posts';
@@ -69,13 +70,15 @@ check('eksik sayaç serbest', tweetSchema.safeParse({
   posted_at: '2026-12-18T18:30:00Z', post_type: 'reply',
 }).success);
 
-const varsayilan = tweetSchema.parse({
+// Varsayılan VERİLMEMELİ: verilirse "gönderilmedi" ile "false" ayrışmaz ve
+// kısmi güncelleme mevcut değeri ezer.
+const eksikli = tweetSchema.parse({
   tweet_id: '1', tweet_url: 'https://x.com/a/status/1', text: 'x',
   posted_at: '2026-12-18T18:30:00Z', post_type: 'reply',
 });
-eq('is_thread varsayılanı', varsayilan.is_thread, false);
-eq('has_media varsayılanı', varsayilan.has_media, false);
-eq('media_type varsayılanı', varsayilan.media_type, 'none');
+eq('is_thread varsayılan almaz', eksikli.is_thread, undefined);
+eq('has_media varsayılan almaz', eksikli.has_media, undefined);
+eq('media_type varsayılan almaz', eksikli.media_type, undefined);
 
 // ── 2. Şema: bozuk veri reddedilir ──────────────────────────────────────────
 
@@ -119,6 +122,38 @@ eq('sıfır yazılır', sifirli.likes, 0);
 check('sıfır atlanmaz', 'likes' in sifirli, sifirli);
 
 eq('hepsi boşsa hiçbir şey yazılmaz', presentCounters({}), {});
+
+// ── 4b. Aynı kural medya alanlarında da geçerli ─────────────────────────────
+//
+// Bu kural bir kez delindi: şemada .default() vardı, gönderilmeyen has_media
+// false'a dönüyordu ve kısmi güncelleme video olan tweet'i 'none'a düşürüyordu.
+// Canlıda görüldü (SINAMA_1, 2026-12-20).
+
+const tamSatir = rowFields(tweetSchema.parse(tweet()));
+eq('medyalı tweet yazılır: has_media', tamSatir.has_media, true);
+eq('medyalı tweet yazılır: media_type', tamSatir.media_type, 'video');
+
+const kismiSatir = rowFields(tweetSchema.parse({
+  tweet_id: 'A', tweet_url: 'https://x.com/a/status/1', text: 'x',
+  posted_at: '2026-12-18T18:30:00Z', post_type: 'normal', impressions: 61000,
+}));
+check('gönderilmeyen has_media yazılmaz', !('has_media' in kismiSatir), kismiSatir);
+check('gönderilmeyen media_type yazılmaz', !('media_type' in kismiSatir), kismiSatir);
+check('gönderilmeyen is_thread yazılmaz', !('is_thread' in kismiSatir), kismiSatir);
+eq('kısmi gönderimde sayaç yazılır', kismiSatir.impressions, 61000);
+
+// false bir değerdir, yokluk değil: "bu tweet thread değil" yazılmalı.
+const acikFalse = rowFields(tweetSchema.parse({
+  tweet_id: 'A', tweet_url: 'https://x.com/a/status/1', text: 'x',
+  posted_at: '2026-12-18T18:30:00Z', post_type: 'normal', has_media: false,
+}));
+check('açıkça false yazılır', acikFalse.has_media === false, acikFalse);
+
+// Zorunlu alanlar her gönderimde gelir, hep yazılır.
+check('zorunlu alanlar hep yazılır',
+  ['tweet_id', 'tweet_url', 'text', 'posted_at', 'post_type'].every((k) => k in kismiSatir),
+  kismiSatir);
+eq('posted_at ISO-8601 normalize edilir', kismiSatir.posted_at, '2026-12-18T18:30:00.000Z');
 
 // ── 5. Aynı tweet iki kez gelirse tek satır, sonuncusu kazanır ──────────────
 
