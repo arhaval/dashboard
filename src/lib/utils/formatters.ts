@@ -47,6 +47,20 @@ export function formatDate(dateString: string): string {
   return new Date(dateString).toLocaleDateString('tr-TR', dateFormatOptions);
 }
 
+/**
+ * Bir adresin okunur alan adı: "https://www.hltv.org/news/1" → "hltv.org".
+ * Tam adres bağlantı metni olarak satırı taşırıyor; alan adı hem kısa hem de
+ * kaynağın güvenilir olup olmadığını tek bakışta söylüyor.
+ * Ayrıştırılamayan adres olduğu gibi döner.
+ */
+export function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+}
+
 /** Format a large number with K/M suffix (e.g. 1.2K, 3.5M) */
 /** Okunur kısa sayı: "52,3 bin", "1,23 milyon", "840". */
 export function compactTR(n: number): string {

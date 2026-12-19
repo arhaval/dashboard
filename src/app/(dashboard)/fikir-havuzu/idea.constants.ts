@@ -57,6 +57,12 @@ export interface IdeaDTO {
   hook_type: HookType | null;
   /** Tek satırlık gerekçe: bu kanca neden tutar. */
   why_it_works: string | null;
+  /** Fikri kim düşürdü: 'grok' dış akış, null ekip (panelden girilmiş). */
+  source: string | null;
+  /** Dış akışta haberin kaynağı; elle girilen fikirlerde null. */
+  source_url: string | null;
+  /** Dış akışın gönderdiği hazır taslak; elle girilen fikirlerde null. */
+  draft_text: string | null;
   created_at: string;
   counts: VoteCounts;
   my_vote: VoteType | null;

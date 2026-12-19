@@ -5,7 +5,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { EmptyState } from '@/components/ui/empty-state';
-import { Lightbulb, Plus, ThumbsUp, ThumbsDown, HelpCircle, Sparkles, Trash2, ArrowRight, Users, X, Check, Pencil, Archive, ArchiveRestore, Magnet } from 'lucide-react';
+import { Lightbulb, Plus, ThumbsUp, ThumbsDown, HelpCircle, Sparkles, Trash2, ArrowRight, Users, X, Check, Pencil, Archive, ArchiveRestore, Magnet, ExternalLink } from 'lucide-react';
 import { Button, buttonClass } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -20,8 +20,9 @@ import { LABEL_META } from '../icerik-performansi/perf.constants';
 import { createIdea, updateIdea, voteIdea, deleteIdea, rejectIdea, approveIdea, evaluateIdea, archiveIdea } from './actions';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog } from '@/components/ui/dialog';
+import { Badge } from '@/components/ui/badge';
 import { FilterChip } from '@/components/ui/filter-chip';
-import { cn } from '@/lib/utils';
+import { cn, hostOf } from '@/lib/utils';
 import { PageAction } from '@/components/layout/page-action';
 
 const VOTE_BUTTONS: { type: VoteType; icon: typeof ThumbsUp }[] = [
@@ -194,6 +195,7 @@ function IdeaCard({ idea, onOpen }: { idea: IdeaDTO; onOpen: () => void }) {
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ backgroundColor: cat.bg, color: cat.color }}>{cat.label}</span>
         {idea.hook_type && <HookBadge hook={idea.hook_type} />}
+        {idea.source === 'grok' && <Badge tone="info" size="sm">Grok</Badge>}
         {idea.is_mine && (
           <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]">senin</span>
         )}
@@ -271,10 +273,13 @@ function IdeaDetail({ idea, isAdmin, commentsEnabled, onClose, onEdit }: {
         <div className="flex flex-1 flex-wrap items-center gap-1.5">
           <span className="rounded-full px-2.5 py-1 text-[11px] font-semibold" style={{ backgroundColor: cat.bg, color: cat.color }}>{cat.label}</span>
           {idea.hook_type && <HookBadge hook={idea.hook_type} size="md" />}
+          {idea.source === 'grok' && <Badge tone="info">Grok</Badge>}
           {idea.status !== 'OPEN' && (
             <span className="rounded-full px-2.5 py-1 text-[11px] font-semibold" style={{ backgroundColor: STATUS_META[idea.status].bg, color: STATUS_META[idea.status].color }}>{STATUS_META[idea.status].label}</span>
           )}
-          {isAdmin && idea.author_name && (
+          {/* Dış akışın yazarı yok; rozet zaten "Grok" diyor, "Yazan: —" eksik
+              veri gibi okunuyordu. */}
+          {isAdmin && idea.author_name && !idea.source && (
             <span className="text-[11px] text-[var(--color-text-muted)]">Yazan: {idea.author_name}</span>
           )}
         </div>
@@ -296,6 +301,31 @@ function IdeaDetail({ idea, isAdmin, commentsEnabled, onClose, onEdit }: {
           <span className="mr-1.5 text-xs font-medium text-[var(--color-text-muted)]">Neden tutar</span>
           {idea.why_it_works}
         </p>
+      )}
+
+      {/* Dış akıştan gelen haber: kaynağı okumadan fikri değerlendiremezsin. */}
+      {idea.source_url && (
+        <p className="mt-3 text-[13px]">
+          <span className="mr-1.5 text-xs font-medium text-[var(--color-text-muted)]">Kaynak</span>
+          <a
+            href={idea.source_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 break-all text-[var(--color-text-primary)] underline underline-offset-2"
+          >
+            {hostOf(idea.source_url)}
+            <ExternalLink className="h-3 w-3 shrink-0" aria-hidden />
+          </a>
+        </p>
+      )}
+
+      {idea.draft_text && (
+        <div className="mt-3">
+          <p className="mb-1 text-xs font-medium text-[var(--color-text-muted)]">Gelen taslak</p>
+          <p className="surface-control whitespace-pre-wrap rounded-[var(--radius-md)] p-3 text-[13px] leading-relaxed text-[var(--color-text-secondary)]">
+            {idea.draft_text}
+          </p>
+        </div>
       )}
 
       {/* Real outcome across every platform this idea's content went out on */}

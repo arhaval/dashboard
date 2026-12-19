@@ -7,6 +7,7 @@ export {
   formatCurrency,
   formatDate,
   formatNumber,
+  hostOf,
   getWorkTypeLabel,
   getWorkStatusLabel,
   getContentLengthLabel,

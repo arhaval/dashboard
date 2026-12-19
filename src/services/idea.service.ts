@@ -28,6 +28,8 @@ interface IdeaRow {
   suggested_platforms: SuggestPlatform[] | null; suggested_format: string | null;
   /** Migration öncesi satırlarda anahtar hiç yok — bu yüzden opsiyonel. */
   hook_type?: string | null; why_it_works?: string | null;
+  /** Dış akış (Grok) alanları; panelden girilen fikirlerde boş. */
+  source?: string | null; source_url?: string | null; draft_text?: string | null;
 }
 interface VoteRow { idea_id: string; voter_id: string; vote: VoteType }
 
@@ -249,6 +251,9 @@ export const ideaService = {
       suggested_format: i.suggested_format,
       hook_type: parseHookType(i.hook_type),
       why_it_works: i.why_it_works ?? null,
+      source: i.source ?? null,
+      source_url: i.source_url ?? null,
+      draft_text: i.draft_text ?? null,
       created_at: i.created_at,
       counts: countsByIdea.get(i.id) ?? emptyCounts(),
       my_vote: myVoteByIdea.get(i.id) ?? null,
