@@ -1,11 +1,12 @@
-// Arhaval Dashboard — Service Worker v5
+// Arhaval Dashboard — Service Worker v6
 // v5: ana sayfa kurulumda saklanmaz (o kopya hep yenisinin önüne geçiyordu)
 // v4: yeni tasarım (2026-12-17) — eski çevrimdışı ekran ve açılış görselleri silinsin.
 // Görünüm değişen her yayında bu sürüm artırılır.
 // v3: sürüm artışı eski önbellekleri siler (dev'de takılı kalan eski CSS dahil);
 // localhost istekleri hiç yakalanmaz — dev'de dosya adları sabit, cache-first
 // eski stili vermeye devam ediyordu.
-const CACHE_VERSION = 'arhaval-v5';
+// v6: bildirime basınca açılmıyordu (iOS'ta navigate() hata fırlatıyor).
+const CACHE_VERSION = 'arhaval-v6';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const DYNAMIC_CACHE = `${CACHE_VERSION}-dynamic`;
 
@@ -144,20 +145,49 @@ self.addEventListener('push', (event) => {
   );
 });
 
+// Bildirime basınca uygulamayı aç ve ilgili sayfaya git.
+//
+// iOS tuzağı: WindowClient.navigate() WebKit'te desteklenmiyor ve ÇAĞRILDIĞINDA
+// HATA FIRLATIYOR. Eski sürümde bu hata bütün işleyiciyi düşürüyordu — ne
+// odaklanma, ne openWindow; bildirime basınca hiçbir şey olmuyordu (iPhone'da
+// doğrulandı, 2026-12-20).
+//
+// Yeni akış: önce pencereye odaklan (her yerde çalışır), sonra yönlendirmeyi
+// DENE; olmazsa sayfaya mesaj gönder, yönlendirmeyi uygulama kendi yapsın.
+// Açık pencere yoksa yenisini aç.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const url = event.notification.data?.url || '/';
+  const target = new URL(url, self.location.origin).href;
+
   event.waitUntil(
-    self.clients
-      .matchAll({ type: 'window', includeUncontrolled: true })
-      .then((clients) => {
-        for (const client of clients) {
-          if (client.url.includes(self.location.origin) && 'focus' in client) {
-            client.navigate(url);
-            return client.focus();
+    (async () => {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+
+      for (const client of windows) {
+        if (!client.url.startsWith(self.location.origin)) continue;
+        try {
+          await client.focus();
+        } catch {
+          continue; // bu pencereye odaklanılamadı, sıradakine bak
+        }
+        // Uygulama açıksa yönlendirmeyi kendisi yapsın: iOS'ta navigate yok.
+        try {
+          client.postMessage({ type: 'bildirim-tikla', url });
+        } catch {
+          /* mesaj gitmezse aşağıdaki navigate denemesi kalıyor */
+        }
+        if (typeof client.navigate === 'function') {
+          try {
+            await client.navigate(target);
+          } catch {
+            /* iOS: desteklenmiyor — postMessage yolu devrede */
           }
         }
-        return self.clients.openWindow(url);
-      })
+        return;
+      }
+
+      await self.clients.openWindow(target);
+    })()
   );
 });

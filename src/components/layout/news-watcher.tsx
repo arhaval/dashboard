@@ -11,6 +11,7 @@
  */
 
 import * as React from 'react';
+import { useRouter } from 'next/navigation';
 import { ToastStack, type ToastItem } from '@/components/ui/toast';
 
 /** Kaç saniyede bir sorulacak. */
@@ -27,6 +28,25 @@ interface NewsRow {
 
 export function NewsWatcher() {
   const [items, setItems] = React.useState<ToastItem[]>([]);
+  const router = useRouter();
+
+  // Telefonda bildirime basınca yönlendirmeyi UYGULAMA yapar: iOS'ta servis
+  // çalışanının WindowClient.navigate() çağrısı desteklenmiyor. Servis çalışanı
+  // uygulamayı öne getirip adresi mesajla yolluyor, gerisi burada.
+  React.useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+
+    function mesaj(event: MessageEvent) {
+      const data = event.data as { type?: string; url?: string } | null;
+      if (data?.type !== 'bildirim-tikla' || !data.url) return;
+      // Yalnız kendi içimizde gezinilir; dışarıdan gelen adres yönlendirmez.
+      if (!data.url.startsWith('/')) return;
+      router.push(data.url);
+    }
+
+    navigator.serviceWorker.addEventListener('message', mesaj);
+    return () => navigator.serviceWorker.removeEventListener('message', mesaj);
+  }, [router]);
 
   React.useEffect(() => {
     let durduruldu = false;
