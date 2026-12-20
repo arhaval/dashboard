@@ -209,7 +209,12 @@ export const ideaService = {
     const isAdmin = user.role === 'ADMIN';
 
     const [{ data: ideaData }, { data: voteData }, { data: userData }] = await Promise.all([
-      admin.from('ideas').select('*').order('created_at', { ascending: false }),
+      // Dış akıştan gelen haber havuza girmez: X Masası'nda duruyor.
+      // Haber bozulabilir bir şey (iki günde ölür), fikir ise aylarca bekler;
+      // aynı listede durunca "Bu haftanın konuları" sıralaması her gece gelen
+      // haberle doluyor ve ekibin fikirlerini aşağı itiyordu. "Havuza al"
+      // denen haber source'unu bırakır ve buraya katılır.
+      admin.from('ideas').select('*').is('source', null).order('created_at', { ascending: false }),
       admin.from('idea_votes').select('idea_id, voter_id, vote'),
       isAdmin ? admin.from('users').select('id, full_name') : Promise.resolve({ data: [] as { id: string; full_name: string }[] }),
     ]);

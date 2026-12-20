@@ -1,0 +1,122 @@
+/**
+ * X Masası'nın verisi. Hesabı src/lib/x-desk.ts yapar; burası yalnızca okur.
+ *
+ * x_posts ve ideas RLS altında; admin istemcisiyle okunur ve sayfa admin
+ * yetkisi ister. Tweet'lerin ham listesi DIŞARI ÇIKMAZ: ekran özet gösteriyor,
+ * yüzlerce satırı istemciye yollamak hem gereksiz hem ağır.
+ */
+
+import { createAdminClient } from '@/lib/supabase/admin';
+import { daysAgoTR, todayTR, weekStartOf, addDaysISO } from '@/lib/utils/dates';
+import {
+  WINDOW_DAYS,
+  bestTweet,
+  dayElapsed,
+  dayVerdict,
+  daySummary,
+  scoreTweets,
+  topTopicsByViews,
+  type DaySummary,
+  type ScoredTweet,
+  type TweetRow,
+  type XGroupStat,
+} from '@/lib/x-desk';
+
+/** Günün gidişatı kaç günlük geçmişe göre ölçülür. */
+const RECENT_DAYS = 14;
+
+export interface NewsItem {
+  id: string;
+  title: string;
+  sourceUrl: string | null;
+  draftText: string | null;
+  createdAt: string;
+}
+
+export interface XDeskView {
+  /** Hiç tweet yoksa ekran "veri bekleniyor" der; boş kart dizisi göstermez. */
+  hasTweets: boolean;
+  today: DaySummary;
+  yesterday: DaySummary;
+  verdict: ReturnType<typeof dayVerdict>;
+  /** Son 14 günün günlük özeti; küçük grafik için. */
+  recent: DaySummary[];
+  week: { from: string; to: string; summary: DaySummary; best: ScoredTweet | null };
+  topics: XGroupStat[];
+  news: NewsItem[];
+}
+
+export const xDeskService = {
+  async getView(now: Date = new Date()): Promise<XDeskView> {
+    const db = createAdminClient();
+    const today = todayTR(now);
+    const windowStart = daysAgoTR(WINDOW_DAYS, now);
+
+    const [{ data: tweetRows }, { data: ideaRows }] = await Promise.all([
+      db
+        .from('x_posts')
+        .select(
+          'tweet_id, tweet_url, text, posted_at, post_type, is_thread, has_media, media_type, impressions, likes, replies, reposts, quotes, bookmarks'
+        )
+        // Pencere TR gününe göre; sınırda bir gün kaçmasın diye bir gün geniş alınıyor.
+        .gte('posted_at', `${windowStart}T00:00:00+03:00`)
+        .order('posted_at', { ascending: false }),
+      db
+        .from('ideas')
+        .select('id, title, source_url, draft_text, created_at')
+        .eq('source', 'grok')
+        .eq('status', 'OPEN')
+        .order('created_at', { ascending: false })
+        .limit(20),
+    ]);
+
+    const tweets = (tweetRows ?? []) as TweetRow[];
+    const scored = scoreTweets(tweets, now.getTime());
+
+    const recent: DaySummary[] = [];
+    for (let i = RECENT_DAYS - 1; i >= 0; i -= 1) {
+      recent.push(daySummary(tweets, daysAgoTR(i, now)));
+    }
+
+    const todaySummary = daySummary(tweets, today);
+    // Hafta Pazartesi başlar; panelin her yerinde böyle.
+    const weekFrom = weekStartOf(today);
+    const weekTo = addDaysISO(weekFrom, 6);
+
+    return {
+      hasTweets: tweets.length > 0,
+      today: todaySummary,
+      yesterday: daySummary(tweets, daysAgoTR(1, now)),
+      verdict: dayVerdict(todaySummary, recent, dayElapsed(now)),
+      recent,
+      week: {
+        from: weekFrom,
+        to: weekTo,
+        summary: weekSummary(tweets, weekFrom, weekTo),
+        best: bestTweet(scored, weekFrom, weekTo),
+      },
+      topics: topTopicsByViews(scored, 5),
+      news: (ideaRows ?? []).map((r) => ({
+        id: r.id as string,
+        title: r.title as string,
+        sourceUrl: (r.source_url as string | null) ?? null,
+        draftText: (r.draft_text as string | null) ?? null,
+        createdAt: r.created_at as string,
+      })),
+    };
+  },
+};
+
+/** Haftanın toplamı: günlük özetlerin toplamı, aynı gün sınırıyla. */
+function weekSummary(tweets: TweetRow[], from: string, to: string): DaySummary {
+  let day = from;
+  const total: DaySummary = { day: from, tweets: 0, impressions: 0, engagements: 0 };
+  while (day <= to) {
+    const d = daySummary(tweets, day);
+    total.tweets += d.tweets;
+    total.impressions += d.impressions;
+    total.engagements += d.engagements;
+    day = addDaysISO(day, 1);
+  }
+  return total;
+}
