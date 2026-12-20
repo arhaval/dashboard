@@ -47,9 +47,12 @@ export function ToastStack({
 
   // Telefonda alt sekme çubuğunun üstünde durur: çubuk 57px (ölçüldü) +
   // güvenli alan + 12px boşluk. Çubuk lg'de gizlendiği için orada 12px.
+  //
+  // z-40: Dialog z-50. Bildirim pencerenin üstüne binince açık haberin
+  // düğmelerini kapatıyordu — okunan şeyin önüne geçmemeli.
   return (
     <div
-      className="pointer-events-none fixed right-3 bottom-[calc(69px+env(safe-area-inset-bottom))] z-50 flex w-[min(360px,calc(100vw-24px))] flex-col gap-2 lg:bottom-3"
+      className="pointer-events-none fixed right-3 bottom-[calc(69px+env(safe-area-inset-bottom))] z-40 flex w-[min(360px,calc(100vw-24px))] flex-col gap-2 lg:bottom-3"
       role="status"
       aria-live="polite"
     >

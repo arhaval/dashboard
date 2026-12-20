@@ -84,7 +84,9 @@ export async function POST(request: Request) {
     roles: ['ADMIN'],
     title: 'Yeni haber',
     body: title,
-    url: '/social/x',
+    // Doğrudan o haberin penceresine açılır: bildirime basan kişi listede
+    // haberi aramasın, tam metni ve kopyalama düğmesini hemen görsün.
+    url: `/social/x?acik=${data.id}`,
     // Aynı haber için ikinci bildirim üst üste binsin, yığılmasın.
     tag: `haber-${data.id}`,
   });

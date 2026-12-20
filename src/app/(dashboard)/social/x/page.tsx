@@ -18,16 +18,21 @@ export const dynamic = 'force-dynamic';
 export default async function XDeskPage({
   searchParams,
 }: {
-  searchParams: Promise<{ haber?: string }>;
+  searchParams: Promise<{ haber?: string; acik?: string }>;
 }) {
   const currentUser = await userService.getCurrentUser();
   if (!currentUser) redirect('/login');
 
-  const { haber } = await searchParams;
+  const { haber, acik } = await searchParams;
   const filter = haber === 'take' || haber === 'skip' ? haber : 'pending';
 
   const view = await xDeskService.getView(new Date(), filter);
   return (
-    <XDeskViewPanel view={view} isAdmin={currentUser.role === 'ADMIN'} filter={filter} />
+    <XDeskViewPanel
+      view={view}
+      isAdmin={currentUser.role === 'ADMIN'}
+      filter={filter}
+      openId={acik ?? null}
+    />
   );
 }

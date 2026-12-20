@@ -13,13 +13,13 @@ import { FilterLink } from '@/components/ui/filter-chip';
 import { EmptyState } from '@/components/ui/empty-state';
 import { KpiCard } from '@/components/ui/kpi-card';
 import { Panel, PanelBody, PanelHeader } from '@/components/ui/panel';
-import { buttonClass } from '@/components/ui/button';
 import { hostOf } from '@/lib/utils';
 import { compactTR } from '@/lib/utils/formatters';
 import { formatRatio } from '@/lib/what-works';
 import { MEDIA_TYPE_LABELS, engagementOf, groupVerdict } from '@/lib/x-desk';
 import type { XDeskView } from '@/services/x-desk.service';
-import { MoveToPoolButton, NewsDecisionButtons } from './news-actions';
+import { NewsDecisionButtons } from './news-actions';
+import { NewsOpener } from './news-dialog';
 
 const VERDICT_TEXT = {
   good: 'İyi gidiyor',
@@ -40,17 +40,20 @@ export function XDeskViewPanel({
   view,
   isAdmin,
   filter,
+  openId,
 }: {
   view: XDeskView;
   isAdmin: boolean;
   filter: 'pending' | 'take' | 'skip';
+  /** Adreste ?acik=<id> varsa o haberin penceresi açılır (bildirimden gelince). */
+  openId: string | null;
 }) {
   return (
     // Haber en üstte: ekranın günlük işi bu — sabah açıldığında ilk görülmesi
     // gereken "bugün ne anlatabilirim". Sayılar ve ölçüm altında kalır;
     // onlara her gün değil arada bakılır.
     <div className="flex flex-col gap-5">
-      <NewsSection view={view} isAdmin={isAdmin} filter={filter} />
+      <NewsSection view={view} isAdmin={isAdmin} filter={filter} openId={openId} />
       <TodaySection view={view} />
       <WeekSection view={view} />
       <TopicsSection view={view} />
@@ -308,10 +311,12 @@ function NewsSection({
   view,
   isAdmin,
   filter,
+  openId,
 }: {
   view: XDeskView;
   isAdmin: boolean;
   filter: 'pending' | 'take' | 'skip';
+  openId: string | null;
 }) {
   const sayi = { pending: view.newsCounts.pending, take: view.newsCounts.take, skip: view.newsCounts.skip };
   return (
@@ -337,58 +342,38 @@ function NewsSection({
         {view.news.length === 0 ? (
           <p className="text-[13px] text-[var(--color-text-muted)]">{BOS_METIN[filter]}</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-[var(--color-border)]">
+          // Her haber kendi kutusunda. Önce alt alta ince çizgiyle ayrılmış
+          // satırlardı ve taslak, kaynak notları, düğmeler aynı blokta
+          // olduğu için nerede bir haberin bitip diğerinin başladığı
+          // seçilmiyordu. Taslak da listeden çıktı: tam metin pencerede.
+          <ul className="flex flex-col gap-2">
             {view.news.map((n) => (
-              <li key={n.id} className="py-3 first:pt-0 last:pb-0">
-                {/* Telefonda başlık kendi satırını alır (basis-full): yanında
-                    düğmelerle paylaşınca üç satıra sıkışıyordu. */}
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <p className="min-w-0 flex-1 basis-full text-[13px] font-medium text-[var(--color-text-primary)] sm:basis-auto">
-                    {n.title}
-                  </p>
-                  <span className="flex shrink-0 flex-wrap items-start gap-1">
-                    {isAdmin && <NewsDecisionButtons ideaId={n.id} decision={n.decision} />}
-                    {isAdmin && <MoveToPoolButton ideaId={n.id} />}
+              <li key={n.id} className="surface-control rounded-[var(--radius-md)] p-3">
+                <NewsOpener news={n} isAdmin={isAdmin} openId={openId} />
+
+                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  {n.sourceUrl && (
                     <a
-                      href={`/motor?fikir=${n.id}`}
-                      className={buttonClass({ variant: 'ghost', size: 'sm' })}
+                      href={n.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs text-[var(--color-text-muted)] underline underline-offset-2"
                     >
-                      Metin yaz
+                      {hostOf(n.sourceUrl)}
+                      <ExternalLink className="h-3 w-3 shrink-0" aria-hidden />
                     </a>
-                  </span>
+                  )}
+                  {n.decision && (
+                    <Badge tone={n.decision === 'take' ? 'success' : 'neutral'} size="sm">
+                      {n.decision === 'take' ? 'Gireceğiz' : 'Geçtik'}
+                    </Badge>
+                  )}
                 </div>
 
-                {n.sourceUrl && (
-                  <a
-                    href={n.sourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-1 inline-flex items-center gap-1 text-xs text-[var(--color-text-muted)] underline underline-offset-2"
-                  >
-                    {hostOf(n.sourceUrl)}
-                    <ExternalLink className="h-3 w-3 shrink-0" aria-hidden />
-                  </a>
-                )}
-
-                {/* Taslak üç satırda kesiliyordu ve kesilen yer çoğu zaman
-                    asıl bilgiydi. Kapalı başlar — yirmi haber tam metinle
-                    listelenince sayfa okunmuyor — ama tek tıkla tamamı açılır,
-                    hiçbir şey erişilemez kalmaz. */}
-                {n.draftText && (
-                  <details className="group mt-2">
-                    <summary className="cursor-pointer list-none text-[13px] leading-relaxed text-[var(--color-text-secondary)] [&::-webkit-details-marker]:hidden">
-                      <span className="line-clamp-2 whitespace-pre-wrap break-words group-open:hidden">
-                        {n.draftText}
-                      </span>
-                      <span className="text-xs text-[var(--color-text-muted)] underline underline-offset-2">
-                        <span className="group-open:hidden">Taslağın tamamı</span>
-                        <span className="hidden group-open:inline">Taslağı kapat</span>
-                      </span>
-                    </summary>
-                    <p className="mt-1 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-[var(--color-text-secondary)]">
-                      {n.draftText}
-                    </p>
-                  </details>
+                {isAdmin && (
+                  <div className="mt-2 flex flex-wrap items-center gap-1">
+                    <NewsDecisionButtons ideaId={n.id} decision={n.decision} />
+                  </div>
                 )}
               </li>
             ))}
