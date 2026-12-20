@@ -21,10 +21,12 @@ interface DialogProps {
   title: string;
   description?: React.ReactNode;
   children: React.ReactNode;
+  /** Gövdeyle birlikte kaymayan alt çubuk: ana eylem her zaman görünür. */
+  footer?: React.ReactNode;
   className?: string;
 }
 
-export function Dialog({ open, onClose, title, description, children, className }: DialogProps) {
+export function Dialog({ open, onClose, title, description, children, footer, className }: DialogProps) {
   const baslikId = useId();
   const kutu = useRef<HTMLDivElement>(null);
   // Son kapatma işlevi: her çizimde yenisi gelse de odak yeniden taşınmasın (yazarken imleç kaçardı).
@@ -73,7 +75,22 @@ export function Dialog({ open, onClose, title, description, children, className 
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="overflow-y-auto overscroll-contain px-4 py-4 pb-[max(16px,env(safe-area-inset-bottom))]">{children}</div>
+        {/* Gövde kayar; alt çubuk kaymaz. Ana eylem metnin sonunda kalınca
+            uzun içerikte düğmeyi bulmak için sonuna kadar kaydırmak
+            gerekiyordu. */}
+        <div
+          className={cn(
+            'overflow-y-auto overscroll-contain px-4 py-4',
+            footer ? 'pb-4' : 'pb-[max(16px,env(safe-area-inset-bottom))]'
+          )}
+        >
+          {children}
+        </div>
+        {footer && (
+          <div className="shrink-0 border-t border-[var(--color-border)] px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   );

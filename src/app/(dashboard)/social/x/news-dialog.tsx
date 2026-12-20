@@ -42,56 +42,74 @@ export function NewsDialog({
   }
 
   return (
-    <Dialog open onClose={onClose} title={news.title}>
-      {/* Başlık Dialog'un kendi başlık satırında; burada tekrar edilmez. */}
-      {news.sourceUrl && (
-        <a
-          href={news.sourceUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-xs text-[var(--color-text-muted)] underline underline-offset-2"
-        >
-          {hostOf(news.sourceUrl)}
-          <ExternalLink className="h-3 w-3 shrink-0" aria-hidden />
-        </a>
-      )}
-
-      {news.draftText && (
-        <div className="mt-4">
-          <div className="mb-1.5 flex items-center justify-between gap-2">
-            <p className="text-xs font-medium text-[var(--color-text-muted)]">Gelen taslak</p>
-            <Button type="button" variant="ghost" size="sm" onClick={kopyala}>
-              {kopyalandi ? (
-                <>
-                  <Check className="h-3.5 w-3.5" aria-hidden />
-                  Kopyalandı
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5" aria-hidden />
-                  Kopyala
-                </>
-              )}
-            </Button>
-          </div>
-          <p className="surface-control max-h-[45vh] overflow-y-auto rounded-[var(--radius-md)] p-3 text-[13px] leading-relaxed whitespace-pre-wrap break-words text-[var(--color-text-secondary)]">
-            {news.draftText}
-          </p>
+    <Dialog
+      open
+      onClose={onClose}
+      title={news.title}
+      // Telefonda TAM EKRAN. Alttan açılan küçük şerit kalıyordu ve ekranın
+      // yarısından fazlası boş karartıydı: okunan şey metin, yer ona gitmeli.
+      // Geniş ekranda kart olarak kalır.
+      className="max-sm:h-[100dvh] max-sm:max-h-none max-sm:rounded-none"
+      footer={
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href={`/motor?fikir=${news.id}`}
+            className={buttonClass({ size: 'sm' })}
+            data-autofocus
+          >
+            Metin yaz
+          </a>
+          {isAdmin && <NewsDecisionButtons ideaId={news.id} decision={news.decision} />}
         </div>
-      )}
+      }
+    >
+      {/* Başlık Dialog'un kendi başlık satırında; burada tekrar edilmez. */}
+      <div className="flex min-h-full flex-col">
+        {/* "Havuza al" seyrek kullanılır; alt çubukta dört düğme telefonda
+            tek satıra sığmayıp taşıyordu. */}
+        <div className="flex items-center justify-between gap-2">
+          {news.sourceUrl ? (
+            <a
+              href={news.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-w-0 items-center gap-1 text-xs text-[var(--color-text-muted)] underline underline-offset-2"
+            >
+              <span className="truncate">{hostOf(news.sourceUrl)}</span>
+              <ExternalLink className="h-3 w-3 shrink-0" aria-hidden />
+            </a>
+          ) : (
+            <span />
+          )}
+          {isAdmin && <MoveToPoolButton ideaId={news.id} />}
+        </div>
 
-      {/* Telefonda alt sekme çubuğu pencerenin altını kapatıyordu ve işlem
-          düğmeleri görünmüyordu; çubuğun yüksekliği kadar boşluk bırakılıyor. */}
-      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[var(--color-border)] pt-4 pb-[57px] lg:pb-0">
-        <a
-          href={`/motor?fikir=${news.id}`}
-          className={buttonClass({ size: 'sm' })}
-          data-autofocus
-        >
-          Metin yaz
-        </a>
-        {isAdmin && <NewsDecisionButtons ideaId={news.id} decision={news.decision} />}
-        {isAdmin && <MoveToPoolButton ideaId={news.id} />}
+        {news.draftText && (
+          <div className="mt-4 flex min-h-0 flex-1 flex-col">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-[var(--color-text-muted)]">Gelen taslak</p>
+              <Button type="button" variant="ghost" size="sm" onClick={kopyala}>
+                {kopyalandi ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" aria-hidden />
+                    Kopyalandı
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" aria-hidden />
+                    Kopyala
+                  </>
+                )}
+              </Button>
+            </div>
+            {/* Metin kalan yeri doldurur: tam ekranda kutu yukarıda asılı
+                kalmasın, kısa metinde de kutu gereksiz uzamasın. */}
+            <p className="surface-control flex-1 rounded-[var(--radius-md)] p-3 text-[14px] leading-relaxed whitespace-pre-wrap break-words text-[var(--color-text-secondary)] sm:max-h-[45vh] sm:flex-none sm:overflow-y-auto sm:text-[13px]">
+              {news.draftText}
+            </p>
+          </div>
+        )}
+
       </div>
     </Dialog>
   );
