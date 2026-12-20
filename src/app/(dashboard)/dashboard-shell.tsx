@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { Sidebar, Header } from '@/components/layout';
+import { NewsWatcher } from '@/components/layout/news-watcher';
 import { NavAccessProvider } from '@/components/layout/topbar-tools';
 import { MobileTabBar } from '@/components/layout/mobile-tab-bar';
 import { createClient } from '@/lib/supabase/client';
@@ -78,6 +79,8 @@ export function DashboardShell({ user, allowedPages, children }: DashboardShellP
           </div>
         </div>
       </div>
+      {/* Hangi sayfada olursa olsun yeni haber bildirimi çıksın. */}
+      <NewsWatcher />
     </NavAccessProvider>
   );
 }
