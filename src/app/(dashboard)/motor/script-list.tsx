@@ -112,6 +112,7 @@ export function ScriptList({
             <Textarea
               name="draft_text"
               rows={6}
+              defaultValue={prefill?.draftText}
               placeholder="Tam taslağını buraya yapıştır (300-500 kelime olabilir). AI yalnızca burada ve ek bilgilerde yazanı kullanır."
             />
           </div>

@@ -103,6 +103,12 @@ export interface ScriptPrefill {
   title: string;
   topic: string;
   platform: EnginePlatform;
+  /**
+   * Formun büyük "Taslak metin" alanı. Dış akıştan gelen haberde asıl malzeme
+   * budur; Konu/Bağlam tek satırlık bir kutu ve taslak oraya konunca
+   * okunamıyor, AI'nın kullanacağı alan da boş kalıyordu.
+   */
+  draftText?: string;
 }
 
 /** Target duration as choices, not free text — so it's usable as data later. */

@@ -370,10 +370,25 @@ function NewsSection({
                   </a>
                 )}
 
+                {/* Taslak üç satırda kesiliyordu ve kesilen yer çoğu zaman
+                    asıl bilgiydi. Kapalı başlar — yirmi haber tam metinle
+                    listelenince sayfa okunmuyor — ama tek tıkla tamamı açılır,
+                    hiçbir şey erişilemez kalmaz. */}
                 {n.draftText && (
-                  <p className="mt-2 line-clamp-3 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-[var(--color-text-secondary)]">
-                    {n.draftText}
-                  </p>
+                  <details className="group mt-2">
+                    <summary className="cursor-pointer list-none text-[13px] leading-relaxed text-[var(--color-text-secondary)] [&::-webkit-details-marker]:hidden">
+                      <span className="line-clamp-2 whitespace-pre-wrap break-words group-open:hidden">
+                        {n.draftText}
+                      </span>
+                      <span className="text-xs text-[var(--color-text-muted)] underline underline-offset-2">
+                        <span className="group-open:hidden">Taslağın tamamı</span>
+                        <span className="hidden group-open:inline">Taslağı kapat</span>
+                      </span>
+                    </summary>
+                    <p className="mt-1 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-[var(--color-text-secondary)]">
+                      {n.draftText}
+                    </p>
+                  </details>
                 )}
               </li>
             ))}

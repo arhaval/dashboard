@@ -27,8 +27,17 @@ export default async function MotorPage({
   // Fikir Havuzu'ndaki "Metin yaz": yeni metin formu fikrin başlığıyla açılır.
   const { fikir } = await searchParams;
   const idea = fikir ? await ideaService.getRaw(fikir) : null;
+  // Dış akıştan (Grok) gelen haberde asıl malzeme draft_text'tedir: olgular,
+  // sayılar, kim ne demiş. Ekip fikirlerinde o alan boş, özet kullanılır.
+  // Taslak taşınmadığında Motor haberi boş bir başlıkla açıyordu ve
+  // "taslaktaki bilgiler korunur" kuralının korunacak bilgisi olmuyordu.
   const prefill: ScriptPrefill | undefined = idea
-    ? { title: idea.title, topic: idea.summary ?? '', platform: platformForIdeaFormat(idea.suggested_format) }
+    ? {
+        title: idea.title,
+        topic: idea.summary ?? '',
+        draftText: idea.draft_text ?? undefined,
+        platform: platformForIdeaFormat(idea.suggested_format),
+      }
     : undefined;
 
   return (
