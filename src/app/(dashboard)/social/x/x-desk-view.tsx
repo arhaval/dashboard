@@ -52,7 +52,7 @@ export function XDeskViewPanel({
     // onlara her gün değil arada bakılır.
     <div className="flex flex-col gap-5">
       <NewsSection view={view} isAdmin={isAdmin} filter={filter} />
-      <NewsDialogFromUrl news={view.openNews} isAdmin={isAdmin} />
+      <NewsDialogFromUrl news={view.openNews} isAdmin={isAdmin} benchmarks={view.benchmarks} />
       <TodaySection view={view} />
       <WeekSection view={view} />
       <TopicsSection view={view} />

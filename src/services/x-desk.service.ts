@@ -9,6 +9,7 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { daysAgoTR, todayTR, weekStartOf, addDaysISO } from '@/lib/utils/dates';
 import { parseNewsDraft, type DraftAdvice } from '@/lib/news-draft';
+import { buildBenchmarks, type Benchmark } from '@/lib/x-benchmarks';
 import {
   WINDOW_DAYS,
   bestTweet,
@@ -81,6 +82,11 @@ export interface XDeskView {
    * hiçbir şey açılmıyordu.
    */
   openNews: NewsItem | null;
+  /**
+   * Kendi tweet verimizden çıkan medyanlar. Grok gerekçesinde sayı veriyor
+   * ("soru içeren gönderiler 3.915 medyan"); bunlar o sayıyı doğrulamak için.
+   */
+  benchmarks: Benchmark[];
 }
 
 export const xDeskService = {
@@ -94,16 +100,9 @@ export const xDeskService = {
     const today = todayTR(now);
     const windowStart = daysAgoTR(WINDOW_DAYS, now);
 
-    const [{ data: tweetRows }, { data: ideaRows }, { data: weekRow }, newsCounts, openNews] =
+    const [tweetRows, { data: ideaRows }, { data: weekRow }, newsCounts, openNews] =
       await Promise.all([
-      db
-        .from('x_posts')
-        .select(
-          'tweet_id, tweet_url, text, posted_at, post_type, is_thread, has_media, media_type, impressions, likes, replies, reposts, quotes, bookmarks'
-        )
-        // Pencere TR gününe göre; sınırda bir gün kaçmasın diye bir gün geniş alınıyor.
-        .gte('posted_at', `${windowStart}T00:00:00+03:00`)
-        .order('posted_at', { ascending: false }),
+      allTweets(db, windowStart),
       // Karar verilmiş haberler listeden çıkar ama kaybolmaz: süzgeçle
       // geri gelir. "Nelerden kaçtık" sorusunun cevabı burada duruyor.
       newsQuery(db, filter),
@@ -121,7 +120,7 @@ export const xDeskService = {
       openId ? newsById(db, openId) : Promise.resolve(null),
     ]);
 
-    const tweets = (tweetRows ?? []) as TweetRow[];
+    const tweets = tweetRows;
     const scored = scoreTweets(tweets, now.getTime());
 
     const recent: DaySummary[] = [];
@@ -152,6 +151,14 @@ export const xDeskService = {
       news: (ideaRows ?? []).map((r) => toNewsItem(r, { withDraft: false })),
       newsCounts,
       openNews,
+      benchmarks: buildBenchmarks(
+        tweets.map((t) => ({
+          text: t.text,
+          impressions: t.impressions,
+          has_media: t.has_media,
+          post_type: t.post_type,
+        }))
+      ),
     };
   },
 };
@@ -263,4 +270,34 @@ function toNewsItem(
     advice: parsed.advice,
     preview: ozet ? ozet.split('\n')[0].trim() || null : null,
   };
+}
+
+/**
+ * Penceredeki BÜTÜN tweet'ler, sayfa sayfa.
+ *
+ * Supabase tek istekte en fazla 1000 satır döndürüyor ve bu sessizce oluyor:
+ * 1.076 tweet'in 76'sı bütün hesapların (günlük toplam, konu katları,
+ * ölçütler) dışında kalıyordu. Veri büyüdükçe kayıp da büyürdü.
+ */
+async function allTweets(
+  db: ReturnType<typeof createAdminClient>,
+  windowStart: string
+): Promise<TweetRow[]> {
+  const SAYFA = 1000;
+  const hepsi: TweetRow[] = [];
+  for (let bas = 0; ; bas += SAYFA) {
+    const { data, error } = await db
+      .from('x_posts')
+      .select(
+        'tweet_id, tweet_url, text, posted_at, post_type, is_thread, has_media, media_type, impressions, likes, replies, reposts, quotes, bookmarks'
+      )
+      // Pencere TR gününe göre.
+      .gte('posted_at', `${windowStart}T00:00:00+03:00`)
+      .order('posted_at', { ascending: false })
+      .range(bas, bas + SAYFA - 1);
+    if (error) break;
+    hepsi.push(...((data ?? []) as TweetRow[]));
+    if (!data || data.length < SAYFA) break;
+  }
+  return hepsi;
 }

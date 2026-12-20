@@ -25,6 +25,7 @@ import {
   parseNewsDraft,
   stripAdvice,
 } from '@/lib/news-draft';
+import { verifyClaims, type Benchmark } from '@/lib/x-benchmarks';
 import type { NewsItem } from '@/services/x-desk.service';
 import { NewsDecisionButtons, MoveToPoolButton } from './news-actions';
 
@@ -54,16 +55,24 @@ function Linked({ text }: { text: string }) {
 export function NewsDialog({
   news,
   isAdmin,
+  benchmarks,
   onClose,
 }: {
   news: NewsItem;
   isAdmin: boolean;
+  benchmarks: Benchmark[];
   onClose: () => void;
 }) {
   const [kopyalanan, setKopyalanan] = React.useState<string | null>(null);
   const taslak = React.useMemo(() => parseNewsDraft(news.draftText), [news.draftText]);
   // Kaynak notlarda tekrar edilmez: bağlantı pencerenin en üstünde duruyor.
   const notlar = taslak.fields.filter((f) => NOTE_LABELS.includes(f.label));
+  // Grok gerekçesinde sayı veriyor; kendi verimizde karşılığı varsa işaretlenir.
+  // Tutmayan sayı "yanlış" sayılmaz — Grok'un tanımı bizimkinden farklı olabilir.
+  const dogrulamalar = React.useMemo(
+    () => verifyClaims(taslak.fields.find((f) => f.label === 'Öneri')?.value ?? '', benchmarks),
+    [taslak, benchmarks]
+  );
 
   async function kopyala(metin: string, anahtar: string) {
     try {
@@ -172,6 +181,43 @@ export function NewsDialog({
                 <p className="mt-1 text-[13px] leading-relaxed break-words text-[var(--color-text-secondary)]">
                   <Linked text={f.label === 'Öneri' ? stripAdvice(f.value) : f.value} />
                 </p>
+                {f.label === 'Öneri' && benchmarks.length > 0 && (
+                  <div className="surface-control mt-2 rounded-[var(--radius-md)] p-2.5">
+                    <p className="mb-1.5 text-xs font-medium text-[var(--color-text-muted)]">
+                      Bizim verimiz · tweet başına medyan görüntülenme
+                    </p>
+                    <ul className="flex flex-col gap-1">
+                      {benchmarks.map((b) => {
+                        const tutan = dogrulamalar.find((d) => d.benchmark.key === b.key);
+                        return (
+                          <li key={b.key} className="flex items-center gap-1.5 text-xs">
+                            {tutan ? (
+                              <Check
+                                className="h-3.5 w-3.5 shrink-0 text-[var(--color-success)]"
+                                aria-label="Grok'un verdiği sayıyla örtüşüyor"
+                              />
+                            ) : (
+                              <span className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                            )}
+                            <span className="flex-1 truncate text-[var(--color-text-muted)]">
+                              {b.label}
+                            </span>
+                            <span className="tabular-nums text-[var(--color-text-secondary)]">
+                              {b.median.toLocaleString('tr-TR')}
+                            </span>
+                            <span className="text-[var(--color-text-muted)]">{b.count} tweet</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    {dogrulamalar.length > 0 && (
+                      <p className="mt-1.5 text-xs text-[var(--color-text-muted)]">
+                        ✓ Grok&apos;un verdiği{' '}
+                        {dogrulamalar.map((d) => d.text).join(', ')} sayısı bizim verimizle örtüşüyor.
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             ))}
           </section>
@@ -212,9 +258,11 @@ export function NewsOpener({ news }: { news: NewsItem }) {
 export function NewsDialogFromUrl({
   news,
   isAdmin,
+  benchmarks,
 }: {
   news: NewsItem | null;
   isAdmin: boolean;
+  benchmarks: Benchmark[];
 }) {
   const router = useRouter();
   if (!news) return null;
@@ -222,6 +270,7 @@ export function NewsDialogFromUrl({
     <NewsDialog
       news={news}
       isAdmin={isAdmin}
+      benchmarks={benchmarks}
       onClose={() => router.push('/social/x', { scroll: false })}
     />
   );
