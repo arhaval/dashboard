@@ -19,7 +19,7 @@ import { formatRatio } from '@/lib/what-works';
 import { MEDIA_TYPE_LABELS, engagementOf, groupVerdict } from '@/lib/x-desk';
 import type { XDeskView } from '@/services/x-desk.service';
 import { NewsDecisionButtons } from './news-actions';
-import { NewsOpener } from './news-dialog';
+import { NewsDialogFromUrl, NewsOpener } from './news-dialog';
 
 const VERDICT_TEXT = {
   good: 'İyi gidiyor',
@@ -40,20 +40,18 @@ export function XDeskViewPanel({
   view,
   isAdmin,
   filter,
-  openId,
 }: {
   view: XDeskView;
   isAdmin: boolean;
   filter: 'pending' | 'take' | 'skip';
-  /** Adreste ?acik=<id> varsa o haberin penceresi açılır (bildirimden gelince). */
-  openId: string | null;
 }) {
   return (
     // Haber en üstte: ekranın günlük işi bu — sabah açıldığında ilk görülmesi
     // gereken "bugün ne anlatabilirim". Sayılar ve ölçüm altında kalır;
     // onlara her gün değil arada bakılır.
     <div className="flex flex-col gap-5">
-      <NewsSection view={view} isAdmin={isAdmin} filter={filter} openId={openId} />
+      <NewsSection view={view} isAdmin={isAdmin} filter={filter} />
+      <NewsDialogFromUrl news={view.openNews} isAdmin={isAdmin} />
       <TodaySection view={view} />
       <WeekSection view={view} />
       <TopicsSection view={view} />
@@ -311,12 +309,10 @@ function NewsSection({
   view,
   isAdmin,
   filter,
-  openId,
 }: {
   view: XDeskView;
   isAdmin: boolean;
   filter: 'pending' | 'take' | 'skip';
-  openId: string | null;
 }) {
   const sayi = { pending: view.newsCounts.pending, take: view.newsCounts.take, skip: view.newsCounts.skip };
   return (
@@ -349,7 +345,7 @@ function NewsSection({
           <ul className="flex flex-col gap-2">
             {view.news.map((n) => (
               <li key={n.id} className="surface-control rounded-[var(--radius-md)] p-3">
-                <NewsOpener news={n} isAdmin={isAdmin} openId={openId} />
+                <NewsOpener news={n} />
 
                 <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                   {n.sourceUrl && (

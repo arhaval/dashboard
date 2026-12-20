@@ -67,19 +67,27 @@ export interface XDeskView {
   topics: TopicSection[];
   news: NewsItem[];
   newsCounts: NewsCounts;
+  /**
+   * Adreste ?acik=<id> ile istenen haber. Listeden BAĞIMSIZ çekilir: bildirim
+   * günler sonra açılabilir, haber o sırada karar verilmiş ya da listenin
+   * ilk 30'unun dışında kalmış olabilir. Listeye bağlıyken bildirime basınca
+   * hiçbir şey açılmıyordu.
+   */
+  openNews: NewsItem | null;
 }
 
 export const xDeskService = {
   async getView(
     now: Date = new Date(),
     /** Hangi kararın listesi gösterilecek; varsayılan bekleyenler. */
-    filter: NewsDecision | 'pending' = 'pending'
+    filter: NewsDecision | 'pending' = 'pending',
+    openId: string | null = null
   ): Promise<XDeskView> {
     const db = createAdminClient();
     const today = todayTR(now);
     const windowStart = daysAgoTR(WINDOW_DAYS, now);
 
-    const [{ data: tweetRows }, { data: ideaRows }, { data: weekRow }, newsCounts] =
+    const [{ data: tweetRows }, { data: ideaRows }, { data: weekRow }, newsCounts, openNews] =
       await Promise.all([
       db
         .from('x_posts')
@@ -103,6 +111,7 @@ export const xDeskService = {
         .eq('platform', 'X')
         .maybeSingle(),
       newsCountsOf(db),
+      openId ? newsById(db, openId) : Promise.resolve(null),
     ]);
 
     const tweets = (tweetRows ?? []) as TweetRow[];
@@ -143,6 +152,7 @@ export const xDeskService = {
         decidedAt: (r.news_decided_at as string | null) ?? null,
       })),
       newsCounts,
+      openNews,
     };
   },
 };
@@ -211,4 +221,27 @@ function newsQuery(db: ReturnType<typeof createAdminClient>, filter: NewsDecisio
     .order('created_at', { ascending: false })
     .limit(30);
   return filter === 'pending' ? q.is('news_decision', null) : q.eq('news_decision', filter);
+}
+
+/** Tek haberi kimliğiyle getirir; süzgeçten bağımsızdır. */
+async function newsById(
+  db: ReturnType<typeof createAdminClient>,
+  id: string
+): Promise<NewsItem | null> {
+  const { data } = await db
+    .from('ideas')
+    .select('id, title, source_url, draft_text, created_at, news_decision, news_decided_at')
+    .eq('id', id)
+    .not('source', 'is', null)
+    .maybeSingle();
+  if (!data) return null;
+  return {
+    id: data.id as string,
+    title: data.title as string,
+    sourceUrl: (data.source_url as string | null) ?? null,
+    draftText: (data.draft_text as string | null) ?? null,
+    createdAt: data.created_at as string,
+    decision: (data.news_decision as NewsDecision | null) ?? null,
+    decidedAt: (data.news_decided_at as string | null) ?? null,
+  };
 }

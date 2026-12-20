@@ -26,13 +26,12 @@ export default async function XDeskPage({
   const { haber, acik } = await searchParams;
   const filter = haber === 'take' || haber === 'skip' ? haber : 'pending';
 
-  const view = await xDeskService.getView(new Date(), filter);
+  const view = await xDeskService.getView(new Date(), filter, acik ?? null);
   return (
     <XDeskViewPanel
       view={view}
       isAdmin={currentUser.role === 'ADMIN'}
       filter={filter}
-      openId={acik ?? null}
     />
   );
 }

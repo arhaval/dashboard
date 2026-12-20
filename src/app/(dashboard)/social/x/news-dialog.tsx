@@ -80,7 +80,9 @@ export function NewsDialog({
         </div>
       )}
 
-      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[var(--color-border)] pt-4">
+      {/* Telefonda alt sekme çubuğu pencerenin altını kapatıyordu ve işlem
+          düğmeleri görünmüyordu; çubuğun yüksekliği kadar boşluk bırakılıyor. */}
+      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[var(--color-border)] pt-4 pb-[57px] lg:pb-0">
         <a
           href={`/motor?fikir=${news.id}`}
           className={buttonClass({ size: 'sm' })}
@@ -95,29 +97,41 @@ export function NewsDialog({
   );
 }
 
-/** Listedeki başlığa basılınca pencereyi açar; adres de güncellenir. */
-export function NewsOpener({
+/**
+ * Listedeki başlık. Yalnız adresi değiştirir; pencereyi sayfa çizer.
+ *
+ * Pencere önce burada çiziliyordu, yani YALNIZ listedeki haberler açılabiliyordu.
+ * Bildirim günler sonra açılabilir ve o haber karar verilmiş ya da listenin
+ * dışında kalmış olabilir — o zaman bildirime basınca hiçbir şey açılmıyordu.
+ */
+export function NewsOpener({ news }: { news: NewsItem }) {
+  const router = useRouter();
+  return (
+    <button
+      type="button"
+      onClick={() => router.push(`?acik=${news.id}`, { scroll: false })}
+      className="text-left text-[13px] font-medium text-[var(--color-text-primary)] hover:underline"
+    >
+      {news.title}
+    </button>
+  );
+}
+
+/** Adresten gelen haberi açar; kapanınca ?acik düşer. */
+export function NewsDialogFromUrl({
   news,
   isAdmin,
-  openId,
 }: {
-  news: NewsItem;
+  news: NewsItem | null;
   isAdmin: boolean;
-  openId: string | null;
 }) {
   const router = useRouter();
-  const acik = openId === news.id;
-
+  if (!news) return null;
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => router.push(`?acik=${news.id}`, { scroll: false })}
-        className="text-left text-[13px] font-medium text-[var(--color-text-primary)] hover:underline"
-      >
-        {news.title}
-      </button>
-      {acik && <NewsDialog news={news} isAdmin={isAdmin} onClose={() => router.back()} />}
-    </>
+    <NewsDialog
+      news={news}
+      isAdmin={isAdmin}
+      onClose={() => router.push('/social/x', { scroll: false })}
+    />
   );
 }
