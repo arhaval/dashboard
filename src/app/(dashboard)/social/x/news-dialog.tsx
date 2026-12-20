@@ -15,9 +15,41 @@ import { useRouter } from 'next/navigation';
 import { Check, Copy, ExternalLink } from 'lucide-react';
 import { Dialog } from '@/components/ui/dialog';
 import { Button, buttonClass } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { hostOf } from '@/lib/utils';
+import {
+  DISPLAY_LABELS,
+  NOTE_LABELS,
+  confidenceTone,
+  linkify,
+  parseNewsDraft,
+  stripAdvice,
+} from '@/lib/news-draft';
 import type { NewsItem } from '@/services/x-desk.service';
 import { NewsDecisionButtons, MoveToPoolButton } from './news-actions';
+
+/** Metindeki adresleri tıklanabilir yapar. */
+function Linked({ text }: { text: string }) {
+  return (
+    <>
+      {linkify(text).map((p, i) =>
+        p.href ? (
+          <a
+            key={i}
+            href={p.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="break-all text-[var(--color-text-primary)] underline underline-offset-2"
+          >
+            {p.text}
+          </a>
+        ) : (
+          <React.Fragment key={i}>{p.text}</React.Fragment>
+        )
+      )}
+    </>
+  );
+}
 
 export function NewsDialog({
   news,
@@ -28,14 +60,16 @@ export function NewsDialog({
   isAdmin: boolean;
   onClose: () => void;
 }) {
-  const [kopyalandi, setKopyalandi] = React.useState(false);
+  const [kopyalanan, setKopyalanan] = React.useState<string | null>(null);
+  const taslak = React.useMemo(() => parseNewsDraft(news.draftText), [news.draftText]);
+  // Kaynak notlarda tekrar edilmez: bağlantı pencerenin en üstünde duruyor.
+  const notlar = taslak.fields.filter((f) => NOTE_LABELS.includes(f.label));
 
-  async function kopyala() {
-    if (!news.draftText) return;
+  async function kopyala(metin: string, anahtar: string) {
     try {
-      await navigator.clipboard.writeText(news.draftText);
-      setKopyalandi(true);
-      window.setTimeout(() => setKopyalandi(false), 2000);
+      await navigator.clipboard.writeText(metin);
+      setKopyalanan(anahtar);
+      window.setTimeout(() => setKopyalanan(null), 2000);
     } catch {
       // Panoya yazma izni yoksa metin zaten ekranda ve seçilebilir.
     }
@@ -84,32 +118,71 @@ export function NewsDialog({
           {isAdmin && <MoveToPoolButton ideaId={news.id} />}
         </div>
 
-        {news.draftText && (
-          <div className="mt-4 flex min-h-0 flex-1 flex-col">
-            <div className="mb-1.5 flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-[var(--color-text-muted)]">Gelen taslak</p>
-              <Button type="button" variant="ghost" size="sm" onClick={kopyala}>
-                {kopyalandi ? (
-                  <>
-                    <Check className="h-3.5 w-3.5" aria-hidden />
-                    Kopyalandı
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" aria-hidden />
-                    Kopyala
-                  </>
-                )}
-              </Button>
-            </div>
-            {/* Metin kalan yeri doldurur: tam ekranda kutu yukarıda asılı
-                kalmasın, kısa metinde de kutu gereksiz uzamasın. */}
-            <p className="surface-control flex-1 rounded-[var(--radius-md)] p-3 text-[14px] leading-relaxed whitespace-pre-wrap break-words text-[var(--color-text-secondary)] sm:max-h-[45vh] sm:flex-none sm:overflow-y-auto sm:text-[13px]">
-              {news.draftText}
-            </p>
+        {/* Durum satırı: iki saniyede okunan iki şey — habere güvenilir mi,
+            paylaşılsın mı. Taslağın içinde düz yazı olarak kayboluyordu. */}
+        {(taslak.confidence || taslak.advice) && (
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            {taslak.confidence && (
+              <Badge tone={confidenceTone(taslak.confidence)}>{taslak.confidence}</Badge>
+            )}
+            {taslak.advice && (
+              <Badge tone={taslak.advice === 'AT' ? 'success' : 'warning'}>
+                {taslak.advice === 'AT' ? 'Paylaş' : 'Bekle'}
+              </Badge>
+            )}
           </div>
         )}
 
+        {/* En değerli parça: atmaya hazır tweet. Kendi kutusunda, beyaz
+            yazıyla ve kendi kopyalama düğmesiyle. */}
+        {taslak.tweet && (
+          <section className="mt-4">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-[var(--color-text-muted)]">Hazır tweet</p>
+              <Button type="button" variant="ghost" size="sm" onClick={() => kopyala(taslak.tweet!, 'tweet')}>
+                {kopyalanan === 'tweet' ? (
+                  <><Check className="h-3.5 w-3.5" aria-hidden /> Kopyalandı</>
+                ) : (
+                  <><Copy className="h-3.5 w-3.5" aria-hidden /> Kopyala</>
+                )}
+              </Button>
+            </div>
+            <p className="surface-control rounded-[var(--radius-md)] p-3 text-[15px] leading-relaxed whitespace-pre-wrap break-words text-[var(--color-text-primary)]">
+              {taslak.tweet}
+            </p>
+          </section>
+        )}
+
+        {taslak.summary && (
+          <section className="mt-4">
+            <p className="mb-1 text-xs font-medium text-[var(--color-text-muted)]">Özet</p>
+            <p className="text-[14px] leading-relaxed whitespace-pre-wrap break-words text-[var(--color-text-secondary)]">
+              <Linked text={taslak.summary} />
+            </p>
+          </section>
+        )}
+
+        {notlar.length > 0 && (
+          <section className="mt-5 flex flex-col gap-3.5 border-t border-[var(--color-border)] pt-4">
+            {notlar.map((f) => (
+              <div key={f.label}>
+                <p className="text-xs font-medium text-[var(--color-text-muted)]">
+                  {DISPLAY_LABELS[f.label] ?? f.label}
+                </p>
+                <p className="mt-1 text-[13px] leading-relaxed break-words text-[var(--color-text-secondary)]">
+                  <Linked text={f.label === 'Öneri' ? stripAdvice(f.value) : f.value} />
+                </p>
+              </div>
+            ))}
+          </section>
+        )}
+
+        {/* Grok biçimi değiştirirse hiçbir şey kaybolmasın. */}
+        {notlar.length === 0 && !taslak.summary && !taslak.tweet && news.draftText && (
+          <p className="mt-4 text-[14px] leading-relaxed whitespace-pre-wrap break-words text-[var(--color-text-secondary)]">
+            {news.draftText}
+          </p>
+        )}
       </div>
     </Dialog>
   );
