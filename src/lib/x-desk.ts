@@ -13,7 +13,11 @@
  * ölçmüş olurdu.
  */
 
-import { CONTENT_TOPICS, TOPIC_GROUP_LABELS, type ContentTopic } from '@/constants/content-topics';
+import {
+  CONTENT_TOPICS,
+  TOPIC_GROUP_LABELS,
+  type TopicGroup,
+} from '@/constants/content-topics';
 import { median, mentionsTopic } from '@/lib/what-works';
 import { trDayOf } from '@/lib/utils/dates';
 
@@ -184,6 +188,24 @@ export function bestTweet(scored: ScoredTweet[], from: string, to: string): Scor
 }
 
 /**
+ * Bir aralığın en çok GÖRÜNTÜLENEN tweet'i.
+ *
+ * bestTweet "en çok sıçrayan"ı veriyor (kendi türünün kaç katı) ve bu çoğu
+ * hafta bir yanıt çıkıyor: yanıtların ortancası düşük olduğu için 7 bin
+ * gösterim alan bir yanıt 21 kat yapabiliyor. İkisi farklı soru — biri
+ * "hangisi beklenenin üstüne çıktı", diğeri "hangisi en çok kişiye ulaştı".
+ */
+export function mostViewedTweet(
+  scored: ScoredTweet[],
+  from: string,
+  to: string
+): ScoredTweet | null {
+  const aralik = inDayRange(scored, from, to).filter((t) => t.impressions != null);
+  if (aralik.length === 0) return null;
+  return [...aralik].sort((a, b) => (b.impressions ?? 0) - (a.impressions ?? 0))[0];
+}
+
+/**
  * Bugünün gidişatı: son günlerin ortancasına göre.
  *
  * Düne kıyaslamak yanıltıyor — dün tek viral tweet varsa bugün hep "kötü"
@@ -250,13 +272,16 @@ export interface XGroupStat {
    *  bize en çok görüntülenme getirdi"yi söyler; ikisi aynı şey değil —
    *  nadir ama çok tutan bir konu katta önde, toplamda geride olur. */
   impressions: number;
+  /** Yalnız konularda: 'oyuncu' | 'takim' | 'turnuva' | 'tema'. */
+  topicGroup?: TopicGroup;
 }
 
 function statOf(
   key: string,
   label: string,
   kind: XGroupKind,
-  tweets: ScoredTweet[]
+  tweets: ScoredTweet[],
+  topicGroup?: TopicGroup
 ): XGroupStat | null {
   const katlar = tweets.map((t) => t.ratio).filter((r): r is number => r != null);
   if (katlar.length < MIN_GROUP) return null;
@@ -268,15 +293,40 @@ function statOf(
     ratio: median(katlar),
     hitRate: katlar.filter((r) => r >= HIT_RATIO).length / katlar.length,
     impressions: tweets.reduce((s, t) => s + (t.impressions ?? 0), 0),
+    ...(topicGroup ? { topicGroup } : {}),
   };
 }
 
 /** Yalnız konular, topladıkları gösterime göre: "en çok görüntülenme alan konular". */
-export function topTopicsByViews(scored: ScoredTweet[], count = 5): XGroupStat[] {
-  return xGroups(scored)
+export function topTopicsByViews(scored: ScoredTweet[], count?: number): XGroupStat[] {
+  const hepsi = xGroups(scored)
     .filter((g) => g.kind === 'Konu')
-    .sort((a, b) => b.impressions - a.impressions)
-    .slice(0, count);
+    .sort((a, b) => b.impressions - a.impressions);
+  return count == null ? hepsi : hepsi.slice(0, count);
+}
+
+export interface TopicSection {
+  group: TopicGroup;
+  label: string;
+  topics: XGroupStat[];
+}
+
+/**
+ * Konular türüne ayrılmış hâlde: oyuncu / takım / turnuva / tema.
+ *
+ * Tek listede oyuncu ile turnuva yan yana duruyordu; "hangi oyuncu tutuyor"
+ * sorusu "hangi turnuva tutuyor"dan ayrı bir soru. Boş bölüm gösterilmez.
+ */
+export function topicSections(scored: ScoredTweet[]): TopicSection[] {
+  const hepsi = topTopicsByViews(scored);
+  const sira: TopicGroup[] = ['oyuncu', 'takim', 'turnuva', 'tema'];
+  return sira
+    .map((g) => ({
+      group: g,
+      label: TOPIC_GROUP_LABELS[g],
+      topics: hepsi.filter((t) => t.topicGroup === g),
+    }))
+    .filter((s) => s.topics.length > 0);
 }
 
 /**
@@ -298,17 +348,12 @@ export function xGroups(scored: ScoredTweet[]): XGroupStat[] {
 
   for (const konu of CONTENT_TOPICS) {
     const esleyen = scored.filter((t) => mentionsTopic(t.text, konu));
-    out.push(statOf(`topic:${konu.key}`, labelOf(konu), 'Konu', esleyen));
+    out.push(statOf(`topic:${konu.key}`, konu.label, 'Konu', esleyen, konu.group));
   }
 
   return out
     .filter((s): s is XGroupStat => s !== null)
     .sort((a, b) => b.ratio - a.ratio);
-}
-
-function labelOf(konu: ContentTopic): string {
-  const grup = TOPIC_GROUP_LABELS[konu.group];
-  return grup ? `${konu.label} (${grup})` : konu.label;
 }
 
 /** Tutan / tutmayan ayrımı; "Ne tutuyor?" ile aynı eşikler. */

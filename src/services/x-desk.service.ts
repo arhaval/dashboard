@@ -15,11 +15,12 @@ import {
   dayVerdict,
   daySummary,
   scoreTweets,
-  topTopicsByViews,
+  mostViewedTweet,
+  topicSections,
   type DaySummary,
   type ScoredTweet,
   type TweetRow,
-  type XGroupStat,
+  type TopicSection,
 } from '@/lib/x-desk';
 
 /** Günün gidişatı kaç günlük geçmişe göre ölçülür. */
@@ -41,8 +42,16 @@ export interface XDeskView {
   verdict: ReturnType<typeof dayVerdict>;
   /** Son 14 günün günlük özeti; küçük grafik için. */
   recent: DaySummary[];
-  week: { from: string; to: string; summary: DaySummary; best: ScoredTweet | null };
-  topics: XGroupStat[];
+  week: {
+    from: string;
+    to: string;
+    summary: DaySummary;
+    /** En çok sıçrayan: kendi türünün kaç katı. */
+    best: ScoredTweet | null;
+    /** En çok kişiye ulaşan. best ile aynı tweet olabilir. */
+    mostViewed: ScoredTweet | null;
+  };
+  topics: TopicSection[];
   news: NewsItem[];
 }
 
@@ -94,8 +103,9 @@ export const xDeskService = {
         to: weekTo,
         summary: weekSummary(tweets, weekFrom, weekTo),
         best: bestTweet(scored, weekFrom, weekTo),
+        mostViewed: mostViewedTweet(scored, weekFrom, weekTo),
       },
-      topics: topTopicsByViews(scored, 5),
+      topics: topicSections(scored),
       news: (ideaRows ?? []).map((r) => ({
         id: r.id as string,
         title: r.title as string,

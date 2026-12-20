@@ -27,7 +27,9 @@ import {
   inDayRange,
   scoreTweets,
   settledTweets,
+  mostViewedTweet,
   topTopicsByViews,
+  topicSections,
   topTweets,
   xGroups,
   type TweetRow,
@@ -178,6 +180,40 @@ check('tutan konu 1.2 katın üstünde', (xantares?.ratio ?? 0) > WORKS_RATIO, x
 const enCokGoruntulenen = topTopicsByViews(konuPuanli, 5);
 check('görüntülenmeye göre konu listesi gelir', enCokGoruntulenen.length >= 1);
 check('hepsi konu', enCokGoruntulenen.every((g) => g.kind === 'Konu'));
+check('konu grubunu taşır', enCokGoruntulenen.every((g) => g.topicGroup !== undefined));
+
+// Konular türüne ayrılır; boş bölüm gösterilmez.
+const bolumler = topicSections(konuPuanli);
+check('bölümler gelir', bolumler.length >= 1, bolumler.map((b) => b.label));
+check('boş bölüm yok', bolumler.every((b) => b.topics.length > 0));
+check('bölümdeki konular o gruba ait',
+  bolumler.every((b) => b.topics.every((t) => t.topicGroup === b.group)));
+check('XANTARES oyuncu bölümünde',
+  bolumler.some((b) => b.group === 'oyuncu' && b.topics.some((t) => t.key === 'topic:xantares')));
+
+// ── 7b. En çok sıçrayan ile en çok ulaşan ayrı sorular ──────────────────────
+//
+// Canlıda haftanın "en iyisi" bir yanıt çıktı: 7,2 bin gösterim ama
+// yanıtların ortancasının 21 katı. Normal tweet'ler daha çok görüntülenmişti.
+
+const sicrayanVsUlasan: TweetRow[] = [
+  // Yanıtlar: ortanca 100. Biri 400 alıp 4 kat yapıyor.
+  tw({ post_type: 'reply', impressions: 80 }),
+  tw({ post_type: 'reply', impressions: 90 }),
+  tw({ post_type: 'reply', impressions: 100 }),
+  tw({ post_type: 'reply', impressions: 110 }),
+  tw({ post_type: 'reply', impressions: 400 }),
+  // Normal tweet'ler: ortanca 5000. Biri 6000 alıyor — daha çok kişiye ulaştı
+  // ama kendi türünde sıradan.
+  tw({ post_type: 'normal', impressions: 4000 }),
+  tw({ post_type: 'normal', impressions: 5000 }),
+  tw({ post_type: 'normal', impressions: 6000 }),
+];
+const ikiliPuanli = scoreTweets(sicrayanVsUlasan, SIMDI);
+eq('en çok sıçrayan: yanıt', bestTweet(ikiliPuanli, '2026-12-10', '2026-12-10')?.impressions, 400);
+eq('en çok ulaşan: normal tweet',
+  mostViewedTweet(ikiliPuanli, '2026-12-10', '2026-12-10')?.impressions, 6000);
+eq('boş aralıkta ulaşan yok', mostViewedTweet(ikiliPuanli, '2026-11-01', '2026-11-02'), null);
 
 // ── 8. Günün gidişatı ortancaya göre ────────────────────────────────────────
 //

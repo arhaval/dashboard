@@ -37,7 +37,7 @@ const VERDICT_TONE = {
 
 export function XDeskViewPanel({ view, isAdmin }: { view: XDeskView; isAdmin: boolean }) {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <TodaySection view={view} />
       <WeekSection view={view} />
       <TopicsSection view={view} />
@@ -61,8 +61,10 @@ function TodaySection({ view }: { view: XDeskView }) {
     );
   }
 
+  // Üç kartlık ızgaranın panel kalıbı: telefonda iki sütun, sonuncusu tam
+  // genişlik; geniş ekranda üç sütun.
   return (
-    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+    <div className="grid grid-cols-2 gap-2 max-sm:[&>:last-child]:col-span-2 sm:grid-cols-3">
       <KpiCard
         label="Bugün görüntülenme"
         info="Bugün (Türkiye saati) atılan tweet'lerin topladığı gösterim. Son 14 günün ortanca gününe göre değerlendirilir — ortalama değil, çünkü tek viral gün ortalamayı bozuyor. Gün sürerken beklenen değer geçen saate göre ölçeklenir."
@@ -104,43 +106,27 @@ function WeekSection({ view }: { view: XDeskView }) {
         hint={`${week.from} – ${week.to} · ${week.summary.tweets} tweet · ${compactTR(week.summary.impressions)} görüntülenme · ${compactTR(week.summary.engagements)} etkileşim`}
       />
       <PanelBody>
-        {week.best ? (
-          <div className="surface-control rounded-[var(--radius-md)] p-4">
-            <div className="mb-2 flex flex-wrap items-center gap-1.5">
-              <span className="text-xs text-[var(--color-text-muted)]">Haftanın en çok tutanı</span>
-              {week.best.ratio != null && (
-                <Badge tone="success" size="sm">
-                  türünün {formatRatio(week.best.ratio)}
-                </Badge>
-              )}
-              {week.best.has_media && (
-                <Badge tone="neutral" size="sm">{MEDIA_TYPE_LABELS[week.best.media_type]}</Badge>
-              )}
-            </div>
-
-            <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-[var(--color-text-primary)]">
-              {week.best.text}
-            </p>
-
-            <div className="mt-3 flex flex-wrap items-center gap-4 text-[13px] text-[var(--color-text-secondary)]">
-              <span>
-                <span className="mr-1 text-xs text-[var(--color-text-muted)]">görüntülenme</span>
-                {compactTR(week.best.impressions ?? 0)}
-              </span>
-              <span>
-                <span className="mr-1 text-xs text-[var(--color-text-muted)]">etkileşim</span>
-                {compactTR(engagementOf(week.best))}
-              </span>
-              <a
-                href={week.best.tweet_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[var(--color-text-primary)] underline underline-offset-2"
-              >
-                X&apos;te aç
-                <ExternalLink className="h-3 w-3" aria-hidden />
-              </a>
-            </div>
+        {week.best || week.mostViewed ? (
+          // Aynı tweet ikisi birdense tek kart; iki kez göstermenin anlamı yok.
+          <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
+            {week.best && (
+              <TweetCard
+                tweet={week.best}
+                caption={
+                  week.mostViewed && week.mostViewed.tweet_id === week.best.tweet_id
+                    ? 'Haftanın tweet’i — hem en çok sıçrayan hem en çok ulaşan'
+                    : 'En çok sıçrayan'
+                }
+                note="Kendi türünün ortancasına göre beklenenin en üstüne çıkan tweet."
+              />
+            )}
+            {week.mostViewed && week.mostViewed.tweet_id !== week.best?.tweet_id && (
+              <TweetCard
+                tweet={week.mostViewed}
+                caption="En çok ulaşan"
+                note="Ham gösterim sayısı en yüksek tweet."
+              />
+            )}
           </div>
         ) : (
           <p className="text-[13px] text-[var(--color-text-muted)]">
@@ -150,6 +136,57 @@ function WeekSection({ view }: { view: XDeskView }) {
         )}
       </PanelBody>
     </Panel>
+  );
+}
+
+/** Haftanın öne çıkan tweet'i: metni, sayıları ve X bağlantısı. */
+function TweetCard({
+  tweet,
+  caption,
+  note,
+}: {
+  tweet: NonNullable<XDeskView['week']['best']>;
+  caption: string;
+  note: string;
+}) {
+  return (
+    <div className="surface-control flex flex-col rounded-[var(--radius-md)] p-4">
+      <div className="mb-2 flex flex-wrap items-center gap-1.5">
+        <span className="text-xs text-[var(--color-text-muted)]">{caption}</span>
+        {tweet.ratio != null && (
+          <Badge tone="success" size="sm">türünün {formatRatio(tweet.ratio)}</Badge>
+        )}
+        {tweet.has_media && (
+          <Badge tone="neutral" size="sm">{MEDIA_TYPE_LABELS[tweet.media_type]}</Badge>
+        )}
+      </div>
+
+      <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-[var(--color-text-primary)]">
+        {tweet.text}
+      </p>
+
+      <div className="mt-3 flex flex-wrap items-center gap-4 text-[13px] text-[var(--color-text-secondary)]">
+        <span>
+          <span className="mr-1 text-xs text-[var(--color-text-muted)]">görüntülenme</span>
+          {compactTR(tweet.impressions ?? 0)}
+        </span>
+        <span>
+          <span className="mr-1 text-xs text-[var(--color-text-muted)]">etkileşim</span>
+          {compactTR(engagementOf(tweet))}
+        </span>
+        <a
+          href={tweet.tweet_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 text-[var(--color-text-primary)] underline underline-offset-2"
+        >
+          X&apos;te aç
+          <ExternalLink className="h-3 w-3" aria-hidden />
+        </a>
+      </div>
+
+      <p className="mt-2 text-xs text-[var(--color-text-muted)]">{note}</p>
+    </div>
   );
 }
 
@@ -171,31 +208,45 @@ function TopicsSection({ view }: { view: XDeskView }) {
             tweet gerekiyor; daha azından çıkan sonuç gürültü olur.
           </p>
         ) : (
-          <ul className="flex flex-col divide-y divide-[var(--color-border)]">
-            {view.topics.map((t) => (
-              <li key={t.key} className="flex flex-wrap items-center gap-2 py-2 first:pt-0 last:pb-0">
-                <span className="flex-1 truncate text-[13px] text-[var(--color-text-primary)]">
-                  {t.label}
-                </span>
-                <span className="text-xs text-[var(--color-text-muted)]">{t.count} tweet</span>
-                <span className="tabular-nums text-[13px] text-[var(--color-text-secondary)]">
-                  {compactTR(t.impressions)}
-                </span>
-                <Badge
-                  tone={
-                    groupVerdict(t.ratio) === 'works'
-                      ? 'success'
-                      : groupVerdict(t.ratio) === 'fails'
-                        ? 'warning'
-                        : 'neutral'
-                  }
-                  size="sm"
-                >
-                  {formatRatio(t.ratio)}
-                </Badge>
-              </li>
+          // Oyuncu / takım / turnuva / tema ayrı: "hangi oyuncu tutuyor"
+          // ile "hangi turnuva tutuyor" ayrı sorular, tek listede karışıyordu.
+          <div className="flex flex-col gap-4">
+            {view.topics.map((bolum) => (
+              <div key={bolum.group}>
+                <p className="mb-1 text-xs font-medium text-[var(--color-text-muted)]">
+                  {bolum.label}
+                </p>
+                <ul className="flex flex-col divide-y divide-[var(--color-border)]">
+                  {bolum.topics.map((t) => (
+                    <li
+                      key={t.key}
+                      className="flex flex-wrap items-center gap-2 py-2 first:pt-0 last:pb-0"
+                    >
+                      <span className="flex-1 truncate text-[13px] text-[var(--color-text-primary)]">
+                        {t.label}
+                      </span>
+                      <span className="text-xs text-[var(--color-text-muted)]">{t.count} tweet</span>
+                      <span className="tabular-nums text-[13px] text-[var(--color-text-secondary)]">
+                        {compactTR(t.impressions)}
+                      </span>
+                      <Badge
+                        tone={
+                          groupVerdict(t.ratio) === 'works'
+                            ? 'success'
+                            : groupVerdict(t.ratio) === 'fails'
+                              ? 'warning'
+                              : 'neutral'
+                        }
+                        size="sm"
+                      >
+                        {formatRatio(t.ratio)}
+                      </Badge>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
         )}
       </PanelBody>
     </Panel>
