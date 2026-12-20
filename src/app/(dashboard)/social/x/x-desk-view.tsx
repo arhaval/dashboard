@@ -18,7 +18,7 @@ import { hostOf } from '@/lib/utils';
 import { compactTR } from '@/lib/utils/formatters';
 import { formatRatio } from '@/lib/what-works';
 import { MEDIA_TYPE_LABELS, engagementOf, groupVerdict } from '@/lib/x-desk';
-import type { XDeskView } from '@/services/x-desk.service';
+import type { NewsFilter, XDeskView } from '@/services/x-desk.service';
 import { NewsDecisionButtons } from './news-actions';
 import { NewsDialogFromUrl, NewsOpener } from './news-dialog';
 
@@ -44,7 +44,7 @@ export function XDeskViewPanel({
 }: {
   view: XDeskView;
   isAdmin: boolean;
-  filter: 'pending' | 'take' | 'skip';
+  filter: NewsFilter;
 }) {
   return (
     // Haber en üstte: ekranın günlük işi bu — sabah açıldığında ilk görülmesi
@@ -295,13 +295,15 @@ function TopicsSection({ view }: { view: XDeskView }) {
 // ── Haber akışı ─────────────────────────────────────────────────────────────
 
 const FILTRELER = [
-  { key: 'pending', label: 'Bekleyen' },
+  { key: 'pending', label: 'Bugün' },
+  { key: 'old', label: 'Eski' },
   { key: 'take', label: 'Gireceğiz' },
   { key: 'skip', label: 'Geçtik' },
 ] as const;
 
-const BOS_METIN: Record<'pending' | 'take' | 'skip', string> = {
-  pending: 'Bekleyen haber yok. Grok saat başı yenilerini buraya düşürüyor.',
+const BOS_METIN: Record<NewsFilter, string> = {
+  pending: 'Bugün yeni haber yok. Grok saat başı tarıyor.',
+  old: 'Dünden kalan karar verilmemiş haber yok.',
   take: 'Henüz "gireceğim" dediğin haber yok.',
   skip: 'Henüz geçtiğin haber yok.',
 };
@@ -313,9 +315,9 @@ function NewsSection({
 }: {
   view: XDeskView;
   isAdmin: boolean;
-  filter: 'pending' | 'take' | 'skip';
+  filter: NewsFilter;
 }) {
-  const sayi = { pending: view.newsCounts.pending, take: view.newsCounts.take, skip: view.newsCounts.skip };
+  const sayi = view.newsCounts;
   return (
     <Panel>
       <PanelHeader

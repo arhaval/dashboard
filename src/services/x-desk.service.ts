@@ -7,7 +7,7 @@
  */
 
 import { createAdminClient } from '@/lib/supabase/admin';
-import { daysAgoTR, todayTR, weekStartOf, addDaysISO } from '@/lib/utils/dates';
+import { daysAgoTR, todayTR, trDayOf, weekStartOf, addDaysISO } from '@/lib/utils/dates';
 import { parseNewsDraft, type DraftAdvice } from '@/lib/news-draft';
 import { buildBenchmarks, type Benchmark } from '@/lib/x-benchmarks';
 import {
@@ -48,10 +48,16 @@ export interface NewsItem {
 }
 
 export interface NewsCounts {
+  /** Bugün gelen ve karar verilmemiş. */
   pending: number;
+  /** Dünden ve öncesinden kalan, karar verilmemiş. */
+  old: number;
   take: number;
   skip: number;
 }
+
+/** Haber listesinin görünümleri. */
+export type NewsFilter = 'pending' | 'old' | 'take' | 'skip';
 
 export interface XDeskView {
   /** Hiç tweet yoksa ekran "veri bekleniyor" der; boş kart dizisi göstermez. */
@@ -93,7 +99,7 @@ export const xDeskService = {
   async getView(
     now: Date = new Date(),
     /** Hangi kararın listesi gösterilecek; varsayılan bekleyenler. */
-    filter: NewsDecision | 'pending' = 'pending',
+    filter: NewsFilter = 'pending',
     openId: string | null = null
   ): Promise<XDeskView> {
     const db = createAdminClient();
@@ -105,7 +111,7 @@ export const xDeskService = {
       allTweets(db, windowStart),
       // Karar verilmiş haberler listeden çıkar ama kaybolmaz: süzgeçle
       // geri gelir. "Nelerden kaçtık" sorusunun cevabı burada duruyor.
-      newsQuery(db, filter),
+      newsQuery(db, filter, today),
       // Haftanın toplamı X'in kendi rakamı; tweet'lerden toplamak panelde
       // ikinci bir sayı doğuruyordu (Haftalık giriş 73.882 derken masa 74.922).
       // Silinen tweet'ler ve erişemediğimiz gösterimler yüzünden ikisi hiçbir
@@ -116,7 +122,7 @@ export const xDeskService = {
         .eq('week_start', weekStartOf(today))
         .eq('platform', 'X')
         .maybeSingle(),
-      newsCountsOf(db),
+      newsCountsOf(db, today),
       openId ? newsById(db, openId) : Promise.resolve(null),
     ]);
 
@@ -200,25 +206,39 @@ function mergeWeekTotals(hesaplanan: DaySummary, metrics: unknown): DaySummary {
   };
 }
 
-/** Tek sorgu, üç sayı: bekleyen / gireceğiz / geçtik. */
-async function newsCountsOf(db: ReturnType<typeof createAdminClient>): Promise<NewsCounts> {
+/** Tek sorgu, dört sayı: bugün / eski / gireceğiz / geçtik. */
+async function newsCountsOf(
+  db: ReturnType<typeof createAdminClient>,
+  today: string
+): Promise<NewsCounts> {
   const { data } = await db
     .from('ideas')
-    .select('news_decision')
+    .select('news_decision, created_at')
     .eq('source', 'grok')
     .eq('status', 'OPEN');
 
-  const sayac: NewsCounts = { pending: 0, take: 0, skip: 0 };
+  const sayac: NewsCounts = { pending: 0, old: 0, take: 0, skip: 0 };
   for (const r of data ?? []) {
-    const k = (r as { news_decision: string | null }).news_decision;
-    if (k === 'take') sayac.take += 1;
-    else if (k === 'skip') sayac.skip += 1;
-    else sayac.pending += 1;
+    const row = r as { news_decision: string | null; created_at: string };
+    if (row.news_decision === 'take') sayac.take += 1;
+    else if (row.news_decision === 'skip') sayac.skip += 1;
+    else if (trDayOf(row.created_at) === today) sayac.pending += 1;
+    else sayac.old += 1;
   }
   return sayac;
 }
 
-function newsQuery(db: ReturnType<typeof createAdminClient>, filter: NewsDecision | 'pending') {
+/**
+ * Masa her sabah temiz başlar: varsayılan liste YALNIZ bugün gelen ve karar
+ * verilmemiş haberleri gösterir. Dünden kalanlar silinmez, "Eski" sekmesinde
+ * durur — haber iki günde değerini yitiriyor, bekleyenler birikince liste
+ * okunmaz oluyordu.
+ */
+function newsQuery(
+  db: ReturnType<typeof createAdminClient>,
+  filter: NewsFilter,
+  today: string
+) {
   const q = db
     .from('ideas')
     .select('id, title, source_url, draft_text, created_at, news_decision, news_decided_at')
@@ -226,7 +246,11 @@ function newsQuery(db: ReturnType<typeof createAdminClient>, filter: NewsDecisio
     .eq('status', 'OPEN')
     .order('created_at', { ascending: false })
     .limit(30);
-  return filter === 'pending' ? q.is('news_decision', null) : q.eq('news_decision', filter);
+
+  const gunBasi = `${today}T00:00:00+03:00`;
+  if (filter === 'pending') return q.is('news_decision', null).gte('created_at', gunBasi);
+  if (filter === 'old') return q.is('news_decision', null).lt('created_at', gunBasi);
+  return q.eq('news_decision', filter);
 }
 
 /** Tek haberi kimliğiyle getirir; süzgeçten bağımsızdır. */

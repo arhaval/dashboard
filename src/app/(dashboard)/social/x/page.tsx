@@ -24,7 +24,8 @@ export default async function XDeskPage({
   if (!currentUser) redirect('/login');
 
   const { haber, acik } = await searchParams;
-  const filter = haber === 'take' || haber === 'skip' ? haber : 'pending';
+  const filter =
+    haber === 'take' || haber === 'skip' || haber === 'old' ? haber : 'pending';
 
   const view = await xDeskService.getView(new Date(), filter, acik ?? null);
   return (
