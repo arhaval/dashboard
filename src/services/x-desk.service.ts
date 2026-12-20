@@ -50,6 +50,8 @@ export interface XDeskView {
     best: ScoredTweet | null;
     /** En çok kişiye ulaşan. best ile aynı tweet olabilir. */
     mostViewed: ScoredTweet | null;
+    /** Toplamlar X'in kendi haftalık rakamından mı geliyor, tweet'lerden mi? */
+    totalsFromX: boolean;
   };
   topics: TopicSection[];
   news: NewsItem[];
@@ -61,7 +63,7 @@ export const xDeskService = {
     const today = todayTR(now);
     const windowStart = daysAgoTR(WINDOW_DAYS, now);
 
-    const [{ data: tweetRows }, { data: ideaRows }] = await Promise.all([
+    const [{ data: tweetRows }, { data: ideaRows }, { data: weekRow }] = await Promise.all([
       db
         .from('x_posts')
         .select(
@@ -77,6 +79,16 @@ export const xDeskService = {
         .eq('status', 'OPEN')
         .order('created_at', { ascending: false })
         .limit(20),
+      // Haftanın toplamı X'in kendi rakamı; tweet'lerden toplamak panelde
+      // ikinci bir sayı doğuruyordu (Haftalık giriş 73.882 derken masa 74.922).
+      // Silinen tweet'ler ve erişemediğimiz gösterimler yüzünden ikisi hiçbir
+      // zaman birebir tutmaz; hangisinin doğru sayıldığı tek yerde kalmalı.
+      db
+        .from('social_weekly_metrics')
+        .select('metrics')
+        .eq('week_start', weekStartOf(today))
+        .eq('platform', 'X')
+        .maybeSingle(),
     ]);
 
     const tweets = (tweetRows ?? []) as TweetRow[];
@@ -101,9 +113,10 @@ export const xDeskService = {
       week: {
         from: weekFrom,
         to: weekTo,
-        summary: weekSummary(tweets, weekFrom, weekTo),
+        summary: mergeWeekTotals(weekSummary(tweets, weekFrom, weekTo), weekRow?.metrics),
         best: bestTweet(scored, weekFrom, weekTo),
         mostViewed: mostViewedTweet(scored, weekFrom, weekTo),
+        totalsFromX: hasWeekTotals(weekRow?.metrics),
       },
       topics: topicSections(scored),
       news: (ideaRows ?? []).map((r) => ({
@@ -129,4 +142,27 @@ function weekSummary(tweets: TweetRow[], from: string, to: string): DaySummary {
     day = addDaysISO(day, 1);
   }
   return total;
+}
+
+/** X'in haftalık satırında kullanılabilir toplam var mı? */
+function hasWeekTotals(metrics: unknown): boolean {
+  if (!metrics || typeof metrics !== 'object') return false;
+  const m = metrics as Record<string, unknown>;
+  return typeof m.impressions === 'number';
+}
+
+/**
+ * Hafta toplamını X'in kendi rakamıyla değiştirir.
+ *
+ * Tweet SAYISI yine tweet'lerden gelir: haftalık satırda böyle bir alan yok.
+ * X'in satırı yoksa (henüz yazılmamış hafta) hesaplanan toplam kalır.
+ */
+function mergeWeekTotals(hesaplanan: DaySummary, metrics: unknown): DaySummary {
+  if (!hasWeekTotals(metrics)) return hesaplanan;
+  const m = metrics as Record<string, number>;
+  return {
+    ...hesaplanan,
+    impressions: m.impressions,
+    engagements: typeof m.engagements === 'number' ? m.engagements : hesaplanan.engagements,
+  };
 }

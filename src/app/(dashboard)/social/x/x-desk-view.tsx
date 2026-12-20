@@ -37,11 +37,14 @@ const VERDICT_TONE = {
 
 export function XDeskViewPanel({ view, isAdmin }: { view: XDeskView; isAdmin: boolean }) {
   return (
+    // Haber en üstte: ekranın günlük işi bu — sabah açıldığında ilk görülmesi
+    // gereken "bugün ne anlatabilirim". Sayılar ve ölçüm altında kalır;
+    // onlara her gün değil arada bakılır.
     <div className="flex flex-col gap-5">
+      <NewsSection view={view} isAdmin={isAdmin} />
       <TodaySection view={view} />
       <WeekSection view={view} />
       <TopicsSection view={view} />
-      <NewsSection view={view} isAdmin={isAdmin} />
     </div>
   );
 }
@@ -61,34 +64,40 @@ function TodaySection({ view }: { view: XDeskView }) {
     );
   }
 
-  // Üç kartlık ızgaranın panel kalıbı: telefonda iki sütun, sonuncusu tam
-  // genişlik; geniş ekranda üç sütun.
+  // "Bugün" kart etiketlerinde değil üstte: dar kartta "Bugün görüntülenme"
+  // kırpılıyordu ve ipucu rozetle aynı satırı paylaştığı için o da kesiliyordu.
   return (
-    <div className="grid grid-cols-2 gap-2 max-sm:[&>:last-child]:col-span-2 sm:grid-cols-3">
-      <KpiCard
-        label="Bugün görüntülenme"
-        info="Bugün (Türkiye saati) atılan tweet'lerin topladığı gösterim. Son 14 günün ortanca gününe göre değerlendirilir — ortalama değil, çünkü tek viral gün ortalamayı bozuyor. Gün sürerken beklenen değer geçen saate göre ölçeklenir."
-        value={compactTR(today.impressions)}
-        delta={
-          <Badge tone={VERDICT_TONE[verdict.verdict]} size="sm">
-            {VERDICT_TEXT[verdict.verdict]}
-            {verdict.ratio != null && ` · beklenenin ${formatRatio(verdict.ratio)}`}
-          </Badge>
-        }
-        hint={`Dün ${compactTR(yesterday.impressions)}`}
-      />
-      <KpiCard
-        label="Bugün etkileşim"
-        info="Beğeni, yanıt, repost, alıntı ve yer imlerinin toplamı."
-        value={compactTR(today.engagements)}
-        hint={`Dün ${compactTR(yesterday.engagements)}`}
-      />
-      <KpiCard
-        label="Bugün tweet"
-        info="Bugün atılan tweet sayısı. Retweet'ler sayılmaz."
-        value={String(today.tweets)}
-        hint={`Dün ${yesterday.tweets}`}
-      />
+    <div>
+      <p className="mb-1 text-xs font-medium text-[var(--color-text-muted)]">Bugün</p>
+      {/* Telefonda görüntülenme kartı tam genişlik (hem ana sayı, hem rozet
+          ile ipucu dar kartta birbirini kırpıyordu), kalan ikisi yan yana.
+          Geniş ekranda üçü eşit. */}
+      <div className="grid grid-cols-2 gap-2 max-sm:[&>:first-child]:col-span-2 sm:grid-cols-3">
+        <KpiCard
+          label="Görüntülenme"
+          info="Bugün (Türkiye saati) atılan tweet'lerin topladığı gösterim. Son 14 günün ortanca gününe göre değerlendirilir — ortalama değil, çünkü tek viral gün ortalamayı bozuyor. Gün sürerken beklenen değer geçen saate göre ölçeklenir."
+          value={compactTR(today.impressions)}
+          delta={
+            <Badge tone={VERDICT_TONE[verdict.verdict]} size="sm">
+              {VERDICT_TEXT[verdict.verdict]}
+              {verdict.ratio != null && ` · beklenenin ${formatRatio(verdict.ratio)}`}
+            </Badge>
+          }
+          hint={`dün ${compactTR(yesterday.impressions)}`}
+        />
+        <KpiCard
+          label="Etkileşim"
+          info="Beğeni, yanıt, repost, alıntı ve yer imlerinin toplamı."
+          value={compactTR(today.engagements)}
+          hint={`dün ${compactTR(yesterday.engagements)}`}
+        />
+        <KpiCard
+          label="Tweet"
+          info="Bugün atılan tweet sayısı. Retweet'ler sayılmaz."
+          value={String(today.tweets)}
+          hint={`dün ${yesterday.tweets}`}
+        />
+      </div>
     </div>
   );
 }
@@ -103,9 +112,28 @@ function WeekSection({ view }: { view: XDeskView }) {
     <Panel>
       <PanelHeader
         title="Bu hafta"
-        hint={`${week.from} – ${week.to} · ${week.summary.tweets} tweet · ${compactTR(week.summary.impressions)} görüntülenme · ${compactTR(week.summary.engagements)} etkileşim`}
+        hint={`${week.from} – ${week.to}`}
       />
       <PanelBody>
+        {/* Sayılar başlık ipucunda değil: PanelHeader ipucu tek satır ve
+            kırpılıyor, telefonda hafta toplamı görünmüyordu. */}
+        <div className="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[13px] text-[var(--color-text-secondary)]">
+          <span>
+            <span className="mr-1 text-xs text-[var(--color-text-muted)]">tweet</span>
+            {week.summary.tweets}
+          </span>
+          <span>
+            <span className="mr-1 text-xs text-[var(--color-text-muted)]">görüntülenme</span>
+            {compactTR(week.summary.impressions)}
+          </span>
+          <span>
+            <span className="mr-1 text-xs text-[var(--color-text-muted)]">etkileşim</span>
+            {compactTR(week.summary.engagements)}
+          </span>
+          {week.totalsFromX && (
+            <span className="text-xs text-[var(--color-text-muted)]">X&apos;in kendi rakamı</span>
+          )}
+        </div>
         {week.best || week.mostViewed ? (
           // Aynı tweet ikisi birdense tek kart; iki kez göstermenin anlamı yok.
           <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
@@ -161,7 +189,7 @@ function TweetCard({
         )}
       </div>
 
-      <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-[var(--color-text-primary)]">
+      <p className="whitespace-pre-wrap break-words text-[13px] leading-relaxed text-[var(--color-text-primary)]">
         {tweet.text}
       </p>
 
@@ -199,7 +227,7 @@ function TopicsSection({ view }: { view: XDeskView }) {
     <Panel>
       <PanelHeader
         title="En çok görüntülenme alan konular"
-        hint="Son 6 ay. Kat, konunun tweet'lerinin kendi türünün ortancasına oranı — toplamda önde olan konu katta geride olabilir."
+        hint="Son 6 ay · görüntülenme ve kat"
       />
       <PanelBody>
         {view.topics.length === 0 ? (
@@ -272,8 +300,10 @@ function NewsSection({ view, isAdmin }: { view: XDeskView; isAdmin: boolean }) {
           <ul className="flex flex-col divide-y divide-[var(--color-border)]">
             {view.news.map((n) => (
               <li key={n.id} className="py-3 first:pt-0 last:pb-0">
+                {/* Telefonda başlık kendi satırını alır (basis-full): yanında
+                    düğmelerle paylaşınca üç satıra sıkışıyordu. */}
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <p className="min-w-0 flex-1 text-[13px] font-medium text-[var(--color-text-primary)]">
+                  <p className="min-w-0 flex-1 basis-full text-[13px] font-medium text-[var(--color-text-primary)] sm:basis-auto">
                     {n.title}
                   </p>
                   <span className="flex shrink-0 items-start gap-1">
@@ -300,7 +330,7 @@ function NewsSection({ view, isAdmin }: { view: XDeskView; isAdmin: boolean }) {
                 )}
 
                 {n.draftText && (
-                  <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-[13px] leading-relaxed text-[var(--color-text-secondary)]">
+                  <p className="mt-2 line-clamp-3 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-[var(--color-text-secondary)]">
                     {n.draftText}
                   </p>
                 )}
