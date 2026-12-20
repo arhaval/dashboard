@@ -8,6 +8,7 @@
 
 import { createAdminClient } from '@/lib/supabase/admin';
 import { daysAgoTR, todayTR, weekStartOf, addDaysISO } from '@/lib/utils/dates';
+import { parseNewsDraft, type DraftAdvice } from '@/lib/news-draft';
 import {
   WINDOW_DAYS,
   bestTweet,
@@ -37,6 +38,12 @@ export interface NewsItem {
   createdAt: string;
   decision: NewsDecision | null;
   decidedAt: string | null;
+  /** RESMİ / SÖYLENTİ gibi; listede rozet olarak gösterilir. */
+  confidence: string | null;
+  /** Grok'un kararı: paylaş ya da bekle. */
+  advice: DraftAdvice | null;
+  /** Haberin bir cümlelik özeti; listede tarama için. */
+  preview: string | null;
 }
 
 export interface NewsCounts {
@@ -142,15 +149,7 @@ export const xDeskService = {
         totalsFromX: hasWeekTotals(weekRow?.metrics),
       },
       topics: topicSections(scored),
-      news: (ideaRows ?? []).map((r) => ({
-        id: r.id as string,
-        title: r.title as string,
-        sourceUrl: (r.source_url as string | null) ?? null,
-        draftText: (r.draft_text as string | null) ?? null,
-        createdAt: r.created_at as string,
-        decision: (r.news_decision as NewsDecision | null) ?? null,
-        decidedAt: (r.news_decided_at as string | null) ?? null,
-      })),
+      news: (ideaRows ?? []).map((r) => toNewsItem(r, { withDraft: false })),
       newsCounts,
       openNews,
     };
@@ -235,13 +234,33 @@ async function newsById(
     .not('source', 'is', null)
     .maybeSingle();
   if (!data) return null;
+  return toNewsItem(data, { withDraft: true });
+}
+
+/**
+ * Satırı ekrana uygun hâle getirir.
+ *
+ * Listede taslağın TAMAMI gönderilmez: otuz haberin taslağı birkaç yüz
+ * kilobayt ve listede çizilmiyor. Yerine rozetler ve tek satır özet gider;
+ * tam metni yalnız açılan haber taşır.
+ */
+function toNewsItem(
+  row: Record<string, unknown>,
+  { withDraft }: { withDraft: boolean }
+): NewsItem {
+  const draft = (row.draft_text as string | null) ?? null;
+  const parsed = parseNewsDraft(draft);
+  const ozet = parsed.summary || parsed.tweet || '';
   return {
-    id: data.id as string,
-    title: data.title as string,
-    sourceUrl: (data.source_url as string | null) ?? null,
-    draftText: (data.draft_text as string | null) ?? null,
-    createdAt: data.created_at as string,
-    decision: (data.news_decision as NewsDecision | null) ?? null,
-    decidedAt: (data.news_decided_at as string | null) ?? null,
+    id: row.id as string,
+    title: row.title as string,
+    sourceUrl: (row.source_url as string | null) ?? null,
+    draftText: withDraft ? draft : null,
+    createdAt: row.created_at as string,
+    decision: (row.news_decision as NewsDecision | null) ?? null,
+    decidedAt: (row.news_decided_at as string | null) ?? null,
+    confidence: parsed.confidence,
+    advice: parsed.advice,
+    preview: ozet ? ozet.split('\n')[0].trim() || null : null,
   };
 }

@@ -9,6 +9,7 @@
 
 import { ExternalLink, MessageSquare } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { confidenceTone } from '@/lib/news-draft';
 import { FilterLink } from '@/components/ui/filter-chip';
 import { EmptyState } from '@/components/ui/empty-state';
 import { KpiCard } from '@/components/ui/kpi-card';
@@ -347,7 +348,23 @@ function NewsSection({
               <li key={n.id} className="surface-control rounded-[var(--radius-md)] p-3">
                 <NewsOpener news={n} />
 
-                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                {/* Rozetler listede: 23 haberi tararken hangisi resmî, hangisi
+                    söylenti ve Grok hangisini "paylaş" diyor tek tek açmadan
+                    görünsün. */}
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  {n.confidence && (
+                    <Badge tone={confidenceTone(n.confidence)} size="sm">{n.confidence}</Badge>
+                  )}
+                  {n.advice && (
+                    <Badge tone={n.advice === 'AT' ? 'success' : 'warning'} size="sm">
+                      {n.advice === 'AT' ? 'Paylaş' : 'Bekle'}
+                    </Badge>
+                  )}
+                  {n.decision && (
+                    <Badge tone={n.decision === 'take' ? 'success' : 'neutral'} size="sm">
+                      {n.decision === 'take' ? 'Gireceğiz' : 'Geçtik'}
+                    </Badge>
+                  )}
                   {n.sourceUrl && (
                     <a
                       href={n.sourceUrl}
@@ -359,12 +376,13 @@ function NewsSection({
                       <ExternalLink className="h-3 w-3 shrink-0" aria-hidden />
                     </a>
                   )}
-                  {n.decision && (
-                    <Badge tone={n.decision === 'take' ? 'success' : 'neutral'} size="sm">
-                      {n.decision === 'take' ? 'Gireceğiz' : 'Geçtik'}
-                    </Badge>
-                  )}
                 </div>
+
+                {n.preview && (
+                  <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-[var(--color-text-secondary)]">
+                    {n.preview}
+                  </p>
+                )}
 
                 {isAdmin && (
                   <div className="mt-2 flex flex-wrap items-center gap-1">
