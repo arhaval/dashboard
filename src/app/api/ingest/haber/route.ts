@@ -16,6 +16,7 @@
 
 import { createAdminClient } from '@/lib/supabase/admin';
 import { denyIngest } from '@/lib/ingest-auth';
+import { notificationService } from '@/services/notification.service';
 import { haberSchema } from '@/lib/ingest/x-stats';
 
 export const dynamic = 'force-dynamic';
@@ -69,6 +70,24 @@ export async function POST(request: Request) {
     }
     return Response.json({ error: error.message }, { status: 500 });
   }
+
+  // Telefona bildirim. Haber bozulabilir bir şey — sabah panele bakana kadar
+  // beklemek çoğu haberi kaçırmak demek.
+  //
+  // Yalnız yönetici: Grok saat başı tarıyor ve hacim sınırı yok, günde
+  // 20-30 bildirim çıkabilir. Bu yükü ekibin tamamına dağıtmak bildirimleri
+  // kapattırır; kime gideceği hacim görülünce genişletilir.
+  //
+  // notify kendi hatasını yutar: bildirim gönderilememesi haberin
+  // kaydedilmesini geçersiz kılmaz.
+  await notificationService.notify({
+    roles: ['ADMIN'],
+    title: 'Yeni haber',
+    body: title,
+    url: '/social/x',
+    // Aynı haber için ikinci bildirim üst üste binsin, yığılmasın.
+    tag: `haber-${data.id}`,
+  });
 
   return Response.json({ ok: true, id: data.id, source_url });
 }

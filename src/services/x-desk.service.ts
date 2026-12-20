@@ -26,12 +26,23 @@ import {
 /** Günün gidişatı kaç günlük geçmişe göre ölçülür. */
 const RECENT_DAYS = 14;
 
+/** Haberin akıbeti: kararsız (null), gireceğiz, geçiyoruz. */
+export type NewsDecision = 'take' | 'skip';
+
 export interface NewsItem {
   id: string;
   title: string;
   sourceUrl: string | null;
   draftText: string | null;
   createdAt: string;
+  decision: NewsDecision | null;
+  decidedAt: string | null;
+}
+
+export interface NewsCounts {
+  pending: number;
+  take: number;
+  skip: number;
 }
 
 export interface XDeskView {
@@ -55,15 +66,21 @@ export interface XDeskView {
   };
   topics: TopicSection[];
   news: NewsItem[];
+  newsCounts: NewsCounts;
 }
 
 export const xDeskService = {
-  async getView(now: Date = new Date()): Promise<XDeskView> {
+  async getView(
+    now: Date = new Date(),
+    /** Hangi kararın listesi gösterilecek; varsayılan bekleyenler. */
+    filter: NewsDecision | 'pending' = 'pending'
+  ): Promise<XDeskView> {
     const db = createAdminClient();
     const today = todayTR(now);
     const windowStart = daysAgoTR(WINDOW_DAYS, now);
 
-    const [{ data: tweetRows }, { data: ideaRows }, { data: weekRow }] = await Promise.all([
+    const [{ data: tweetRows }, { data: ideaRows }, { data: weekRow }, newsCounts] =
+      await Promise.all([
       db
         .from('x_posts')
         .select(
@@ -72,13 +89,9 @@ export const xDeskService = {
         // Pencere TR gününe göre; sınırda bir gün kaçmasın diye bir gün geniş alınıyor.
         .gte('posted_at', `${windowStart}T00:00:00+03:00`)
         .order('posted_at', { ascending: false }),
-      db
-        .from('ideas')
-        .select('id, title, source_url, draft_text, created_at')
-        .eq('source', 'grok')
-        .eq('status', 'OPEN')
-        .order('created_at', { ascending: false })
-        .limit(20),
+      // Karar verilmiş haberler listeden çıkar ama kaybolmaz: süzgeçle
+      // geri gelir. "Nelerden kaçtık" sorusunun cevabı burada duruyor.
+      newsQuery(db, filter),
       // Haftanın toplamı X'in kendi rakamı; tweet'lerden toplamak panelde
       // ikinci bir sayı doğuruyordu (Haftalık giriş 73.882 derken masa 74.922).
       // Silinen tweet'ler ve erişemediğimiz gösterimler yüzünden ikisi hiçbir
@@ -89,6 +102,7 @@ export const xDeskService = {
         .eq('week_start', weekStartOf(today))
         .eq('platform', 'X')
         .maybeSingle(),
+      newsCountsOf(db),
     ]);
 
     const tweets = (tweetRows ?? []) as TweetRow[];
@@ -125,7 +139,10 @@ export const xDeskService = {
         sourceUrl: (r.source_url as string | null) ?? null,
         draftText: (r.draft_text as string | null) ?? null,
         createdAt: r.created_at as string,
+        decision: (r.news_decision as NewsDecision | null) ?? null,
+        decidedAt: (r.news_decided_at as string | null) ?? null,
       })),
+      newsCounts,
     };
   },
 };
@@ -165,4 +182,33 @@ function mergeWeekTotals(hesaplanan: DaySummary, metrics: unknown): DaySummary {
     impressions: m.impressions,
     engagements: typeof m.engagements === 'number' ? m.engagements : hesaplanan.engagements,
   };
+}
+
+/** Tek sorgu, üç sayı: bekleyen / gireceğiz / geçtik. */
+async function newsCountsOf(db: ReturnType<typeof createAdminClient>): Promise<NewsCounts> {
+  const { data } = await db
+    .from('ideas')
+    .select('news_decision')
+    .eq('source', 'grok')
+    .eq('status', 'OPEN');
+
+  const sayac: NewsCounts = { pending: 0, take: 0, skip: 0 };
+  for (const r of data ?? []) {
+    const k = (r as { news_decision: string | null }).news_decision;
+    if (k === 'take') sayac.take += 1;
+    else if (k === 'skip') sayac.skip += 1;
+    else sayac.pending += 1;
+  }
+  return sayac;
+}
+
+function newsQuery(db: ReturnType<typeof createAdminClient>, filter: NewsDecision | 'pending') {
+  const q = db
+    .from('ideas')
+    .select('id, title, source_url, draft_text, created_at, news_decision, news_decided_at')
+    .eq('source', 'grok')
+    .eq('status', 'OPEN')
+    .order('created_at', { ascending: false })
+    .limit(30);
+  return filter === 'pending' ? q.is('news_decision', null) : q.eq('news_decision', filter);
 }

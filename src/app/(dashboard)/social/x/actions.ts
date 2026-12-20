@@ -14,6 +14,53 @@ import { userService } from '@/services';
  *
  * Yalnız yönetici: havuzun neyle dolacağına ekip değil yönetici karar verir.
  */
+/**
+ * Haberin akıbetini işaretler: gireceğiz ya da geçiyoruz.
+ *
+ * Kararın asıl değeri sonradan bakmakta — hafta sonunda "nelerden kaçtık,
+ * neleri girdik" sorusunun cevabı. Bu yüzden geçilen haber SİLİNMEZ,
+ * işaretlenir; süzgeçle geri gelir.
+ *
+ * Aynı karara ikinci kez basmak kararı geri alır (işaret kalkar), yanlışlıkla
+ * basıldığında düzeltmenin başka yolu olmasın diye.
+ */
+export async function decideNews(
+  ideaId: string,
+  decision: 'take' | 'skip'
+): Promise<{ error?: string; decision?: 'take' | 'skip' | null }> {
+  const user = await userService.getCurrentUser();
+  if (!user) return { error: 'Oturum bulunamadı' };
+  if (user.role !== 'ADMIN') return { error: 'Bu işlem için yetkin yok' };
+  if (!ideaId) return { error: 'Haber bulunamadı' };
+
+  const db = createAdminClient();
+
+  const { data: mevcut, error: okumaHatasi } = await db
+    .from('ideas')
+    .select('news_decision')
+    .eq('id', ideaId)
+    .not('source', 'is', null)
+    .maybeSingle();
+  if (okumaHatasi) return { error: okumaHatasi.message };
+  if (!mevcut) return { error: 'Haber bulunamadı' };
+
+  const geriAl = mevcut.news_decision === decision;
+  const yeni = geriAl ? null : decision;
+
+  const { error } = await db
+    .from('ideas')
+    .update({
+      news_decision: yeni,
+      news_decided_at: yeni ? new Date().toISOString() : null,
+      news_decided_by: yeni ? user.id : null,
+    })
+    .eq('id', ideaId);
+  if (error) return { error: error.message };
+
+  revalidatePath('/social/x');
+  return { decision: yeni };
+}
+
 export async function moveNewsToPool(ideaId: string): Promise<{ error?: string }> {
   const user = await userService.getCurrentUser();
   if (!user) return { error: 'Oturum bulunamadı' };

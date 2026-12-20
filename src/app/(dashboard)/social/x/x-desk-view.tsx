@@ -9,6 +9,7 @@
 
 import { ExternalLink, MessageSquare } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { FilterLink } from '@/components/ui/filter-chip';
 import { EmptyState } from '@/components/ui/empty-state';
 import { KpiCard } from '@/components/ui/kpi-card';
 import { Panel, PanelBody, PanelHeader } from '@/components/ui/panel';
@@ -18,7 +19,7 @@ import { compactTR } from '@/lib/utils/formatters';
 import { formatRatio } from '@/lib/what-works';
 import { MEDIA_TYPE_LABELS, engagementOf, groupVerdict } from '@/lib/x-desk';
 import type { XDeskView } from '@/services/x-desk.service';
-import { MoveToPoolButton } from './news-actions';
+import { MoveToPoolButton, NewsDecisionButtons } from './news-actions';
 
 const VERDICT_TEXT = {
   good: 'İyi gidiyor',
@@ -35,13 +36,21 @@ const VERDICT_TONE = {
   pending: 'neutral',
 } as const;
 
-export function XDeskViewPanel({ view, isAdmin }: { view: XDeskView; isAdmin: boolean }) {
+export function XDeskViewPanel({
+  view,
+  isAdmin,
+  filter,
+}: {
+  view: XDeskView;
+  isAdmin: boolean;
+  filter: 'pending' | 'take' | 'skip';
+}) {
   return (
     // Haber en üstte: ekranın günlük işi bu — sabah açıldığında ilk görülmesi
     // gereken "bugün ne anlatabilirim". Sayılar ve ölçüm altında kalır;
     // onlara her gün değil arada bakılır.
     <div className="flex flex-col gap-5">
-      <NewsSection view={view} isAdmin={isAdmin} />
+      <NewsSection view={view} isAdmin={isAdmin} filter={filter} />
       <TodaySection view={view} />
       <WeekSection view={view} />
       <TopicsSection view={view} />
@@ -283,19 +292,50 @@ function TopicsSection({ view }: { view: XDeskView }) {
 
 // ── Haber akışı ─────────────────────────────────────────────────────────────
 
-function NewsSection({ view, isAdmin }: { view: XDeskView; isAdmin: boolean }) {
+const FILTRELER = [
+  { key: 'pending', label: 'Bekleyen' },
+  { key: 'take', label: 'Gireceğiz' },
+  { key: 'skip', label: 'Geçtik' },
+] as const;
+
+const BOS_METIN: Record<'pending' | 'take' | 'skip', string> = {
+  pending: 'Bekleyen haber yok. Grok saat başı yenilerini buraya düşürüyor.',
+  take: 'Henüz "gireceğim" dediğin haber yok.',
+  skip: 'Henüz geçtiğin haber yok.',
+};
+
+function NewsSection({
+  view,
+  isAdmin,
+  filter,
+}: {
+  view: XDeskView;
+  isAdmin: boolean;
+  filter: 'pending' | 'take' | 'skip';
+}) {
+  const sayi = { pending: view.newsCounts.pending, take: view.newsCounts.take, skip: view.newsCounts.skip };
   return (
     <Panel>
       <PanelHeader
         title="Haber akışı"
-        count={view.news.length}
-        hint="Grok'un getirdiği haberler. Beğendiğini Motor'a yollayıp metnini yazdırabilir ya da kalıcı olsun diye Fikir Havuzu'na alabilirsin."
+        hint="Grok'un getirdiği haberler. Karar ver, sonra hafta sonunda nelerden kaçtığını gör."
       />
       <PanelBody>
+        <div className="mb-3 flex flex-wrap gap-1.5">
+          {FILTRELER.map((f) => (
+            <FilterLink
+              key={f.key}
+              href={f.key === 'pending' ? '/social/x' : `/social/x?haber=${f.key}`}
+              active={filter === f.key}
+              count={sayi[f.key]}
+            >
+              {f.label}
+            </FilterLink>
+          ))}
+        </div>
+
         {view.news.length === 0 ? (
-          <p className="text-[13px] text-[var(--color-text-muted)]">
-            Açık haber yok. Grok her gece yeni haberleri buraya düşürüyor.
-          </p>
+          <p className="text-[13px] text-[var(--color-text-muted)]">{BOS_METIN[filter]}</p>
         ) : (
           <ul className="flex flex-col divide-y divide-[var(--color-border)]">
             {view.news.map((n) => (
@@ -306,7 +346,8 @@ function NewsSection({ view, isAdmin }: { view: XDeskView; isAdmin: boolean }) {
                   <p className="min-w-0 flex-1 basis-full text-[13px] font-medium text-[var(--color-text-primary)] sm:basis-auto">
                     {n.title}
                   </p>
-                  <span className="flex shrink-0 items-start gap-1">
+                  <span className="flex shrink-0 flex-wrap items-start gap-1">
+                    {isAdmin && <NewsDecisionButtons ideaId={n.id} decision={n.decision} />}
                     {isAdmin && <MoveToPoolButton ideaId={n.id} />}
                     <a
                       href={`/motor?fikir=${n.id}`}

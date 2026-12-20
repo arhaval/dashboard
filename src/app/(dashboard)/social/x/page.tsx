@@ -15,10 +15,19 @@ import { XDeskViewPanel } from './x-desk-view';
 
 export const dynamic = 'force-dynamic';
 
-export default async function XDeskPage() {
+export default async function XDeskPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ haber?: string }>;
+}) {
   const currentUser = await userService.getCurrentUser();
   if (!currentUser) redirect('/login');
 
-  const view = await xDeskService.getView();
-  return <XDeskViewPanel view={view} isAdmin={currentUser.role === 'ADMIN'} />;
+  const { haber } = await searchParams;
+  const filter = haber === 'take' || haber === 'skip' ? haber : 'pending';
+
+  const view = await xDeskService.getView(new Date(), filter);
+  return (
+    <XDeskViewPanel view={view} isAdmin={currentUser.role === 'ADMIN'} filter={filter} />
+  );
 }
