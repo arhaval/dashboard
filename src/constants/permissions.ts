@@ -69,6 +69,29 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   NEWS: 'Haber',
 };
 
+/**
+ * Rol seçim listesi — TEK yer.
+ *
+ * Üye ekleme, üye düzenleme ve satır içi rol değiştirme, üçü de kendi
+ * listesini elle tutuyordu; "Haber" rolü eklenince hiçbirinde görünmedi.
+ * Sıra formlardaki sıra: en sık verilenden başlar, yönetici sonda.
+ */
+export const ROLE_ORDER: UserRole[] = [
+  'TEAM_MEMBER',
+  'NEWS',
+  'PUBLISHER',
+  'YOUTUBER',
+  'EDITOR',
+  'VOICE',
+  'GRAFIKER',
+  'ADMIN',
+];
+
+export const ROLE_OPTIONS: { value: UserRole; label: string }[] = ROLE_ORDER.map((r) => ({
+  value: r,
+  label: ROLE_LABELS[r],
+}));
+
 /** Defaults = the original hardcoded sidebar behavior. */
 export const DEFAULT_PAGES: Record<UserRole, PageKey[]> = {
   ADMIN: ALL_PAGE_KEYS,

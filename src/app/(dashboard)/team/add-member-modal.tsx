@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { tr } from '@/lib/i18n';
+import { ROLE_OPTIONS } from '@/constants/permissions';
 import { createTeamMember } from './actions';
 import type { UserRole } from '@/types';
 import { Dialog } from '@/components/ui/dialog';
@@ -19,15 +20,6 @@ interface AddMemberModalProps {
   onClose: () => void;
 }
 
-const ROLE_OPTIONS = [
-  { value: 'TEAM_MEMBER', label: tr.roles.TEAM_MEMBER },
-  { value: 'PUBLISHER',   label: tr.roles.PUBLISHER },
-  { value: 'YOUTUBER',    label: tr.roles.YOUTUBER },
-  { value: 'EDITOR',      label: tr.roles.EDITOR },
-  { value: 'VOICE',       label: tr.roles.VOICE },
-  { value: 'GRAFIKER',    label: tr.roles.GRAFIKER },
-  { value: 'ADMIN',       label: tr.roles.ADMIN },
-];
 
 export function AddMemberModal({ isOpen, onClose }: AddMemberModalProps) {
   const [isPending, startTransition] = useTransition();

@@ -6,6 +6,7 @@
  */
 
 import { useState, useTransition } from 'react';
+import { ROLE_OPTIONS } from '@/constants/permissions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -24,15 +25,6 @@ interface EditMemberModalProps {
   isSelf?: boolean;
 }
 
-const ROLE_OPTIONS: { value: UserRole; label: string }[] = [
-  { value: 'TEAM_MEMBER', label: 'Ekip Üyesi'   },
-  { value: 'PUBLISHER',   label: 'Yayıncı'      },
-  { value: 'YOUTUBER',    label: 'Youtuber'     },
-  { value: 'EDITOR',      label: 'Editör'       },
-  { value: 'VOICE',       label: 'Seslendirmen' },
-  { value: 'GRAFIKER',    label: 'Grafiker'     },
-  { value: 'ADMIN',       label: 'Yönetici'     },
-];
 
 export function EditMemberModal({ isOpen, onClose, user, isSelf = false }: EditMemberModalProps) {
   const [isPending, startTransition] = useTransition();

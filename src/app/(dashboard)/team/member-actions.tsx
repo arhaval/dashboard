@@ -6,6 +6,7 @@
  */
 
 import { useState, useTransition } from 'react';
+import { ROLE_OPTIONS } from '@/constants/permissions';
 import { Select } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { updateTeamMemberRole, toggleTeamMemberStatus } from './actions';
@@ -17,14 +18,6 @@ interface RoleControlProps {
   isCurrentUser: boolean;
 }
 
-const ROLE_OPTIONS: { value: UserRole; label: string }[] = [
-  { value: 'TEAM_MEMBER', label: 'Ekip Üyesi' },
-  { value: 'PUBLISHER',   label: 'Yayıncı'    },
-  { value: 'EDITOR',      label: 'Editör'      },
-  { value: 'VOICE',       label: 'Seslendirmen'},
-  { value: 'GRAFIKER',    label: 'Grafiker'    },
-  { value: 'ADMIN',       label: 'Yönetici'   },
-];
 
 export function RoleControl({ userId, currentRole, isCurrentUser }: RoleControlProps) {
   const [isPending, startTransition] = useTransition();
@@ -152,6 +145,7 @@ function getRoleBadgeStyles(role: string) {
     case 'VOICE':       return 'bg-[var(--color-warning-muted)] text-[var(--color-warning)]';
     case 'GRAFIKER':    return 'bg-[var(--color-purple-muted)] text-[var(--color-purple)]';
     case 'TEAM_MEMBER': return 'bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]';
+    case 'NEWS':        return 'bg-[var(--color-info-muted)] text-[var(--color-info)]';
     default:            return 'bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]';
   }
 }
