@@ -28,6 +28,7 @@ import {
 import { verifyClaims, type Benchmark } from '@/lib/x-benchmarks';
 import type { NewsItem } from '@/services/x-desk.service';
 import { NewsDecisionButtons, MoveToPoolButton } from './news-actions';
+import { TweetWriter } from './tweet-writer';
 
 /** Metindeki adresleri tıklanabilir yapar. */
 function Linked({ text }: { text: string }) {
@@ -147,7 +148,11 @@ export function NewsDialog({
         {taslak.tweet && (
           <section className="mt-4">
             <div className="mb-1.5 flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-[var(--color-text-muted)]">Hazır tweet</p>
+              {/* Paneldeki "Tweet" bölümünden ayrılsın: biri Grok'un yazdığı,
+                  diğeri hesabın kendi tutan tweetlerinden türetilen. */}
+              <p className="text-xs font-medium text-[var(--color-text-muted)]">
+                Grok&apos;un tweet&apos;i
+              </p>
               <Button type="button" variant="ghost" size="sm" onClick={() => kopyala(taslak.tweet!, 'tweet')}>
                 {kopyalanan === 'tweet' ? (
                   <><Check className="h-3.5 w-3.5" aria-hidden /> Kopyalandı</>
@@ -161,6 +166,8 @@ export function NewsDialog({
             </p>
           </section>
         )}
+
+        {isAdmin && <TweetWriter ideaId={news.id} />}
 
         {taslak.summary && (
           <section className="mt-4">
