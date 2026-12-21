@@ -45,6 +45,12 @@ export interface NewsItem {
   advice: DraftAdvice | null;
   /** Haberin bir cümlelik özeti; listede tarama için. */
   preview: string | null;
+  /**
+   * Grok'un hazır tweet'i. Listede gösteriliyor: Grok'un uygulamasında
+   * atılacak metin gözünün önünde duruyor, panelde haberi açıp aşağı inmek
+   * gerekiyordu.
+   */
+  tweet: string | null;
 }
 
 export interface NewsCounts {
@@ -293,6 +299,7 @@ function toNewsItem(
     confidence: parsed.confidence,
     advice: parsed.advice,
     preview: ozet ? ozet.split('\n')[0].trim() || null : null,
+    tweet: parsed.tweet,
   };
 }
 

@@ -21,6 +21,7 @@ import { MEDIA_TYPE_LABELS, engagementOf, groupVerdict } from '@/lib/x-desk';
 import type { NewsFilter, XDeskView } from '@/services/x-desk.service';
 import { NewsDecisionButtons } from './news-actions';
 import { NewsDialogFromUrl, NewsOpener } from './news-dialog';
+import { TweetBox } from './tweet-box';
 
 const VERDICT_TEXT = {
   good: 'İyi gidiyor',
@@ -380,10 +381,16 @@ function NewsSection({
                   )}
                 </div>
 
-                {n.preview && (
-                  <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-[var(--color-text-secondary)]">
-                    {n.preview}
-                  </p>
+                {/* Atılacak tweet varsa özet yerine O gösterilir: listede
+                    asıl iş gören metin bu. */}
+                {n.tweet ? (
+                  <TweetBox text={n.tweet} />
+                ) : (
+                  n.preview && (
+                    <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-[var(--color-text-secondary)]">
+                      {n.preview}
+                    </p>
+                  )
                 )}
 
                 {isAdmin && (
