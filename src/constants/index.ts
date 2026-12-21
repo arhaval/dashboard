@@ -28,7 +28,7 @@ export const WORK_STATUSES: readonly WorkStatus[] = ['DRAFT', 'APPROVED', 'PAID'
 
 export const CONTENT_LENGTHS: readonly ContentLength[] = ['SHORT', 'LONG'] as const;
 
-export const USER_ROLES: readonly UserRole[] = ['ADMIN', 'PUBLISHER', 'YOUTUBER', 'EDITOR', 'VOICE', 'GRAFIKER', 'TEAM_MEMBER'] as const;
+export const USER_ROLES: readonly UserRole[] = ['ADMIN', 'PUBLISHER', 'YOUTUBER', 'EDITOR', 'VOICE', 'GRAFIKER', 'TEAM_MEMBER', 'NEWS'] as const;
 
 export const TRANSACTION_TYPES: readonly TransactionType[] = ['INCOME', 'EXPENSE'] as const;
 
@@ -113,6 +113,7 @@ export const ROLE_COLORS: Record<UserRole, string> = {
   VOICE:       'bg-[var(--color-success-muted)] text-[var(--color-success)]',
   GRAFIKER:    'bg-[var(--color-purple-muted)] text-[var(--color-purple)]',
   TEAM_MEMBER: 'bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]',
+  NEWS: 'bg-[var(--color-info-muted)] text-[var(--color-info)]',
 } as const;
 
 export const TRANSACTION_TYPE_COLORS: Record<TransactionType, string> = {

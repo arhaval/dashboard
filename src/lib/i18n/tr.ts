@@ -219,6 +219,7 @@ export const tr = {
     VOICE: 'Seslendirmen',
     GRAFIKER: 'Grafiker',
     TEAM_MEMBER: 'Ekip Üyesi',
+    NEWS: 'Haber',
   },
 
   // Table headers

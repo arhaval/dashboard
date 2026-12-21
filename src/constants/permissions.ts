@@ -16,11 +16,13 @@ export type PageKey =
   | 'team'
   | 'sponsors'
   | 'social'
+  | 'x-desk'
   | 'content-plan'
   | 'idea-pool'
   | 'content-performance'
   | 'content-engine'
   | 'journal'
+  | 'notes'
   | 'visual-studio';
 
 export interface PageDef {
@@ -39,18 +41,22 @@ export const PAGE_DEFS: PageDef[] = [
   { key: 'team',                label: 'Ekip',               route: '/team',              group: 'Yönetim' },
   { key: 'sponsors',            label: 'Sponsorluklar',      route: '/sponsorluklar',     group: 'Yönetim' },
   { key: 'social',              label: 'Sosyal Medya',       route: '/social',            group: 'Analitik' },
+  // /social/x ayrı anahtar: Sosyal Medya'nın tamamını (aylık rakamlar,
+  // hedefler) açmadan yalnız haber masası verilebilsin.
+  { key: 'x-desk',              label: 'X Masası',           route: '/social/x',          group: 'Analitik' },
   { key: 'content-plan',        label: 'İçerik Planı',       route: '/icerik-plani',      group: 'Analitik' },
   { key: 'idea-pool',           label: 'Fikir Havuzu',       route: '/fikir-havuzu',      group: 'Analitik' },
   { key: 'content-performance', label: 'İçerik Performansı', route: '/icerik-performansi',group: 'Analitik' },
   { key: 'content-engine',      label: 'İçerik Motoru',      route: '/motor',             group: 'Analitik' },
   { key: 'journal',             label: 'Günlük',             route: '/gunluk',            group: 'Genel' },
+  { key: 'notes',               label: 'Notlarım',           route: '/notlar',            group: 'Genel' },
   { key: 'visual-studio',       label: 'Görsel Stüdyosu',    route: '/gorsel-studyosu',   group: 'Yayın' },
 ];
 
 export const ALL_PAGE_KEYS: PageKey[] = PAGE_DEFS.map((p) => p.key);
 
 /** Editable roles (ADMIN excluded — always full access). */
-export const EDITABLE_ROLES: UserRole[] = ['PUBLISHER', 'YOUTUBER', 'EDITOR', 'VOICE', 'GRAFIKER', 'TEAM_MEMBER'];
+export const EDITABLE_ROLES: UserRole[] = ['PUBLISHER', 'YOUTUBER', 'EDITOR', 'VOICE', 'GRAFIKER', 'TEAM_MEMBER', 'NEWS'];
 
 export const ROLE_LABELS: Record<UserRole, string> = {
   ADMIN: 'Yönetici',
@@ -60,17 +66,22 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   VOICE: 'Seslendirmen',
   GRAFIKER: 'Grafiker',
   TEAM_MEMBER: 'Ekip Üyesi',
+  NEWS: 'Haber',
 };
 
 /** Defaults = the original hardcoded sidebar behavior. */
 export const DEFAULT_PAGES: Record<UserRole, PageKey[]> = {
   ADMIN: ALL_PAGE_KEYS,
   PUBLISHER: ['dashboard', 'work-items', 'payments', 'content-plan', 'idea-pool'],
-  YOUTUBER:  ['dashboard', 'work-items', 'payments', 'content-plan', 'idea-pool', 'social'],
-  EDITOR:    ['dashboard', 'work-items', 'payments', 'social', 'content-plan', 'idea-pool'],
-  VOICE:     ['dashboard', 'work-items', 'payments', 'social', 'content-plan', 'idea-pool'],
-  GRAFIKER:  ['dashboard', 'work-items', 'payments', 'social', 'content-plan', 'idea-pool', 'visual-studio'],
+  // 'social'i olan role 'x-desk' de verildi: X Masası ayrı anahtar oldu,
+  // yoksa bugün görebilenler göremez hâle gelirdi.
+  YOUTUBER:  ['dashboard', 'work-items', 'payments', 'content-plan', 'idea-pool', 'social', 'x-desk'],
+  EDITOR:    ['dashboard', 'work-items', 'payments', 'social', 'x-desk', 'content-plan', 'idea-pool'],
+  VOICE:     ['dashboard', 'work-items', 'payments', 'social', 'x-desk', 'content-plan', 'idea-pool'],
+  GRAFIKER:  ['dashboard', 'work-items', 'payments', 'social', 'x-desk', 'content-plan', 'idea-pool', 'visual-studio'],
   TEAM_MEMBER: ['dashboard', 'work-items', 'payments', 'content-plan', 'idea-pool'],
+  // Haber: yalnız ana sayfa, X Masası ve kendi notları.
+  NEWS: ['dashboard', 'x-desk', 'notes'],
 };
 
 /**
@@ -91,6 +102,8 @@ export const ROLE_LANDING: Partial<Record<UserRole, PageKey>> = {
   YOUTUBER:  'content-plan',
   EDITOR:    'content-plan',
   VOICE:     'content-plan',
+  // Haber rolünün tek işi masa; girişte doğrudan oraya düşsün.
+  NEWS:      'x-desk',
 };
 
 /**

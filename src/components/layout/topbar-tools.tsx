@@ -16,6 +16,16 @@ interface NavAccess { role: string; allowedPages: string[] }
 const NavAccessContext = React.createContext<NavAccess | null>(null);
 export const NavAccessProvider = NavAccessContext.Provider;
 
+/**
+ * Kullanıcının rolü ve erişebildiği sayfalar.
+ *
+ * Sekme çubukları bunu kullanır: erişilemeyen sayfaya sekme göstermek
+ * kullanıcıyı tıklayıp geri atılmaya davet ediyor.
+ */
+export function useNavAccess(): NavAccess | null {
+  return React.useContext(NavAccessContext);
+}
+
 export function TopbarTools() {
   const access = React.useContext(NavAccessContext);
   if (!access) return null;

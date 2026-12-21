@@ -53,6 +53,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: tr.nav.dashboard, href: '/', icon: LayoutDashboard, perm: 'dashboard' },
       { label: 'Görevler', href: '/gorevler', icon: ListChecks, adminOnly: true },
       { label: 'Günlük', href: '/gunluk', icon: NotebookPen, perm: 'journal' },
+      { label: 'Notlarım', href: '/notlar', icon: NotebookPen, perm: 'notes' },
     ],
   },
   {
@@ -72,6 +73,7 @@ export const NAV_SECTIONS: NavSection[] = [
     main: true,
     items: [
       { label: tr.nav.social, href: '/social', icon: BarChart3, perm: 'social' },
+      { label: 'X Masası', href: '/social/x', icon: BarChart3, perm: 'x-desk', hub: '/social' },
       {
         label: tr.nav.workItems, href: '/work-items', icon: FileText, perm: 'work-items',
         roleLabels: { PUBLISHER: 'Yayınlarım', EDITOR: 'İşlerim', VOICE: 'İşlerim' },

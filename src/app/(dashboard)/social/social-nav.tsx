@@ -14,13 +14,14 @@
 import { usePathname, useSearchParams } from 'next/navigation';
 import { BarChart3, CalendarCheck, Database, LayoutDashboard, MessageSquare } from 'lucide-react';
 import { Tabs } from '@/components/ui/tabs';
+import { useNavAccess } from '@/components/layout/topbar-tools';
 
-const TABS = [
-  { href: '/social', label: 'Genel Bakış', icon: LayoutDashboard },
-  { href: '/social/x', label: 'X Masası', icon: MessageSquare },
-  { href: '/social/analytics', label: 'Analiz', icon: BarChart3 },
-  { href: '/social/data', label: 'Veri Merkezi', icon: Database },
-  { href: '/social/haftalik', label: 'Haftalık giriş', icon: CalendarCheck },
+const TABS: { href: string; label: string; icon: typeof BarChart3; perm: string }[] = [
+  { href: '/social', label: 'Genel Bakış', icon: LayoutDashboard, perm: 'social' },
+  { href: '/social/x', label: 'X Masası', icon: MessageSquare, perm: 'x-desk' },
+  { href: '/social/analytics', label: 'Analiz', icon: BarChart3, perm: 'social' },
+  { href: '/social/data', label: 'Veri Merkezi', icon: Database, perm: 'social' },
+  { href: '/social/haftalik', label: 'Haftalık giriş', icon: CalendarCheck, perm: 'social' },
 ];
 
 export function SocialNav() {
@@ -30,10 +31,18 @@ export function SocialNav() {
   const month = params.get('month');
   const suffix = month ? `?month=${month}` : '';
 
+  // X Masası ayrı yetki: Sosyal Medya'nın tamamına erişimi olmayan bir rol
+  // yalnız onu görebilir. Erişemediği sekmeyi göstermek, tıklayıp geri
+  // atılmaya davet etmek olurdu.
+  const access = useNavAccess();
+  const gorunur = access
+    ? TABS.filter((t) => access.role === 'ADMIN' || access.allowedPages.includes(t.perm))
+    : TABS;
+
   return (
     <Tabs
       className="mb-5"
-      items={TABS.map(({ href, label, icon }) => ({
+      items={gorunur.map(({ href, label, icon }) => ({
         key: href,
         label,
         icon,
