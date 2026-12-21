@@ -28,7 +28,6 @@ import {
 import { verifyClaims, type Benchmark } from '@/lib/x-benchmarks';
 import type { NewsItem } from '@/services/x-desk.service';
 import { NewsDecisionButtons, MoveToPoolButton } from './news-actions';
-import { TweetWriter } from './tweet-writer';
 
 /** Metindeki adresleri tıklanabilir yapar. */
 function Linked({ text }: { text: string }) {
@@ -166,8 +165,6 @@ export function NewsDialog({
             </p>
           </section>
         )}
-
-        {isAdmin && <TweetWriter ideaId={news.id} />}
 
         {taslak.summary && (
           <section className="mt-4">

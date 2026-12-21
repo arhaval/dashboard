@@ -3,7 +3,6 @@
 import { revalidatePath } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { userService } from '@/services';
-import { tweetWriterService } from '@/services/tweet-writer.service';
 
 /**
  * Haberi Fikir Havuzu'na alır.
@@ -85,19 +84,4 @@ export async function moveNewsToPool(ideaId: string): Promise<{ error?: string }
   revalidatePath('/social/x');
   revalidatePath('/fikir-havuzu');
   return {};
-}
-
-/**
- * Haberden tweet yazdırır (Claude). Hesabın kendi tutan tweetleri üslup
- * örneği olur; Grok'un hazır tweet'i modele VERİLMEZ, yoksa kopyalardı.
- */
-export async function writeTweet(
-  ideaId: string
-): Promise<{ variants?: string[]; error?: string }> {
-  const user = await userService.getCurrentUser();
-  if (!user) return { error: 'Oturum bulunamadı' };
-  if (user.role !== 'ADMIN') return { error: 'Bu işlem için yetkin yok' };
-  if (!ideaId) return { error: 'Haber bulunamadı' };
-
-  return tweetWriterService.write(ideaId);
 }
