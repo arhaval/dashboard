@@ -4,7 +4,6 @@
  * Tweet listesi yoktur (kullanıcı kararı 2026-12-20).
  */
 
-import { ExternalLink } from 'lucide-react';
 import { BarPlot } from '@/components/charts/bar-plot';
 import { Badge } from '@/components/ui/badge';
 import { InfoHint } from '@/components/ui/info-hint';
@@ -15,7 +14,7 @@ import { compactTR } from '@/lib/utils/formatters';
 import { formatRatio } from '@/lib/what-works';
 import { MEDIA_TYPE_LABELS, engagementOf, type DayVerdict, type ScoredTweet } from '@/lib/x-desk';
 import type { XDeskView } from '@/services/x-desk.service';
-import { XPost } from './x-post';
+import { PostStats, XPost } from './x-post';
 
 const VERDICT: Record<DayVerdict, { label: string; tone: 'success' | 'neutral' | 'warning' }> = {
   good: { label: 'İyi gidiyor', tone: 'success' },
@@ -92,15 +91,7 @@ function WeekTweet({ tweet, caption, today }: { tweet: ScoredTweet; caption: str
         {tweet.has_media && <Badge size="sm">{MEDIA_TYPE_LABELS[tweet.media_type]}</Badge>}
       </p>
       <XPost text={withoutMediaLink(tweet.text, tweet.has_media)} meta={dayLabel(trDayOf(tweet.posted_at), today)}
-        footer={
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[var(--color-text-muted)]">
-            <span><b className="font-semibold tabular-nums text-[var(--color-text-primary)]">{compactTR(tweet.impressions ?? 0)}</b> görüntülenme</span>
-            <span><b className="font-semibold tabular-nums text-[var(--color-text-primary)]">{compactTR(engagementOf(tweet))}</b> etkileşim</span>
-            <a href={tweet.tweet_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[var(--color-text-primary)] hover:underline">
-              X&apos;te aç <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-            </a>
-          </div>
-        } />
+        footer={<PostStats impressions={tweet.impressions ?? 0} engagements={engagementOf(tweet)} url={tweet.tweet_url} />} />
     </div>
   );
 }

@@ -15,6 +15,7 @@
 
 import { createAdminClient } from '@/lib/supabase/admin';
 import { denyIngest } from '@/lib/ingest-auth';
+import { newsMatchService } from '@/services/news-match.service';
 import {
   MAX_TWEETS,
   batchSchema,
@@ -77,11 +78,16 @@ export async function POST(request: Request) {
 
   const updated = tweets.filter((t) => vardi.has(t.tweet_id)).length;
 
+  // Yeni tweet'ler haberleriyle eşleşir. Olmazsa tweet'ler yine yazılmıştır;
+  // eşleşmeyenler ertesi gece yeniden denenir.
+  const linked = await newsMatchService.linkTweets().catch(() => null);
+
   return Response.json({
     ok: true,
     received: parsed.data.tweets.length,
     inserted: tweets.length - updated,
     updated,
+    linked,
     warnings: futureWarnings(tweets),
   });
 }

@@ -25,7 +25,7 @@ export default async function XDeskPage({
 
   const { haber, acik, adet } = await searchParams;
   const filter =
-    haber === 'take' || haber === 'skip' || haber === 'old' ? haber : 'pending';
+    haber === 'take' || haber === 'skip' || haber === 'old' || haber === 'shared' ? haber : 'pending';
 
   const limit = Math.min(NEWS_MAX, Math.max(NEWS_STEP, Number(adet) || NEWS_STEP));
 

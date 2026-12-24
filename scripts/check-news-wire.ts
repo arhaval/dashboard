@@ -1,7 +1,7 @@
 /** Haber masasının ekran kuralları (`src/lib/news-wire.ts`). Veritabanına dokunmaz. */
 
 import {
-  clockTR, composeUrl, dayLabel, groupByDay, parseConfidence, parseHeadline, tweetLength, withoutMediaLink,
+  clockTR, composeUrl, dayLabel, gapLabel, groupByDay, parseConfidence, parseHeadline, tweetLength, withoutMediaLink,
 } from '../src/lib/news-wire';
 
 let passed = 0;
@@ -31,6 +31,8 @@ eq('gruplar Türkiye gününe göre', groupByDay([
   { createdAt: '2026-12-24T21:30:00+00:00' }, { createdAt: '2026-12-24T20:15:00+00:00' }, { createdAt: '2026-12-24T09:00:00+00:00' },
 ]).map((g) => [g.day, g.items.length]), [['2026-12-25', 1], ['2026-12-24', 2]]);
 
+eq('ara: dakika', gapLabel('2026-12-22T10:30:00Z', '2026-12-22T11:06:00Z'), '36 dk sonra');
+eq('ara: önce', gapLabel('2026-12-22T10:30:00Z', '2026-12-22T08:30:00Z'), '2 sa önce');
 eq('uzunluk: Türkçe harf tek', tweetLength('şğıİ'), 4);
 eq('uzunluk: emoji iki', tweetLength('🚨 a'), 4);
 eq('uzunluk: bağlantı 23', tweetLength('bak https://www.hltv.org/news/46291/cok-uzun-bir-adres'), 27);

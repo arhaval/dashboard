@@ -9,7 +9,7 @@ import { decideNews, moveNewsToPool } from './actions';
 import type { NewsDecision, NewsItem } from '@/services/x-desk.service';
 
 /** Ortak: işlemi çalıştır, hatayı göster, bitince listeyi tazele. */
-function useNewsAction() {
+export function useNewsAction() {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);

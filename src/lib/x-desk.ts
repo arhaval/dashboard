@@ -40,7 +40,12 @@ export interface TweetRow {
   reposts: number | null;
   quotes: number | null;
   bookmarks: number | null;
+  /** Tweet'in çıktığı haber ve bağın türü (`news-match.ts`). */
+  news_id?: string | null;
+  news_match?: TweetNewsMatch | null;
 }
+
+export type TweetNewsMatch = 'draft' | 'story' | 'manual' | 'rejected';
 
 /**
  * Bir tweet'in sayıları ne kadar sürede oturur. Reels'te 14 gün bekleniyor,

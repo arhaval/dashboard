@@ -4,9 +4,24 @@
  */
 
 import Image from 'next/image';
+import { ExternalLink } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { compactTR } from '@/lib/utils/formatters';
 
 const ACCOUNT = { name: 'Arhaval', handle: '@arhavalcom' };
+
+/** Atılmış gönderinin sayıları ve X bağlantısı. */
+export function PostStats({ impressions, engagements, url }: { impressions: number; engagements: number; url: string }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[var(--color-text-muted)]">
+      <span><b className="font-semibold tabular-nums text-[var(--color-text-primary)]">{compactTR(impressions)}</b> görüntülenme</span>
+      <span><b className="font-semibold tabular-nums text-[var(--color-text-primary)]">{compactTR(engagements)}</b> etkileşim</span>
+      <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[var(--color-text-primary)] hover:underline">
+        X&apos;te aç <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+      </a>
+    </div>
+  );
+}
 
 export function XPost({ text, meta, footer, tone, size = 'md', className }: {
   text: string;

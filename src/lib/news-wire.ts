@@ -74,6 +74,15 @@ export function dayLabel(day: string, today: string): string {
     .format(new Date(`${day}T12:00:00Z`));
 }
 
+/** Haberle tweet arası: "36 dk sonra", "2 sa önce". */
+export function gapLabel(newsAt: string, tweetAt: string): string {
+  const minutes = Math.round((Date.parse(tweetAt) - Date.parse(newsAt)) / 60_000);
+  const abs = Math.abs(minutes);
+  if (abs < 1) return 'aynı anda';
+  const size = abs < 60 ? `${abs} dk` : abs < 48 * 60 ? `${Math.round(abs / 60)} sa` : `${Math.round(abs / 1440)} gün`;
+  return `${size} ${minutes > 0 ? 'sonra' : 'önce'}`;
+}
+
 /** Haberleri Türkiye gününe göre, geliş sırasını bozmadan gruplar. */
 export function groupByDay<T extends { createdAt: string }>(items: T[]): { day: string; items: T[] }[] {
   const groups: { day: string; items: T[] }[] = [];

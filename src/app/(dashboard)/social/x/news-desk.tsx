@@ -30,6 +30,7 @@ const FILTERS: { key: NewsFilter; label: string; empty: string }[] = [
   { key: 'old', label: 'Eski', empty: 'Eskiden kalan haber yok' },
   { key: 'take', label: 'Gireceğiz', empty: 'Girilecek haber yok' },
   { key: 'skip', label: 'Geçtik', empty: 'Geçilen haber yok' },
+  { key: 'shared', label: 'Attıklarımız', empty: 'Haberden atılmış tweet yok' },
 ];
 const hrefOf = (f: NewsFilter) => (f === 'pending' ? '/social/x' : `/social/x?haber=${f}`);
 
@@ -72,7 +73,7 @@ export function NewsDesk({ news, openNews, counts, filter, today, benchmarks, is
     setPicked((news[i + 1] ?? news[i - 1])?.id ?? null);
   }
 
-  const story = (item: NewsItem, showHeadline: boolean) => <NewsStory news={item} today={today} benchmarks={benchmarks} showHeadline={showHeadline} />;
+  const story = (item: NewsItem, showHeadline: boolean) => <NewsStory news={item} today={today} benchmarks={benchmarks} isAdmin={isAdmin} showHeadline={showHeadline} />;
 
   return (
     <section aria-labelledby="haber-masasi" className="surface-card overflow-hidden">

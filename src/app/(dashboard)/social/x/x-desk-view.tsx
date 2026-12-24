@@ -9,6 +9,7 @@
 import { MessageSquare } from 'lucide-react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { NEWS_MAX, NEWS_STEP, type NewsFilter, type XDeskView } from '@/services/x-desk.service';
+import { DeskImpact } from './desk-impact';
 import { NewsDesk } from './news-desk';
 import { PulseSection } from './pulse-section';
 import { TopicsSection } from './topics-section';
@@ -35,6 +36,7 @@ export function XDeskViewPanel({ view, isAdmin, filter, limit }: {
       {view.hasTweets ? (
         <div className="space-y-2">
           <PulseSection view={view} />
+          <DeskImpact groups={view.impact} />
           <TopicsSection topics={view.topics} />
         </div>
       ) : (

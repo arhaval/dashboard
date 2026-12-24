@@ -8,7 +8,9 @@
 
 import { createAdminClient } from '@/lib/supabase/admin';
 import { daysAgoTR, todayTR, trDayOf, weekStartOf, addDaysISO } from '@/lib/utils/dates';
+import { withoutMediaLink } from '@/lib/news-wire';
 import { parseNewsDraft, type DraftAdvice } from '@/lib/news-draft';
+import { linkImpact, type ImpactGroup } from '@/lib/news-match';
 import { buildBenchmarks, type Benchmark } from '@/lib/x-benchmarks';
 import {
   WINDOW_DAYS,
@@ -17,11 +19,13 @@ import {
   measuredDay,
   dayVerdict,
   daySummary,
+  engagementOf,
   scoreTweets,
   mostViewedTweet,
   topicSections,
   type DaySummary,
   type ScoredTweet,
+  type TweetNewsMatch,
   type TweetRow,
   type TopicSection,
 } from '@/lib/x-desk';
@@ -44,6 +48,20 @@ export interface NewsItem {
   confidence: string | null;
   /** Grok'un kararı: paylaş ya da bekle. */
   advice: DraftAdvice | null;
+  /** Bu haberden atılan tweet'ler, en çok görüntülenen önce. */
+  tweets: SharedTweet[];
+}
+
+export interface SharedTweet {
+  id: string;
+  url: string;
+  text: string;
+  postedAt: string;
+  match: TweetNewsMatch;
+  impressions: number;
+  engagements: number;
+  /** Türünün ortancasının kaç katı; sayısı oturmadıysa null. */
+  ratio: number | null;
 }
 
 export interface NewsCounts {
@@ -53,6 +71,10 @@ export interface NewsCounts {
   old: number;
   take: number;
   skip: number;
+  /** Tweet'i atılmış; kararı ne olursa olsun yalnız burada sayılır. */
+  shared: number;
+  /** Masanın ilk haberi; etki bundan sonraki tweet'lerde ölçülür. */
+  firstAt: string | null;
   /** En son gelen haberin zamanı; masanın çalıştığını gösterir. */
   latestAt: string | null;
 }
@@ -62,7 +84,7 @@ export const NEWS_STEP = 30;
 export const NEWS_MAX = 120;
 
 /** Haber listesinin görünümleri. */
-export type NewsFilter = 'pending' | 'old' | 'take' | 'skip';
+export type NewsFilter = 'pending' | 'old' | 'take' | 'skip' | 'shared';
 
 export interface XDeskView {
   /** Hiç tweet yoksa ekran "veri bekleniyor" der; boş kart dizisi göstermez. */
@@ -101,6 +123,8 @@ export interface XDeskView {
    * ("soru içeren gönderiler 3.915 medyan"); bunlar o sayıyı doğrulamak için.
    */
   benchmarks: Benchmark[];
+  /** Haberden çıkan tweet'ler haber dışılara göre nasıl gidiyor. */
+  impact: ImpactGroup[];
 }
 
 export const xDeskService = {
@@ -141,6 +165,8 @@ export const xDeskService = {
     const tweets = tweetRows;
     const scored = scoreTweets(tweets, now.getTime());
 
+    const shared = sharedTweets(tweets, scored);
+
     const recent: DaySummary[] = [];
     for (let i = RECENT_DAYS - 1; i >= 0; i -= 1) {
       recent.push(daySummary(tweets, addDaysISO(latestDay, -i)));
@@ -169,9 +195,10 @@ export const xDeskService = {
         mostViewed: mostViewedTweet(scored, weekFrom, weekTo),
       },
       topics: topicSections(scored),
-      news: (ideaRows ?? []).map(toNewsItem),
+      news: (ideaRows ?? []).map((r) => toNewsItem(r, shared)),
       newsCounts,
-      openNews,
+      openNews: openNews && toNewsItem(openNews, shared),
+      impact: linkImpact(scored, newsCounts.firstAt),
       benchmarks: buildBenchmarks(
         tweets.map((t) => ({
           text: t.text,
@@ -183,6 +210,22 @@ export const xDeskService = {
     };
   },
 };
+
+/** Haber kimliğine göre, o haberden atılan tweet'ler. */
+function sharedTweets(tweets: TweetRow[], scored: ScoredTweet[]): Map<string, SharedTweet[]> {
+  const ratios = new Map(scored.map((t) => [t.tweet_id, t.ratio]));
+  const out = new Map<string, SharedTweet[]>();
+  for (const t of tweets) {
+    if (!t.news_id || !t.news_match) continue;
+    const list = out.get(t.news_id) ?? [];
+    list.push({
+      id: t.tweet_id, url: t.tweet_url, text: withoutMediaLink(t.text, t.has_media), postedAt: t.posted_at,
+      match: t.news_match, impressions: t.impressions ?? 0, engagements: engagementOf(t), ratio: ratios.get(t.tweet_id) ?? null,
+    });
+    out.set(t.news_id, list.sort((a, b) => b.impressions - a.impressions));
+  }
+  return out;
+}
 
 /** Tweet'lerin son yazıldığı an. */
 async function tweetsUpdatedAt(db: ReturnType<typeof createAdminClient>): Promise<string | null> {
@@ -234,15 +277,17 @@ async function newsCountsOf(
 ): Promise<NewsCounts> {
   const { data } = await db
     .from('ideas')
-    .select('news_decision, created_at')
+    .select('news_decision, created_at, x_posts(tweet_id)')
     .eq('source', 'grok')
     .eq('status', 'OPEN');
 
-  const sayac: NewsCounts = { pending: 0, old: 0, take: 0, skip: 0, latestAt: null };
+  const sayac: NewsCounts = { pending: 0, old: 0, take: 0, skip: 0, shared: 0, firstAt: null, latestAt: null };
   for (const r of data ?? []) {
-    const row = r as { news_decision: string | null; created_at: string };
+    const row = r as { news_decision: string | null; created_at: string; x_posts: { tweet_id: string }[] };
     if (!sayac.latestAt || row.created_at > sayac.latestAt) sayac.latestAt = row.created_at;
-    if (row.news_decision === 'take') sayac.take += 1;
+    if (!sayac.firstAt || row.created_at < sayac.firstAt) sayac.firstAt = row.created_at;
+    if (row.x_posts.length > 0) sayac.shared += 1;
+    else if (row.news_decision === 'take') sayac.take += 1;
     else if (row.news_decision === 'skip') sayac.skip += 1;
     else if (trDayOf(row.created_at) === today) sayac.pending += 1;
     else sayac.old += 1;
@@ -256,19 +301,23 @@ async function newsCountsOf(
  * durur — haber iki günde değerini yitiriyor, bekleyenler birikince liste
  * okunmaz oluyordu.
  */
+const NEWS_COLUMNS = 'id, title, source_url, draft_text, created_at, news_decision, news_decided_at';
+
 function newsQuery(
   db: ReturnType<typeof createAdminClient>,
   filter: NewsFilter,
   today: string,
   limit: number
 ) {
-  const q = db
+  const all = db
     .from('ideas')
-    .select('id, title, source_url, draft_text, created_at, news_decision, news_decided_at')
+    .select(`${NEWS_COLUMNS}, x_posts(tweet_id)`)
     .eq('source', 'grok')
     .eq('status', 'OPEN')
     .order('created_at', { ascending: false })
     .limit(limit);
+  if (filter === 'shared') return all.not('x_posts', 'is', null);
+  const q = all.is('x_posts', null);
 
   const gunBasi = `${today}T00:00:00+03:00`;
   if (filter === 'pending') return q.is('news_decision', null).gte('created_at', gunBasi);
@@ -280,15 +329,14 @@ function newsQuery(
 async function newsById(
   db: ReturnType<typeof createAdminClient>,
   id: string
-): Promise<NewsItem | null> {
+): Promise<Record<string, unknown> | null> {
   const { data } = await db
     .from('ideas')
-    .select('id, title, source_url, draft_text, created_at, news_decision, news_decided_at')
+    .select(NEWS_COLUMNS)
     .eq('id', id)
     .not('source', 'is', null)
     .maybeSingle();
-  if (!data) return null;
-  return toNewsItem(data);
+  return data;
 }
 
 /**
@@ -297,7 +345,7 @@ async function newsById(
  * Taslağın tamamı gider: masada haber seçilince sunucuya sormadan, anında
  * yanda açılıyor (bir taslak ~1,5 KB, otuz haber ~45 KB).
  */
-function toNewsItem(row: Record<string, unknown>): NewsItem {
+function toNewsItem(row: Record<string, unknown>, shared: Map<string, SharedTweet[]>): NewsItem {
   const draft = (row.draft_text as string | null) ?? null;
   const parsed = parseNewsDraft(draft);
   return {
@@ -310,6 +358,7 @@ function toNewsItem(row: Record<string, unknown>): NewsItem {
     decidedAt: (row.news_decided_at as string | null) ?? null,
     confidence: parsed.confidence,
     advice: parsed.advice,
+    tweets: shared.get(row.id as string) ?? [],
   };
 }
 
@@ -320,7 +369,7 @@ function toNewsItem(row: Record<string, unknown>): NewsItem {
  * 1.076 tweet'in 76'sı bütün hesapların (günlük toplam, konu katları,
  * ölçütler) dışında kalıyordu. Veri büyüdükçe kayıp da büyürdü.
  */
-async function allTweets(
+export async function allTweets(
   db: ReturnType<typeof createAdminClient>,
   windowStart: string
 ): Promise<TweetRow[]> {
@@ -330,7 +379,7 @@ async function allTweets(
     const { data, error } = await db
       .from('x_posts')
       .select(
-        'tweet_id, tweet_url, text, posted_at, post_type, is_thread, has_media, media_type, impressions, likes, replies, reposts, quotes, bookmarks'
+        'tweet_id, tweet_url, text, posted_at, post_type, is_thread, has_media, media_type, impressions, likes, replies, reposts, quotes, bookmarks, news_id, news_match'
       )
       // Pencere TR gününe göre.
       .gte('posted_at', `${windowStart}T00:00:00+03:00`)

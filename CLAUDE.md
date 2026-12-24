@@ -837,6 +837,7 @@ Metin yazılırken canlı tahmin: Güçlü / Orta / Riskli ve gerekçeleri (konu
 
 - Ekran kuralları `src/lib/news-wire.ts` (`check:news-wire`): başlıktaki "[RAKİP ÖNDE]" / "SÖYLENTİ:" işareti, güvenin kısa adı ve açıklaması, tweet uzunluğu (X'in sayımı). Taslağı `src/lib/news-draft.ts` ayrıştırır, sayıları `src/lib/x-desk.ts` hesaplar.
 - Akışta yalnız istisna yazılır ("Bekle", "Rakip önce"); haberlerin neredeyse hepsi "paylaş" geldiği için o tekrarlanmaz.
+- Haber ↔ tweet bağı `x_posts.news_id` / `news_match`'tedir (`20261227`). Her gece tweet'ler yazılınca `/api/ingest/x-posts` kurar (`src/services/news-match.service.ts`, kurallar `src/lib/news-match.ts`, `check:news-match`): seyrek kelimeler ağır basar, haber tweet'ten en çok 48 saat önce ya da 3 saat sonra gelmiş olmalı, yanıtlar eşleşmez. Kurulan bağa bir daha dokunulmaz; elle koparılan (`rejected`) yeniden bağlanmaz. Tweet'i atılan haber yalnız "Attıklarımız"da durur. "Haberler işe yarıyor mu" en az 10'ar tweet birikmeden sonuç sayılmaz.
 - Bildirim `?acik=<id>` ile gelir; haber listede olmasa da açılır. "X'te yaz" X'in gönderi penceresini açar, panel kendisi paylaşmaz. Karar, "Metin yaz" ve "Havuza al" yalnız yöneticidedir.
 
 ### Zamanlanmış görevler

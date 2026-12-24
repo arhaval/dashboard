@@ -9,6 +9,8 @@
 import type { KeyboardEvent } from 'react';
 import { clockTR, dayLabel, groupByDay, parseConfidence, parseHeadline, type Confidence } from '@/lib/news-wire';
 import { cn, hostOf } from '@/lib/utils';
+import { compactTR } from '@/lib/utils/formatters';
+import { formatRatio } from '@/lib/what-works';
 import type { NewsItem } from '@/services/x-desk.service';
 
 const DOT: Record<Confidence['tone'], string> = {
@@ -86,7 +88,12 @@ function WireRow({ news, selected, onSelect }: { news: NewsItem; selected: boole
           <span className="mt-1 flex flex-wrap gap-x-2 text-xs text-[var(--color-text-muted)]">
             {confidence && <span className={tone === 'warning' ? INK.warning : undefined}>{confidence.label}</span>}
             {news.sourceUrl && <span>{hostOf(news.sourceUrl)}</span>}
-            {news.advice === 'BEKLE' && <span className="text-[var(--color-warning)]">Bekle</span>}
+            {news.advice === 'BEKLE' && news.tweets.length === 0 && <span className="text-[var(--color-warning)]">Bekle</span>}
+            {news.tweets[0] && (
+              <span className="tabular-nums text-[var(--color-text-primary)]">
+                {compactTR(news.tweets[0].impressions)} görüntülenme{news.tweets[0].ratio != null && ` · ${formatRatio(news.tweets[0].ratio)}`}
+              </span>
+            )}
             {rivalFirst && <span className="text-[var(--color-error)]">Rakip önce</span>}
           </span>
         </span>

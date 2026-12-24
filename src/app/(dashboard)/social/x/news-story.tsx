@@ -16,6 +16,7 @@ import type { Benchmark } from '@/lib/x-benchmarks';
 import type { NewsDecision, NewsItem } from '@/services/x-desk.service';
 import { DraftTweet } from './draft-tweet';
 import { MoveToPoolButton, NewsDecisionButtons } from './news-actions';
+import { LinkTweetForm, SharedTweets } from './shared-tweets';
 import { NewsBenchmarks } from './news-benchmarks';
 import { ConfidenceMark } from './news-wire-list';
 
@@ -26,10 +27,11 @@ function Linked({ text }: { text: string }) {
     : <Fragment key={i}>{p.text}</Fragment>);
 }
 
-export function NewsStory({ news, today, benchmarks, showHeadline }: {
+export function NewsStory({ news, today, benchmarks, isAdmin, showHeadline }: {
   news: NewsItem;
   today: string;
   benchmarks: Benchmark[];
+  isAdmin: boolean;
   /** Pencerede başlık zaten üstte durur. */
   showHeadline: boolean;
 }) {
@@ -38,6 +40,7 @@ export function NewsStory({ news, today, benchmarks, showHeadline }: {
   const headline = parseHeadline(news.title);
   const notes = draft.fields.filter((f) => NOTE_LABELS.includes(f.label));
   // Grok biçimi değiştirirse hiçbir şey kaybolmasın: ham metin gösterilir.
+  const shared = news.tweets.length > 0;
   const unparsed = notes.length === 0 && !draft.summary && !draft.tweet ? news.draftText : null;
 
   return (
@@ -64,15 +67,16 @@ export function NewsStory({ news, today, benchmarks, showHeadline }: {
         <p className="mt-2 max-w-[68ch] text-[13px] leading-relaxed text-[var(--color-text-muted)]">{confidence.label}: {confidence.detail}</p>
       )}
 
-      {draft.advice === 'BEKLE' && (
+      {draft.advice === 'BEKLE' && !shared && (
         <p className="mt-5 flex items-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-warning-muted)] px-3 py-2 text-[13px] text-[var(--color-warning)]">
           <Hourglass className="h-4 w-4 flex-shrink-0" aria-hidden /> Grok şimdilik beklemeyi öneriyor; sebebi aşağıda.
         </p>
       )}
       <div className="mt-5">
-        {draft.tweet
+        {shared ? <SharedTweets news={news} isAdmin={isAdmin} /> : draft.tweet
           ? <DraftTweet text={draft.tweet} tone={confidence?.tone ?? 'neutral'} />
           : <p className="rounded-[var(--radius-md)] border border-dashed border-[var(--color-border-hover)] px-4 py-3 text-[13px] text-[var(--color-text-muted)]">Bu haber için hazır tweet gelmedi.</p>}
+        {isAdmin && !shared && <LinkTweetForm key={news.id} newsId={news.id} />}
       </div>
 
       {notes.length > 0 && (
@@ -99,7 +103,8 @@ export function NewsStoryActions({ news, onDecided }: {
 }) {
   return (
     <div className="grid grid-cols-2 items-center gap-2 sm:max-lg:flex xl:flex">
-      <NewsDecisionButtons news={news} onDecided={onDecided} />
+      {/* Tweet'i atılmış haberin kararı verilmiştir. */}
+      {news.tweets.length === 0 && <NewsDecisionButtons news={news} onDecided={onDecided} />}
       <a href={`/motor?fikir=${news.id}`} className={buttonClass({ size: 'sm', variant: 'ghost', className: 'sm:max-lg:ml-auto xl:ml-auto' })}>Metin yaz</a>
       <MoveToPoolButton ideaId={news.id} />
     </div>
