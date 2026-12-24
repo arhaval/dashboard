@@ -22,6 +22,7 @@ import {
   MIN_DAY_ELAPSED,
   dayElapsed,
   dayVerdict,
+  measuredDay,
   daySummary,
   engagementOf,
   inDayRange,
@@ -254,6 +255,8 @@ eq('geçmiş yoksa oran yok',
 // Canlıda görüldü (2026-12-20 02:30, ekran "Düşük · normal günün 0×" dedi).
 
 const bos = { day: '2026-12-20', tweets: 0, impressions: 0, engagements: 0 };
+eq('ölçülen gün: gece 23:53', measuredDay('2026-12-24T20:53:49+00:00'), '2026-12-24');
+eq('ölçülen gün: gece yarısını geçen yükleme', measuredDay('2026-12-20T21:05:00+00:00'), '2026-12-20');
 eq('gün başında hüküm yok', dayVerdict(bos, normalGunler, 0.1).verdict, 'pending');
 eq('gün başında oran yok', dayVerdict(bos, normalGunler, 0.1).ratio, null);
 eq('eşik', MIN_DAY_ELAPSED, 0.25);

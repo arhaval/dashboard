@@ -240,6 +240,17 @@ export function dayVerdict(
   return { verdict: 'normal', ratio };
 }
 
+/** Gece yarısını biraz geçen yükleme hâlâ biten günü ölçer. */
+const NIGHT_GRACE_HOURS = 6;
+
+/**
+ * Son yüklemenin ölçtüğü gün. Tweet'ler günde bir kez, gece yazılıyor; o
+ * yüklemeden sonraki gün için "0 görüntülenme" demek ölçüm değil, veri yokluğu.
+ */
+export function measuredDay(updatedAt: string): string {
+  return trDayOf(new Date(Date.parse(updatedAt) - NIGHT_GRACE_HOURS * HOUR_MS).toISOString());
+}
+
 /** Türkiye gününün geçen kısmı, 0–1. */
 export function dayElapsed(now: Date = new Date()): number {
   const trSaat = Number(

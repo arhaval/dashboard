@@ -14,6 +14,7 @@ import {
   WINDOW_DAYS,
   bestTweet,
   dayElapsed,
+  measuredDay,
   dayVerdict,
   daySummary,
   scoreTweets,
@@ -66,10 +67,15 @@ export type NewsFilter = 'pending' | 'old' | 'take' | 'skip';
 export interface XDeskView {
   /** Hiç tweet yoksa ekran "veri bekleniyor" der; boş kart dizisi göstermez. */
   hasTweets: boolean;
-  today: DaySummary;
-  yesterday: DaySummary;
+  /** Gerçek bugün (haber akışı buna göre). */
+  day: string;
+  /** Tweet sayılarının son yazıldığı an; günde bir kez, gece. */
+  updatedAt: string | null;
+  /** Son ölçülen gün: gündüz bakıldığında dün. */
+  latest: DaySummary;
+  previous: DaySummary;
   verdict: ReturnType<typeof dayVerdict>;
-  /** Son 14 günün günlük özeti; küçük grafik için. */
+  /** Son ölçülen günle biten 14 günün özeti; grafik için. */
   recent: DaySummary[];
   week: {
     from: string;
@@ -79,8 +85,6 @@ export interface XDeskView {
     best: ScoredTweet | null;
     /** En çok kişiye ulaşan. best ile aynı tweet olabilir. */
     mostViewed: ScoredTweet | null;
-    /** Toplamlar X'in kendi haftalık rakamından mı geliyor, tweet'lerden mi? */
-    totalsFromX: boolean;
   };
   topics: TopicSection[];
   news: NewsItem[];
@@ -111,6 +115,8 @@ export const xDeskService = {
     const db = createAdminClient();
     const today = todayTR(now);
     const windowStart = daysAgoTR(WINDOW_DAYS, now);
+    const updatedAt = await tweetsUpdatedAt(db);
+    const latestDay = updatedAt ? measuredDay(updatedAt) : today;
 
     const [tweetRows, { data: ideaRows }, { data: weekRow }, newsCounts, openNews] =
       await Promise.all([
@@ -125,7 +131,7 @@ export const xDeskService = {
       db
         .from('social_weekly_metrics')
         .select('metrics')
-        .eq('week_start', weekStartOf(today))
+        .eq('week_start', weekStartOf(latestDay))
         .eq('platform', 'X')
         .maybeSingle(),
       newsCountsOf(db, today),
@@ -137,19 +143,23 @@ export const xDeskService = {
 
     const recent: DaySummary[] = [];
     for (let i = RECENT_DAYS - 1; i >= 0; i -= 1) {
-      recent.push(daySummary(tweets, daysAgoTR(i, now)));
+      recent.push(daySummary(tweets, addDaysISO(latestDay, -i)));
     }
 
-    const todaySummary = daySummary(tweets, today);
+    const latest = daySummary(tweets, latestDay);
+    // Yükleme gün bitmeden yapıldıysa beklenen değer o saate göre ölçeklenir.
+    const elapsed = updatedAt && trDayOf(updatedAt) === latestDay ? dayElapsed(new Date(updatedAt)) : 1;
     // Hafta Pazartesi başlar; panelin her yerinde böyle.
-    const weekFrom = weekStartOf(today);
+    const weekFrom = weekStartOf(latestDay);
     const weekTo = addDaysISO(weekFrom, 6);
 
     return {
       hasTweets: tweets.length > 0,
-      today: todaySummary,
-      yesterday: daySummary(tweets, daysAgoTR(1, now)),
-      verdict: dayVerdict(todaySummary, recent, dayElapsed(now)),
+      day: today,
+      updatedAt,
+      latest,
+      previous: daySummary(tweets, addDaysISO(latestDay, -1)),
+      verdict: dayVerdict(latest, recent, elapsed),
       recent,
       week: {
         from: weekFrom,
@@ -157,7 +167,6 @@ export const xDeskService = {
         summary: mergeWeekTotals(weekSummary(tweets, weekFrom, weekTo), weekRow?.metrics),
         best: bestTweet(scored, weekFrom, weekTo),
         mostViewed: mostViewedTweet(scored, weekFrom, weekTo),
-        totalsFromX: hasWeekTotals(weekRow?.metrics),
       },
       topics: topicSections(scored),
       news: (ideaRows ?? []).map(toNewsItem),
@@ -174,6 +183,12 @@ export const xDeskService = {
     };
   },
 };
+
+/** Tweet'lerin son yazıldığı an. */
+async function tweetsUpdatedAt(db: ReturnType<typeof createAdminClient>): Promise<string | null> {
+  const { data } = await db.from('x_posts').select('updated_at').order('updated_at', { ascending: false }).limit(1).maybeSingle();
+  return (data?.updated_at as string | undefined) ?? null;
+}
 
 /** Haftanın toplamı: günlük özetlerin toplamı, aynı gün sınırıyla. */
 function weekSummary(tweets: TweetRow[], from: string, to: string): DaySummary {

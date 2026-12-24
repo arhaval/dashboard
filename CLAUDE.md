@@ -833,7 +833,7 @@ Metin yazılırken canlı tahmin: Güçlü / Orta / Riskli ve gerekçeleri (konu
 
 ### X Masası (`/social/x`)
 
-Üstte haber masası: solda saat raylı akış (nokta rengi haberin güveni), sağda seçili haber ve atılacak tweet'in X'teki hâli; telefonda haber tam ekran pencerede açılır. Karar verilince sıradaki haber gelir, üstteki çubuktan geri alınır. Altında bugün + 14 gün, haftanın tweet'i ve konular; tweet listesi yoktur (kullanıcı kararı 2026-12-20).
+Üstte haber masası: solda saat raylı akış (nokta rengi haberin güveni), sağda seçili haber ve atılacak tweet'in X'teki hâli; telefonda haber tam ekran pencerede açılır. Karar verilince sıradaki haber gelir, üstteki çubuktan geri alınır. Altında son ölçülen gün + 14 gün (tweet sayıları günde bir kez, gece ~23:55'te gelir; `measuredDay`), haftanın tweet'i ve konular; tweet listesi yoktur (kullanıcı kararı 2026-12-20).
 
 - Ekran kuralları `src/lib/news-wire.ts` (`check:news-wire`): başlıktaki "[RAKİP ÖNDE]" / "SÖYLENTİ:" işareti, güvenin kısa adı ve açıklaması, tweet uzunluğu (X'in sayımı). Taslağı `src/lib/news-draft.ts` ayrıştırır, sayıları `src/lib/x-desk.ts` hesaplar.
 - Akışta yalnız istisna yazılır ("Bekle", "Rakip önce"); haberlerin neredeyse hepsi "paylaş" geldiği için o tekrarlanmaz.

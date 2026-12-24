@@ -27,7 +27,7 @@ export function XDeskViewPanel({ view, isAdmin, filter, limit }: {
         openNews={view.openNews}
         counts={view.newsCounts}
         filter={filter}
-        today={view.today.day}
+        today={view.day}
         benchmarks={view.benchmarks}
         isAdmin={isAdmin}
         nextLimit={more ? limit + NEWS_STEP : null}

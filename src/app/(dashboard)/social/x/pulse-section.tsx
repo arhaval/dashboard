@@ -1,5 +1,6 @@
 /**
- * Hesabın nabzı: solda bugün ve son 14 gün, sağda haftanın tweet'i.
+ * Hesabın nabzı: solda son ölçülen gün ve 14 günlük grafik, sağda haftanın
+ * tweet'i. Sayılar günde bir kez, gece yazılır; ne zaman yazıldığı görünür.
  * Tweet listesi yoktur (kullanıcı kararı 2026-12-20).
  */
 
@@ -8,8 +9,8 @@ import { BarPlot } from '@/components/charts/bar-plot';
 import { Badge } from '@/components/ui/badge';
 import { InfoHint } from '@/components/ui/info-hint';
 import { Panel, PanelHeader } from '@/components/ui/panel';
-import { dayLabel, withoutMediaLink } from '@/lib/news-wire';
-import { trDayOf } from '@/lib/utils/dates';
+import { clockTR, dayLabel, withoutMediaLink } from '@/lib/news-wire';
+import { trDayOf, weekStartOf } from '@/lib/utils/dates';
 import { compactTR } from '@/lib/utils/formatters';
 import { formatRatio } from '@/lib/what-works';
 import { MEDIA_TYPE_LABELS, engagementOf, type DayVerdict, type ScoredTweet } from '@/lib/x-desk';
@@ -23,7 +24,7 @@ const VERDICT: Record<DayVerdict, { label: string; tone: 'success' | 'neutral' |
   // Gün daha yaşanmadı; sabahın köründe "düşük" demek yanıltıyordu.
   pending: { label: 'Gün sürüyor', tone: 'neutral' },
 };
-const TODAY_INFO = 'Bugün atılan tweet\'lerin topladığı gösterim. Son 14 günün ortanca gününe göre değerlendirilir; gün sürerken beklenen değer geçen saate göre ölçeklenir.';
+const DAY_INFO = 'O gün atılan tweet\'lerin topladığı gösterim; son 14 günün ortanca gününe göre değerlendirilir. Yeni tweet\'lerin sayısı sonraki günlerde artmaya devam eder.';
 
 function Figure({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
@@ -36,23 +37,24 @@ function Figure({ label, value, hint }: { label: string; value: string; hint: st
 }
 
 export function PulseSection({ view }: { view: XDeskView }) {
-  const { today, yesterday, verdict, recent, week } = view;
+  const { day, updatedAt, latest, previous, verdict, recent, week } = view;
+  const updated = updatedAt && `Son güncelleme ${dayLabel(trDayOf(updatedAt), day).toLocaleLowerCase('tr')} ${clockTR(updatedAt)} · her gece yenilenir`;
   const best = recent.reduce((top, d, i) => (d.impressions > recent[top].impressions ? i : top), 0);
   const same = week.best?.tweet_id === week.mostViewed?.tweet_id;
 
   return (
     <div className="grid gap-2 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <Panel className="flex flex-col">
-        <PanelHeader title="Bugün" actions={<>
+        <PanelHeader title={dayLabel(latest.day, day)} hint={updated} actions={<>
           <Badge tone={VERDICT[verdict.verdict].tone}>
             {VERDICT[verdict.verdict].label}{verdict.ratio != null && ` · beklenenin ${formatRatio(verdict.ratio)}`}
           </Badge>
-          <InfoHint text={TODAY_INFO} />
+          <InfoHint text={DAY_INFO} />
         </>} />
         <dl className="grid grid-cols-3 gap-4 px-4 py-4">
-          <Figure label="Görüntülenme" value={compactTR(today.impressions)} hint={`dün ${compactTR(yesterday.impressions)}`} />
-          <Figure label="Etkileşim" value={compactTR(today.engagements)} hint={`dün ${compactTR(yesterday.engagements)}`} />
-          <Figure label="Tweet" value={String(today.tweets)} hint={`dün ${yesterday.tweets}`} />
+          <Figure label="Görüntülenme" value={compactTR(latest.impressions)} hint={`önceki gün ${compactTR(previous.impressions)}`} />
+          <Figure label="Etkileşim" value={compactTR(latest.engagements)} hint={`önceki gün ${compactTR(previous.engagements)}`} />
+          <Figure label="Tweet" value={String(latest.tweets)} hint={`önceki gün ${previous.tweets}`} />
         </dl>
         <p className="px-4 pt-2 text-[13px] text-[var(--color-text-muted)]">Son 14 gün, günlük görüntülenme</p>
         <BarPlot className="min-h-[220px] flex-1 px-4 pb-4 pt-3" highlightIndex={best} calloutPrefix="En iyi gün" format={compactTR}
@@ -60,7 +62,7 @@ export function PulseSection({ view }: { view: XDeskView }) {
       </Panel>
 
       <Panel className="flex flex-col">
-        <PanelHeader title="Bu hafta" actions={week.totalsFromX && <span className="text-xs text-[var(--color-text-muted)]">X&apos;in kendi rakamı</span>} />
+        <PanelHeader title={week.from === weekStartOf(day) ? 'Bu hafta' : 'Geçen hafta'} hint="Pazartesiden başlayarak atılan tweet'lerin toplamı" />
         <dl className="grid grid-cols-3 gap-4 px-4 py-4 text-sm">
           {([['Görüntülenme', week.summary.impressions], ['Etkileşim', week.summary.engagements], ['Tweet', week.summary.tweets]] as const).map(([label, n]) => (
             <div key={label}>
@@ -70,8 +72,8 @@ export function PulseSection({ view }: { view: XDeskView }) {
           ))}
         </dl>
         <div className="flex flex-1 flex-col gap-2 px-4 pb-4">
-          {week.best && <WeekTweet tweet={week.best} caption={same ? 'Haftanın tweet\'i' : 'En çok sıçrayan'} today={today.day} />}
-          {week.mostViewed && !same && <WeekTweet tweet={week.mostViewed} caption="En çok ulaşan" today={today.day} />}
+          {week.best && <WeekTweet tweet={week.best} caption={same ? 'Haftanın tweet\'i' : 'En çok sıçrayan'} today={day} />}
+          {week.mostViewed && !same && <WeekTweet tweet={week.mostViewed} caption="En çok ulaşan" today={day} />}
           {!week.best && !week.mostViewed && (
             <p className="py-2 text-sm text-[var(--color-text-muted)]">Haftanın tweet&apos;i henüz belli değil. Bir tweet&apos;in sayıları iki günde oturur, ölçüye ondan sonra girer.</p>
           )}
