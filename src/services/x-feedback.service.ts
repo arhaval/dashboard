@@ -11,7 +11,6 @@ import { daysAgoTR } from '@/lib/utils/dates';
 import { groupVerdict, scoreTweets, topicSections, type ScoredTweet } from '@/lib/x-desk';
 import { LEARN_DAYS, isPromo, learn, lessons, ratePosts } from '@/lib/x-forecast';
 import { allTweets } from '@/services/x-desk.service';
-import { seriesIds } from '@/services/x-series.service';
 
 /** Örnek olarak gösterilecek en iyi ve en kötü tweet sayısı. */
 const EXAMPLES = 8;
@@ -30,8 +29,7 @@ const round = (n: number) => Math.round(n * 100) / 100;
 
 export const xFeedbackService = {
   async getLessons(now: Date = new Date()) {
-    const db = createAdminClient();
-    const [tweets, own] = await Promise.all([allTweets(db, daysAgoTR(LEARN_DAYS, now)), seriesIds(db)]);
+    const tweets = await allTweets(createAdminClient(), daysAgoTR(LEARN_DAYS, now));
     const scored = scoreTweets(tweets, now.getTime());
     const model = learn(ratePosts(tweets, now.getTime()));
     const topics = topicSections(scored).flatMap((s) => s.topics.map((t) => ({ konu: t.label, kat: round(t.ratio), tweet: t.count, verdict: groupVerdict(t.ratio) })));
@@ -41,7 +39,7 @@ export const xFeedbackService = {
     const recent = scored
       .filter((t) => t.post_type !== 'reply' && !isPromo(t.text) && t.ratio != null && Date.parse(t.posted_at) >= since)
       .sort((a, b) => (b.ratio ?? 0) - (a.ratio ?? 0));
-    const fromNews = scored.filter((t) => t.news_id && !own.has(t.news_id));
+    const fromNews = scored.filter((t) => t.news_id);
 
     return {
       aciklama: '@arhavalcom tweet sonuçlarından çıkan dersler. kat: ortanca tweet\'in kaç katı görüntülenme aldığı; 1,2 üstü tutuyor, 0,8 altı tutmuyor.',

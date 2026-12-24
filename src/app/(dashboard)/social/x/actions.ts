@@ -4,8 +4,6 @@ import { revalidatePath } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { userService } from '@/services';
 import { newsMatchService } from '@/services/news-match.service';
-import { xSeriesService } from '@/services/x-series.service';
-import { SERIES_KEY } from '@/lib/x-series';
 import { z } from 'zod';
 
 /**
@@ -128,32 +126,6 @@ export async function unlinkTweet(tweetId: string): Promise<{ error?: string }> 
     await newsMatchService.unlink(tweetId);
   } catch {
     return { error: 'Bağ koparılamadı, tekrar dene' };
-  }
-  revalidatePath('/social/x');
-  return {};
-}
-
-const seriesSchema = z.object({
-  key: z.string().regex(SERIES_KEY, 'Fikir tanınmadı'),
-  title: z.string().trim().min(1).max(120),
-  tweet: z.string().trim().min(1).max(1000),
-});
-
-/** Özel içerik fikrini seçer ya da geçer; ikisi de bir daha önerilmez. */
-export async function decideSeries(
-  idea: { key: string; title: string; tweet: string },
-  decision: 'take' | 'skip' | null
-): Promise<{ error?: string }> {
-  const user = await userService.getCurrentUser();
-  if (!user) return { error: 'Oturum bulunamadı' };
-  if (user.role !== 'ADMIN') return { error: 'Bu işlem için yetkin yok' };
-  const parsed = seriesSchema.safeParse(idea);
-  if (!parsed.success) return { error: parsed.error.issues[0].message };
-  if (!z.enum(['take', 'skip']).nullable().safeParse(decision).success) return { error: 'Karar tanınmadı' };
-  try {
-    await xSeriesService.decide(parsed.data, decision, user.id);
-  } catch {
-    return { error: 'Kaydedilemedi, tekrar dene' };
   }
   revalidatePath('/social/x');
   return {};

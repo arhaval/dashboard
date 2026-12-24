@@ -45,8 +45,8 @@ eq('etki: gruplar, yanıt ve eski tweet girmez', linkImpact([
   t('2026-12-21T10:00:00Z', 100, 'draft'), t('2026-12-21T10:00:00Z', 300, 'draft'), t('2026-12-21T10:00:00Z', 50, 'manual'),
   t('2026-12-21T10:00:00Z', 10, null), t('2026-12-21T10:00:00Z', 20, 'rejected'),
   t('2026-12-21T10:00:00Z', 9999, null, 'reply'), t('2026-11-01T10:00:00Z', 9999, null),
-], '2026-12-19T22:00:00Z').map((g) => [g.key, g.count, g.medianViews]), [['draft', 2, 200], ['story', 1, 50], ['own', 0, null], ['other', 2, 15]]);
-eq('etki: haber yoksa boş', linkImpact([t('2026-12-21T10:00:00Z', 1, null)], null).map((g) => g.count), [0, 0, 0, 0]);
+], '2026-12-19T22:00:00Z').map((g) => [g.key, g.count, g.medianViews]), [['draft', 2, 200], ['story', 1, 50], ['other', 2, 15]]);
+eq('etki: haber yoksa boş', linkImpact([t('2026-12-21T10:00:00Z', 1, null)], null).map((g) => g.count), [0, 0, 0]);
 
 console.log(`\n${passed} kontrol geçti.`);
 if (failures.length > 0) {

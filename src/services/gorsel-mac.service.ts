@@ -11,7 +11,6 @@
  * /api/gorsel/render bütün veriyi şemayla yeniden doğrular.
  */
 
-import { seriesMatchListSchema, type SeriesMatch } from '@/lib/x-series';
 import {
   GORSEL_ARHAVAL_COM_URL,
   GORSEL_BITEN_MAC_SAAT,
@@ -108,16 +107,6 @@ export const gorselMacService = {
     });
     if (!yanit.ok) throw new Error(`arhaval.com biten maç listesi alınamadı (HTTP ${yanit.status})`);
     return bitenMacListesiSchema.parse(await yanit.json()).maclar;
-  },
-
-  /** Son N günün Türk takımı maçları, bizim oyuncuların istatistikleriyle (X Masası karnesi). */
-  async oyuncuMaclari(gun: number): Promise<SeriesMatch[]> {
-    const yanit = await fetch(`${GORSEL_ARHAVAL_COM_URL}/api/gorsel/oyuncu-maclari?gun=${gun}`, {
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(ZAMAN_ASIMI_MS),
-    });
-    if (!yanit.ok) throw new Error(`arhaval.com oyuncu maçları alınamadı (HTTP ${yanit.status})`);
-    return seriesMatchListSchema.parse(await yanit.json()).maclar;
   },
 
   /**

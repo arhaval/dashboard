@@ -17,7 +17,7 @@ from pathlib import Path
 from fontTools.ttLib import TTFont
 
 KOK = Path(__file__).resolve().parent.parent / 'gorsel'
-SABLONLAR = [KOK / 'sablonlar' / 'mac-sonucu.html', KOK / 'sablonlar' / 'haber.html', KOK / 'sablonlar' / 'karne.html']
+SABLONLAR = [KOK / 'sablonlar' / 'mac-sonucu.html', KOK / 'sablonlar' / 'haber.html']
 FONT = KOK / 'ortak' / 'fontlar'
 
 # Aile → [(dosya, unicode-range ya da None)]; @font-face tanımlarıyla aynı olmalı.

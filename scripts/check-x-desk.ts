@@ -33,6 +33,8 @@ import {
   topicSections,
   topTweets,
   xGroups,
+  giveawayNotes,
+  isGiveaway,
   type TweetRow,
 } from '../src/lib/x-desk';
 
@@ -280,6 +282,24 @@ check('gün ortası yaklaşık yarı', Math.abs(oran - 0.5) < 0.01, oran);
 eq('tutan eşiği', WORKS_RATIO, 1.2);
 eq('tutmayan eşiği', FAILS_RATIO, 0.8);
 eq('hit eşiği', HIT_RATIO, 2);
+
+// ── Çekiliş ─────────────────────────────────────────────────────────────────
+
+const giveawayTweet = (id: string, posted_at: string, text: string, impressions: number, likes = 1, post_type: TweetRow['post_type'] = 'normal') =>
+  ({ tweet_id: id, tweet_url: `https://x.com/i/${id}`, posted_at, text, impressions, likes, replies: 1, reposts: 1, post_type, has_media: false, media_type: 'none' }) as unknown as TweetRow;
+const giveawayDay = [
+  giveawayTweet('1', '2026-12-24T18:39:20Z', 'Yeni yıla özel 15 takipçimize forma hediye ediyoruz 🎁', 1000),
+  giveawayTweet('2', '2026-12-24T18:40:07Z', 'İnstagram çekilişi: link', 100, 1, 'reply'),
+  giveawayTweet('3', '2026-12-24T16:02:11Z', 'HLTV Top 19: YEKINDAR', 200),
+];
+eq('çekiliş günü tek not, altındaki yanıt dahil',
+  JSON.stringify(giveawayNotes(giveawayDay, '2026-12-20', '2026-12-25').map((n) => [n.day, n.at, n.tweets, n.impressions])),
+  JSON.stringify([['2026-12-24', '2026-12-24T18:39:20Z', 2, 1100]]));
+eq('payı küçük duyuru not düşülmez',
+  giveawayNotes([giveawayDay[0], giveawayTweet('4', '2026-12-24T16:00:00Z', 'Haber', 200, 900)], '2026-12-20', '2026-12-25').length, 0);
+eq('"çekilişle değil" çekiliş sayılmaz', isGiveaway({ text: 'Parayla veya çekilişle değil, CS bilgin ile' }), false);
+eq('çekiliş kat hesabına girmez',
+  scoreTweets(giveawayDay, Date.parse('2026-12-30T00:00:00Z')).map((t) => t.tweet_id).join(), '3');
 
 // ── Sonuç ───────────────────────────────────────────────────────────────────
 

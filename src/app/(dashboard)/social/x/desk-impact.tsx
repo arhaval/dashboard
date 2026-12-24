@@ -1,4 +1,4 @@
-/** Haber masası ve özel içerik işe yarıyor mu: çıkan tweet'ler kalanlara göre. */
+/** Haber masası işe yarıyor mu: haberden çıkan tweet'ler haber dışılara göre. */
 
 import { Panel, PanelHeader } from '@/components/ui/panel';
 import { compactTR } from '@/lib/utils/formatters';
@@ -9,8 +9,8 @@ export function DeskImpact({ groups }: { groups: ImpactGroup[] }) {
   const early = groups.some((g) => g.count < IMPACT_MIN);
   return (
     <Panel>
-      <PanelHeader title="Haberler ve özel içerik işe yarıyor mu" hint="Tweet başına ortanca görüntülenme, masa açıldığından beri" />
-      <dl className="grid gap-4 px-4 py-4 sm:grid-cols-2 xl:grid-cols-4">
+      <PanelHeader title="Haberler işe yarıyor mu" hint="Tweet başına ortanca görüntülenme, masa açıldığından beri" />
+      <dl className="grid gap-4 px-4 py-4 sm:grid-cols-3">
         {groups.map((g) => (
           <div key={g.key}>
             <dt className="text-[13px] text-[var(--color-text-muted)]">{g.label}</dt>

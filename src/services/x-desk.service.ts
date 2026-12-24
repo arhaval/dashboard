@@ -24,8 +24,6 @@ import {
 } from '@/lib/x-forecast';
 import { parseNewsDraft, type DraftAdvice } from '@/lib/news-draft';
 import { linkImpact, type ImpactGroup } from '@/lib/news-match';
-import { seriesRowsOf } from '@/services/x-series.service';
-import type { SeriesRow } from '@/lib/x-series';
 import { buildBenchmarks, type Benchmark } from '@/lib/x-benchmarks';
 import {
   WINDOW_DAYS,
@@ -157,12 +155,6 @@ export interface XDeskView {
   impact: ImpactGroup[];
   /** Masanın kendi tweet'lerimizden öğrendikleri. */
   learned: XLearned | null;
-  /** Karar verilmiş özel içerik fikirleri, yeniden eskiye. */
-  series: SeriesResult[];
-}
-
-export interface SeriesResult extends SeriesRow {
-  tweets: SharedTweet[];
 }
 
 export interface XLearned {
@@ -187,7 +179,7 @@ export const xDeskService = {
     const updatedAt = await tweetsUpdatedAt(db);
     const latestDay = updatedAt ? measuredDay(updatedAt) : today;
 
-    const [tweetRows, { data: ideaRows }, { data: weekRow }, newsCounts, openNews, recentNews, seriesRows] =
+    const [tweetRows, { data: ideaRows }, { data: weekRow }, newsCounts, openNews, recentNews] =
       await Promise.all([
       allTweets(db, learnStart),
       // Karar verilmiş haberler listeden çıkar ama kaybolmaz: süzgeçle
@@ -206,7 +198,6 @@ export const xDeskService = {
       newsCountsOf(db, today),
       openId ? newsById(db, openId) : Promise.resolve(null),
       recentNewsTexts(db),
-      seriesRowsOf(db),
     ]);
 
     const tweets = tweetRows;
@@ -251,9 +242,8 @@ export const xDeskService = {
       news: (ideaRows ?? []).map(toItem),
       newsCounts,
       openNews: openNews && toItem(openNews),
-      impact: linkImpact(scored, newsCounts.firstAt, new Set(seriesRows.map((r) => r.id))),
+      impact: linkImpact(scored, newsCounts.firstAt),
       learned: model && { sample: model.sample, accuracy: model.accuracy, lessons: lessons(model) },
-      series: seriesRows.map((r) => ({ ...r, tweets: shared.get(r.id) ?? [] })),
       benchmarks: buildBenchmarks(
         tweets.filter((t) => trDayOf(t.posted_at) >= windowStart).map((t) => ({
           text: t.text,

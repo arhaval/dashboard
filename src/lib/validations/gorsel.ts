@@ -119,29 +119,13 @@ export const haberVeriSchema = z.object({
   odak: z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }),
 });
 
-/**
- * Karne: X Masası "Özel içerik" serisinin görseli. Sayıları `src/lib/x-series.ts` hesaplar;
- * şablon yalnız dizer.
- */
-export const karneVeriSchema = z.object({
-  tur: z.enum(['oyuncu', 'takim', 'liste']),
-  ust: z.string().trim().min(1).max(24),
-  baslik: z.string().trim().min(1).max(24),
-  alt: z.string().trim().min(1).max(48),
-  one: z.object({ deger: z.string().trim().min(1).max(8), etiket: z.string().trim().min(1).max(48) }).optional(),
-  kutular: z.array(z.object({ etiket: z.string().trim().min(1).max(40), deger: z.string().trim().min(1).max(12) })).max(3),
-  satirlar: z.array(z.object({ ad: z.string().trim().min(1).max(20), alt: z.string().trim().min(1).max(64), deger: z.string().trim().min(1).max(8) })).max(5),
-}).refine((v) => (v.tur === 'liste' ? v.satirlar.length > 0 : Boolean(v.one)), 'Karnede sayı yok');
-
 export const gorselRenderIstekSchema = z.discriminatedUnion('sablon', [
   z.object({ sablon: z.literal('mac-gunu'), cikti: z.enum(['post', 'post-hd', 'hikaye']), veri: macGunuVeriSchema }),
   z.object({ sablon: z.literal('mac-sonucu'), cikti: z.enum(['post', 'post-hd']), veri: macSonucuVeriSchema }),
   z.object({ sablon: z.literal('kapanis'), cikti: z.enum(['post', 'post-hd']), veri: kapanisVeriSchema }),
   z.object({ sablon: z.literal('haber'), cikti: z.enum(['post']), veri: haberVeriSchema }),
-  z.object({ sablon: z.literal('karne'), cikti: z.enum(['post']), veri: karneVeriSchema }),
 ]);
 
-export type KarneVeri = z.infer<typeof karneVeriSchema>;
 export type HaberVeri = z.infer<typeof haberVeriSchema>;
 
 export type MacGunuVeri = z.infer<typeof macGunuVeriSchema>;
