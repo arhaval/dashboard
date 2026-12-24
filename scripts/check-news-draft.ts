@@ -98,6 +98,9 @@ eq('düz metinde tweet yok', duz.tweet, null);
 eq('ham metin her zaman durur', duz.raw, 'Hiçbir etiketi olmayan düz bir haber metni.');
 
 const bos = parseNewsDraft(null);
+eq('tür damgası atılır', parseNewsDraft('🔥 VİRAL KLİP & 💡 ŞAŞIRTICI OLGU\nGüven: RESMİ').summary, '');
+eq('damgadan sonraki metin kalır', parseNewsDraft('🔥 VİRAL KLİP — CS2 maçlarını 3D izleten proje (13-14)').summary, 'CS2 maçlarını 3D izleten proje (13-14)');
+eq('sıradan özet kırpılmaz', parseNewsDraft('🚨 HLTV listeyi açıkladı').summary, '🚨 HLTV listeyi açıkladı');
 eq('boş taslak çökmez', bos.summary, '');
 eq('boş taslak ham', bos.raw, '');
 

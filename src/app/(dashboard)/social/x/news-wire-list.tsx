@@ -52,7 +52,7 @@ export function NewsWireList({ news, today, selectedId, onSelect }: {
     <div onKeyDown={moveFocus}>
       {groupByDay(news).map((group) => (
         <section key={group.day} aria-label={dayLabel(group.day, today)}>
-          <h4 className="sticky top-0 z-10 bg-[var(--color-bg-secondary)] px-4 py-2 text-xs font-medium text-[var(--color-text-muted)]">
+          <h4 className="z-10 px-4 pb-2 pt-3 lg:sticky lg:top-0 lg:bg-[var(--color-bg-secondary)] lg:py-2 text-xs font-medium text-[var(--color-text-muted)]">
             {dayLabel(group.day, today)}
           </h4>
           <ul>

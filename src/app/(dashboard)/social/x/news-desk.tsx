@@ -86,7 +86,7 @@ export function NewsDesk({ news, openNews, counts, filter, today, benchmarks, is
             </p>
           )}
         </div>
-        <nav aria-label="Haber listesi" className="flex gap-1.5 max-sm:-mx-4 max-sm:w-[calc(100%+32px)] max-sm:overflow-x-auto max-sm:px-4 max-sm:[scrollbar-width:none]">
+        <nav aria-label="Haber listesi" className="flex flex-wrap gap-1.5">
           {FILTERS.map((f) => <FilterLink key={f.key} href={hrefOf(f.key)} active={filter === f.key} count={counts[f.key]}>{f.label}</FilterLink>)}
         </nav>
       </header>

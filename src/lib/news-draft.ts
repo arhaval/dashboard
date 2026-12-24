@@ -74,6 +74,9 @@ const LABEL_RE = new RegExp(`^\\s*[-•*]?\\s*(${DRAFT_LABELS.join('|')})\\s*:\\
 /** Üç ters tırnak arasındaki blok; dil etiketi olabilir. */
 const FENCE_RE = /```[a-zA-Z]*\n([\s\S]*?)```/;
 
+/** Baştaki tür damgası: "🔥 VİRAL KLİP — ", "💡 ŞAŞIRTICI OLGU". Haberin parçası değil. */
+const STAMP_RE = /^\s*\p{Extended_Pictographic}[\p{Extended_Pictographic}\uFE0F\u200D\p{Lu}\s&/+]*(?:[—–-]\s*|$)/u;
+
 function normalizeLabel(found: string): DraftLabel | null {
   const lower = found.toLocaleLowerCase('tr');
   return DRAFT_LABELS.find((l) => l.toLocaleLowerCase('tr') === lower) ?? null;
@@ -125,7 +128,7 @@ export function parseNewsDraft(text: string | null | undefined): ParsedDraft {
     ),
     confidence,
     advice,
-    summary: serbest.join('\n').trim(),
+    summary: serbest.map((s, i) => (i === 0 ? s.replace(STAMP_RE, '') : s)).join('\n').trim(),
     tweet,
     raw,
   };

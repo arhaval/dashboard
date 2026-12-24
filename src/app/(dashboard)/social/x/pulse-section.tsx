@@ -30,7 +30,7 @@ function Figure({ label, value, hint }: { label: string; value: string; hint: st
   return (
     <div className="min-w-0">
       <dt className="text-[13px] text-[var(--color-text-muted)]">{label}</dt>
-      <dd className="mt-1 text-[26px] leading-none tabular-nums text-[var(--color-text-primary)]">{value}</dd>
+      <dd className="mt-1 whitespace-nowrap text-[22px] leading-none tabular-nums sm:text-[26px] text-[var(--color-text-primary)]">{value}</dd>
       <dd className="mt-1.5 text-xs text-[var(--color-text-muted)]">{hint}</dd>
     </div>
   );
@@ -51,13 +51,13 @@ export function PulseSection({ view }: { view: XDeskView }) {
           </Badge>
           <InfoHint text={DAY_INFO} />
         </>} />
-        <dl className="grid grid-cols-3 gap-4 px-4 py-4">
+        <dl className="grid grid-cols-3 gap-3 px-4 py-4 sm:gap-4">
           <Figure label="Görüntülenme" value={compactTR(latest.impressions)} hint={`önceki gün ${compactTR(previous.impressions)}`} />
           <Figure label="Etkileşim" value={compactTR(latest.engagements)} hint={`önceki gün ${compactTR(previous.engagements)}`} />
           <Figure label="Tweet" value={String(latest.tweets)} hint={`önceki gün ${previous.tweets}`} />
         </dl>
         <p className="px-4 pt-2 text-[13px] text-[var(--color-text-muted)]">Son 14 gün, günlük görüntülenme</p>
-        <BarPlot className="min-h-[220px] flex-1 px-4 pb-4 pt-3" highlightIndex={best} calloutPrefix="En iyi gün" format={compactTR}
+        <BarPlot className="min-h-[220px] flex-1 px-4 pb-4 pt-5" highlightIndex={best} clipOutlier calloutPrefix="En iyi gün" format={compactTR}
           data={recent.map((d) => ({ label: String(Number(d.day.slice(8))), value: d.impressions }))} />
       </Panel>
 

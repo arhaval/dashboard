@@ -98,12 +98,10 @@ export function NewsStoryActions({ news, onDecided }: {
   onDecided: (news: NewsItem, decision: NewsDecision | null) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="grid grid-cols-2 items-center gap-2 sm:max-lg:flex xl:flex">
       <NewsDecisionButtons news={news} onDecided={onDecided} />
-      <span className="flex flex-wrap items-center sm:ml-auto">
-        <a href={`/motor?fikir=${news.id}`} className={buttonClass({ size: 'sm', variant: 'ghost' })}>Metin yaz</a>
-        <MoveToPoolButton ideaId={news.id} />
-      </span>
+      <a href={`/motor?fikir=${news.id}`} className={buttonClass({ size: 'sm', variant: 'ghost', className: 'sm:max-lg:ml-auto xl:ml-auto' })}>Metin yaz</a>
+      <MoveToPoolButton ideaId={news.id} />
     </div>
   );
 }

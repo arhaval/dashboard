@@ -28,7 +28,7 @@ interface PanelHeaderProps {
   title: React.ReactNode;
   /** Başlığın yanında soluk sayı (0 ya da yoksa gösterilmez). */
   count?: number;
-  /** Başlığın altında tek satır soluk bilgi. */
+  /** Başlığın altında soluk bilgi; geniş ekranda tek satır, telefonda sarar. */
   hint?: React.ReactNode;
   /** Sağdaki işlem(ler). */
   actions?: React.ReactNode;
@@ -44,7 +44,7 @@ export function PanelHeader({ title, count, hint, actions, as: Baslik = 'h3' }: 
           {title}
           {count != null && count > 0 && <span className="ml-2 text-xs font-normal text-[var(--color-text-muted)]">{count}</span>}
         </Baslik>
-        {hint && <p className="mt-0.5 truncate text-xs text-[var(--color-text-muted)]">{hint}</p>}
+        {hint && <p className="mt-0.5 text-xs sm:truncate text-[var(--color-text-muted)]">{hint}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </div>

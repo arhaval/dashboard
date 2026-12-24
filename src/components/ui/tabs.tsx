@@ -40,7 +40,7 @@ export function TabInner({ item }: { item: TabItem }) {
   );
 }
 
-export const TAB_SATIRI = 'surface-control flex w-fit max-w-full gap-0.5 overflow-x-auto p-1';
+export const TAB_SATIRI = 'surface-control flex w-fit max-w-full gap-0.5 overflow-x-auto p-1 [scrollbar-width:none]';
 
 export function tabSinifi(active?: boolean) {
   return cn(

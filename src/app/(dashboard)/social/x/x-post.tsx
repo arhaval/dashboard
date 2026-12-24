@@ -27,7 +27,8 @@ export function XPost({ text, meta, footer, tone, size = 'md', className }: {
         <div className="min-w-0 flex-1">
           <p className="flex min-w-0 items-baseline gap-1.5 text-sm">
             <span className="font-semibold text-[var(--color-text-primary)]">{ACCOUNT.name}</span>
-            <span className="truncate text-[var(--color-text-muted)]">{ACCOUNT.handle}{meta && ` · ${meta}`}</span>
+            <span className="truncate text-[var(--color-text-muted)]">{ACCOUNT.handle}</span>
+            {meta && <span className="flex-shrink-0 text-[var(--color-text-muted)]">· {meta}</span>}
           </p>
           <p className={cn('mt-1 whitespace-pre-wrap break-words text-[var(--color-text-primary)]',
             size === 'lg' ? 'text-[17px] leading-[1.5]' : 'text-[15px] leading-relaxed')}>

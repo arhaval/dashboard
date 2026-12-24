@@ -20,7 +20,21 @@ export function axisTop(max: number): number {
   return Math.max(1, max <= STEPS ? Math.ceil(step) : step) * STEPS;
 }
 
-export function BarPlot({ data, highlightIndex, format = String, axisFormat = format, calloutPrefix, average, averageLabel, onSelect, className }: {
+/** Tek gün diğerlerinin bu kadar katıysa sütunu kesilir. */
+const OUTLIER_RATIO = 3;
+/** Kesilen sütun çizimin bu kadarını kaplar; üstünde balonuna yer kalır. */
+const CLIPPED_PCT = 88;
+
+/**
+ * Tek bir aşırı değer kalan sütunları dibe yapıştırıyorsa eksenin göreceği en
+ * yüksek değer: ikinci en yüksek sütun. Aşırı değer yoksa null.
+ */
+export function outlierLimit(values: number[]): number | null {
+  const [first = 0, second = 0] = [...values].sort((a, b) => b - a);
+  return second > 0 && first > second * OUTLIER_RATIO ? second : null;
+}
+
+export function BarPlot({ data, highlightIndex, format = String, axisFormat = format, calloutPrefix, average, averageLabel, onSelect, clipOutlier = false, className }: {
   data: BarPoint[];
   highlightIndex: number;
   format?: (n: number) => string;
@@ -31,11 +45,15 @@ export function BarPlot({ data, highlightIndex, format = String, axisFormat = fo
   averageLabel?: string;
   /** Verilirse sütunlar düğme olur; üzerine gelince ya da basınca seçilir. */
   onSelect?: (index: number) => void;
+  /** Tek aşırı sütunu keser (üstünde kesik işareti), kalanlar okunur kalır. */
+  clipOutlier?: boolean;
   className?: string;
 }) {
   // Balon üstte sığsın diye en yüksek sütunun üstünde pay bırakılır.
-  const top = axisTop(Math.max(...data.map((d) => d.value), average ?? 0) * 1.12);
-  const pct = (v: number) => (Math.max(v, 0) / top) * 100;
+  const limit = clipOutlier ? outlierLimit(data.map((d) => d.value)) : null;
+  const top = axisTop(Math.max(limit ?? Math.max(...data.map((d) => d.value)), average ?? 0) * 1.12);
+  const clipped = (v: number) => limit !== null && v > limit;
+  const pct = (v: number) => (clipped(v) ? CLIPPED_PCT : (Math.max(v, 0) / top) * 100);
 
   return (
     <div className={cn('flex gap-3', className)}>
@@ -65,6 +83,7 @@ export function BarPlot({ data, highlightIndex, format = String, axisFormat = fo
                 {...(onSelect ? { type: 'button' as const, 'aria-label': `${d.label}: ${format(d.value)}`, 'aria-pressed': lead, onClick: () => onSelect(i), onMouseEnter: () => onSelect(i) } : {})}
                 className="group relative h-full min-w-0 flex-1">
                 <span className={cn('absolute inset-x-0 bottom-0 mx-auto max-w-[72px] rounded-[8px] transition-colors', lead ? 'bg-[var(--color-accent)]' : 'bg-[image:var(--hatch)]')} style={{ height }} />
+                {clipped(d.value) && <i className="absolute inset-x-0 top-[34%] z-10 h-1.5 -skew-y-12 bg-[var(--color-bg-secondary)]" aria-hidden />}
                 <i className="absolute left-1/2 z-10 h-2 w-2 -translate-x-1/2 translate-y-1/2 rounded-full border-[1.5px] border-white bg-[var(--color-bg-primary)]" style={{ bottom: height }} />
                 <span className={cn('pointer-events-none absolute left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full bg-[var(--color-bg-tertiary)] px-2 py-0.5 text-[11px] tabular-nums text-[var(--color-text-primary)]', !lead && 'opacity-0 group-hover:opacity-100')}
                   style={{ bottom: `calc(${height} + 9px)` }}>

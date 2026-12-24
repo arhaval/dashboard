@@ -50,7 +50,7 @@ export function NewsDecisionButtons({ news, onDecided }: {
         <X className="h-4 w-4" aria-hidden />
         {news.decision === 'skip' ? 'Geçildi · geri al' : 'Geçiyoruz'}
       </Button>
-      {error && <span role="alert" className="w-full text-xs text-[var(--color-error)]">{error}</span>}
+      {error && <span role="alert" className="col-span-2 text-xs text-[var(--color-error)]">{error}</span>}
     </>
   );
 }
@@ -64,7 +64,7 @@ export function MoveToPoolButton({ ideaId }: { ideaId: string }) {
         <Lightbulb className="h-4 w-4" aria-hidden />
         {pending ? 'Alınıyor…' : 'Havuza al'}
       </Button>
-      {error && <span role="alert" className="w-full text-xs text-[var(--color-error)]">{error}</span>}
+      {error && <span role="alert" className="col-span-2 text-xs text-[var(--color-error)]">{error}</span>}
     </>
   );
 }
