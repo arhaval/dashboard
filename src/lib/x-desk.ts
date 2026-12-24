@@ -113,6 +113,34 @@ export function daySummary(rows: TweetRow[], day: string): DaySummary {
   };
 }
 
+// ── Çekiliş ─────────────────────────────────────────────────────────────────
+
+/** "çekilişle değil" gibi olumsuz geçişler sayılmaz. */
+const GIVEAWAY = /çekiliş(i|e)|hediye (ediyoruz|edeceğiz)|hediyeler dağıt/i;
+/** RT ve etiket şartı sayıları şişirir; çekiliş ne tuttuğumuzu göstermez. */
+export const isGiveaway = (t: { text: string }) => GIVEAWAY.test(t.text);
+
+export interface GiveawayNote extends DaySummary {
+  /** Günün ilk çekiliş tweet'inin zamanı ve adresi. */
+  at: string;
+  url: string;
+}
+
+/** Günün etkileşiminin bu kadarını getirmeyen çekiliş (ör. yalnız duyuru) not düşülmez. */
+const GIVEAWAY_SHARE = 0.25;
+
+/** Çekilişin sayıları şişirdiği günler. Altına yazılan kendi yanıtlarımız da çekilişe sayılır. */
+export function giveawayNotes(rows: TweetRow[], from: string, to: string): GiveawayNote[] {
+  const list = inDayRange(rows, from, to).filter(isGiveaway)
+    .sort((a, b) => a.posted_at.localeCompare(b.posted_at));
+  return [...new Set(list.map((t) => trDayOf(t.posted_at)))].flatMap((day) => {
+    const first = list.find((t) => trDayOf(t.posted_at) === day && t.post_type !== 'reply');
+    const sum = daySummary(list, day);
+    if (!first || sum.engagements < daySummary(rows, day).engagements * GIVEAWAY_SHARE) return [];
+    return [{ ...sum, at: first.posted_at, url: first.tweet_url }];
+  });
+}
+
 // ── Kat hesabı ──────────────────────────────────────────────────────────────
 
 export interface ScoredTweet extends TweetRow {
@@ -121,13 +149,13 @@ export interface ScoredTweet extends TweetRow {
   engagements: number;
 }
 
-/** Sayıları oturmuş ve pencere içindeki tweet'ler. */
+/** Sayıları oturmuş ve pencere içindeki tweet'ler; çekilişler hariç. */
 export function settledTweets(rows: TweetRow[], now: number = Date.now()): TweetRow[] {
   const enYeni = now - SETTLE_HOURS * HOUR_MS;
   const enEski = now - WINDOW_DAYS * DAY_MS;
   return rows.filter((t) => {
     const at = Date.parse(t.posted_at);
-    return at <= enYeni && at >= enEski;
+    return at <= enYeni && at >= enEski && !isGiveaway(t);
   });
 }
 

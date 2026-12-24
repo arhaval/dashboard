@@ -12,7 +12,7 @@ import { TickMeter } from '@/components/ui/tick-meter';
 import { TWEET_LIMIT, composeUrl, tweetLength, type Confidence } from '@/lib/news-wire';
 import { XPost } from './x-post';
 
-export function DraftTweet({ text, tone }: { text: string; tone: Confidence['tone'] }) {
+export function DraftTweet({ text, tone }: { text: string; tone?: Confidence['tone'] }) {
   const [copied, setCopied] = useState(false);
   const length = tweetLength(text);
   const over = length > TWEET_LIMIT;

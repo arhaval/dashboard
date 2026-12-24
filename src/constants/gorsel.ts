@@ -10,7 +10,7 @@
 /** Varlık köküne göre yol: "takimlar/bbl/logo.png" gibi. */
 export type GorselVarlikYolu = string;
 
-export type GorselSablon = 'mac-gunu' | 'mac-sonucu' | 'kapanis' | 'haber';
+export type GorselSablon = 'mac-gunu' | 'mac-sonucu' | 'kapanis' | 'haber' | 'karne';
 export type GorselCikti = 'post' | 'post-hd' | 'hikaye';
 export type GorselFormat = 'post' | 'hikaye';
 
@@ -75,6 +75,8 @@ export const GORSEL_SABLONLAR: Record<GorselSablon, GorselSablonTanimi> = {
   // Haber postu (kilitli şablon, 8 Ara 2026): karbon zemin + kontur dokusu, fotoğraf, petrol başlık şeridi.
   // Teslim 1080×1440: 2x çizim → 1080 küçültme → gren. Zemin şablonun kendisinde (opak çizer).
   haber: { ad: 'Haber', dosya: 'sablonlar/haber.html', ciktilar: ['post'], gren: 5, youtube: true },
+  // X Masası "Özel içerik": oyuncu / takım / sıralama karnesi (25 Ara 2026). Haber postunun dili; tek PNG.
+  karne: { ad: 'Karne', dosya: 'sablonlar/karne.html', ciktilar: ['post'], gren: 5 },
 };
 
 /** Haber postundaki fotoğraf alanı (px, 1080 sayfada). Şablondaki FOTO_W/FOTO_H ile aynı. */

@@ -18,7 +18,7 @@ export async function GET(request: Request) {
 
   const admin = createAdminClient();
 
-  const { data: ideaRows } = await admin.from('ideas').select('id').eq('status', 'OPEN');
+  const { data: ideaRows } = await admin.from('ideas').select('id').eq('status', 'OPEN').is('source', null);
   const openIds = (ideaRows ?? []).map((i: { id: string }) => i.id);
   if (openIds.length === 0) {
     return Response.json({ sent: 0, reason: 'Açık fikir yok' });

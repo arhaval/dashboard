@@ -9,6 +9,7 @@ import { buildWeights, matchTweet, type MatchNews } from '@/lib/news-match';
 import { parseHeadline } from '@/lib/news-wire';
 import { daysAgoTR } from '@/lib/utils/dates';
 import { WINDOW_DAYS } from '@/lib/x-desk';
+import { SERIES_SOURCE } from '@/lib/x-series';
 import { allTweets } from '@/services/x-desk.service';
 
 /** Tweet'ler 14 gün boyunca yeniden geliyor; eşleşmeyen o sürede denenir. */
@@ -24,7 +25,7 @@ export const newsMatchService = {
     const db = createAdminClient();
     const [tweets, { data: ideas, error }] = await Promise.all([
       allTweets(db, daysAgoTR(WINDOW_DAYS, now)),
-      db.from('ideas').select('id, title, draft_text, created_at').eq('source', 'grok')
+      db.from('ideas').select('id, title, draft_text, created_at, source').in('source', ['grok', SERIES_SOURCE])
         .gte('created_at', `${daysAgoTR(NEWS_DAYS, now)}T00:00:00+03:00`)
         .order('created_at', { ascending: false }).limit(NEWS_LIMIT),
     ]);
@@ -65,7 +66,15 @@ export const newsMatchService = {
   },
 };
 
-function toMatchNews(row: { id: string; title: string; draft_text: string | null; created_at: string }): MatchNews {
+/** Haftanın başında seçilen özel içerik hafta sonuna kadar atılabilir. */
+const SERIES_HOURS = 7 * 24;
+
+function toMatchNews(row: { id: string; title: string; draft_text: string | null; created_at: string; source: string }): MatchNews {
+  if (row.source === SERIES_SOURCE) {
+    // Fikrin kısa adı ("Yılın transferi") başka tweet'lere de benzer; yalnız metin aranır.
+    const text = row.draft_text ?? '';
+    return { id: row.id, createdAt: row.created_at, title: text, body: text, draftTweet: text, maxHours: SERIES_HOURS };
+  }
   const draft = parseNewsDraft(row.draft_text);
   return {
     id: row.id,

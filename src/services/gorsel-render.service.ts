@@ -85,6 +85,7 @@ function dosyaKoku(istek: GorselRenderIstek): string {
     return `${parca(a.ad)}-${parca(b.ad)}-${sayfa}`;
   }
   if (istek.sablon === 'haber') return `Haber-${parca(istek.veri.baslik).slice(0, 48) || 'Arhaval'}`;
+  if (istek.sablon === 'karne') return `Karne-${parca(`${istek.veri.baslik}-${istek.veri.ust}`)}`;
   if (istek.sablon === 'kapanis') {
     const t = istek.veri.takimlar;
     return t ? `${parca(t[0])}-${parca(t[1])}-3-Kapanis` : 'Kapanis';

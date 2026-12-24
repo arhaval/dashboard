@@ -31,6 +31,8 @@ export interface MatchNews {
   /** Özet ve hazır tweet. */
   body: string;
   draftTweet: string | null;
+  /** Haberden uzun ömürlü fikirlerde (özel içerik) kaç saat sonrasına kadar aranır. */
+  maxHours?: number;
 }
 
 export interface MatchTweet {
@@ -102,7 +104,7 @@ export function matchTweet(tweet: MatchTweet, news: MatchNews[], weight: WordWei
 
   for (const n of news) {
     const hours = (posted - Date.parse(n.createdAt)) / HOUR_MS;
-    if (hours < -MATCH_BEFORE_HOURS || hours > MATCH_AFTER_HOURS) continue;
+    if (hours < -MATCH_BEFORE_HOURS || hours > (n.maxHours ?? MATCH_AFTER_HOURS)) continue;
     const title = new Set(matchWords(n.title));
     const byText = covered(words, new Set([...title, ...matchWords(n.body)]), weight);
     const byTitle = covered(title, words, weight);
@@ -121,7 +123,7 @@ export function matchTweet(tweet: MatchTweet, news: MatchNews[], weight: WordWei
 export const IMPACT_MIN = 10;
 
 export interface ImpactGroup {
-  key: 'draft' | 'story' | 'other';
+  key: 'draft' | 'story' | 'own' | 'other';
   label: string;
   count: number;
   /** Tweet başına ortanca görüntülenme; hiç tweet yoksa null. */
@@ -132,23 +134,25 @@ interface ImpactTweet {
   posted_at: string;
   post_type: string;
   impressions: number | null;
+  news_id?: string | null;
   news_match?: string | null;
 }
 
 /**
- * Masa açıldığından beri atılan, sayısı oturmuş tweet'ler üç grupta. Yanıtlar
+ * Masa açıldığından beri atılan, sayısı oturmuş tweet'ler dört grupta. Yanıtlar
  * girmez: çok az görüntülendikleri için karşılaştırmayı bozarlar.
  */
-export function linkImpact(settled: ImpactTweet[], since: string | null): ImpactGroup[] {
+export function linkImpact(settled: ImpactTweet[], since: string | null, ownIds: ReadonlySet<string> = new Set()): ImpactGroup[] {
   const from = since ? Date.parse(since) - MATCH_BEFORE_HOURS * HOUR_MS : Infinity;
   const pool = settled.filter((t) => t.post_type !== 'reply' && t.impressions != null && Date.parse(t.posted_at) >= from);
-  const group = (key: ImpactGroup['key'], label: string, has: (m: string) => boolean): ImpactGroup => {
-    const views = pool.filter((t) => has(t.news_match ?? '')).map((t) => t.impressions as number);
+  const group = (key: ImpactGroup['key'], label: string, has: (m: string) => boolean, own = false): ImpactGroup => {
+    const views = pool.filter((t) => ownIds.has(t.news_id ?? '') === own && has(t.news_match ?? '')).map((t) => t.impressions as number);
     return { key, label, count: views.length, medianViews: views.length ? median(views) : null };
   };
   return [
     group('draft', 'Grok\'un metniyle', (m) => m === 'draft'),
     group('story', 'Aynı haber, kendi sözümüzle', (m) => m === 'story' || m === 'manual'),
+    group('own', 'Özel içerik', () => true, true),
     group('other', 'Haber dışı', (m) => m === '' || m === 'rejected'),
   ];
 }

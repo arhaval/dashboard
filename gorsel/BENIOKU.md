@@ -133,3 +133,12 @@ Dosya adlarında yalnızca küçük harf, rakam ve `-` kullanılır. Doğrulama 
 | Son işlem | 2x çizim → 1080 küçültme → gren (`GORSEL_SABLONLAR.haber.gren`, sabit tohum: aynı veri aynı dosya) |
 
 Test: `pnpm check:gorsel-haber` (`-- --kaydet <klasör>` örnek postu yazar).
+
+## Karne (`sablonlar/karne.html`, 25 Aralık 2026)
+
+X Masası "Özel içerik" serisinin görseli; yalnız oradan indirilir, 1080×1440 tek PNG. Haber postunun dili.
+
+- Üç tür: `oyuncu` ve `takim` (dev sayı, isim şeridi, 3 kutu), `liste` (5 satır).
+- Sayıları `src/lib/x-series.ts` hesaplar; şablon yazıldığı gibi basar.
+- Oyuncu fotoğrafı yok: formalarda bahis sponsoru var, postta görünmesi yasak.
+- Sığmayan yazı en küçük boyda da taşıyorsa denetim listesine düşer, dosya inmez.

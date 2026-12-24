@@ -1,0 +1,203 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>yukleniyor</title><style>
+/*
+ * ARHAVAL KARNE (25 Aralık 2026). X Masası "Özel içerik" serisi. Kurallar: gorsel/BENIOKU.md "Karne".
+ * 1080×1440; haber postunun dili: karbon zemin, petrol kontur dokusu, petrol şerit, Anton başlık, TitanSeat.
+ *  - oyuncu / takim: üstte dev sayı (one), altında isim şeridi ve 3 kutu.
+ *  - Oyuncu fotoğrafı yok: takım formalarında bahis sponsoru var (postta görünmesi yasak).
+ *  - liste: üstte isim şeridi, altında 5 satır.
+ * Sayılar yazıldığı gibi basılır; şablon hesap yapmaz. Veri protokolü haber.html ile aynı.
+ */
+@font-face{font-family:ARV;font-weight:100 900;font-stretch:62% 125%;src:url(../ortak/fontlar/archivo-latin-wdth-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+@font-face{font-family:ARV;font-weight:100 900;font-stretch:62% 125%;src:url(../ortak/fontlar/archivo-latin-ext-wdth-normal.woff2) format('woff2');unicode-range:U+0100-02AF}
+@font-face{font-family:ANT;src:url(../ortak/fontlar/anton-400.woff2) format('woff2')}
+:root{--karbon:#0C0E11;--karbon2:#1A1F25;--petrol:#0E8F9C;--soluk:#A9B3BA;--cizgi:rgba(255,255,255,.12)}
+html,body{margin:0;width:1080px;height:1440px;overflow:hidden;background:var(--karbon)}
+*{box-sizing:border-box}
+.k{position:absolute}
+#zemin{left:0;top:0;width:1080px;height:1440px;background:linear-gradient(180deg,var(--karbon2) 0%,var(--karbon) 100%)}
+#doku{left:0;top:0;width:1080px;height:1440px;opacity:.16}
+#ust{left:60px;top:84px;font:400 52px/1 ANT;color:#fff;letter-spacing:.02em;white-space:nowrap}
+#ust::after{content:'';display:block;width:96px;height:8px;margin-top:20px;background:var(--petrol)}
+#one{left:60px;top:300px;width:960px;color:#fff}
+#one b{display:block;font:400 var(--ofs,400px)/1.02 ANT;white-space:nowrap;width:max-content}
+#one span{display:block;margin-top:26px;font:600 38px/1.2 ARV;color:var(--soluk)}
+#serit{left:0;width:1020px;height:140px;background:var(--petrol);clip-path:polygon(0 0,100% 0,calc(100% - 44px) 100%,0 100%)}
+#sekme{left:0;width:140px;height:140px;background:var(--karbon);clip-path:polygon(0 0,100% 0,calc(100% - 44px) 100%,0 100%);display:flex;align-items:center}
+#sekme img{width:118px;height:118px;display:block;margin-left:-4px}
+#baslik{left:164px;width:788px;height:140px;display:flex;align-items:center;overflow:hidden}
+#baslik span{display:inline-block;font:400 var(--bfs,92px)/1 ANT;color:#fff;white-space:nowrap;transform:skewX(-9deg);transform-origin:left bottom;letter-spacing:.005em}
+#serit,#sekme,#baslik{top:800px}
+#alt{left:60px;top:966px;width:960px;font:600 34px/1.25 ARV;color:var(--soluk);white-space:nowrap}
+#kutular{left:60px;top:1046px;width:960px;height:204px;display:flex;border-top:2px solid var(--cizgi);border-bottom:2px solid var(--cizgi)}
+#kutular div{flex:1 1 0;min-width:0;padding:28px 0 0 32px;border-left:2px solid var(--cizgi)}
+#kutular div:first-child{padding-left:0;border-left:0}
+#kutular b{display:block;font:400 var(--kfs,80px)/1.1 ANT;color:#fff;white-space:nowrap;width:max-content}
+#kutular span{display:block;margin-top:10px;font:500 30px/1.2 ARV;color:var(--soluk);white-space:nowrap;width:max-content}
+#satirlar{left:60px;top:456px;width:960px}
+#satirlar div{position:relative;height:160px;border-top:2px solid var(--cizgi);display:flex;align-items:center}
+#satirlar div:last-child{border-bottom:2px solid var(--cizgi)}
+#satirlar i{font:400 64px/1 ANT;color:var(--petrol);width:92px}
+#satirlar p{margin:0;flex:1 1 0;min-width:0}
+#satirlar p b{display:block;font:400 60px/1.15 ANT;color:#fff;white-space:nowrap}
+#satirlar p span{display:block;margin-top:4px;font:500 28px/1.2 ARV;color:var(--soluk);white-space:nowrap}
+#satirlar em{font:400 76px/1 ANT;color:#fff;font-style:normal;font-variant-numeric:tabular-nums}
+.liste #serit,.liste #sekme,.liste #baslik{top:208px}
+.liste #alt{top:374px}
+.liste #one,.liste #kutular,body:not(.liste) #satirlar{display:none}
+#sponsor{left:415px;top:1298px;width:250px;height:72px;background:var(--karbon);border:2px solid var(--petrol);display:flex;align-items:center;justify-content:center}
+#sponsor img{display:block;height:40px;width:auto}
+</style></head><body>
+<div class="k" id="zemin"></div>
+<img class="k" id="doku" src="../ortak/doku/kontur-p.svg" alt="">
+<div class="k t" id="ust"></div>
+<div class="k" id="one"><b class="t"></b><span class="t"></span></div>
+<div class="k" id="serit"></div>
+<div class="k" id="sekme"><img src="../ortak/logolar/arhaval-a.svg" alt="Arhaval"></div>
+<div class="k" id="baslik"><span class="t"></span></div>
+<div class="k t" id="alt"></div>
+<div class="k" id="kutular"></div>
+<div class="k" id="satirlar"></div>
+<div class="k" id="sponsor"><img src="../ortak/logolar/titanseat.png" alt="TitanSeat"></div>
+<script>
+'use strict';
+const ONIZLEME = new URLSearchParams(location.search).get('onizleme') === '1';
+const $ = (id) => document.getElementById(id);
+const BASLIK_PX = 92, BASLIK_EN_AZ = 52, ONE_PX = 400, ONE_EN_AZ = 150, KUTU_PX = 80, KUTU_EN_AZ = 52;
+/* FONT-KARAKTER:BASLA — scripts/gorsel-font-karakter.py üretir, elle değiştirme. */
+const FONT_KARAKTER = {
+  ANT: '0,D,20-7E,A0-17F,192,218-21B,2C6-2C7,2D8-2DD,2007-200B,2010,2012-2015,2018-201A,201C-201E,2020-2022,2026,2030,2032-2033,2039-203A,2044,2052,20AC,20BA,2122,2190-2193,2212,2215',
+  ARV: 'D,20-7E,A0-151,154-17F,18F,192,19D,1A0-1A1,1AF-1B0,1C4-1DC,1E6-1E7,1EA-1EB,1FA-21B,22A-22D,230-233,237,259,272,2009,2013-2014,2018-201A,201C-201E,2022,2026,2032-2033,2039-203A,2044',
+  AS: '0,D,20-7E,A0-B4,B6-17E,18F,192,1A0-1A1,1AF-1B0,1CD-1DC,1E6-1E7,1FA-1FF,218-21B,237,251,259,2BB-2BC,2BE-2BF,2C6-2CC,2D8-2DD,300-304,306-30C,31B,323-324,326-328,32E,331,394,3A9,3BC,3C0,E01-E3A,E3F-E5B,1E0C-1E0F,1E20-1E21,1E24-1E25,1E2A-1E2B,1E36-1E3B,1E42-1E49,1E5A-1E63,1E6C-1E6F,1E80-1E85,1E8E-1E8F,1E92-1E93,1E97,1E9E,1EA0-1EF9,2007,2010,2012-2015,2018-201A,201C-201E,2020-2022,2026,2030,2032-2033,2039-203A,2044,2070,2074-2079,207D-2089,208D-208E,20A1,20A4,20A6-20A7,20AB-20AC,20B1-20B2,20B5,20B9-20BA,20BD,210A,2113,2117,2120,2122,212E,2153-2154,215B-215E,2190-2193,2202,220F,2211-2212,2215,2219-221A,221E,222B,2248,2260,2264-2265,25A0,25B2-25B3,25B6-25B7,25BC-25BD,25C0-25C1,25C6,25CA,F6D7-F6D8,F8FF,FB01-FB02',
+};
+/* FONT-KARAKTER:BITIR */
+const FONT_KUMESI = Object.fromEntries(Object.entries(FONT_KARAKTER).map(([a, r]) => {
+  const k = new Set();
+  for (const p of r.split(',')) { const [x, y = x] = p.split('-').map((h) => parseInt(h, 16)); for (let c = x; c <= y; c++) k.add(c); }
+  return [a, k];
+}));
+
+
+/** Görünür her öğe 4:5 güvenli alanda ve kenara en az YT_KENAR uzakta; akış kırpsa da yazı kesilmez. */
+const YT_ALAN = { ust: 45, alt: 1395 }, YT_KENAR = 20;
+function guvenliAlanDenetle(C, ogeler) {
+  C.guvenliAlan = {};
+  for (const [ad, r] of ogeler) {
+    if (!r) continue;
+    const m = { ust: r.top - YT_ALAN.ust, alt: YT_ALAN.alt - r.bottom, sol: r.left, sag: 1080 - r.right };
+    C.guvenliAlan[ad] = Object.fromEntries(Object.entries(m).map(([y, x]) => [y, Math.round(x)]));
+    if (Math.min(...Object.values(m)) < YT_KENAR - 0.5) C.uyarilar.push(`YouTube güvenli alanı dışında: ${ad}`);
+  }
+}
+
+/** Resmin görünen (saydam olmayan) kısmının ekrandaki sınırı: SVG kenar boşluğu sayılmaz. */
+function murekkepKutusu(im) {
+  const r = im.getBoundingClientRect(), W = 240, H = Math.max(1, Math.round(240 * im.naturalHeight / im.naturalWidth));
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); x.drawImage(im, 0, 0, W, H);
+  const a = x.getImageData(0, 0, W, H).data;
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) for (let k = 0; k < W; k++) if (a[(y * W + k) * 4 + 3] > 128) { if (k < x0) x0 = k; if (k > x1) x1 = k; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return r;
+  const sx = r.width / W, sy = r.height / H;
+  return { left: r.left + x0 * sx, right: r.left + (x1 + 1) * sx, top: r.top + y0 * sy, bottom: r.top + (y1 + 1) * sy };
+}
+
+function resimBekle(im) { return im.complete ? Promise.resolve() : new Promise((r) => { im.onload = r; im.onerror = r; }); }
+
+function resimBekle(im) { return im.complete ? Promise.resolve() : new Promise((r) => { im.onload = r; im.onerror = r; }); }
+
+function fontKarakterDenetle(C) {
+  const yok = new Set();
+  for (const e of document.querySelectorAll('.t')) {
+    const aile = getComputedStyle(e).fontFamily.split(',')[0].trim().replace(/["']/g, '');
+    const kume = FONT_KUMESI[aile];
+    for (const ch of e.textContent) if (!/\s/.test(ch) && kume && !kume.has(ch.codePointAt(0))) yok.add(`${ch} (${aile})`);
+  }
+  for (const x of yok) C.uyarilar.push(`fontta olmayan karakter: ${x}`);
+}
+
+function disKaynakDenetle(C) {
+  const dis = new Set();
+  for (const k of performance.getEntriesByType('resource')) {
+    if (k.name.startsWith(location.origin) || /^(data|blob):/.test(k.name)) continue;
+    try { dis.add(new URL(k.name).host); } catch { dis.add(k.name.slice(0, 40)); }
+  }
+  for (const h of dis) C.uyarilar.push(`dış kaynak yüklendi: ${h}`);
+}
+
+function yaz(etiket, metin) { const e = document.createElement(etiket); e.className = 't'; e.textContent = metin; return e; }
+
+/** Yazıyı kutusuna sığana dek küçültür; en küçükte de sığmazsa uyarı. */
+function sigdir(yazilar, genislik, kutu, degisken, px, enAz, C, ad) {
+  const enGenis = () => Math.max(0, ...yazilar.map((y) => y.getBoundingClientRect().width));
+  kutu.style.setProperty(degisken, px + 'px');
+  while (enGenis() > genislik && px > enAz) { px -= 2; kutu.style.setProperty(degisken, px + 'px'); }
+  if (enGenis() > genislik + 0.5) C.uyarilar.push(`sığmayan yazı: ${ad}`);
+}
+
+async function ciz(v) {
+  const C = { uyarilar: [], notlar: [] };
+  document.title = 'yukleniyor';
+  const olcek = v.olcek || 1, liste = v.tur === 'liste';
+  document.body.className = liste ? 'liste' : '';
+  $('ust').textContent = v.ust;
+  $('baslik').firstElementChild.textContent = v.baslik;
+  $('alt').textContent = v.alt;
+  $('one').children[0].textContent = v.one ? v.one.deger : '';
+  $('one').children[1].textContent = v.one ? v.one.etiket : '';
+  $('kutular').replaceChildren(...(v.kutular || []).map((k) => { const d = document.createElement('div'); d.append(yaz('b', k.deger), yaz('span', k.etiket)); return d; }));
+  $('satirlar').replaceChildren(...(v.satirlar || []).map((s, i) => {
+    const d = document.createElement('div'), p = document.createElement('p');
+    p.append(yaz('b', s.ad), yaz('span', s.alt)); d.append(yaz('i', String(i + 1)), p, yaz('em', s.deger)); return d;
+  }));
+
+  const metin = [...document.querySelectorAll('.t')].map((e) => e.textContent).join('') || 'A';
+  const yuklemeler = ['400 92px ANT', '500 30px ARV', '600 34px ARV'];
+  const sonuclar = await Promise.all(yuklemeler.map((f) => document.fonts.load(f, metin).catch(() => [])));
+  sonuclar.forEach((y, i) => { if (!y.length) C.uyarilar.push(`font açılamadı: ${yuklemeler[i]}`); });
+  await Promise.all([...document.images].map(resimBekle));
+  await document.fonts.ready;
+  for (const f of document.fonts) if (f.status === 'error') C.uyarilar.push(`font açılamadı: ${f.family}`);
+
+  const baslik = $('baslik').firstElementChild;
+  sigdir([baslik], $('baslik').clientWidth, $('baslik'), '--bfs', BASLIK_PX, BASLIK_EN_AZ, C, v.baslik);
+  if (!liste) {
+    sigdir([$('one').firstElementChild], $('one').clientWidth, $('one'), '--ofs', ONE_PX, ONE_EN_AZ, C, v.one.deger);
+    const kutular = [...$('kutular').children], ic = kutular.length ? 960 / kutular.length - 44 : 0;
+    sigdir(kutular.map((k) => k.firstElementChild), ic, $('kutular'), '--kfs', KUTU_PX, KUTU_EN_AZ, C, 'kutu sayısı');
+    for (const k of kutular) if (k.lastElementChild.getBoundingClientRect().width > ic + 0.5) C.uyarilar.push(`sığmayan yazı: ${k.lastElementChild.textContent}`);
+  }
+  for (const s of $('satirlar').querySelectorAll('p')) if (s.scrollWidth > s.clientWidth) C.uyarilar.push(`sığmayan yazı: ${s.firstElementChild.textContent}`);
+  const altYazi = document.createRange(); altYazi.selectNodeContents($('alt'));
+
+  guvenliAlanDenetle(C, [
+    ['A', murekkepKutusu($('sekme').querySelector('img'))],
+    ['üst başlık', $('ust').getBoundingClientRect()],
+    ['isim', baslik.getBoundingClientRect()],
+    ['alt satır', altYazi.getBoundingClientRect()],
+    ['sayı', liste ? null : $('one').getBoundingClientRect()],
+    ['kutular', liste ? null : $('kutular').getBoundingClientRect()],
+    ['satırlar', liste ? $('satirlar').getBoundingClientRect() : null],
+    ['sponsor', $('sponsor').getBoundingClientRect()],
+  ]);
+  const sp = $('sponsor').querySelector('img'), r = sp.getBoundingClientRect();
+  if (sp.naturalWidth && olcek * Math.max(r.width / sp.naturalWidth, r.height / sp.naturalHeight) > 1.001) C.uyarilar.push('sponsor logosu kaynağından büyük gösteriliyor');
+  fontKarakterDenetle(C);
+  disKaynakDenetle(C);
+  return C;
+}
+
+function bitir(C) {
+  window.CHECK = C; document.title = 'ready';
+  if (ONIZLEME && window.parent !== window) window.parent.postMessage({ tip: 'gorsel-denetim', uyarilar: C.uyarilar, notlar: C.notlar || [] }, location.origin);
+}
+function calistir(veri) {
+  ciz(veri).then(bitir).catch((e) => bitir({ uyarilar: ['çizim hatası: ' + (e && e.message ? e.message : e)], notlar: [] }));
+}
+if (window.GORSEL_VERI) calistir(window.GORSEL_VERI);
+window.addEventListener('message', (e) => {
+  if (e.origin !== location.origin || !e.data || e.data.tip !== 'gorsel-veri') return;
+  calistir(e.data.veri);
+});
+if (ONIZLEME && window.parent !== window) window.parent.postMessage({ tip: 'gorsel-hazir' }, location.origin);
+</script></body></html>

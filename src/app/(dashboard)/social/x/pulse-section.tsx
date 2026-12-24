@@ -12,7 +12,7 @@ import { clockTR, dayLabel, withoutMediaLink } from '@/lib/news-wire';
 import { trDayOf, weekStartOf } from '@/lib/utils/dates';
 import { compactTR } from '@/lib/utils/formatters';
 import { formatRatio } from '@/lib/what-works';
-import { MEDIA_TYPE_LABELS, engagementOf, type DayVerdict, type ScoredTweet } from '@/lib/x-desk';
+import { MEDIA_TYPE_LABELS, engagementOf, type DaySummary, type DayVerdict, type GiveawayNote, type ScoredTweet } from '@/lib/x-desk';
 import type { XDeskView } from '@/services/x-desk.service';
 import { PostStats, XPost } from './x-post';
 
@@ -36,7 +36,7 @@ function Figure({ label, value, hint }: { label: string; value: string; hint: st
 }
 
 export function PulseSection({ view }: { view: XDeskView }) {
-  const { day, updatedAt, latest, previous, verdict, recent, week } = view;
+  const { day, updatedAt, latest, previous, verdict, recent, week, giveaways } = view;
   const updated = updatedAt && `Son güncelleme ${dayLabel(trDayOf(updatedAt), day).toLocaleLowerCase('tr')} ${clockTR(updatedAt)} · her gece yenilenir`;
   const best = recent.reduce((top, d, i) => (d.impressions > recent[top].impressions ? i : top), 0);
   const same = week.best?.tweet_id === week.mostViewed?.tweet_id;
@@ -58,6 +58,7 @@ export function PulseSection({ view }: { view: XDeskView }) {
         <p className="px-4 pt-2 text-[13px] text-[var(--color-text-muted)]">Son 14 gün, günlük görüntülenme</p>
         <BarPlot className="min-h-[220px] flex-1 px-4 pb-4 pt-5" highlightIndex={best} clipOutlier calloutPrefix="En iyi gün" format={compactTR}
           data={recent.map((d) => ({ label: String(Number(d.day.slice(8))), value: d.impressions }))} />
+        {giveaways.map((g) => <GiveawayLine key={g.day} note={g} total={recent.find((d) => d.day === g.day)} today={day} />)}
       </Panel>
 
       <Panel className="flex flex-col">
@@ -79,6 +80,19 @@ export function PulseSection({ view }: { view: XDeskView }) {
         </div>
       </Panel>
     </div>
+  );
+}
+
+/** Çekiliş günü: sayılar neden yüksek ve çekilişsiz ne olurdu. */
+function GiveawayLine({ note, total, today }: { note: GiveawayNote; total?: DaySummary; today: string }) {
+  return (
+    <p className="border-t border-[var(--color-border)] px-4 py-2.5 text-xs leading-relaxed text-[var(--color-text-secondary)]">
+      <Badge size="sm" tone="warning">Çekiliş</Badge>{' '}
+      {dayLabel(note.day, today)} {clockTR(note.at)}: <a href={note.url} target="_blank" rel="noopener noreferrer" className="text-[var(--color-text-primary)] underline underline-offset-2">çekiliş tweet&apos;i</a>{' '}
+      {compactTR(note.impressions)} görüntülenme ve {compactTR(note.engagements)} etkileşim getirdi.
+      {total && <> Çekiliş dışında o gün {compactTR(total.impressions - note.impressions)} görüntülenme, {compactTR(total.engagements - note.engagements)} etkileşim var.</>}{' '}
+      Günün değerlendirmesine ve &quot;ne tutuyor&quot; hesaplarına girmez.
+    </p>
   );
 }
 

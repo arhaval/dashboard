@@ -24,6 +24,8 @@ import {
 } from '@/lib/x-forecast';
 import { parseNewsDraft, type DraftAdvice } from '@/lib/news-draft';
 import { linkImpact, type ImpactGroup } from '@/lib/news-match';
+import { seriesRowsOf } from '@/services/x-series.service';
+import type { SeriesRow } from '@/lib/x-series';
 import { buildBenchmarks, type Benchmark } from '@/lib/x-benchmarks';
 import {
   WINDOW_DAYS,
@@ -31,6 +33,9 @@ import {
   dayElapsed,
   measuredDay,
   dayVerdict,
+  giveawayNotes,
+  isGiveaway,
+  type GiveawayNote,
   daySummary,
   engagementOf,
   scoreTweets,
@@ -122,6 +127,8 @@ export interface XDeskView {
   verdict: ReturnType<typeof dayVerdict>;
   /** Son ölçülen günle biten 14 günün özeti; grafik için. */
   recent: DaySummary[];
+  /** 14 gün içinde çekiliş olan günler; grafiğin altında not olarak yazar. */
+  giveaways: GiveawayNote[];
   week: {
     from: string;
     to: string;
@@ -150,6 +157,12 @@ export interface XDeskView {
   impact: ImpactGroup[];
   /** Masanın kendi tweet'lerimizden öğrendikleri. */
   learned: XLearned | null;
+  /** Karar verilmiş özel içerik fikirleri, yeniden eskiye. */
+  series: SeriesResult[];
+}
+
+export interface SeriesResult extends SeriesRow {
+  tweets: SharedTweet[];
 }
 
 export interface XLearned {
@@ -174,7 +187,7 @@ export const xDeskService = {
     const updatedAt = await tweetsUpdatedAt(db);
     const latestDay = updatedAt ? measuredDay(updatedAt) : today;
 
-    const [tweetRows, { data: ideaRows }, { data: weekRow }, newsCounts, openNews, recentNews] =
+    const [tweetRows, { data: ideaRows }, { data: weekRow }, newsCounts, openNews, recentNews, seriesRows] =
       await Promise.all([
       allTweets(db, learnStart),
       // Karar verilmiş haberler listeden çıkar ama kaybolmaz: süzgeçle
@@ -193,6 +206,7 @@ export const xDeskService = {
       newsCountsOf(db, today),
       openId ? newsById(db, openId) : Promise.resolve(null),
       recentNewsTexts(db),
+      seriesRowsOf(db),
     ]);
 
     const tweets = tweetRows;
@@ -203,10 +217,11 @@ export const xDeskService = {
     const forecastOf = newsForecaster(model, recentNews);
     const toItem = (r: Record<string, unknown>) => toNewsItem(r, shared, forecastOf);
 
-    const recent: DaySummary[] = [];
-    for (let i = RECENT_DAYS - 1; i >= 0; i -= 1) {
-      recent.push(daySummary(tweets, addDaysISO(latestDay, -i)));
-    }
+    const recentDays = Array.from({ length: RECENT_DAYS }, (_, i) => addDaysISO(latestDay, i - RECENT_DAYS + 1));
+    const recent: DaySummary[] = recentDays.map((d) => daySummary(tweets, d));
+    // Günün iyi gidip gitmediğine çekiliş karar vermesin.
+    const plain = tweets.filter((t) => !isGiveaway(t));
+    const organic = (d: string) => daySummary(plain, d);
 
     const latest = daySummary(tweets, latestDay);
     // Yükleme gün bitmeden yapıldıysa beklenen değer o saate göre ölçeklenir.
@@ -222,7 +237,8 @@ export const xDeskService = {
       updatedAt,
       latest,
       previous: daySummary(tweets, addDaysISO(latestDay, -1)),
-      verdict: dayVerdict(latest, recent, elapsed),
+      verdict: dayVerdict(organic(latestDay), recentDays.map(organic), elapsed),
+      giveaways: giveawayNotes(tweets, recentDays[0], latestDay),
       recent,
       week: {
         from: weekFrom,
@@ -235,8 +251,9 @@ export const xDeskService = {
       news: (ideaRows ?? []).map(toItem),
       newsCounts,
       openNews: openNews && toItem(openNews),
-      impact: linkImpact(scored, newsCounts.firstAt),
+      impact: linkImpact(scored, newsCounts.firstAt, new Set(seriesRows.map((r) => r.id))),
       learned: model && { sample: model.sample, accuracy: model.accuracy, lessons: lessons(model) },
+      series: seriesRows.map((r) => ({ ...r, tweets: shared.get(r.id) ?? [] })),
       benchmarks: buildBenchmarks(
         tweets.filter((t) => trDayOf(t.posted_at) >= windowStart).map((t) => ({
           text: t.text,
