@@ -831,6 +831,14 @@ Metin yazılırken canlı tahmin: Güçlü / Orta / Riskli ve gerekçeleri (konu
 
 İçerik başına giriş ve kurgu ölçüleri `video_performance` / `instagram_media` satırlarına yazılır (migration'lar `20261221`–`20261223`). Instagram: erişim, kaydetme, paylaşım; Reels'te ilk 3 sn'de geçen oranı (`skip_rate`), ortalama ve toplam izlenme süresi, video süresi (dosyanın `mvhd` kutusundan) ve seslendirme dökümü (OpenAI, oyuncu adları `content-topics` sözlüğünden); gönderi/karuselde gelen takipçi ve profil ziyareti (Reels için API vermiyor). YouTube: izlenen yüzde, devam eden izlenme, abone ve izlenme eğrisi (`retention`, her %1). Kurallar `src/lib/content-insights.ts` (`check:content-insights`). İçerik Motoru her üretimde en az ve en çok geçilen açılışları (`hookEvidence`) ve en çok / en az izlenen Reels seslendirmelerinin tam metnini (`scriptEvidence`; sponsor/çekiliş ve ortancanın 0,1 katından az izlenen gösterim dışı paylaşımlar hariç) görür, PROMPT_VERSION v10. Yeni Reels her sabah kendiliğinden eklenir. TikTok ve X içerik bazında ölçülmez (kullanıcı kararı 2026-12-18).
 
+### X Masası (`/social/x`)
+
+Üstte haber masası: solda saat raylı akış (nokta rengi haberin güveni), sağda seçili haber ve atılacak tweet'in X'teki hâli; telefonda haber tam ekran pencerede açılır. Karar verilince sıradaki haber gelir, üstteki çubuktan geri alınır. Altında bugün + 14 gün, haftanın tweet'i ve konular; tweet listesi yoktur (kullanıcı kararı 2026-12-20).
+
+- Ekran kuralları `src/lib/news-wire.ts` (`check:news-wire`): başlıktaki "[RAKİP ÖNDE]" / "SÖYLENTİ:" işareti, güvenin kısa adı ve açıklaması, tweet uzunluğu (X'in sayımı). Taslağı `src/lib/news-draft.ts` ayrıştırır, sayıları `src/lib/x-desk.ts` hesaplar.
+- Akışta yalnız istisna yazılır ("Bekle", "Rakip önce"); haberlerin neredeyse hepsi "paylaş" geldiği için o tekrarlanmaz.
+- Bildirim `?acik=<id>` ile gelir; haber listede olmasa da açılır. "X'te yaz" X'in gönderi penceresini açar, panel kendisi paylaşmaz. Karar, "Metin yaz" ve "Havuza al" yalnız yöneticidedir.
+
 ### Zamanlanmış görevler
 
 `vercel.json`. Instagram gönderileri `instagram-sync` ile, sponsor taksiti hatırlatması `sponsor-reminder` ile her sabah çalışır. Instagram sabah özeti `instagram-daily` (10:00 TR): dünün görüntülenme/beğeni/yorumu ve haftalık 300–500 bin hedefine göre durum (`src/lib/instagram-goal.ts`). Pazar 20:00 TR `weekly-entry-reminder`: TikTok, X ve Kick sayıları `/social/haftalik` sayfasından girilir (her bilgisayar ve telefondan; Kick yayınları satır satır, ortalama süreyle ağırlıklı). Hatırlatma takvimi `src/lib/sponsor-reminders.ts`: 3 gün önce, vade günü, ertesi gün, sonra pazartesileri. Her gün tekrarlanan bildirim eklenmez.

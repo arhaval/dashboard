@@ -2,108 +2,89 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, X } from 'lucide-react';
+import { Check, Lightbulb, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { parseHeadline } from '@/lib/news-wire';
 import { decideNews, moveNewsToPool } from './actions';
-import type { NewsDecision } from '@/services/x-desk.service';
+import type { NewsDecision, NewsItem } from '@/services/x-desk.service';
+
+/** Ortak: işlemi çalıştır, hatayı göster, bitince listeyi tazele. */
+function useNewsAction() {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  function run<T extends { error?: string }>(action: () => Promise<T>, onDone?: (r: T) => void) {
+    setError(null);
+    start(async () => {
+      const r = await action();
+      if (r.error) return setError(r.error);
+      onDone?.(r);
+      router.refresh();
+    });
+  }
+  return { pending, error, run };
+}
 
 /**
  * "Gireceğim" / "Geçiyoruz".
  *
- * Kararın asıl değeri sonradan: hafta sonunda nelerden kaçtığımızı ve neleri
- * girdiğimizi görmek. Geçilen haber silinmez, işaretlenir.
- *
- * Seçili karara ikinci kez basmak kararı geri alır — yanlışlıkla basılan
- * düğmenin başka dönüşü olmasın.
+ * Geçilen haber silinmez, işaretlenir: hafta sonunda nelerden kaçtığımız
+ * görülsün. Seçili karara ikinci kez basmak kararı geri alır.
  */
-export function NewsDecisionButtons({
-  ideaId,
-  decision,
-}: {
-  ideaId: string;
-  decision: NewsDecision | null;
+export function NewsDecisionButtons({ news, onDecided }: {
+  news: NewsItem;
+  onDecided: (news: NewsItem, decision: NewsDecision | null) => void;
 }) {
-  const router = useRouter();
-  const [pending, start] = useTransition();
-  const [secili, setSecili] = useState<NewsDecision | null>(decision);
-  const [error, setError] = useState<string | null>(null);
-
-  function bas(karar: NewsDecision) {
-    setError(null);
-    start(async () => {
-      const r = await decideNews(ideaId, karar);
-      if (r.error) setError(r.error);
-      else {
-        setSecili(r.decision ?? null);
-        router.refresh();
-      }
-    });
-  }
+  const { pending, error, run } = useNewsAction();
+  const decide = (d: NewsDecision) =>
+    run(() => decideNews(news.id, d), (r) => onDecided(news, r.decision ?? null));
 
   return (
-    <span className="inline-flex flex-col items-end">
-      <span className="inline-flex items-center gap-1">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          disabled={pending}
-          onClick={() => bas('take')}
-          aria-pressed={secili === 'take'}
-          className={cn(secili === 'take' && 'text-[var(--color-success)]')}
-        >
-          <Check className="h-3.5 w-3.5" aria-hidden />
-          Gireceğim
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          disabled={pending}
-          onClick={() => bas('skip')}
-          aria-pressed={secili === 'skip'}
-          className={cn(secili === 'skip' && 'text-[var(--color-text-muted)]')}
-        >
-          <X className="h-3.5 w-3.5" aria-hidden />
-          Geçiyoruz
-        </Button>
-      </span>
-      {error && <span className="mt-1 text-xs text-[var(--color-error)]">{error}</span>}
-    </span>
+    <>
+      <Button size="sm" disabled={pending} aria-pressed={news.decision === 'take'} onClick={() => decide('take')} data-autofocus>
+        <Check className="h-4 w-4" aria-hidden />
+        {news.decision === 'take' ? 'Girilecek · geri al' : 'Gireceğim'}
+      </Button>
+      <Button size="sm" variant="secondary" disabled={pending} aria-pressed={news.decision === 'skip'} onClick={() => decide('skip')}>
+        <X className="h-4 w-4" aria-hidden />
+        {news.decision === 'skip' ? 'Geçildi · geri al' : 'Geçiyoruz'}
+      </Button>
+      {error && <span role="alert" className="w-full text-xs text-[var(--color-error)]">{error}</span>}
+    </>
   );
 }
 
-/**
- * "Havuza al" — haberi kalıcı fikre çevirir.
- *
- * Masadaki haber birkaç günde değerini yitiriyor; saklanmaya değer biri
- * çıkarsa Fikir Havuzu'na geçer ve orada oylanır.
- */
+/** Haberi kalıcı fikre çevirir: Fikir Havuzu'na geçer, orada oylanır. */
 export function MoveToPoolButton({ ideaId }: { ideaId: string }) {
-  const router = useRouter();
-  const [pending, start] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-
+  const { pending, error, run } = useNewsAction();
   return (
-    <span className="inline-flex flex-col items-end">
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        disabled={pending}
-        onClick={() => {
-          setError(null);
-          start(async () => {
-            const r = await moveNewsToPool(ideaId);
-            if (r.error) setError(r.error);
-            else router.refresh();
-          });
-        }}
-      >
+    <>
+      <Button size="sm" variant="ghost" disabled={pending} onClick={() => run(() => moveNewsToPool(ideaId))}>
+        <Lightbulb className="h-4 w-4" aria-hidden />
         {pending ? 'Alınıyor…' : 'Havuza al'}
       </Button>
-      {error && <span className="mt-1 text-xs text-[var(--color-error)]">{error}</span>}
-    </span>
+      {error && <span role="alert" className="w-full text-xs text-[var(--color-error)]">{error}</span>}
+    </>
+  );
+}
+
+/** Son karar yanlışlıkla verildiyse tek dokunuşla geri alınır. */
+export function UndoBar({ news, decision, onUndone }: {
+  news: NewsItem;
+  decision: NewsDecision;
+  onUndone: (id: string) => void;
+}) {
+  const { pending, error, run } = useNewsAction();
+  return (
+    <div role="status" className="flex items-center gap-3 border-b border-[var(--color-border)] bg-[var(--color-bg-tertiary)] px-4 py-1.5 text-xs text-[var(--color-text-secondary)]">
+      <span className="min-w-0 flex-1 truncate">
+        {error ?? <>{decision === 'take' ? 'Gireceğiz' : 'Geçtik'}: {parseHeadline(news.title).text}</>}
+      </span>
+      {/* Aynı karara ikinci basış kararı kaldırır (decideNews). */}
+      <Button size="xs" variant="ghost" disabled={pending} onClick={() => run(() => decideNews(news.id, decision), () => onUndone(news.id))}>
+        Geri al
+      </Button>
+    </div>
   );
 }

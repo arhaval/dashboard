@@ -10,7 +10,7 @@
 
 import { redirect } from 'next/navigation';
 import { userService } from '@/services';
-import { xDeskService } from '@/services/x-desk.service';
+import { NEWS_MAX, NEWS_STEP, xDeskService } from '@/services/x-desk.service';
 import { XDeskViewPanel } from './x-desk-view';
 
 export const dynamic = 'force-dynamic';
@@ -18,21 +18,24 @@ export const dynamic = 'force-dynamic';
 export default async function XDeskPage({
   searchParams,
 }: {
-  searchParams: Promise<{ haber?: string; acik?: string }>;
+  searchParams: Promise<{ haber?: string; acik?: string; adet?: string }>;
 }) {
   const currentUser = await userService.getCurrentUser();
   if (!currentUser) redirect('/login');
 
-  const { haber, acik } = await searchParams;
+  const { haber, acik, adet } = await searchParams;
   const filter =
     haber === 'take' || haber === 'skip' || haber === 'old' ? haber : 'pending';
 
-  const view = await xDeskService.getView(new Date(), filter, acik ?? null);
+  const limit = Math.min(NEWS_MAX, Math.max(NEWS_STEP, Number(adet) || NEWS_STEP));
+
+  const view = await xDeskService.getView(new Date(), filter, acik ?? null, limit);
   return (
     <XDeskViewPanel
       view={view}
       isAdmin={currentUser.role === 'ADMIN'}
       filter={filter}
+      limit={limit}
     />
   );
 }

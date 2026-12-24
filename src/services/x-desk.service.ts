@@ -39,18 +39,10 @@ export interface NewsItem {
   createdAt: string;
   decision: NewsDecision | null;
   decidedAt: string | null;
-  /** RESMİ / SÖYLENTİ gibi; listede rozet olarak gösterilir. */
+  /** RESMİ / SÖYLENTİ gibi, Grok'un yazdığı hâliyle; ekran `parseConfidence` ile okur. */
   confidence: string | null;
   /** Grok'un kararı: paylaş ya da bekle. */
   advice: DraftAdvice | null;
-  /** Haberin bir cümlelik özeti; listede tarama için. */
-  preview: string | null;
-  /**
-   * Grok'un hazır tweet'i. Listede gösteriliyor: Grok'un uygulamasında
-   * atılacak metin gözünün önünde duruyor, panelde haberi açıp aşağı inmek
-   * gerekiyordu.
-   */
-  tweet: string | null;
 }
 
 export interface NewsCounts {
@@ -60,7 +52,13 @@ export interface NewsCounts {
   old: number;
   take: number;
   skip: number;
+  /** En son gelen haberin zamanı; masanın çalıştığını gösterir. */
+  latestAt: string | null;
 }
+
+/** Listede bir seferde gelen haber; "Daha eskiler" bu kadar artırır. */
+export const NEWS_STEP = 30;
+export const NEWS_MAX = 120;
 
 /** Haber listesinin görünümleri. */
 export type NewsFilter = 'pending' | 'old' | 'take' | 'skip';
@@ -106,7 +104,9 @@ export const xDeskService = {
     now: Date = new Date(),
     /** Hangi kararın listesi gösterilecek; varsayılan bekleyenler. */
     filter: NewsFilter = 'pending',
-    openId: string | null = null
+    openId: string | null = null,
+    /** Listede kaç haber gelsin. */
+    limit: number = NEWS_STEP
   ): Promise<XDeskView> {
     const db = createAdminClient();
     const today = todayTR(now);
@@ -117,7 +117,7 @@ export const xDeskService = {
       allTweets(db, windowStart),
       // Karar verilmiş haberler listeden çıkar ama kaybolmaz: süzgeçle
       // geri gelir. "Nelerden kaçtık" sorusunun cevabı burada duruyor.
-      newsQuery(db, filter, today),
+      newsQuery(db, filter, today, limit),
       // Haftanın toplamı X'in kendi rakamı; tweet'lerden toplamak panelde
       // ikinci bir sayı doğuruyordu (Haftalık giriş 73.882 derken masa 74.922).
       // Silinen tweet'ler ve erişemediğimiz gösterimler yüzünden ikisi hiçbir
@@ -160,7 +160,7 @@ export const xDeskService = {
         totalsFromX: hasWeekTotals(weekRow?.metrics),
       },
       topics: topicSections(scored),
-      news: (ideaRows ?? []).map((r) => toNewsItem(r, { withDraft: false })),
+      news: (ideaRows ?? []).map(toNewsItem),
       newsCounts,
       openNews,
       benchmarks: buildBenchmarks(
@@ -223,9 +223,10 @@ async function newsCountsOf(
     .eq('source', 'grok')
     .eq('status', 'OPEN');
 
-  const sayac: NewsCounts = { pending: 0, old: 0, take: 0, skip: 0 };
+  const sayac: NewsCounts = { pending: 0, old: 0, take: 0, skip: 0, latestAt: null };
   for (const r of data ?? []) {
     const row = r as { news_decision: string | null; created_at: string };
+    if (!sayac.latestAt || row.created_at > sayac.latestAt) sayac.latestAt = row.created_at;
     if (row.news_decision === 'take') sayac.take += 1;
     else if (row.news_decision === 'skip') sayac.skip += 1;
     else if (trDayOf(row.created_at) === today) sayac.pending += 1;
@@ -243,7 +244,8 @@ async function newsCountsOf(
 function newsQuery(
   db: ReturnType<typeof createAdminClient>,
   filter: NewsFilter,
-  today: string
+  today: string,
+  limit: number
 ) {
   const q = db
     .from('ideas')
@@ -251,7 +253,7 @@ function newsQuery(
     .eq('source', 'grok')
     .eq('status', 'OPEN')
     .order('created_at', { ascending: false })
-    .limit(30);
+    .limit(limit);
 
   const gunBasi = `${today}T00:00:00+03:00`;
   if (filter === 'pending') return q.is('news_decision', null).gte('created_at', gunBasi);
@@ -271,35 +273,28 @@ async function newsById(
     .not('source', 'is', null)
     .maybeSingle();
   if (!data) return null;
-  return toNewsItem(data, { withDraft: true });
+  return toNewsItem(data);
 }
 
 /**
  * Satırı ekrana uygun hâle getirir.
  *
- * Listede taslağın TAMAMI gönderilmez: otuz haberin taslağı birkaç yüz
- * kilobayt ve listede çizilmiyor. Yerine rozetler ve tek satır özet gider;
- * tam metni yalnız açılan haber taşır.
+ * Taslağın tamamı gider: masada haber seçilince sunucuya sormadan, anında
+ * yanda açılıyor (bir taslak ~1,5 KB, otuz haber ~45 KB).
  */
-function toNewsItem(
-  row: Record<string, unknown>,
-  { withDraft }: { withDraft: boolean }
-): NewsItem {
+function toNewsItem(row: Record<string, unknown>): NewsItem {
   const draft = (row.draft_text as string | null) ?? null;
   const parsed = parseNewsDraft(draft);
-  const ozet = parsed.summary || parsed.tweet || '';
   return {
     id: row.id as string,
     title: row.title as string,
     sourceUrl: (row.source_url as string | null) ?? null,
-    draftText: withDraft ? draft : null,
+    draftText: draft,
     createdAt: row.created_at as string,
     decision: (row.news_decision as NewsDecision | null) ?? null,
     decidedAt: (row.news_decided_at as string | null) ?? null,
     confidence: parsed.confidence,
     advice: parsed.advice,
-    preview: ozet ? ozet.split('\n')[0].trim() || null : null,
-    tweet: parsed.tweet,
   };
 }
 

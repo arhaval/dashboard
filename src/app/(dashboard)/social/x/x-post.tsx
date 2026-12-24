@@ -1,0 +1,41 @@
+/**
+ * Bir gönderinin X'te görüneceği hâli: hesap satırı, metin, altında çağıranın
+ * verdiği çubuk. Hem atılacak tweet hem haftanın tweet'i bununla çizilir.
+ */
+
+import Image from 'next/image';
+import { cn } from '@/lib/utils';
+
+const ACCOUNT = { name: 'Arhaval', handle: '@arhavalcom' };
+
+export function XPost({ text, meta, footer, tone, size = 'md', className }: {
+  text: string;
+  /** Hesap adının yanında: zaman ya da durum. */
+  meta?: string;
+  footer?: React.ReactNode;
+  /** Verilirse köşeden ışık yayılır (sayfada tek kart). */
+  tone?: 'success' | 'warning' | 'muted';
+  size?: 'md' | 'lg';
+  className?: string;
+}) {
+  return (
+    <article className={cn('surface-card p-4', tone && 'surface-glow', className)} data-tone={tone}>
+      <div className="flex gap-3">
+        <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-[var(--color-border-hover)] bg-[var(--color-backdrop)]">
+          <Image src="/logo.png" alt="" width={24} height={24} className="h-6 w-6" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="flex min-w-0 items-baseline gap-1.5 text-sm">
+            <span className="font-semibold text-[var(--color-text-primary)]">{ACCOUNT.name}</span>
+            <span className="truncate text-[var(--color-text-muted)]">{ACCOUNT.handle}{meta && ` · ${meta}`}</span>
+          </p>
+          <p className={cn('mt-1 whitespace-pre-wrap break-words text-[var(--color-text-primary)]',
+            size === 'lg' ? 'text-[17px] leading-[1.5]' : 'text-[15px] leading-relaxed')}>
+            {text}
+          </p>
+        </div>
+      </div>
+      {footer && <div className="mt-4 sm:pl-[52px]">{footer}</div>}
+    </article>
+  );
+}
