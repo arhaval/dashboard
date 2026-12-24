@@ -7,11 +7,16 @@
  * yoktu — bir şey olduğunda kullanıcı ancak sayfayı yenileyince görüyordu.
  *
  * Biçim panelin kuralları: surface-card, kenarsız rozet, gölge yok, renk
- * anlam taşır (mavi = otomatik/bilgi). Sayfanın üstünü kapatmaz: sağ altta
- * durur, telefonda alt sekme çubuğunun üstünde.
+ * anlam taşır (mavi = otomatik/bilgi). Sağ üstte, başlık satırının altında
+ * çıkar ve kendiliğinden kapanır; üstüne gelince ya da odaklanınca bekler,
+ * telefonda sağa kaydırınca gider.
+ *
+ * Altta durmaz: iOS ana ekran uygulamasında alta sabitlenen öğe yanlış yere
+ * düşüyor ve sekme çubuğuna yapışık kalıyordu (kullanıcı, 2026-12-25).
  */
 
 import * as React from 'react';
+import Link from 'next/link';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -31,11 +36,12 @@ const TONE_BAR: Record<NonNullable<ToastItem['tone']>, string> = {
   warning: 'bg-[var(--color-warning)]',
 };
 
-/**
- * Bildirim yığını. Kendi kendine kapanmaz: haber kaçırılmasın diye kullanıcı
- * kapatana ya da üstüne basana kadar durur. En fazla üç tane gösterilir —
- * fazlası ekranı kaplıyor ve hiçbiri okunmuyor.
- */
+/** Okumaya yeten, ekranda takılı kalmayan süre. */
+const VISIBLE_MS = 8000;
+/** Bu kadar sağa kaydırınca kapanır. */
+const SWIPE_PX = 50;
+
+/** Bildirim yığını; en fazla üç tane, fazlası ekranı kaplıyor. */
 export function ToastStack({
   items,
   onDismiss,
@@ -45,14 +51,11 @@ export function ToastStack({
 }) {
   if (items.length === 0) return null;
 
-  // Telefonda alt sekme çubuğunun üstünde durur: çubuk 57px (ölçüldü) +
-  // güvenli alan + 12px boşluk. Çubuk lg'de gizlendiği için orada 12px.
-  //
-  // z-40: Dialog z-50. Bildirim pencerenin üstüne binince açık haberin
-  // düğmelerini kapatıyordu — okunan şeyin önüne geçmemeli.
+  // Telefonda üst çubuğun (56px) altı, masaüstünde sayfa başlığının altı.
+  // z-40: Dialog z-50; bildirim açık pencerenin düğmelerini kapatmamalı.
   return (
     <div
-      className="pointer-events-none fixed right-3 bottom-[calc(69px+env(safe-area-inset-bottom))] z-40 flex w-[min(360px,calc(100vw-24px))] flex-col gap-2 lg:bottom-3"
+      className="pointer-events-none fixed right-3 top-[calc(68px+env(safe-area-inset-top))] z-40 flex w-[min(360px,calc(100vw-24px))] flex-col gap-2"
       role="status"
       aria-live="polite"
     >
@@ -65,13 +68,23 @@ export function ToastStack({
 
 function Toast({ item, onDismiss }: { item: ToastItem; onDismiss: () => void }) {
   const tone = item.tone ?? 'info';
+  const [held, setHeld] = React.useState(false);
+  const touchX = React.useRef<number | null>(null);
+  const dismiss = React.useRef(onDismiss);
+  React.useEffect(() => { dismiss.current = onDismiss; }, [onDismiss]);
+
+  React.useEffect(() => {
+    if (held) return;
+    const timer = setTimeout(() => dismiss.current(), VISIBLE_MS);
+    return () => clearTimeout(timer);
+  }, [held]);
 
   const content = (
     <>
       {/* Sol kenarda tek çizgi renk: rozet koymadan türü söylüyor. */}
       <span className={cn('absolute inset-y-0 left-0 w-0.5', TONE_BAR[tone])} aria-hidden />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[13px] font-medium text-[var(--color-text-primary)]">
+        <p className="line-clamp-2 text-[13px] font-medium text-[var(--color-text-primary)]">
           {item.title}
         </p>
         {item.body && (
@@ -82,14 +95,25 @@ function Toast({ item, onDismiss }: { item: ToastItem; onDismiss: () => void }) 
   );
 
   const cls =
-    'surface-card pointer-events-auto relative flex items-start gap-2 overflow-hidden p-3 pl-4 text-left';
+    'toast-in surface-card pointer-events-auto relative flex items-start gap-2 overflow-hidden p-3 pl-4 text-left';
 
   return (
-    <div className={cls}>
+    <div
+      className={cls}
+      onMouseEnter={() => setHeld(true)}
+      onMouseLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={() => setHeld(false)}
+      onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
+      onTouchEnd={(e) => {
+        if (touchX.current != null && e.changedTouches[0].clientX - touchX.current > SWIPE_PX) onDismiss();
+        touchX.current = null;
+      }}
+    >
       {item.href ? (
-        <a href={item.href} className="flex min-w-0 flex-1 items-start gap-2">
+        <Link href={item.href} onClick={onDismiss} className="flex min-w-0 flex-1 items-start gap-2">
           {content}
-        </a>
+        </Link>
       ) : (
         content
       )}
@@ -97,7 +121,7 @@ function Toast({ item, onDismiss }: { item: ToastItem; onDismiss: () => void }) 
         type="button"
         onClick={onDismiss}
         aria-label="Bildirimi kapat"
-        className="-m-1 shrink-0 rounded-[var(--radius-sm)] p-1 text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text-primary)]"
+        className="-m-2 shrink-0 rounded-[var(--radius-sm)] p-2 text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text-primary)]"
       >
         <X className="h-4 w-4" />
       </button>

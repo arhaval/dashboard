@@ -26,8 +26,26 @@ interface NewsRow {
   created_at: string;
 }
 
+/**
+ * Kaç haber gelirse gelsin tek bildirim: uygulama saatler sonra açılınca biriken
+ * haberler üst üste kutularla ekranı kaplıyordu. Yeni haber eklenince kimlik
+ * değişir, süre baştan sayılır.
+ */
+function toastOf(news: NewsRow[]): ToastItem[] {
+  if (news.length === 0) return [];
+  const [latest] = news;
+  const single = news.length === 1;
+  return [{
+    id: latest.id,
+    title: single ? latest.title : `${news.length} yeni haber`,
+    body: single ? 'Yeni haber · X Masası' : latest.title,
+    href: single ? `/social/x?acik=${latest.id}` : '/social/x',
+    tone: 'info',
+  }];
+}
+
 export function NewsWatcher() {
-  const [items, setItems] = React.useState<ToastItem[]>([]);
+  const [news, setNews] = React.useState<NewsRow[]>([]);
   const router = useRouter();
 
   // Telefonda bildirime basınca yönlendirmeyi UYGULAMA yapar: iOS'ta servis
@@ -64,18 +82,9 @@ export function NewsWatcher() {
         window.localStorage.setItem(ANAHTAR, data.now);
 
         if (data.news.length === 0) return;
-        setItems((onceki) => {
-          const varolan = new Set(onceki.map((t) => t.id));
-          const yeniler = data.news
-            .filter((n) => !varolan.has(n.id))
-            .map((n): ToastItem => ({
-              id: n.id,
-              title: n.title,
-              body: 'Yeni haber · X Masası',
-              href: '/social/x',
-              tone: 'info',
-            }));
-          return [...yeniler, ...onceki];
+        setNews((onceki) => {
+          const varolan = new Set(onceki.map((n) => n.id));
+          return [...data.news.filter((n) => !varolan.has(n.id)), ...onceki];
         });
       } catch {
         // Ağ hatası bildirim göstermemekle sonuçlanır; panelin kendisini
@@ -105,10 +114,5 @@ export function NewsWatcher() {
     };
   }, []);
 
-  return (
-    <ToastStack
-      items={items}
-      onDismiss={(id) => setItems((o) => o.filter((t) => t.id !== id))}
-    />
-  );
+  return <ToastStack items={toastOf(news)} onDismiss={() => setNews([])} />;
 }

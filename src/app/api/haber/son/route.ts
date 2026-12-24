@@ -16,8 +16,8 @@ import { userService } from '@/services';
 
 export const dynamic = 'force-dynamic';
 
-/** Bir istekte dönen en fazla haber: fazlası zaten ekrana sığmıyor. */
-const LIMIT = 5;
+/** Bir istekte dönen en fazla haber; bildirimde sayısı yazar. */
+const LIMIT = 50;
 
 export async function GET(request: Request) {
   const user = await userService.getCurrentUser();

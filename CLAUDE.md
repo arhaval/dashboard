@@ -197,6 +197,7 @@ All UI elements MUST use components from `src/components/ui/`:
 | Filter pills | `FilterChip`, `FilterLink` | `ui/filter-chip.tsx` | ✅ seçili olan metaldir |
 | Toggle boxes | `CheckToggle` | `ui/check-toggle.tsx` | ✅ |
 | Page's main button from a client component | `PageAction` | `layout/page-action.tsx` | ✅ draws into the `PageShell` title row |
+| Toasts | `ToastStack` | `ui/toast.tsx` | ✅ sağ üstte, 8 sn'de kapanır; biriken haber tek kutuda |
 | Chart tooltips | `CHART_TOOLTIP` | `charts/chart-tooltip.ts` | ✅ |
 | Dropdowns | `DropdownMenu` | — | ❌ never written |
 
