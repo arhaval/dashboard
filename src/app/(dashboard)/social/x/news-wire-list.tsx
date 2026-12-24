@@ -11,6 +11,7 @@ import { clockTR, dayLabel, groupByDay, parseConfidence, parseHeadline, type Con
 import { cn, hostOf } from '@/lib/utils';
 import { compactTR } from '@/lib/utils/formatters';
 import { formatRatio } from '@/lib/what-works';
+import { trDayOf } from '@/lib/utils/dates';
 import type { NewsItem } from '@/services/x-desk.service';
 
 const DOT: Record<Confidence['tone'], string> = {
@@ -43,22 +44,29 @@ function moveFocus(e: KeyboardEvent<HTMLElement>) {
   next.click();
 }
 
-export function NewsWireList({ news, today, selectedId, onSelect }: {
+export function NewsWireList({ news, pickCount, today, selectedId, onSelect }: {
   news: NewsItem[];
+  /** Baştaki kaç haber "Önce bunlar". */
+  pickCount: number;
   today: string;
   /** Yanda açık olan haber; telefonda yok. */
   selectedId: string | null;
   onSelect: (id: string) => void;
 }) {
+  const groups = [
+    ...(pickCount > 0 ? [{ day: 'once', label: 'Önce bunlar', items: news.slice(0, pickCount) }] : []),
+    ...groupByDay(news.slice(pickCount)).map((g) => ({ ...g, label: dayLabel(g.day, today) })),
+  ];
   return (
     <div onKeyDown={moveFocus}>
-      {groupByDay(news).map((group) => (
-        <section key={group.day} aria-label={dayLabel(group.day, today)}>
+      {groups.map((group) => (
+        <section key={group.day} aria-label={group.label}>
           <h4 className="z-10 px-4 pb-2 pt-3 lg:sticky lg:top-0 lg:bg-[var(--color-bg-secondary)] lg:py-2 text-xs font-medium text-[var(--color-text-muted)]">
-            {dayLabel(group.day, today)}
+            {group.label}
+            {group.day === 'once' && <span className="font-normal"> · sende tutma ihtimali en yüksek</span>}
           </h4>
           <ul>
-            {group.items.map((n) => <WireRow key={n.id} news={n} selected={n.id === selectedId} onSelect={onSelect} />)}
+            {group.items.map((n) => <WireRow key={n.id} news={n} day={group.day === 'once' ? dayLabel(trDayOf(n.createdAt), today) : null} selected={n.id === selectedId} onSelect={onSelect} />)}
           </ul>
         </section>
       ))}
@@ -66,7 +74,7 @@ export function NewsWireList({ news, today, selectedId, onSelect }: {
   );
 }
 
-function WireRow({ news, selected, onSelect }: { news: NewsItem; selected: boolean; onSelect: (id: string) => void }) {
+function WireRow({ news, day, selected, onSelect }: { news: NewsItem; day: string | null; selected: boolean; onSelect: (id: string) => void }) {
   const confidence = parseConfidence(news.confidence);
   const tone = confidence?.tone ?? 'neutral';
   const { text, rivalFirst } = parseHeadline(news.title);
@@ -86,6 +94,7 @@ function WireRow({ news, selected, onSelect }: { news: NewsItem; selected: boole
         <span className="py-3">
           <span className={cn('line-clamp-3 text-[15px] leading-5', selected ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)] group-hover/row:text-[var(--color-text-primary)]')}>{text}</span>
           <span className="mt-1 flex flex-wrap gap-x-2 text-xs text-[var(--color-text-muted)]">
+            {day && <span className="text-[var(--color-text-secondary)]">{day}</span>}
             {confidence && <span className={tone === 'warning' ? INK.warning : undefined}>{confidence.label}</span>}
             {news.sourceUrl && <span>{hostOf(news.sourceUrl)}</span>}
             {news.advice === 'BEKLE' && news.tweets.length === 0 && <span className="text-[var(--color-warning)]">Bekle</span>}

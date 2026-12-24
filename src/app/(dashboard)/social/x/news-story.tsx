@@ -18,6 +18,7 @@ import { DraftTweet } from './draft-tweet';
 import { MoveToPoolButton, NewsDecisionButtons } from './news-actions';
 import { LinkTweetForm, SharedTweets } from './shared-tweets';
 import { NewsBenchmarks } from './news-benchmarks';
+import { ForecastLine } from './forecast-line';
 import { ConfidenceMark } from './news-wire-list';
 
 /** Metindeki adresleri tıklanabilir yapar. */
@@ -72,6 +73,7 @@ export function NewsStory({ news, today, benchmarks, isAdmin, showHeadline }: {
           <Hourglass className="h-4 w-4 flex-shrink-0" aria-hidden /> Grok şimdilik beklemeyi öneriyor; sebebi aşağıda.
         </p>
       )}
+      {news.forecast && !shared && <ForecastLine forecast={news.forecast} />}
       <div className="mt-5">
         {shared ? <SharedTweets news={news} isAdmin={isAdmin} /> : draft.tweet
           ? <DraftTweet text={draft.tweet} tone={confidence?.tone ?? 'neutral'} />

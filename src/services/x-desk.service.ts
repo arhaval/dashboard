@@ -8,7 +8,20 @@
 
 import { createAdminClient } from '@/lib/supabase/admin';
 import { daysAgoTR, todayTR, trDayOf, weekStartOf, addDaysISO } from '@/lib/utils/dates';
-import { withoutMediaLink } from '@/lib/news-wire';
+import { parseHeadline, withoutMediaLink } from '@/lib/news-wire';
+import {
+  LEARN_DAYS,
+  cutoffsOf,
+  forecastTweet,
+  learn,
+  lessons,
+  levelOf,
+  ratePosts,
+  type XAccuracy,
+  type XForecastLevel,
+  type XLesson,
+  type XReason,
+} from '@/lib/x-forecast';
 import { parseNewsDraft, type DraftAdvice } from '@/lib/news-draft';
 import { linkImpact, type ImpactGroup } from '@/lib/news-match';
 import { buildBenchmarks, type Benchmark } from '@/lib/x-benchmarks';
@@ -50,6 +63,14 @@ export interface NewsItem {
   advice: DraftAdvice | null;
   /** Bu haberden atılan tweet'ler, en çok görüntülenen önce. */
   tweets: SharedTweet[];
+  /** Bizde tutma ihtimali, son haberlerin kendi arasında. Yeterli tweet yoksa null. */
+  forecast: NewsForecast | null;
+}
+
+export interface NewsForecast {
+  level: XForecastLevel;
+  score: number;
+  reasons: XReason[];
 }
 
 export interface SharedTweet {
@@ -89,6 +110,8 @@ export type NewsFilter = 'pending' | 'old' | 'take' | 'skip' | 'shared';
 export interface XDeskView {
   /** Hiç tweet yoksa ekran "veri bekleniyor" der; boş kart dizisi göstermez. */
   hasTweets: boolean;
+  /** Verinin okunduğu an. */
+  now: string;
   /** Gerçek bugün (haber akışı buna göre). */
   day: string;
   /** Tweet sayılarının son yazıldığı an; günde bir kez, gece. */
@@ -125,6 +148,14 @@ export interface XDeskView {
   benchmarks: Benchmark[];
   /** Haberden çıkan tweet'ler haber dışılara göre nasıl gidiyor. */
   impact: ImpactGroup[];
+  /** Masanın kendi tweet'lerimizden öğrendikleri. */
+  learned: XLearned | null;
+}
+
+export interface XLearned {
+  sample: number;
+  accuracy: XAccuracy[];
+  lessons: XLesson[];
 }
 
 export const xDeskService = {
@@ -139,12 +170,13 @@ export const xDeskService = {
     const db = createAdminClient();
     const today = todayTR(now);
     const windowStart = daysAgoTR(WINDOW_DAYS, now);
+    const learnStart = daysAgoTR(LEARN_DAYS, now);
     const updatedAt = await tweetsUpdatedAt(db);
     const latestDay = updatedAt ? measuredDay(updatedAt) : today;
 
-    const [tweetRows, { data: ideaRows }, { data: weekRow }, newsCounts, openNews] =
+    const [tweetRows, { data: ideaRows }, { data: weekRow }, newsCounts, openNews, recentNews] =
       await Promise.all([
-      allTweets(db, windowStart),
+      allTweets(db, learnStart),
       // Karar verilmiş haberler listeden çıkar ama kaybolmaz: süzgeçle
       // geri gelir. "Nelerden kaçtık" sorusunun cevabı burada duruyor.
       newsQuery(db, filter, today, limit),
@@ -160,12 +192,16 @@ export const xDeskService = {
         .maybeSingle(),
       newsCountsOf(db, today),
       openId ? newsById(db, openId) : Promise.resolve(null),
+      recentNewsTexts(db),
     ]);
 
     const tweets = tweetRows;
     const scored = scoreTweets(tweets, now.getTime());
 
     const shared = sharedTweets(tweets, scored);
+    const model = learn(ratePosts(tweets, now.getTime()));
+    const forecastOf = newsForecaster(model, recentNews);
+    const toItem = (r: Record<string, unknown>) => toNewsItem(r, shared, forecastOf);
 
     const recent: DaySummary[] = [];
     for (let i = RECENT_DAYS - 1; i >= 0; i -= 1) {
@@ -181,6 +217,7 @@ export const xDeskService = {
 
     return {
       hasTweets: tweets.length > 0,
+      now: now.toISOString(),
       day: today,
       updatedAt,
       latest,
@@ -195,12 +232,13 @@ export const xDeskService = {
         mostViewed: mostViewedTweet(scored, weekFrom, weekTo),
       },
       topics: topicSections(scored),
-      news: (ideaRows ?? []).map((r) => toNewsItem(r, shared)),
+      news: (ideaRows ?? []).map(toItem),
       newsCounts,
-      openNews: openNews && toNewsItem(openNews, shared),
+      openNews: openNews && toItem(openNews),
       impact: linkImpact(scored, newsCounts.firstAt),
+      learned: model && { sample: model.sample, accuracy: model.accuracy, lessons: lessons(model) },
       benchmarks: buildBenchmarks(
-        tweets.map((t) => ({
+        tweets.filter((t) => trDayOf(t.posted_at) >= windowStart).map((t) => ({
           text: t.text,
           impressions: t.impressions,
           has_media: t.has_media,
@@ -210,6 +248,32 @@ export const xDeskService = {
     };
   },
 };
+
+/** Haberin puanı bu kadar son haberle kıyaslanır. */
+const COMPARE_NEWS = 150;
+
+/** Tahminin okuduğu metin: atılacak tweet; yoksa başlık. */
+function newsText(row: Record<string, unknown>): string {
+  return parseNewsDraft(row.draft_text as string | null).tweet ?? parseHeadline(row.title as string).text;
+}
+
+async function recentNewsTexts(db: ReturnType<typeof createAdminClient>): Promise<string[]> {
+  const { data } = await db.from('ideas').select('title, draft_text').eq('source', 'grok')
+    .order('created_at', { ascending: false }).limit(COMPARE_NEWS);
+  return (data ?? []).map(newsText);
+}
+
+type Forecaster = (row: Record<string, unknown>) => NewsForecast | null;
+
+/** Haberin seviyesi son haberlerin içindeki yeridir: üst, orta ya da alt üçte bir. */
+function newsForecaster(model: ReturnType<typeof learn>, recent: string[]): Forecaster {
+  if (!model) return () => null;
+  const cut = cutoffsOf(recent.map((text) => forecastTweet(text, model).score));
+  return (row) => {
+    const { score, reasons } = forecastTweet(newsText(row), model);
+    return { level: levelOf(score, cut), score, reasons };
+  };
+}
 
 /** Haber kimliğine göre, o haberden atılan tweet'ler. */
 function sharedTweets(tweets: TweetRow[], scored: ScoredTweet[]): Map<string, SharedTweet[]> {
@@ -345,7 +409,7 @@ async function newsById(
  * Taslağın tamamı gider: masada haber seçilince sunucuya sormadan, anında
  * yanda açılıyor (bir taslak ~1,5 KB, otuz haber ~45 KB).
  */
-function toNewsItem(row: Record<string, unknown>, shared: Map<string, SharedTweet[]>): NewsItem {
+function toNewsItem(row: Record<string, unknown>, shared: Map<string, SharedTweet[]>, forecastOf: Forecaster): NewsItem {
   const draft = (row.draft_text as string | null) ?? null;
   const parsed = parseNewsDraft(draft);
   return {
@@ -359,6 +423,7 @@ function toNewsItem(row: Record<string, unknown>, shared: Map<string, SharedTwee
     confidence: parsed.confidence,
     advice: parsed.advice,
     tweets: shared.get(row.id as string) ?? [],
+    forecast: forecastOf(row),
   };
 }
 

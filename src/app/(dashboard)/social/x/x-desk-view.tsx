@@ -7,9 +7,11 @@
  */
 
 import { MessageSquare } from 'lucide-react';
+import { firstPicks } from '@/lib/x-forecast';
 import { EmptyState } from '@/components/ui/empty-state';
 import { NEWS_MAX, NEWS_STEP, type NewsFilter, type XDeskView } from '@/services/x-desk.service';
 import { DeskImpact } from './desk-impact';
+import { LearnedPanel } from './learned-panel';
 import { NewsDesk } from './news-desk';
 import { PulseSection } from './pulse-section';
 import { TopicsSection } from './topics-section';
@@ -29,6 +31,7 @@ export function XDeskViewPanel({ view, isAdmin, filter, limit }: {
         counts={view.newsCounts}
         filter={filter}
         today={view.day}
+        picks={filter === 'skip' || filter === 'shared' ? [] : firstPicks(view.news, Date.parse(view.now)).map((n) => n.id)}
         benchmarks={view.benchmarks}
         isAdmin={isAdmin}
         nextLimit={more ? limit + NEWS_STEP : null}
@@ -36,6 +39,7 @@ export function XDeskViewPanel({ view, isAdmin, filter, limit }: {
       {view.hasTweets ? (
         <div className="space-y-2">
           <PulseSection view={view} />
+          <LearnedPanel learned={view.learned} />
           <DeskImpact groups={view.impact} />
           <TopicsSection topics={view.topics} />
         </div>

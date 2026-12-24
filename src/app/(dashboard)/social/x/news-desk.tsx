@@ -34,8 +34,10 @@ const FILTERS: { key: NewsFilter; label: string; empty: string }[] = [
 ];
 const hrefOf = (f: NewsFilter) => (f === 'pending' ? '/social/x' : `/social/x?haber=${f}`);
 
-export function NewsDesk({ news, openNews, counts, filter, today, benchmarks, isAdmin, nextLimit }: {
+export function NewsDesk({ news: byTime, picks, openNews, counts, filter, today, benchmarks, isAdmin, nextLimit }: {
   news: NewsItem[];
+  /** "Önce bunlar": bizde tutma ihtimali en yüksek taze haberler. */
+  picks: string[];
   openNews: NewsItem | null;
   counts: NewsCounts;
   filter: NewsFilter;
@@ -46,6 +48,9 @@ export function NewsDesk({ news, openNews, counts, filter, today, benchmarks, is
   nextLimit: number | null;
 }) {
   const router = useRouter();
+  // Ekrandaki sıra: önce seçilenler, sonra saat sırası.
+  const first = picks.flatMap((id) => byTime.filter((n) => n.id === id));
+  const news = [...first, ...byTime.filter((n) => !picks.includes(n.id))];
   const wide = useMediaQuery('(min-width: 1024px)');
   const [picked, setPicked] = useState(openNews?.id ?? null);
   const [last, setLast] = useState<{ news: NewsItem; decision: NewsDecision } | null>(null);
@@ -104,7 +109,7 @@ export function NewsDesk({ news, openNews, counts, filter, today, benchmarks, is
       ) : (
         <div className="lg:grid lg:h-[clamp(520px,calc(100dvh-250px),860px)] lg:grid-cols-[minmax(300px,2fr)_minmax(0,3fr)]">
           <div className="pb-2 lg:overflow-y-auto lg:overscroll-contain lg:border-r lg:border-[var(--color-border)]">
-            <NewsWireList news={news} today={today} selectedId={wide ? shown.id : null} onSelect={setPicked} />
+            <NewsWireList news={news} pickCount={first.length} today={today} selectedId={wide ? shown.id : null} onSelect={setPicked} />
             {nextLimit && (
               <Link href={`${hrefOf(filter)}${filter === 'pending' ? '?' : '&'}adet=${nextLimit}`} scroll={false}
                 className={buttonClass({ size: 'sm', variant: 'ghost', className: 'mx-4 mt-2' })}>
