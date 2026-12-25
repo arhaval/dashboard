@@ -8,6 +8,7 @@ import { Urbanist } from 'next/font/google';
 import './globals.css';
 import { ServiceWorkerRegister } from '@/components/notifications/service-worker-register';
 import { AppGestures } from '@/components/layout/app-gestures';
+import { KeyboardViewport } from '@/components/layout/keyboard-viewport';
 import { SPLASH_DEVICES, splashFileName, splashMedia } from '@/constants/pwa-splash';
 
 // Tek aile: Urbanist (geometrik, ince). latin-ext şart: ğ, ş, İ, ı orada.
@@ -69,6 +70,7 @@ export default function RootLayout({
       <body className="min-h-dvh antialiased">
         <ServiceWorkerRegister />
         <AppGestures />
+        <KeyboardViewport />
         {children}
       </body>
     </html>

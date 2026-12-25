@@ -472,10 +472,33 @@ html:has(.app-shell) body {
   html:has(.app-shell) body {
     height: 100vh;
   }
-  .app-shell {
+  .app-shell,
+  .dialog-root {
     bottom: auto;
     height: 100vh;
   }
+}
+
+/* Telefonda klavye açıkken (data-keyboard, bkz. layout/keyboard-viewport.tsx)
+   kabuk ve pencereler görünen alana sığar: başlık yerinde kalır, yazılan alan
+   ve kaydet düğmesi klavyenin arkasında kalmaz. */
+html[data-keyboard] :is(.app-shell, .dialog-root) {
+  top: var(--viewport-top, 0px);
+  bottom: auto;
+  height: var(--viewport-height, 100%);
+}
+html[data-keyboard] .mobile-tab-bar {
+  display: none;
+}
+
+/* iOS tarih/saat alanı kendi genişliğini dayatıp karttan taşıyor. */
+input:is([type='date'], [type='time'], [type='datetime-local'], [type='month']) {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+}
+input::-webkit-date-and-time-value {
+  text-align: left;
 }
 
 /* Anlık bildirim sağdan girer (ui/toast.tsx). */

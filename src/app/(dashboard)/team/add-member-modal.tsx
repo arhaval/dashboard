@@ -39,7 +39,7 @@ export function AddMemberModal({ isOpen, onClose }: AddMemberModalProps) {
     setError(null);
 
     startTransition(async () => {
-      const result = await createTeamMember(formData);
+      const result = await createTeamMember(formData).catch(() => ({ success: false, error: 'Bağlantı kurulamadı, tekrar dene' }));
 
       if (!result.success) {
         setError(result.error || tr.messages.error.failedToCreate);
@@ -63,13 +63,6 @@ export function AddMemberModal({ isOpen, onClose }: AddMemberModalProps) {
 
   return (
     <Dialog open onClose={onClose} title={tr.team.addMember}>
-        {/* Error */}
-        {error && (
-          <div className="mb-4 rounded-[var(--radius-sm)] bg-[var(--color-error-muted)] p-3 text-sm text-[var(--color-error)]">
-            {error}
-          </div>
-        )}
-
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -78,6 +71,8 @@ export function AddMemberModal({ isOpen, onClose }: AddMemberModalProps) {
             </label>
             <Input
               type="text"
+              autoComplete="off"
+              autoCapitalize="words"
               value={formData.full_name}
               onChange={(e) => handleChange('full_name', e.target.value)}
               placeholder="Ahmet Yılmaz"
@@ -92,6 +87,8 @@ export function AddMemberModal({ isOpen, onClose }: AddMemberModalProps) {
             </label>
             <Input
               type="email"
+              autoComplete="off"
+              autoCapitalize="none"
               value={formData.email}
               onChange={(e) => handleChange('email', e.target.value)}
               placeholder="ahmet@arhaval.com"
@@ -106,6 +103,7 @@ export function AddMemberModal({ isOpen, onClose }: AddMemberModalProps) {
             </label>
             <Input
               type="password"
+              autoComplete="new-password"
               value={formData.password}
               onChange={(e) => handleChange('password', e.target.value)}
               placeholder={tr.team.minChars}
@@ -131,6 +129,11 @@ export function AddMemberModal({ isOpen, onClose }: AddMemberModalProps) {
               ))}
             </Select>
           </div>
+
+          {/* Düğmenin hemen üstünde: telefonda üstte kalınca görünmüyordu. */}
+          {error && (
+            <p role="alert" className="rounded-[var(--radius-sm)] bg-[var(--color-error-muted)] p-3 text-sm text-[var(--color-error)]">{error}</p>
+          )}
 
           {/* Actions */}
           <div className="flex justify-end gap-3 pt-4">

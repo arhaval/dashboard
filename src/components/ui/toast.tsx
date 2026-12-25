@@ -51,11 +51,12 @@ export function ToastStack({
 }) {
   if (items.length === 0) return null;
 
-  // Telefonda üst çubuğun (56px) altı, masaüstünde sayfa başlığının altı.
+  // Telefonda üst çubuğun üstüne biner (yerli bildirim gibi), sayfa başlığını
+  // örtmez; masaüstünde sayfa başlığının altında durur.
   // z-40: Dialog z-50; bildirim açık pencerenin düğmelerini kapatmamalı.
   return (
     <div
-      className="pointer-events-none fixed right-3 top-[calc(68px+env(safe-area-inset-top))] z-40 flex w-[min(360px,calc(100vw-24px))] flex-col gap-2"
+      className="pointer-events-none fixed right-3 top-[calc(4px+env(safe-area-inset-top))] lg:top-[68px] z-40 flex w-[min(360px,calc(100vw-24px))] flex-col gap-2"
       role="status"
       aria-live="polite"
     >
@@ -84,7 +85,7 @@ function Toast({ item, onDismiss }: { item: ToastItem; onDismiss: () => void }) 
       {/* Sol kenarda tek çizgi renk: rozet koymadan türü söylüyor. */}
       <span className={cn('absolute inset-y-0 left-0 w-0.5', TONE_BAR[tone])} aria-hidden />
       <div className="min-w-0 flex-1">
-        <p className="line-clamp-2 text-[13px] font-medium text-[var(--color-text-primary)]">
+        <p className="text-[13px] font-medium text-[var(--color-text-primary)] max-lg:truncate lg:line-clamp-2">
           {item.title}
         </p>
         {item.body && (

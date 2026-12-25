@@ -43,7 +43,7 @@ export function ContentDetail(props: ContentDetailProps) {
 
   const card = detail?.card;
   return (
-    <Dialog open onClose={onClose} className="h-[94dvh] max-h-[94dvh] sm:h-auto sm:max-h-[92dvh] sm:max-w-5xl"
+    <Dialog open onClose={onClose} className="h-full sm:h-auto sm:max-h-[92dvh] sm:max-w-5xl"
       title={card ? `${contentNo(card.content_no)} · ${stageLabel(card.stage)}` : 'İçerik'}>
       {props.notice && <div className="mb-4">{props.notice}</div>}
       {error && (

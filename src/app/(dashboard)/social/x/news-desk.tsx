@@ -126,7 +126,7 @@ export function NewsDesk({ news: byTime, picks, openNews, counts, filter, today,
 
       {!wide && chosen && (
         <Dialog open onClose={close} title={parseHeadline(chosen.title).text}
-          className="max-sm:h-[100dvh] max-sm:max-h-none max-sm:rounded-none sm:max-w-2xl"
+          className="max-sm:h-full sm:max-w-2xl"
           footer={isAdmin ? <NewsStoryActions news={chosen} onDecided={decided} /> : undefined}>
           {story(chosen, false)}
         </Dialog>

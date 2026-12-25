@@ -1,4 +1,5 @@
-// Arhaval Dashboard — Service Worker v6
+// Arhaval Dashboard — Service Worker v7
+// v7: üst güvenli alan ve klavye düzeltmesi (2026-12-25)
 // v5: ana sayfa kurulumda saklanmaz (o kopya hep yenisinin önüne geçiyordu)
 // v4: yeni tasarım (2026-12-17) — eski çevrimdışı ekran ve açılış görselleri silinsin.
 // Görünüm değişen her yayında bu sürüm artırılır.
@@ -6,7 +7,7 @@
 // localhost istekleri hiç yakalanmaz — dev'de dosya adları sabit, cache-first
 // eski stili vermeye devam ediyordu.
 // v6: bildirime basınca açılmıyordu (iOS'ta navigate() hata fırlatıyor).
-const CACHE_VERSION = 'arhaval-v6';
+const CACHE_VERSION = 'arhaval-v7';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const DYNAMIC_CACHE = `${CACHE_VERSION}-dynamic`;
 

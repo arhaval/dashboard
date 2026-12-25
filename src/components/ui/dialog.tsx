@@ -8,6 +8,7 @@
  *     …
  *   </Dialog>
  *
+ * Üst güvenli alanın (saat, çentik) altına girmez; klavye açılınca görünen alana sığar.
  * Gölge yok (tema kuralı): kenar ve zemin tonuyla ayrışır. Uzun içerik pencere içinde kayar.
  */
 
@@ -46,7 +47,7 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
+    <div className="dialog-root fixed inset-0 z-50 flex items-end justify-center pt-[max(12px,env(safe-area-inset-top))] sm:items-center sm:p-6">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-md" onClick={onClose} aria-hidden />
       <div
         ref={kutu}
@@ -55,7 +56,7 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
         aria-modal="true"
         aria-labelledby={baslikId}
         className={cn(
-          'relative z-10 flex outline-none max-h-[90dvh] w-full flex-col overflow-hidden border border-[var(--color-border)] bg-[var(--color-bg-secondary)] bg-[image:var(--surface-card)]',
+          'relative z-10 flex outline-none max-h-full w-full flex-col overflow-hidden border border-[var(--color-border)] bg-[var(--color-bg-secondary)] bg-[image:var(--surface-card)]',
           'rounded-t-[var(--radius-lg)] sm:max-w-lg sm:rounded-[var(--radius-lg)]',
           className,
         )}

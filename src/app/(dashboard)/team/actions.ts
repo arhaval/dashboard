@@ -48,6 +48,14 @@ async function verifyAdmin(): Promise<{ isAdmin: boolean; error?: string }> {
   return { isAdmin: true };
 }
 
+/** Supabase'in İngilizce hata metnini kişinin ne yapacağını söyleyen cümleye çevirir. */
+function createErrorTR(message?: string): string {
+  if (/already|duplicate/i.test(message ?? '')) return 'Bu e-posta daha önce kaydedilmiş. Başka bir e-posta yaz.';
+  if (/password/i.test(message ?? '')) return 'Bu şifre kolay tahmin ediliyor, başka bir şifre yaz.';
+  if (/email/i.test(message ?? '')) return 'E-posta adresi geçersiz.';
+  return 'Kişi eklenemedi, tekrar dene.';
+}
+
 /**
  * Create a new team member (admin only)
  * Creates auth user + public.users profile
@@ -66,11 +74,11 @@ export async function createTeamMember(input: {
 
   // 2. Validate input
   if (!input.email || !input.password || !input.full_name || !input.role) {
-    return { success: false, error: 'All fields are required' };
+    return { success: false, error: 'Bütün alanları doldur' };
   }
 
   if (input.password.length < 8) {
-    return { success: false, error: 'Password must be at least 8 characters' };
+    return { success: false, error: 'Şifre en az 8 karakter olmalı' };
   }
 
   const validRoles = USER_ROLES;
@@ -79,10 +87,10 @@ export async function createTeamMember(input: {
   }
 
   // 3. Create user via service
-  const result = await userService.create(input);
+  const result = await userService.create({ ...input, email: input.email.trim(), full_name: input.full_name.trim() });
 
   if (result.error || !result.user) {
-    return { success: false, error: result.error || 'Failed to create user' };
+    return { success: false, error: createErrorTR(result.error) };
   }
 
   // 4. Revalidate team page

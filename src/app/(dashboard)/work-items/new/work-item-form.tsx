@@ -12,7 +12,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
-import { cn } from '@/lib/utils';
 import { tr } from '@/lib/i18n';
 import type { WorkType, ContentLength, Client } from '@/types';
 import { createWorkItem, updateOwnWorkItem } from './actions';
@@ -126,7 +125,11 @@ export function WorkItemForm({ clients, prefill, edit }: WorkItemFormProps) {
     }
 
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    const [first] = Object.keys(newErrors);
+    // Uzun formda eksik alan ekranın dışında kalıyor, düğme çalışmıyor sanılıyordu.
+    // Müşteri seçimi giriş alanı değil; onun kutusu client_id kimliğini taşır.
+    if (first) document.getElementById(first)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    return !first;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -181,21 +184,6 @@ export function WorkItemForm({ clients, prefill, edit }: WorkItemFormProps) {
     <Card>
       <CardContent className="pt-6">
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Server Error */}
-          {serverError && (
-            <div
-              className={cn(
-                'rounded-[var(--radius-md)]',
-                'border border-[var(--color-error)]',
-                'bg-[var(--color-error-muted)]',
-                'px-4 py-3',
-                'text-sm text-[var(--color-error)]'
-              )}
-            >
-              {serverError}
-            </div>
-          )}
-
           {/* Work Type */}
           <div className="space-y-2">
             <Label htmlFor="work_type" required>
@@ -216,7 +204,7 @@ export function WorkItemForm({ clients, prefill, edit }: WorkItemFormProps) {
 
           {/* Kimin için — varsayılansız, bilerek seçilir. Fiyat ve rapor buna göre. */}
           {clients.length > 0 && (
-            <div className="space-y-2">
+            <div id="client_id" className="space-y-2">
               <Label required>Kimin için</Label>
               <ClientPicker
                 clients={clients}
@@ -393,8 +381,12 @@ export function WorkItemForm({ clients, prefill, edit }: WorkItemFormProps) {
             />
           </div>
 
+          {serverError && (
+            <p role="alert" className="rounded-[var(--radius-md)] bg-[var(--color-error-muted)] px-4 py-3 text-sm text-[var(--color-error)]">{serverError}</p>
+          )}
+
           {/* Actions */}
-          <div className="flex flex-col-reverse gap-3 sm:flex-row">
+          <div className="flex flex-col gap-3 sm:flex-row">
             <Button type="submit" isLoading={isLoading} disabled={isLoading}>
               {edit ? 'Değişiklikleri kaydet' : tr.work.createItem}
             </Button>
