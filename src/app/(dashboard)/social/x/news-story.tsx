@@ -7,6 +7,7 @@
 
 import { Fragment, useMemo } from 'react';
 import { ExternalLink, Hourglass } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { buttonClass } from '@/components/ui/button';
 import { DISPLAY_LABELS, NOTE_LABELS, linkify, parseNewsDraft, stripAdvice } from '@/lib/news-draft';
 import { clockTR, dayLabel, parseConfidence, parseHeadline } from '@/lib/news-wire';
@@ -15,7 +16,7 @@ import { trDayOf } from '@/lib/utils/dates';
 import type { Benchmark } from '@/lib/x-benchmarks';
 import type { NewsDecision, NewsItem } from '@/services/x-desk.service';
 import { DraftTweet } from './draft-tweet';
-import { MoveToPoolButton, NewsDecisionButtons } from './news-actions';
+import { DECISION_LABELS, MoveToPoolButton, NewsDecisionButtons } from './news-actions';
 import { LinkTweetForm, SharedTweets } from './shared-tweets';
 import { NewsBenchmarks } from './news-benchmarks';
 import { ForecastLine } from './forecast-line';
@@ -43,11 +44,14 @@ export function NewsStory({ news, today, benchmarks, isAdmin, showHeadline, onCo
   const notes = draft.fields.filter((f) => NOTE_LABELS.includes(f.label));
   // Grok biçimi değiştirirse hiçbir şey kaybolmasın: ham metin gösterilir.
   const shared = news.tweets.length > 0;
+  // Tweet'i atılmış haber, düğmeye basılmamış olsa da girilmiştir.
+  const decision = shared ? 'take' : news.decision;
   const unparsed = notes.length === 0 && !draft.summary && !draft.tweet ? news.draftText : null;
 
   return (
     <div>
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[var(--color-text-muted)]">
+        {decision && <Badge size="sm" tone={decision === 'take' ? 'success' : 'neutral'}>{DECISION_LABELS[decision]}</Badge>}
         {confidence && <ConfidenceMark confidence={confidence} />}
         <span className="tabular-nums">{dayLabel(trDayOf(news.createdAt), today)} {clockTR(news.createdAt)}</span>
         {news.sourceUrl && (
@@ -79,7 +83,7 @@ export function NewsStory({ news, today, benchmarks, isAdmin, showHeadline, onCo
         {shared ? <SharedTweets news={news} isAdmin={isAdmin} /> : draft.tweet
           ? <DraftTweet text={draft.tweet} tone={confidence?.tone ?? 'neutral'} onCompose={onCompose} />
           : <p className="rounded-[var(--radius-md)] border border-dashed border-[var(--color-border-hover)] px-4 py-3 text-[13px] text-[var(--color-text-muted)]">Bu haber için hazır tweet gelmedi.</p>}
-        {/* Eşleşme gece kendiliğinden kurulur; yalnız "gireceğiz" denip tweet'i bulunamayanda sorulur. */}
+        {/* Eşleşme gece kendiliğinden kurulur; yalnız "girdik" denip tweet'i bulunamayanda sorulur. */}
         {isAdmin && !shared && news.decision === 'take' && <LinkTweetForm key={news.id} newsId={news.id} />}
       </div>
 

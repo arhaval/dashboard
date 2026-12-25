@@ -18,7 +18,7 @@ import { z } from 'zod';
  * Yalnız yönetici: havuzun neyle dolacağına ekip değil yönetici karar verir.
  */
 /**
- * Haberin akıbetini işaretler: gireceğiz ya da geçiyoruz.
+ * Haberin akıbetini işaretler: girdik ya da girmedik.
  *
  * Kararın asıl değeri sonradan bakmakta — hafta sonunda "nelerden kaçtık,
  * neleri girdik" sorusunun cevabı. Bu yüzden geçilen haber SİLİNMEZ,

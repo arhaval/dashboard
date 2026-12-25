@@ -8,6 +8,8 @@ import { parseHeadline } from '@/lib/news-wire';
 import { decideNews, moveNewsToPool } from './actions';
 import type { NewsDecision, NewsItem } from '@/services/x-desk.service';
 
+export const DECISION_LABELS: Record<NewsDecision, string> = { take: 'Girdik', skip: 'Girmedik' };
+
 /** Ortak: işlemi çalıştır, hatayı göster, bitince listeyi tazele. */
 export function useNewsAction() {
   const router = useRouter();
@@ -27,7 +29,7 @@ export function useNewsAction() {
 }
 
 /**
- * "Gireceğim" / "Geçiyoruz".
+ * "Girdik" / "Girmedik".
  *
  * Geçilen haber silinmez, işaretlenir: hafta sonunda nelerden kaçtığımız
  * görülsün. Seçili karara ikinci kez basmak kararı geri alır.
@@ -44,11 +46,11 @@ export function NewsDecisionButtons({ news, onDecided }: {
     <>
       <Button size="sm" disabled={pending} aria-pressed={news.decision === 'take'} onClick={() => decide('take')} data-autofocus>
         <Check className="h-4 w-4" aria-hidden />
-        {news.decision === 'take' ? 'Girilecek · geri al' : 'Gireceğim'}
+        {news.decision === 'take' ? 'Girdik · geri al' : 'Girdik'}
       </Button>
       <Button size="sm" variant="secondary" disabled={pending} aria-pressed={news.decision === 'skip'} onClick={() => decide('skip')}>
         <X className="h-4 w-4" aria-hidden />
-        {news.decision === 'skip' ? 'Geçildi · geri al' : 'Geçiyoruz'}
+        {news.decision === 'skip' ? 'Girmedik · geri al' : 'Girmedik'}
       </Button>
       {error && <span role="alert" className="col-span-2 text-xs text-[var(--color-error)]">{error}</span>}
     </>
@@ -79,7 +81,7 @@ export function UndoBar({ news, decision, onUndone }: {
   return (
     <div role="status" className="flex flex-shrink-0 items-center gap-3 border-b border-[var(--color-border)] bg-[var(--color-bg-tertiary)] px-4 py-1.5 text-xs text-[var(--color-text-secondary)]">
       <span className="min-w-0 flex-1 truncate">
-        {error ?? <>{decision === 'take' ? 'Gireceğiz' : 'Geçtik'}: {parseHeadline(news.title).text}</>}
+        {error ?? <>{DECISION_LABELS[decision]}: {parseHeadline(news.title).text}</>}
       </span>
       {/* Aynı karara ikinci basış kararı kaldırır (decideNews). */}
       <Button size="xs" variant="ghost" disabled={pending} onClick={() => run(() => decideNews(news.id, decision), () => onUndone(news.id))}>

@@ -26,16 +26,15 @@ import { trDayOf } from '@/lib/utils/dates';
 import type { Benchmark } from '@/lib/x-benchmarks';
 import type { NewsCounts, NewsDecision, NewsFilter, NewsItem } from '@/services/x-desk.service';
 import { decideNews } from './actions';
-import { UndoBar, useNewsAction } from './news-actions';
+import { DECISION_LABELS, UndoBar, useNewsAction } from './news-actions';
 import { NewsStory, NewsStoryActions } from './news-story';
 import { NewsWireList } from './news-wire-list';
 
 const FILTERS: { key: NewsFilter; label: string; empty: string }[] = [
   { key: 'pending', label: 'Bugün', empty: 'Bugün karar bekleyen haber yok' },
   { key: 'old', label: 'Eski', empty: 'Eskiden kalan haber yok' },
-  { key: 'take', label: 'Gireceğiz', empty: 'Girilecek haber yok' },
-  { key: 'skip', label: 'Geçtik', empty: 'Geçilen haber yok' },
-  { key: 'shared', label: 'Attıklarımız', empty: 'Haberden atılmış tweet yok' },
+  { key: 'take', label: DECISION_LABELS.take, empty: 'Girdiğimiz haber yok' },
+  { key: 'skip', label: DECISION_LABELS.skip, empty: 'Girmediğimiz haber yok' },
 ];
 const hrefOf = (f: NewsFilter) => (f === 'pending' ? '/social/x' : `/social/x?haber=${f}`);
 

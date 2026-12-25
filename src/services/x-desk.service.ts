@@ -49,7 +49,7 @@ import {
 /** Günün gidişatı kaç günlük geçmişe göre ölçülür. */
 const RECENT_DAYS = 14;
 
-/** Haberin akıbeti: kararsız (null), gireceğiz, geçiyoruz. */
+/** Haberin akıbeti: kararsız (null), girdik, girmedik. */
 export type NewsDecision = 'take' | 'skip';
 
 export interface NewsItem {
@@ -95,10 +95,10 @@ export interface NewsCounts {
   pending: number;
   /** Dünden ve öncesinden kalan, karar verilmemiş. */
   old: number;
+  /** Girdik: öyle işaretlenen ya da tweet'i atılmış olan. */
   take: number;
+  /** Girmedik; tweet'i çıkarsa "girdik" sayılır. */
   skip: number;
-  /** Tweet'i atılmış; kararı ne olursa olsun yalnız burada sayılır. */
-  shared: number;
   /** Masanın ilk haberi; etki bundan sonraki tweet'lerde ölçülür. */
   firstAt: string | null;
   /** En son gelen haberin zamanı; masanın çalıştığını gösterir. */
@@ -110,7 +110,7 @@ export const NEWS_STEP = 30;
 export const NEWS_MAX = 120;
 
 /** Haber listesinin görünümleri. */
-export type NewsFilter = 'pending' | 'old' | 'take' | 'skip' | 'shared';
+export type NewsFilter = 'pending' | 'old' | 'take' | 'skip';
 
 export interface XDeskView {
   /** Hiç tweet yoksa ekran "veri bekleniyor" der; boş kart dizisi göstermez. */
@@ -343,7 +343,7 @@ function mergeWeekTotals(hesaplanan: DaySummary, metrics: unknown): DaySummary {
   };
 }
 
-/** Tek sorgu, dört sayı: bugün / eski / gireceğiz / geçtik. */
+/** Tek sorgu, dört sayı: bugün / eski / girdik / girmedik. */
 async function newsCountsOf(
   db: ReturnType<typeof createAdminClient>,
   today: string
@@ -354,13 +354,12 @@ async function newsCountsOf(
     .eq('source', 'grok')
     .eq('status', 'OPEN');
 
-  const sayac: NewsCounts = { pending: 0, old: 0, take: 0, skip: 0, shared: 0, firstAt: null, latestAt: null };
+  const sayac: NewsCounts = { pending: 0, old: 0, take: 0, skip: 0, firstAt: null, latestAt: null };
   for (const r of data ?? []) {
     const row = r as { news_decision: string | null; created_at: string; x_posts: { tweet_id: string }[] };
     if (!sayac.latestAt || row.created_at > sayac.latestAt) sayac.latestAt = row.created_at;
     if (!sayac.firstAt || row.created_at < sayac.firstAt) sayac.firstAt = row.created_at;
-    if (row.x_posts.length > 0) sayac.shared += 1;
-    else if (row.news_decision === 'take') sayac.take += 1;
+    if (row.x_posts.length > 0 || row.news_decision === 'take') sayac.take += 1;
     else if (row.news_decision === 'skip') sayac.skip += 1;
     else if (trDayOf(row.created_at) === today) sayac.pending += 1;
     else sayac.old += 1;
@@ -389,7 +388,7 @@ function newsQuery(
     .eq('status', 'OPEN')
     .order('created_at', { ascending: false })
     .limit(limit);
-  if (filter === 'shared') return all.not('x_posts', 'is', null);
+  if (filter === 'take') return all.or('news_decision.eq.take,x_posts.not.is.null');
   const q = all.is('x_posts', null);
 
   const gunBasi = `${today}T00:00:00+03:00`;

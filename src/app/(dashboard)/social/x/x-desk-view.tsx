@@ -33,7 +33,7 @@ export function XDeskViewPanel({ view, isAdmin, filter, limit }: {
         counts={view.newsCounts}
         filter={filter}
         today={view.day}
-        picks={filter === 'skip' || filter === 'shared' ? [] : firstPicks(view.news, Date.parse(view.now)).map((n) => n.id)}
+        picks={filter === 'take' || filter === 'skip' ? [] : firstPicks(view.news, Date.parse(view.now)).map((n) => n.id)}
         benchmarks={view.benchmarks}
         isAdmin={isAdmin}
         nextLimit={more ? limit + NEWS_STEP : null}
