@@ -61,6 +61,12 @@ const clockFormat = new Intl.DateTimeFormat('tr-TR', {
   timeZone: APP_TIME_ZONE, hour: '2-digit', minute: '2-digit', hour12: false,
 });
 
+/** Masanın gün sınırları: bugünün ve dünün başlangıç anı (Türkiye). */
+export function deskDays(today: string): { from: string; yesterday: string } {
+  const startOf = (day: string) => new Date(`${day}T00:00:00+03:00`).toISOString();
+  return { from: startOf(today), yesterday: startOf(addDaysISO(today, -1)) };
+}
+
 /** Türkiye saatiyle "23:15". */
 export function clockTR(iso: string): string {
   return clockFormat.format(new Date(iso));

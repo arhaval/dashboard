@@ -1,12 +1,13 @@
 /**
  * Haber ↔ tweet bağını yazar. Kural `src/lib/news-match.ts`.
- * Her gece tweet'ler gelince çalışır (`/api/ingest/x-posts`).
+ * Tweet (`/api/ingest/x-son` saat başı, `/api/ingest/x-posts` gece) ya da haber
+ * (`/api/ingest/haber`) gelince çalışır.
  */
 
 import { createAdminClient } from '@/lib/supabase/admin';
 import { parseNewsDraft } from '@/lib/news-draft';
-import { buildWeights, matchTweet, type MatchNews } from '@/lib/news-match';
-import { parseHeadline } from '@/lib/news-wire';
+import { buildWeights, copyOf, matchTweet, type CopyNews } from '@/lib/news-match';
+import { parseConfidence, parseHeadline } from '@/lib/news-wire';
 import { daysAgoTR } from '@/lib/utils/dates';
 import { WINDOW_DAYS } from '@/lib/x-desk';
 import { X_HANDLE, embedUrl, parseEmbed, postedAtOf } from '@/lib/x-link';
@@ -25,13 +26,14 @@ export const newsMatchService = {
     const db = createAdminClient();
     const [tweets, { data: ideas, error }] = await Promise.all([
       allTweets(db, daysAgoTR(WINDOW_DAYS, now)),
-      db.from('ideas').select('id, title, draft_text, created_at').eq('source', 'grok')
+      db.from('ideas').select(NEWS_COLUMNS).eq('source', 'grok')
         .gte('created_at', `${daysAgoTR(NEWS_DAYS, now)}T00:00:00+03:00`)
         .order('created_at', { ascending: false }).limit(NEWS_LIMIT),
     ]);
     if (error) throw new Error(error.message);
 
-    const news = (ideas ?? []).map(toMatchNews);
+    // Kopyaya bağlanırsa asıl haber "Bugün"de kalırdı.
+    const news = (ideas ?? []).filter((r) => !isCopy(r)).map(toMatchNews);
     const weight = buildWeights(tweets.map((t) => t.text));
     const since = Date.parse(`${daysAgoTR(TWEET_DAYS, now)}T00:00:00+03:00`);
     let linked = 0;
@@ -48,6 +50,36 @@ export const newsMatchService = {
       linked += 1;
     }
     return linked;
+  },
+
+  /**
+   * Yeni haberi masaya yerleştirir. Son iki günde gelmiş bir haberin kopyasıysa
+   * "Girmedik"e geçer (silinmez, geri alınabilir); tweet'i atılmışsa bağlanır.
+   */
+  async settle(newsId: string, now: Date = new Date()): Promise<NewsPlace> {
+    const db = createAdminClient();
+    const [tweets, { data, error }] = await Promise.all([
+      allTweets(db, daysAgoTR(WINDOW_DAYS, now)),
+      db.from('ideas').select(NEWS_COLUMNS).eq('source', 'grok')
+        .gte('created_at', `${daysAgoTR(NEWS_DAYS, now)}T00:00:00+03:00`)
+        .order('created_at', { ascending: false }).limit(NEWS_LIMIT),
+    ]);
+    if (error) throw new Error(error.message);
+    const news = (data ?? []).filter((r) => r.id === newsId || !isCopy(r)).map(toMatchNews);
+    const fresh = news.find((n) => n.id === newsId);
+    if (!fresh) return 'new';
+
+    const weight = buildWeights([...tweets.map((t) => t.text), ...news.map((n) => n.title)]);
+    if (copyOf(fresh, news, weight)) {
+      const { error: writeError } = await db.from('ideas')
+        .update({ news_decision: 'skip', news_decided_at: now.toISOString(), news_decided_by: null })
+        .eq('id', newsId).is('news_decision', null);
+      if (writeError) throw new Error(writeError.message);
+      return 'copy';
+    }
+    await this.linkTweets(now);
+    const { count } = await db.from('x_posts').select('tweet_id', { count: 'exact', head: true }).eq('news_id', newsId);
+    return count ? 'shared' : 'new';
   },
 
   /**
@@ -82,6 +114,16 @@ export const newsMatchService = {
   },
 };
 
+const NEWS_COLUMNS = 'id, title, draft_text, created_at, news_decision, news_decided_by';
+
+/** copy: aynı haber zaten masada. shared: biz çoktan atmışız. */
+export type NewsPlace = 'new' | 'copy' | 'shared';
+
+interface NewsRow { id: string; title: string; draft_text: string | null; created_at: string; news_decision: string | null; news_decided_by: string | null }
+
+/** Kararı kişi değil panel vermiş: aynı haberin kopyası. */
+const isCopy = (r: NewsRow) => r.news_decision === 'skip' && r.news_decided_by === null;
+
 /** Yalnız elle bağlanan satır; gece yükleme gelince 'grok' olur. */
 const MANUAL_SOURCE = 'panel';
 const X_TIMEOUT_MS = 8000;
@@ -106,7 +148,7 @@ async function readPost(tweetId: string): Promise<NonNullable<ReturnType<typeof 
   }
 }
 
-function toMatchNews(row: { id: string; title: string; draft_text: string | null; created_at: string }): MatchNews {
+function toMatchNews(row: NewsRow): CopyNews {
   const draft = parseNewsDraft(row.draft_text);
   return {
     id: row.id,
@@ -115,5 +157,6 @@ function toMatchNews(row: { id: string; title: string; draft_text: string | null
     body: `${draft.summary}\n${draft.tweet ?? ''}`,
     // İlk haberlerde hazır tweet ayrı işaretlenmemişti, metnin kendisiydi.
     draftTweet: draft.tweet ?? draft.summary,
+    rumour: parseConfidence(draft.confidence)?.tone === 'warning',
   };
 }

@@ -17,7 +17,11 @@ const EXAMPLES = 8;
 /** Örnekler bu kadar yakın geçmişten: eski gündem yanlış yönlendirir. */
 const EXAMPLE_DAYS = 45;
 
+/** Grok'un bir daha getirmemesi için gösterilen haberler ve tweet'ler. */
+const KNOWN_HOURS = 72;
+
 const RULES = [
+  'son_haberler ve son_tweetler listesindeki bir gelişmeyi başka kaynaktan yeniden getirme. Yalnız yeni bir şey varsa getir: söylenti resmîleştiyse ya da önemli bir ayrıntı eklendiyse, başlıkta yeni olanı yaz.',
   'Bunlar eğilimdir, kural değil: haber önemliyse listede olmasa da getir.',
   'Tutan anlatımı taklit etmek için söz, sayı ya da iddia uydurma; yalnız kaynakta geçeni yaz.',
   'Tutmayan konularda yalnız gerçekten büyük gelişmeyi getir.',
@@ -29,7 +33,12 @@ const round = (n: number) => Math.round(n * 100) / 100;
 
 export const xFeedbackService = {
   async getLessons(now: Date = new Date()) {
-    const tweets = await allTweets(createAdminClient(), daysAgoTR(LEARN_DAYS, now));
+    const db = createAdminClient();
+    const knownFrom = new Date(now.getTime() - KNOWN_HOURS * 3_600_000).toISOString();
+    const [tweets, { data: known }] = await Promise.all([
+      allTweets(db, daysAgoTR(LEARN_DAYS, now)),
+      db.from('ideas').select('title').eq('source', 'grok').gte('created_at', knownFrom).order('created_at', { ascending: false }),
+    ]);
     const scored = scoreTweets(tweets, now.getTime());
     const model = learn(ratePosts(tweets, now.getTime()));
     const topics = topicSections(scored).flatMap((s) => s.topics.map((t) => ({ konu: t.label, kat: round(t.ratio), tweet: t.count, verdict: groupVerdict(t.ratio) })));
@@ -44,6 +53,8 @@ export const xFeedbackService = {
     return {
       aciklama: '@arhavalcom tweet sonuçlarından çıkan dersler. kat: ortanca tweet\'in kaç katı görüntülenme aldığı; 1,2 üstü tutuyor, 0,8 altı tutmuyor.',
       kurallar: RULES,
+      son_haberler: (known ?? []).map((n) => n.title as string),
+      son_tweetler: tweets.filter((t) => t.post_type !== 'reply' && t.posted_at >= knownFrom).map((t) => t.text),
       ogrenilen_tweet: model?.sample ?? 0,
       tutan_konular: topicList('works'),
       tutmayan_konular: topicList('fails'),

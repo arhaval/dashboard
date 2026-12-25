@@ -19,6 +19,7 @@ import { Radio } from 'lucide-react';
 import { buttonClass } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { FilterLink } from '@/components/ui/filter-chip';
+import { useLiveRefresh } from '@/hooks/use-live-refresh';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { clockTR, dayLabel, parseHeadline } from '@/lib/news-wire';
 import { afterLayersClose } from '@/lib/overlay-history';
@@ -33,10 +34,12 @@ import { NewsWireList } from './news-wire-list';
 
 const FILTERS: { key: NewsFilter; label: string; empty: string }[] = [
   { key: 'pending', label: 'Bugün', empty: 'Bugün karar bekleyen haber yok' },
-  { key: 'old', label: 'Eski', empty: 'Eskiden kalan haber yok' },
+  { key: 'old', label: 'Dün', empty: 'Dünden kalan haber yok' },
   { key: 'take', label: DECISION_LABELS.take, empty: 'Girdiğimiz haber yok' },
   { key: 'skip', label: DECISION_LABELS.skip, empty: 'Girmediğimiz haber yok' },
 ];
+/** Masa açık dururken bu aralıkla kendini tazeler. */
+const REFRESH_MS = 2 * 60_000;
 const hrefOf = (f: NewsFilter) => (f === 'pending' ? '/social/x' : `/social/x?haber=${f}`);
 
 export function NewsDesk({ news: byTime, picks, openNews, counts, filter, today, benchmarks, isAdmin, nextLimit }: {
@@ -70,6 +73,9 @@ export function NewsDesk({ news: byTime, picks, openNews, counts, filter, today,
 
   const chosen = news.find((n) => n.id === picked) ?? (openNews?.id === picked ? openNews : null);
   const shown = chosen ?? news[0] ?? null;
+
+  // Yanda okunan haber sabit kalsın: yeni haber listenin başına gelince seçim kaymaz.
+  useLiveRefresh(REFRESH_MS, () => { if (wide && shown) setPicked(shown.id); });
 
   function close() {
     setPicked(null);
@@ -118,7 +124,7 @@ export function NewsDesk({ news: byTime, picks, openNews, counts, filter, today,
           <p className="text-[17px] text-[var(--color-text-primary)]">{FILTERS.find((f) => f.key === filter)?.empty}</p>
           <p className="text-sm text-[var(--color-text-muted)]">Grok saat başı tarıyor; yeni haber gelince burada açılır.</p>
           {filter === 'pending' && counts.old > 0 && (
-            <Link href={hrefOf('old')} className={buttonClass({ size: 'sm', variant: 'secondary', className: 'mt-4' })}>Önceki {counts.old} habere bak</Link>
+            <Link href={hrefOf('old')} className={buttonClass({ size: 'sm', variant: 'secondary', className: 'mt-4' })}>Dünkü {counts.old} habere bak</Link>
           )}
         </div>
       ) : (

@@ -57,7 +57,7 @@ function SharedTweetItem({ tweet, newsAt, lead, isAdmin }: { tweet: SharedTweet;
   );
 }
 
-/** Eşleşme her gece kendiliğinden kurulur; kaçan tweet buradan bağlanır. */
+/** Eşleşme kendiliğinden kurulur; kaçan tweet buradan bağlanır. */
 export function LinkTweetForm({ newsId }: { newsId: string }) {
   const { pending, error, run } = useNewsAction();
   const [open, setOpen] = useState(false);
@@ -77,7 +77,7 @@ export function LinkTweetForm({ newsId }: { newsId: string }) {
       </div>
       <Button type="submit" size="sm" variant="secondary" disabled={pending}>{pending ? 'Bağlanıyor…' : 'Bağla'}</Button>
       <p className="w-full text-xs leading-relaxed text-[var(--color-text-muted)]">
-        Genelde gerekmez: panel her gece attıklarını haberlerle kendisi eşleştirir. Ertesi gün haber hâlâ buradaysa linkini yapıştır.
+        Genelde gerekmez: panel attıklarını haberlerle kendisi eşleştirir. Ertesi gün tweet hâlâ görünmüyorsa linkini yapıştır.
       </p>
       {error && <p role="alert" className="w-full text-xs text-[var(--color-error)]">{error}</p>}
     </form>

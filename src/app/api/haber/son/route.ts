@@ -36,9 +36,12 @@ export async function GET(request: Request) {
 
   const { data, error } = await db
     .from('ideas')
-    .select('id, title, source_url, created_at')
+    .select('id, title, source_url, created_at, x_posts(tweet_id)')
     .eq('source', 'grok')
     .eq('status', 'OPEN')
+    // Kopyası gelen ya da tweet'i atılmış haber duyurulmaz.
+    .is('news_decision', null)
+    .is('x_posts', null)
     .gt('created_at', since)
     .order('created_at', { ascending: false })
     .limit(LIMIT);

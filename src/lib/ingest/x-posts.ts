@@ -69,6 +69,9 @@ export const batchSchema = z.object({
     .max(MAX_TWEETS, `Bir istekte en fazla ${MAX_TWEETS} tweet gönderilebilir`),
 });
 
+/** Saat başı gelen günün tweet'leri; o saatte hiç atılmamış olabilir. */
+export const recentSchema = z.object({ tweets: z.array(tweetSchema).max(MAX_TWEETS) });
+
 export type TweetInput = z.infer<typeof tweetSchema>;
 
 /**
@@ -109,6 +112,15 @@ export function rowFields(t: TweetInput): Record<string, unknown> {
   if (t.has_media !== undefined) row.has_media = t.has_media;
   if (t.media_type !== undefined) row.media_type = t.media_type;
   return row;
+}
+
+/**
+ * Gün içinde gelen tweet'in satırı. Sayaç yazılmaz: yarım günlük sayı ölçülmüş
+ * gibi görünürdü. `source` gece yüklemesinden ayrıdır, "son ölçüm"ü oynatmaz.
+ */
+export function freshRow(t: TweetInput): Record<string, unknown> {
+  const row = { ...rowFields(t), source: 'gunduz' };
+  return Object.fromEntries(Object.entries(row).filter(([key]) => !(X_POST_COUNTERS as readonly string[]).includes(key)));
 }
 
 /**

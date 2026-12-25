@@ -1,7 +1,9 @@
 /** Haber ↔ tweet eşleşmesi (`src/lib/news-match.ts`). Metinler canlı veriden; veritabanına dokunmaz. */
 
 import { parseEmbed, postedAtOf, tweetIdOf } from '../src/lib/x-link';
-import { buildWeights, isDraftText, linkImpact, matchTweet, matchWords, type MatchNews } from '../src/lib/news-match';
+import { deskDays } from '../src/lib/news-wire';
+import { freshRow, recentSchema } from '../src/lib/ingest/x-posts';
+import { buildWeights, copyOf, isDraftText, linkImpact, matchTweet, matchWords, type MatchNews } from '../src/lib/news-match';
 
 let passed = 0;
 const failures: string[] = [];
@@ -48,6 +50,23 @@ eq('etki: gruplar, yanıt ve eski tweet girmez', linkImpact([
   t('2026-12-21T10:00:00Z', 9999, null, 'reply'), t('2026-11-01T10:00:00Z', 9999, null),
 ], '2026-12-19T22:00:00Z').map((g) => [g.key, g.count, g.medianViews]), [['draft', 2, 200], ['story', 1, 50], ['other', 2, 15]]);
 eq('etki: haber yoksa boş', linkImpact([t('2026-12-21T10:00:00Z', 1, null)], null).map((g) => g.count), [0, 0, 0]);
+
+// ── Aynı haberin kopyası ──
+const story = (id: string, createdAt: string, title: string, summary: string, rumour = false) => ({ ...news(id, createdAt, title, null, summary), rumour });
+const VEDA = story('veda', '2026-12-25T12:29:00Z', 'donk\'tan yedeğe çekilen zont1x\'e veda mesajı', 'donk, Team Spirit\'ten ayrılan zont1x için Telegram kanalında veda mesajı paylaştı: birlikte çok kupa kazandık.');
+const VEDA2 = story('veda2', '2026-12-25T16:13:00Z', 'donk\'tan Team Spirit\'ten ayrılan zont1x\'e veda mesajı', 'donk, Telegram kanalında zont1x için veda mesajı paylaştı: birlikte çok kupa kazandık, yolun açık olsun.');
+const AYRILIK = story('ayrilik', '2026-12-25T12:07:00Z', 'Team Spirit, zont1x ile yollarını ayırdı', 'Kulüp, oyuncunun yedek kadroya alındığını ve teklifleri dinleyeceğini duyurdu.');
+eq('kopya: aynı haber, başka kaynak', copyOf(VEDA2, [AYRILIK, VEDA], weight), 'veda');
+eq('kopya: ayrı gelişme kopya değil', copyOf(VEDA, [AYRILIK], weight), null);
+eq('kopya: söylenti resmîleşince yeni haberdir', copyOf(VEDA2, [{ ...VEDA, rumour: true }], weight), null);
+eq('kopya: iki günden eskisi sayılmaz', copyOf({ ...VEDA2, createdAt: '2026-12-28T12:00:00Z' }, [VEDA], weight), null);
+eq('kopya: kendisi değil', copyOf(VEDA, [VEDA], weight), null);
+
+// ── Masanın günü ve gün içi tweet ──
+eq('masa günü Türkiye saatiyle', deskDays('2026-12-25'), { from: '2026-12-24T21:00:00.000Z', yesterday: '2026-12-23T21:00:00.000Z' });
+const raw = { tweet_id: '1', tweet_url: 'https://x.com/arhavalcom/status/1', text: 'a', posted_at: '2026-12-25T10:00:00Z', post_type: 'normal' as const, impressions: 40, likes: null };
+eq('gün içi tweet sayı taşımaz', freshRow(raw), { tweet_id: '1', tweet_url: raw.tweet_url, text: 'a', posted_at: '2026-12-25T10:00:00.000Z', post_type: 'normal', source: 'gunduz' });
+eq('gün içi boş liste geçerli', recentSchema.safeParse({ tweets: [] }).success, true);
 
 // ── Yapıştırılan bağlantı ──
 const ID = '2136169874154258920';

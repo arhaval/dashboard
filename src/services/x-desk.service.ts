@@ -8,7 +8,7 @@
 
 import { createAdminClient } from '@/lib/supabase/admin';
 import { daysAgoTR, todayTR, trDayOf, weekStartOf, addDaysISO } from '@/lib/utils/dates';
-import { parseHeadline, withoutMediaLink } from '@/lib/news-wire';
+import { deskDays, parseHeadline, withoutMediaLink } from '@/lib/news-wire';
 import {
   LEARN_DAYS,
   cutoffsOf,
@@ -93,11 +93,11 @@ export interface SharedTweet {
 export interface NewsCounts {
   /** Bugün gelen ve karar verilmemiş. */
   pending: number;
-  /** Dünden ve öncesinden kalan, karar verilmemiş. */
+  /** Dünden kalan, karar verilmemiş. */
   old: number;
   /** Girdik: öyle işaretlenen ya da tweet'i atılmış olan. */
   take: number;
-  /** Girmedik; tweet'i çıkarsa "girdik" sayılır. */
+  /** Girmedik; dünden eski olup girilmeyen de burada. Tweet'i çıkarsa "girdik" sayılır. */
   skip: number;
   /** Masanın ilk haberi; etki bundan sonraki tweet'lerde ölçülür. */
   firstAt: string | null;
@@ -181,12 +181,12 @@ export const xDeskService = {
     const updatedAt = await tweetsUpdatedAt(db);
     const latestDay = updatedAt ? measuredDay(updatedAt) : today;
 
-    const [tweetRows, { data: ideaRows }, { data: weekRow }, newsCounts, openNews, recentNews] =
+    const [tweetRows, ideaRows, { data: weekRow }, newsCounts, openNews, recentNews] =
       await Promise.all([
       allTweets(db, learnStart),
       // Karar verilmiş haberler listeden çıkar ama kaybolmaz: süzgeçle
       // geri gelir. "Nelerden kaçtık" sorusunun cevabı burada duruyor.
-      newsQuery(db, filter, today, limit),
+      newsList(db, filter, today, limit),
       // Haftanın toplamı X'in kendi rakamı; tweet'lerden toplamak panelde
       // ikinci bir sayı doğuruyordu (Haftalık giriş 73.882 derken masa 74.922).
       // Silinen tweet'ler ve erişemediğimiz gösterimler yüzünden ikisi hiçbir
@@ -241,7 +241,7 @@ export const xDeskService = {
         mostViewed: mostViewedTweet(scored, weekFrom, weekTo),
       },
       topics: topicSections(scored),
-      news: (ideaRows ?? []).map(toItem),
+      news: ideaRows.map(toItem),
       newsCounts,
       openNews: openNews && toItem(openNews),
       impact: linkImpact(scored, newsCounts.firstAt),
@@ -343,58 +343,46 @@ function mergeWeekTotals(hesaplanan: DaySummary, metrics: unknown): DaySummary {
   };
 }
 
-/** Tek sorgu, dört sayı: bugün / eski / girdik / girmedik. */
-async function newsCountsOf(
-  db: ReturnType<typeof createAdminClient>,
-  today: string
-): Promise<NewsCounts> {
-  const { data } = await db
-    .from('ideas')
-    .select('news_decision, created_at, x_posts(tweet_id)')
-    .eq('source', 'grok')
-    .eq('status', 'OPEN');
-
-  const sayac: NewsCounts = { pending: 0, old: 0, take: 0, skip: 0, firstAt: null, latestAt: null };
-  for (const r of data ?? []) {
-    const row = r as { news_decision: string | null; created_at: string; x_posts: { tweet_id: string }[] };
-    if (!sayac.latestAt || row.created_at > sayac.latestAt) sayac.latestAt = row.created_at;
-    if (!sayac.firstAt || row.created_at < sayac.firstAt) sayac.firstAt = row.created_at;
-    if (row.x_posts.length > 0 || row.news_decision === 'take') sayac.take += 1;
-    else if (row.news_decision === 'skip') sayac.skip += 1;
-    else if (trDayOf(row.created_at) === today) sayac.pending += 1;
-    else sayac.old += 1;
-  }
-  return sayac;
-}
-
-/**
- * Masa her sabah temiz başlar: varsayılan liste YALNIZ bugün gelen ve karar
- * verilmemiş haberleri gösterir. Dünden kalanlar silinmez, "Eski" sekmesinde
- * durur — haber iki günde değerini yitiriyor, bekleyenler birikince liste
- * okunmaz oluyordu.
- */
 const NEWS_COLUMNS = 'id, title, source_url, draft_text, created_at, news_decision, news_decided_at';
 
-function newsQuery(
-  db: ReturnType<typeof createAdminClient>,
-  filter: NewsFilter,
-  today: string,
-  limit: number
-) {
-  const all = db
-    .from('ideas')
-    .select(`${NEWS_COLUMNS}, x_posts(tweet_id)`)
-    .eq('source', 'grok')
-    .eq('status', 'OPEN')
-    .order('created_at', { ascending: false })
-    .limit(limit);
-  if (filter === 'take') return all.or('news_decision.eq.take,x_posts.not.is.null');
-  const q = all.is('x_posts', null);
+type Db = ReturnType<typeof createAdminClient>;
 
-  const gunBasi = `${today}T00:00:00+03:00`;
-  if (filter === 'pending') return q.is('news_decision', null).gte('created_at', gunBasi);
-  if (filter === 'old') return q.is('news_decision', null).lt('created_at', gunBasi);
-  return q.eq('news_decision', filter);
+/**
+ * Masa kendini her gün yeniler; liste ile sayaç aynı kuralı kullanır:
+ *   pending  bugün gelen, karar verilmemiş, tweet'i atılmamış
+ *   old      dünden kalan, aynı şekilde
+ *   take     girdik denen ya da tweet'i atılan
+ *   skip     girmedik denen; dünden de eski olup girilmeyen kendiliğinden buradadır
+ * Hiçbir haber silinmez.
+ */
+function newsIn(db: Db, filter: NewsFilter, today: string, columns: string, head = false) {
+  const all = db.from('ideas').select(`${columns}, x_posts(tweet_id)`, { count: head ? 'exact' : undefined, head })
+    .eq('source', 'grok').eq('status', 'OPEN');
+  if (filter === 'take') return all.or('news_decision.eq.take,x_posts.not.is.null');
+
+  const open = all.is('x_posts', null);
+  const { from, yesterday } = deskDays(today);
+  if (filter === 'pending') return open.is('news_decision', null).gte('created_at', from);
+  if (filter === 'old') return open.is('news_decision', null).lt('created_at', from).gte('created_at', yesterday);
+  return open.or(`news_decision.eq.skip,and(news_decision.is.null,created_at.lt.${yesterday})`);
+}
+
+async function newsList(db: Db, filter: NewsFilter, today: string, limit: number): Promise<Record<string, unknown>[]> {
+  const { data } = await newsIn(db, filter, today, NEWS_COLUMNS).order('created_at', { ascending: false }).limit(limit);
+  return (data ?? []) as unknown as Record<string, unknown>[];
+}
+
+async function newsCountsOf(db: Db, today: string): Promise<NewsCounts> {
+  const count = async (filter: NewsFilter) => (await newsIn(db, filter, today, 'id', true)).count ?? 0;
+  const edge = async (ascending: boolean) => {
+    const { data } = await db.from('ideas').select('created_at').eq('source', 'grok').eq('status', 'OPEN')
+      .order('created_at', { ascending }).limit(1).maybeSingle();
+    return (data?.created_at as string | undefined) ?? null;
+  };
+  const [pending, old, take, skip, firstAt, latestAt] = await Promise.all([
+    count('pending'), count('old'), count('take'), count('skip'), edge(true), edge(false),
+  ]);
+  return { pending, old, take, skip, firstAt, latestAt };
 }
 
 /** Tek haberi kimliğiyle getirir; süzgeçten bağımsızdır. */

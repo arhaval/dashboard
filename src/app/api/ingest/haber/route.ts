@@ -17,6 +17,7 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { denyIngest } from '@/lib/ingest-auth';
 import { notificationService } from '@/services/notification.service';
+import { newsMatchService } from '@/services/news-match.service';
 import { haberSchema } from '@/lib/ingest/x-stats';
 
 export const dynamic = 'force-dynamic';
@@ -70,6 +71,11 @@ export async function POST(request: Request) {
     }
     return Response.json({ error: error.message }, { status: 500 });
   }
+
+  // Aynı haberin kopyası ya da çoktan attığımız haber masayı ve telefonu
+  // yormaz. Yerleştirme olmazsa haber yeni sayılır: fazlası, kaçırmaktan iyidir.
+  const place = await newsMatchService.settle(data.id).catch(() => 'new' as const);
+  if (place !== 'new') return Response.json({ ok: true, id: data.id, duplicate: true, reason: place, source_url });
 
   // Telefona bildirim. Haber bozulabilir bir şey — sabah panele bakana kadar
   // beklemek çoğu haberi kaçırmak demek.

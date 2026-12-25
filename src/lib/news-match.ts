@@ -115,6 +115,35 @@ export function matchTweet(tweet: MatchTweet, news: MatchNews[], weight: WordWei
   return best;
 }
 
+// ── Aynı haberin kopyası ────────────────────────────────────────────────────
+
+/** Bundan eski haberin benzeri yeni bir gelişme sayılır. */
+export const COPY_HOURS = 48;
+/** Her başlığın en az bu kadarı öteki haberin içinde geçmeli. */
+const COPY_MIN_TITLE = 0.6;
+/** Metinler de örtüşmeli: "9z bıraktı" ile "Legacy aldı" yalnız başlıkta benzer. */
+const COPY_MIN_BODY = 0.25;
+
+export interface CopyNews extends MatchNews {
+  /** Söylenti mi; söylenti kesinleşirse kopya değil, yeni gelişmedir. */
+  rumour: boolean;
+}
+
+/** Yeni gelen haber masadakilerden birinin kopyasıysa onun kimliği. */
+export function copyOf(fresh: CopyNews, earlier: CopyNews[], weight: WordWeight): string | null {
+  const words = (n: CopyNews) => ({ title: new Set(matchWords(n.title)), all: new Set(matchWords(`${n.title}\n${n.body}`)) });
+  const mine = words(fresh);
+  for (const n of earlier) {
+    const hours = Math.abs(Date.parse(fresh.createdAt) - Date.parse(n.createdAt)) / HOUR_MS;
+    if (n.id === fresh.id || hours > COPY_HOURS || (n.rumour && !fresh.rumour)) continue;
+    const theirs = words(n);
+    const title = Math.min(covered(mine.title, theirs.all, weight), covered(theirs.title, mine.all, weight));
+    const body = Math.min(covered(mine.all, theirs.all, weight), covered(theirs.all, mine.all, weight));
+    if ((title >= COPY_MIN_TITLE && body >= COPY_MIN_BODY) || isDraftText(fresh.draftTweet ?? '', n.draftTweet)) return n.id;
+  }
+  return null;
+}
+
 // ── Etki ────────────────────────────────────────────────────────────────────
 
 /** Bir grubun sayısı bundan azsa karşılaştırma sonuç sayılmaz. */
