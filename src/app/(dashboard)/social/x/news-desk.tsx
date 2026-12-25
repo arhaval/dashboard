@@ -21,7 +21,8 @@ import { clockTR, dayLabel, parseHeadline } from '@/lib/news-wire';
 import { trDayOf } from '@/lib/utils/dates';
 import type { Benchmark } from '@/lib/x-benchmarks';
 import type { NewsCounts, NewsDecision, NewsFilter, NewsItem } from '@/services/x-desk.service';
-import { UndoBar } from './news-actions';
+import { decideNews } from './actions';
+import { UndoBar, useNewsAction } from './news-actions';
 import { NewsStory, NewsStoryActions } from './news-story';
 import { NewsWireList } from './news-wire-list';
 
@@ -78,7 +79,15 @@ export function NewsDesk({ news: byTime, picks, openNews, counts, filter, today,
     setPicked((news[i + 1] ?? news[i - 1])?.id ?? null);
   }
 
-  const story = (item: NewsItem, showHeadline: boolean) => <NewsStory news={item} today={today} benchmarks={benchmarks} isAdmin={isAdmin} showHeadline={showHeadline} />;
+  /** "X'te yaz" haberi girmek demektir: haber "Bugün"den düşer, yanlışsa üstten geri alınır. */
+  const { pending: marking, error: markError, run } = useNewsAction();
+  function composed(item: NewsItem) {
+    // decideNews aynı kararı ikinci kez alınca kaldırır; verilmiş karara dokunulmaz.
+    if (!isAdmin || marking || item.decision === 'take') return;
+    run(() => decideNews(item.id, 'take'), () => decided(item, 'take'));
+  }
+
+  const story = (item: NewsItem, showHeadline: boolean) => <NewsStory news={item} today={today} benchmarks={benchmarks} isAdmin={isAdmin} showHeadline={showHeadline} onCompose={() => composed(item)} />;
 
   return (
     <section aria-labelledby="haber-masasi" className="surface-card overflow-hidden">
@@ -97,6 +106,8 @@ export function NewsDesk({ news: byTime, picks, openNews, counts, filter, today,
         </nav>
       </header>
       {last && <UndoBar key={last.news.id} {...last} onUndone={(id) => { setLast(null); if (wide) setPicked(id); }} />}
+
+      {markError && <p role="alert" className="border-b border-[var(--color-border)] px-4 py-2 text-xs text-[var(--color-error)]">{markError}</p>}
 
       {!shown ? (
         <div className="flex flex-col items-center gap-1 px-4 py-14 text-center">

@@ -12,7 +12,12 @@ import { TickMeter } from '@/components/ui/tick-meter';
 import { TWEET_LIMIT, composeUrl, tweetLength, type Confidence } from '@/lib/news-wire';
 import { XPost } from './x-post';
 
-export function DraftTweet({ text, tone }: { text: string; tone: Confidence['tone'] }) {
+export function DraftTweet({ text, tone, onCompose }: {
+  text: string;
+  tone: Confidence['tone'];
+  /** X'in gönderi penceresi açılırken. */
+  onCompose?: () => void;
+}) {
   const [copied, setCopied] = useState(false);
   const length = tweetLength(text);
   const over = length > TWEET_LIMIT;
@@ -39,7 +44,7 @@ export function DraftTweet({ text, tone }: { text: string; tone: Confidence['ton
             {copied ? <Check className="h-4 w-4 text-[var(--color-success)]" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
             {copied ? 'Kopyalandı' : 'Kopyala'}
           </Button>
-          <a href={composeUrl(text)} target="_blank" rel="noopener noreferrer" className={buttonClass({ size: 'sm', variant: 'secondary' })}>
+          <a href={composeUrl(text)} target="_blank" rel="noopener noreferrer" onClick={onCompose} className={buttonClass({ size: 'sm', variant: 'secondary' })}>
             <ExternalLink className="h-4 w-4" aria-hidden /> X&apos;te yaz
           </a>
           <span className="ml-1 flex items-center gap-2 text-xs tabular-nums text-[var(--color-text-secondary)]">

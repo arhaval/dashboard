@@ -28,13 +28,14 @@ function Linked({ text }: { text: string }) {
     : <Fragment key={i}>{p.text}</Fragment>);
 }
 
-export function NewsStory({ news, today, benchmarks, isAdmin, showHeadline }: {
+export function NewsStory({ news, today, benchmarks, isAdmin, showHeadline, onCompose }: {
   news: NewsItem;
   today: string;
   benchmarks: Benchmark[];
   isAdmin: boolean;
   /** Pencerede başlık zaten üstte durur. */
   showHeadline: boolean;
+  onCompose: () => void;
 }) {
   const draft = useMemo(() => parseNewsDraft(news.draftText), [news.draftText]);
   const confidence = parseConfidence(news.confidence);
@@ -76,7 +77,7 @@ export function NewsStory({ news, today, benchmarks, isAdmin, showHeadline }: {
       {news.forecast && !shared && <ForecastLine forecast={news.forecast} />}
       <div className="mt-5">
         {shared ? <SharedTweets news={news} isAdmin={isAdmin} /> : draft.tweet
-          ? <DraftTweet text={draft.tweet} tone={confidence?.tone ?? 'neutral'} />
+          ? <DraftTweet text={draft.tweet} tone={confidence?.tone ?? 'neutral'} onCompose={onCompose} />
           : <p className="rounded-[var(--radius-md)] border border-dashed border-[var(--color-border-hover)] px-4 py-3 text-[13px] text-[var(--color-text-muted)]">Bu haber için hazır tweet gelmedi.</p>}
         {isAdmin && !shared && <LinkTweetForm key={news.id} newsId={news.id} />}
       </div>

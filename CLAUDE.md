@@ -844,7 +844,7 @@ Metin yazılırken canlı tahmin: Güçlü / Orta / Riskli ve gerekçeleri (konu
 - Masa kendi tweet'lerimizden öğrenir (`src/lib/x-forecast.ts`, `check:x-forecast`; ek tablo yok, son bir yıldan her açılışta hesaplanır): kelime ve anlatım özelliklerinin geçmiş katından haber puanı. Seviye son 150 haberin kendi arasındadır (üst / orta / alt üçte bir); mutlak sınır her habere "güçlü" diyordu. "Önce bunlar" en çok 3 taze (36 saat) öne çıkan haberdir. Sınamada üst sıra ayrıldı (%79 tuttu), orta ile alt ayrılmadı (%47 / %52): alt sıraya uyarı rengi verilmez (2026-12-25).
 - Grok'a geri bildirim: `GET /api/ingest/ogrenilenler` (INGEST_TOKEN) tutan / tutmayan konu, anlatım ve örnek tweet'leri verir (`src/services/x-feedback.service.ts`). Ekip, karar ve para bilgisi buraya girmez.
 - Çekiliş tweet'i (`isGiveaway`, `x-desk.ts`) gün toplamında kalır ama günün değerlendirmesine, katlara ve öğrenmeye girmez; grafiğin altında "Çekiliş" notu kendiliğinden yazar.
-- Bildirim `?acik=<id>` ile gelir; haber listede olmasa da açılır. "X'te yaz" X'in gönderi penceresini açar, panel kendisi paylaşmaz. Karar, "Metin yaz" ve "Havuza al" yalnız yöneticidedir.
+- Bildirim `?acik=<id>` ile gelir; haber listede olmasa da açılır. "X'te yaz" X'in gönderi penceresini açar, panel kendisi paylaşmaz; yönetici basınca haber "Gireceğiz"e geçer, "Bugün"den düşer. Karar, "Metin yaz" ve "Havuza al" yalnız yöneticidedir.
 
 ### Zamanlanmış görevler
 
