@@ -3,7 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { userService } from '@/services';
-import { newsMatchService } from '@/services/news-match.service';
+import { newsMatchService, type LinkResult } from '@/services/news-match.service';
+import { X_HANDLE, tweetIdOf } from '@/lib/x-link';
 import { z } from 'zod';
 
 /**
@@ -90,8 +91,7 @@ export async function moveNewsToPool(ideaId: string): Promise<{ error?: string }
 
 const linkSchema = z.object({
   newsId: z.uuid(),
-  /** x.com/hesap/status/123… */
-  tweetUrl: z.string().regex(/\/status\/\d+/, 'Tweet bağlantısı olmalı: x.com/…/status/…'),
+  tweetUrl: z.string().max(500).refine((u) => tweetIdOf(u) != null, 'Bu bir tweet linki değil. X\'te tweet\'i aç, Paylaş > Bağlantıyı kopyala de ve buraya yapıştır.'),
 });
 
 async function requireAdmin(): Promise<{ error?: string }> {
@@ -100,16 +100,21 @@ async function requireAdmin(): Promise<{ error?: string }> {
   return user.role === 'ADMIN' ? {} : { error: 'Bu işlem için yetkin yok' };
 }
 
+const LINK_ERROR: Record<Exclude<LinkResult, 'linked'>, string> = {
+  missing: 'X\'te böyle bir tweet yok; silinmiş ya da link eksik kopyalanmış olabilir.',
+  foreign: `Bu tweet @${X_HANDLE} hesabından atılmamış.`,
+  unreachable: 'X şu an cevap vermedi. Birkaç dakika sonra tekrar dene.',
+};
+
 /** Kendiliğinden eşleşmeyen tweet'i habere elle bağlar. */
 export async function linkTweetToNews(newsId: string, tweetUrl: string): Promise<{ error?: string }> {
   const denied = await requireAdmin();
   if (denied.error) return denied;
   const parsed = linkSchema.safeParse({ newsId, tweetUrl });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  const tweetId = parsed.data.tweetUrl.match(/\/status\/(\d+)/)?.[1] ?? '';
   try {
-    const found = await newsMatchService.linkManually(newsId, tweetId);
-    if (!found) return { error: 'Bu tweet henüz panele gelmedi. Tweet\'ler her gece gelir, yarın bağlayabilirsin.' };
+    const result = await newsMatchService.linkManually(newsId, tweetIdOf(parsed.data.tweetUrl) as string);
+    if (result !== 'linked') return { error: LINK_ERROR[result] };
   } catch {
     return { error: 'Bağlanamadı, tekrar dene' };
   }

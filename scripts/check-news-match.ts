@@ -1,5 +1,6 @@
 /** Haber ↔ tweet eşleşmesi (`src/lib/news-match.ts`). Metinler canlı veriden; veritabanına dokunmaz. */
 
+import { parseEmbed, postedAtOf, tweetIdOf } from '../src/lib/x-link';
 import { buildWeights, isDraftText, linkImpact, matchTweet, matchWords, type MatchNews } from '../src/lib/news-match';
 
 let passed = 0;
@@ -47,6 +48,15 @@ eq('etki: gruplar, yanıt ve eski tweet girmez', linkImpact([
   t('2026-12-21T10:00:00Z', 9999, null, 'reply'), t('2026-11-01T10:00:00Z', 9999, null),
 ], '2026-12-19T22:00:00Z').map((g) => [g.key, g.count, g.medianViews]), [['draft', 2, 200], ['story', 1, 50], ['other', 2, 15]]);
 eq('etki: haber yoksa boş', linkImpact([t('2026-12-21T10:00:00Z', 1, null)], null).map((g) => g.count), [0, 0, 0]);
+
+// ── Yapıştırılan bağlantı ──
+const ID = '2136169874154258920';
+eq('link: x.com, paylaş linki, twitter, i/web', [`https://x.com/arhavalcom/status/${ID}`, `x.com/arhavalcom/status/${ID}?s=46&t=a_B`, `https://mobile.twitter.com/i/status/${ID}/photo/1`, `https://x.com/i/web/status/${ID}`].map(tweetIdOf), [ID, ID, ID, ID]);
+eq('link: tweet değil', ['https://x.com/arhavalcom', 'merhaba', `https://ornek.com/a/status/${ID}`].map(tweetIdOf), [null, null, null]);
+eq('saat kimlikten', postedAtOf(ID).slice(0, 19), '2026-12-24T18:39:20');
+eq('gömme metni', parseEmbed({ author_url: 'https://x.com/arhavalcom', html: '<blockquote><p lang="tr">A &amp; B<br>• <a href="#">@x</a>&#39;u izle <a href="#">pic.twitter.com/PVQ</a></p>&mdash; x</blockquote>' }),
+  { handle: 'arhavalcom', text: 'A & B\n• @x\'u izle', hasMedia: true });
+eq('bozuk cevap', parseEmbed({ hata: 1 }), null);
 
 console.log(`\n${passed} kontrol geçti.`);
 if (failures.length > 0) {

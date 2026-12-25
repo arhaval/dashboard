@@ -9,6 +9,7 @@ import { buildWeights, matchTweet, type MatchNews } from '@/lib/news-match';
 import { parseHeadline } from '@/lib/news-wire';
 import { daysAgoTR } from '@/lib/utils/dates';
 import { WINDOW_DAYS } from '@/lib/x-desk';
+import { X_HANDLE, embedUrl, parseEmbed, postedAtOf } from '@/lib/x-link';
 import { allTweets } from '@/services/x-desk.service';
 
 /** Tweet'ler 14 gün boyunca yeniden geliyor; eşleşmeyen o sürede denenir. */
@@ -49,12 +50,28 @@ export const newsMatchService = {
     return linked;
   },
 
-  /** Tweet'i habere elle bağlar. Tweet panele gelmemişse false. */
-  async linkManually(newsId: string, tweetId: string): Promise<boolean> {
-    const { data, error } = await createAdminClient().from('x_posts')
-      .update({ news_id: newsId, news_match: 'manual' }).eq('tweet_id', tweetId).select('tweet_id');
+  /**
+   * Tweet'i habere elle bağlar. Panele henüz gelmemiş tweet X'ten okunup
+   * sayısız eklenir; sayıları gece gelen yükleme aynı satıra yazar.
+   */
+  async linkManually(newsId: string, tweetId: string): Promise<LinkResult> {
+    const db = createAdminClient();
+    if (await setLink(db, newsId, tweetId)) return 'linked';
+
+    const post = await readPost(tweetId);
+    if (post === 'missing' || post === 'unreachable') return post;
+    if (post.handle !== X_HANDLE) return 'foreign';
+    const { error } = await db.from('x_posts').upsert({
+      tweet_id: tweetId,
+      tweet_url: `https://x.com/${X_HANDLE}/status/${tweetId}`,
+      text: post.text || '(yalnız görsel)',
+      posted_at: postedAtOf(tweetId),
+      post_type: 'normal',
+      has_media: post.hasMedia,
+      source: MANUAL_SOURCE,
+    }, { onConflict: 'tweet_id', ignoreDuplicates: true });
     if (error) throw new Error(error.message);
-    return (data ?? []).length > 0;
+    return (await setLink(db, newsId, tweetId)) ? 'linked' : 'missing';
   },
 
   /** Yanlış bağı koparır; otomatik eşleşme bu tweet'i bir daha bağlamaz. */
@@ -64,6 +81,30 @@ export const newsMatchService = {
     if (error) throw new Error(error.message);
   },
 };
+
+/** Yalnız elle bağlanan satır; gece yükleme gelince 'grok' olur. */
+const MANUAL_SOURCE = 'panel';
+const X_TIMEOUT_MS = 8000;
+
+/** missing: tweet yok ya da silinmiş. foreign: başka hesabın. unreachable: X cevap vermedi. */
+export type LinkResult = 'linked' | 'missing' | 'foreign' | 'unreachable';
+
+async function setLink(db: ReturnType<typeof createAdminClient>, newsId: string, tweetId: string): Promise<boolean> {
+  const { data, error } = await db.from('x_posts')
+    .update({ news_id: newsId, news_match: 'manual' }).eq('tweet_id', tweetId).select('tweet_id');
+  if (error) throw new Error(error.message);
+  return (data ?? []).length > 0;
+}
+
+async function readPost(tweetId: string): Promise<NonNullable<ReturnType<typeof parseEmbed>> | 'missing' | 'unreachable'> {
+  try {
+    const res = await fetch(embedUrl(tweetId), { cache: 'no-store', signal: AbortSignal.timeout(X_TIMEOUT_MS) });
+    if (res.status === 404) return 'missing';
+    return (res.ok && parseEmbed(await res.json())) || 'unreachable';
+  } catch {
+    return 'unreachable';
+  }
+}
 
 function toMatchNews(row: { id: string; title: string; draft_text: string | null; created_at: string }): MatchNews {
   const draft = parseNewsDraft(row.draft_text);

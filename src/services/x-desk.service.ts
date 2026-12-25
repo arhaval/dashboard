@@ -82,6 +82,8 @@ export interface SharedTweet {
   text: string;
   postedAt: string;
   match: TweetNewsMatch;
+  /** Sayıları geldi mi; gündüz bağlanan tweet'inki gece gelir. */
+  measured: boolean;
   impressions: number;
   engagements: number;
   /** Türünün ortancasının kaç katı; sayısı oturmadıysa null. */
@@ -291,16 +293,16 @@ function sharedTweets(tweets: TweetRow[], scored: ScoredTweet[]): Map<string, Sh
     const list = out.get(t.news_id) ?? [];
     list.push({
       id: t.tweet_id, url: t.tweet_url, text: withoutMediaLink(t.text, t.has_media), postedAt: t.posted_at,
-      match: t.news_match, impressions: t.impressions ?? 0, engagements: engagementOf(t), ratio: ratios.get(t.tweet_id) ?? null,
+      match: t.news_match, measured: t.impressions != null, impressions: t.impressions ?? 0, engagements: engagementOf(t), ratio: ratios.get(t.tweet_id) ?? null,
     });
     out.set(t.news_id, list.sort((a, b) => b.impressions - a.impressions));
   }
   return out;
 }
 
-/** Tweet'lerin son yazıldığı an. */
+/** Gece yüklemesinin son yazdığı an; gündüz elle bağlanan tweet yükleme sayılmaz. */
 async function tweetsUpdatedAt(db: ReturnType<typeof createAdminClient>): Promise<string | null> {
-  const { data } = await db.from('x_posts').select('updated_at').order('updated_at', { ascending: false }).limit(1).maybeSingle();
+  const { data } = await db.from('x_posts').select('updated_at').eq('source', 'grok').order('updated_at', { ascending: false }).limit(1).maybeSingle();
   return (data?.updated_at as string | undefined) ?? null;
 }
 
