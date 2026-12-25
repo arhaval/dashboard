@@ -37,6 +37,9 @@ eq('Grok metni', (({ newsId, link }) => ({ newsId, link }))(match(CACHE, '2026-1
 eq('kendi sözümüz', match(TWEETS[1], '2026-12-23T16:19:00Z')?.newsId, 'mo0n');
 eq('kendi sözümüz: tür', match(TWEETS[1], '2026-12-23T16:19:00Z')?.link, 'story');
 eq('benzer liste haberi eşleşmez', match(TWEETS[2], '2026-12-24T16:02:00Z'), null);
+eq('aynı kalıp, başka oyuncu eşleşmez', matchTweet(
+  { text: 'HLTV Top 18: xertioN MOUZ\'un rifler oyuncusu, HLTV Top 20 listesine 18. sıradan giriş yaptı.', postedAt: '2026-12-25T16:01:00Z' },
+  [news('soz', '2026-12-25T15:00:00Z', 'FUT oyuncusu dem0n: HLTV Top 20\'ye girmeyi beklemiyordum', null, 'dem0n, listeye 20. sıradan giriş yaptı.')], weight), null);
 eq('çekiliş eşleşmez', match(TWEETS[3], '2026-12-23T18:00:00Z'), null);
 eq('süre dışı eşleşmez', match(CACHE, '2026-12-25T21:11:00Z'), null);
 eq('haberden az önce atılan eşleşir', match(CACHE, '2026-12-21T19:11:00Z')?.newsId, 'cache');

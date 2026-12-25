@@ -46,9 +46,12 @@ export interface NewsMatch {
 
 /** Karşılaştırılan kelimeler: adres ve kesme işaretinden sonraki ek düşer. */
 export function matchWords(text: string): string[] {
+  return tokens(text).map((w) => w.toLocaleLowerCase('tr'));
+}
+
+function tokens(text: string): string[] {
   return text
     .replace(/https?:\/\/\S+/g, ' ')
-    .toLocaleLowerCase('tr')
     .replace(/[’'`´]\p{L}+/gu, ' ')
     .replace(/[^\p{L}\p{N}.\s]/gu, ' ')
     .split(/\s+/)
@@ -57,6 +60,16 @@ export function matchWords(text: string): string[] {
 }
 
 export type WordWeight = (word: string) => number;
+
+/** Oyuncu, takım, turnuva adı: büyük harf ya da harfle karışık rakam taşır (mo0N, s1mple). */
+const isName = (w: string) => /\p{Lu}/u.test(w) || (/\d/.test(w) && /\p{L}/u.test(w));
+
+/** Metnin en seyrek adları (eşitse hepsi): metnin kimi anlattığı. */
+function subjects(text: string, weight: WordWeight): string[] {
+  const names = tokens(text).filter(isName).map((w) => w.toLocaleLowerCase('tr'));
+  const top = Math.max(...names.map(weight));
+  return names.filter((w) => weight(w) === top);
+}
 
 /** Kelimenin seyrekliği (idf). Hiç geçmemiş kelime en ağırıdır. */
 export function buildWeights(texts: string[]): WordWeight {
@@ -97,6 +110,7 @@ export function isDraftText(tweet: string, draft: string | null): boolean {
 /** Tweet'in haberi: süre içinde kalanlardan en çok örtüşen. Emin değilse null. */
 export function matchTweet(tweet: MatchTweet, news: MatchNews[], weight: WordWeight): NewsMatch | null {
   const words = new Set(matchWords(tweet.text));
+  const about = subjects(tweet.text, weight);
   const posted = Date.parse(tweet.postedAt);
   let best: NewsMatch | null = null;
 
@@ -104,13 +118,17 @@ export function matchTweet(tweet: MatchTweet, news: MatchNews[], weight: WordWei
     const hours = (posted - Date.parse(n.createdAt)) / HOUR_MS;
     if (hours < -MATCH_BEFORE_HOURS || hours > MATCH_AFTER_HOURS) continue;
     const title = new Set(matchWords(n.title));
-    const byText = covered(words, new Set([...title, ...matchWords(n.body)]), weight);
+    const all = new Set([...title, ...matchWords(n.body)]);
+    const byText = covered(words, all, weight);
     const byTitle = covered(title, words, weight);
     if (byText < MATCH_MIN_SCORE && byTitle < MATCH_MIN_TITLE) continue;
+    const link: NewsLink = isDraftText(tweet.text, n.draftTweet) ? 'draft' : 'story';
+    // "HLTV Top 20 … oyuncusu" kalıbı aynı, oyuncu başka: kimse ortak değilse aynı haber değildir.
+    const theirs = subjects(n.title, weight);
+    const sameSubject = theirs.length === 0 || theirs.some((w) => words.has(w)) || about.some((w) => all.has(w));
+    if (link === 'story' && !sameSubject) continue;
     const score = Math.max(byText, byTitle);
-    if (!best || score > best.score) {
-      best = { newsId: n.id, score, link: isDraftText(tweet.text, n.draftTweet) ? 'draft' : 'story' };
-    }
+    if (!best || score > best.score) best = { newsId: n.id, score, link };
   }
   return best;
 }
