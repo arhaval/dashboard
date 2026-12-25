@@ -122,6 +122,10 @@ All pages MUST use the shared dashboard layout. No exceptions.
 
 **Telefon ve klavye:** Klavye açılınca `KeyboardViewport` (`layout/keyboard-viewport.tsx`) kabuğu ve `Dialog`'u görünen alana sığdırır (`html[data-keyboard]`, `globals.css`). Pencerelere `dvh` ile yükseklik verilmez; telefonda tam boy için `max-sm:h-full`. Form hatası kaydet düğmesinin üstünde yazar, eksik alana kaydırılır.
 
+**Geri hareketi:** Açık pencere, menü ve arama telefonun geri hareketiyle kapanır, sayfadan çıkılmaz. `Dialog` bunu kendisi yapar; elle yazılan tam ekran katman `useBackClose(open, onClose)` kullanır (`src/lib/overlay-history.ts`, dinleyicisi `src/instrumentation-client.ts`'te Next'ten önce kurulur). Pencereyi kapatıp `router.push` / `replace` çağıran kod bunu `afterLayersClose` içinde yapar.
+
+**Sunucu işlemi hatası:** İstemcide server action `useTransition` ile değil `useActionTransition` ile çağrılır; internet kopunca ya da telefonda eski sürüm açık kalınca sayfa çökmez, uyarı çıkar. Eski sürüm kendiliğinden yenilenir (`layout/app-health.tsx`, `/api/surum`); yazı yazılmışsa ya da pencere açıksa yenilenmez. Kurallar `src/lib/action-error.ts` (`check:action-error`).
+
 ### Page Structure (Mandatory)
 
 Every page MUST follow this structure:

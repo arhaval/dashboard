@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { useRouter } from 'next/navigation';
 import { NotebookPen, Pencil, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -21,7 +22,7 @@ function tarih(iso: string) {
 
 export function NotesView({ notes, isAdmin }: { notes: UserNote[]; isAdmin: boolean }) {
   const router = useRouter();
-  const [pending, start] = React.useTransition();
+  const [pending, start] = useActionTransition();
   const [taslak, setTaslak] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);
   const [duzenlenen, setDuzenlenen] = React.useState<string | null>(null);

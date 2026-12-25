@@ -7,6 +7,7 @@
  */
 
 import * as React from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { useRouter } from 'next/navigation';
 import { UserPlus, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -35,7 +36,7 @@ function PlanRow({
   const [gone, setGone] = React.useState(false);
   const [assigning, setAssigning] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const [pending, startTransition] = React.useTransition();
+  const [pending, startTransition] = useActionTransition();
 
   const setState = (state: PlanState) =>
     startTransition(async () => {

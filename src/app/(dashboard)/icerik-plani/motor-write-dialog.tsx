@@ -6,7 +6,8 @@
  * "Metne koy" karttaki metnin yerine geçer (eskisi sürümlerde kalır).
  */
 
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
@@ -33,7 +34,7 @@ export function MotorWriteDialog({ cardId, title, onClose, onApply }: MotorWrite
   const [facts, setFacts] = useState('');
   const [result, setResult] = useState<MotorDraft | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useActionTransition();
 
   useEffect(() => {
     let live = true;

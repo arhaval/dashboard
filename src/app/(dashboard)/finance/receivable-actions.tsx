@@ -7,6 +7,7 @@
  */
 
 import * as React from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { useRouter } from 'next/navigation';
 import { Check } from 'lucide-react';
 import {
@@ -34,7 +35,7 @@ function ConfirmAction({
 }) {
   const router = useRouter();
   const [armed, setArmed] = React.useState(false);
-  const [pending, startTransition] = React.useTransition();
+  const [pending, startTransition] = useActionTransition();
   const [error, setError] = React.useState<string | null>(null);
 
   if (!armed) {

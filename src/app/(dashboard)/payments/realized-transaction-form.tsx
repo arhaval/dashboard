@@ -5,7 +5,8 @@
  * Form to add manual income/expense transactions
  */
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,7 +28,7 @@ const INCOME_OPTIONS = toOptions(INCOME_CATEGORIES);
 
 export function RealizedTransactionForm({ users }: RealizedTransactionFormProps) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useActionTransition();
   const [isOpen, setIsOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

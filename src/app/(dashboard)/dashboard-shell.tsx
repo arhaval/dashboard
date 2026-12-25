@@ -6,6 +6,7 @@ import { Sidebar, Header } from '@/components/layout';
 import { NewsWatcher } from '@/components/layout/news-watcher';
 import { NavAccessProvider } from '@/components/layout/topbar-tools';
 import { MobileTabBar } from '@/components/layout/mobile-tab-bar';
+import { useBackClose } from '@/hooks/use-back-close';
 import { createClient } from '@/lib/supabase/client';
 import type { User } from '@/types';
 
@@ -26,6 +27,8 @@ export function DashboardShell({ user, allowedPages, children }: DashboardShellP
   const pathname = usePathname();
   const supabase = createClient();
   const [sidebarOpen, setSidebarOpen] = React.useState(false);
+
+  useBackClose(sidebarOpen, () => setSidebarOpen(false));
 
   // Sayfa değişince mobil çekmeceyi kapat
   React.useEffect(() => {

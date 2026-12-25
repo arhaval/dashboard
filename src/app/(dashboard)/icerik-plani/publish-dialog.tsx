@@ -6,7 +6,8 @@
  * sayısı yalnızca düzeltmede, elle girilir.
  */
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -31,7 +32,7 @@ export function PublishDialog({ card, existing, nameOf, onClose, onDone }: Publi
   const saved = existing ?? [];
   const [rows, setRows] = useState<PublishRow[]>(() => initialRows({ existing: saved, contentType: card.content_type, now: new Date() }));
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useActionTransition();
   const patch = (platform: ContentPlatform, next: Partial<PublishRow>) =>
     setRows((prev) => prev.map((r) => (r.platform === platform ? { ...r, ...next } : r)));
 

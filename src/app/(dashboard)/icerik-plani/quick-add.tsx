@@ -2,7 +2,8 @@
 
 /** Fikirler sütununun tepesindeki satır: başlığı yaz, Enter'a bas, kart düşsün. */
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { Plus } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { createContent } from './queue-actions';
@@ -10,7 +11,7 @@ import { createContent } from './queue-actions';
 export function QuickAdd() {
   const [title, setTitle] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useActionTransition();
 
   function submit(e: React.FormEvent) {
     e.preventDefault();

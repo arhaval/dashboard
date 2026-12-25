@@ -6,7 +6,8 @@
  * detail/edit/delete actions. (File name kept for import stability.)
  */
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { tr } from '@/lib/i18n';
@@ -60,7 +61,7 @@ function DeleteMemberModal({
   user: User;
   onClose: () => void;
 }) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useActionTransition();
   const [error, setError] = useState<string | null>(null);
 
   function handleDelete() {

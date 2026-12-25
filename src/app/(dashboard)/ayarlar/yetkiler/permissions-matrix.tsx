@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState, useTransition, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { useRouter } from 'next/navigation';
 import { Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -16,7 +17,7 @@ export function PermissionsMatrix({ matrix }: { matrix: Record<string, PageKey[]
     for (const role of EDITABLE_ROLES) s[role] = new Set(matrix[role] ?? []);
     return s;
   });
-  const [pending, start] = useTransition();
+  const [pending, start] = useActionTransition();
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 

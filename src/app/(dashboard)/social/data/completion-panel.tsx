@@ -8,7 +8,8 @@
  * çözüm elle girmek değil, bağlantıyı düzeltmektir.
  */
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Check, Lock, LockOpen, Plug, Sparkles, TriangleAlert } from 'lucide-react';
@@ -34,7 +35,7 @@ export function CompletionPanel({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [isPending, start] = useTransition();
+  const [isPending, start] = useActionTransition();
   const { filled, total, percent, platforms, month, isComplete, isManuallyClosed } = completeness;
 
   const manualPending = platforms.reduce((s, p) => s + p.pendingManualFields.length, 0);

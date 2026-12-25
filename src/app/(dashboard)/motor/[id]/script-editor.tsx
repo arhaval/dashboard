@@ -1,6 +1,8 @@
 'use client';
 
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { useActionTransition } from '@/hooks/use-action-transition';
+import { afterLayersClose } from '@/lib/overlay-history';
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -75,9 +77,9 @@ export function ScriptEditor({
     [finalText, duration]
   );
 
-  const [saving, startSave] = React.useTransition();
-  const [generating, startGen] = React.useTransition();
-  const [approving, startApprove] = React.useTransition();
+  const [saving, startSave] = useActionTransition();
+  const [generating, startGen] = useActionTransition();
+  const [approving, startApprove] = useActionTransition();
   const [msg, setMsg] = React.useState<string | null>(null);
   const [err, setErr] = React.useState<string | null>(null);
 
@@ -207,7 +209,7 @@ export function ScriptEditor({
             title="Metni sil"
             description="Bu metin silinecek. Bu işlem geri alınamaz."
             onConfirm={async () => { const res = await deleteScript(script.id); return { success: !res.error, error: res.error }; }}
-            onSuccess={() => router.push('/motor')}
+            onSuccess={() => afterLayersClose(() => router.push('/motor'))}
             trigger={<Button variant="danger" size="md">Sil</Button>}
           />
         </div>

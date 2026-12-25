@@ -5,7 +5,8 @@
  * Admin-only form to edit team member details (contact, IBAN, etc.)
  */
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { ROLE_OPTIONS } from '@/constants/permissions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,7 +28,7 @@ interface EditMemberModalProps {
 
 
 export function EditMemberModal({ isOpen, onClose, user, isSelf = false }: EditMemberModalProps) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useActionTransition();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
@@ -41,7 +42,7 @@ export function EditMemberModal({ isOpen, onClose, user, isSelf = false }: EditM
   });
 
   // Login credentials (email + new password) — instant change via admin API
-  const [credPending, startCred] = useTransition();
+  const [credPending, startCred] = useActionTransition();
   const [credEmail, setCredEmail] = useState('');
   const [credPassword, setCredPassword] = useState('');
   const [credError, setCredError] = useState<string | null>(null);

@@ -12,7 +12,8 @@
  * toplamlar ve platform kırılımı detay drawer'ında.
  */
 
-import { useEffect, useRef, useState, useTransition } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Layers, Search, TrendingUp, X } from 'lucide-react';
 import { ContentImpactDrawer } from './content-impact-drawer';
 import { BackfillButton } from './backfill-button';
@@ -58,7 +59,7 @@ export function ContentImpactView({ initialPage }: Props) {
   const [query, setQuery] = useState<ContentImpactQuery>(initialPage.query);
   const [searchText, setSearchText] = useState(initialPage.query.search);
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useActionTransition();
   const [openId, setOpenId] = useState<string | null>(null);
   // Telefonda tablo okunmaz — kart listesi CSS ile zorunlu. Bu seçim yalnızca
   // masaüstünü etkiler.

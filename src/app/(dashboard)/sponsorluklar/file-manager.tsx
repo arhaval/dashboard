@@ -1,7 +1,8 @@
 'use client';
 
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { useRef, useState, useTransition } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FileText, Package, Paperclip, Upload, Download, Trash2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
@@ -46,7 +47,7 @@ function Section({ sponsorId, category, icon: Icon, accept, files }: {
 }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useActionTransition();
   const [error, setError] = useState<string | null>(null);
 
   function handleFile(e: React.ChangeEvent<HTMLInputElement>) {

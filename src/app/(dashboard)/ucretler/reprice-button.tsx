@@ -7,12 +7,13 @@
  */
 
 import * as React from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { repriceDraftsAction } from './actions';
 
 export function RepriceButton() {
-  const [pending, startTransition] = React.useTransition();
+  const [pending, startTransition] = useActionTransition();
   const [result, setResult] = React.useState<string | null>(null);
 
   const run = () =>

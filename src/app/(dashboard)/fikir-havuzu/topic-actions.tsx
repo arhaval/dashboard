@@ -2,7 +2,8 @@
 
 /** Önerilen konunun iki adımı: panoya aktar (kart olur) ya da doğrudan metin yaz. */
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Sparkles } from 'lucide-react';
@@ -11,7 +12,7 @@ import { approveIdea } from './actions';
 
 export function TopicActions({ ideaId }: { ideaId: string }) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useActionTransition();
   const [error, setError] = useState<string | null>(null);
 
   const toBoard = () =>

@@ -8,6 +8,7 @@ import { Urbanist } from 'next/font/google';
 import './globals.css';
 import { ServiceWorkerRegister } from '@/components/notifications/service-worker-register';
 import { AppGestures } from '@/components/layout/app-gestures';
+import { AppHealth } from '@/components/layout/app-health';
 import { KeyboardViewport } from '@/components/layout/keyboard-viewport';
 import { SPLASH_DEVICES, splashFileName, splashMedia } from '@/constants/pwa-splash';
 
@@ -71,6 +72,7 @@ export default function RootLayout({
         <ServiceWorkerRegister />
         <AppGestures />
         <KeyboardViewport />
+        <AppHealth />
         {children}
       </body>
     </html>

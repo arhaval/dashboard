@@ -2,7 +2,8 @@
 
 /** Medya: ses ve video teslim bağlantıları + serbest dosya bağlantıları listesi. */
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { ExternalLink, Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,7 +26,7 @@ const OpenLink = ({ href, children }: { href: string; children: React.ReactNode 
 export function MediaPanel({ card, readOnly, save }: MediaPanelProps) {
   const [draft, setDraft] = useState<MediaLink>({ label: '', url: '' });
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useActionTransition();
 
   function write(media_links: MediaLink[], done?: () => void) {
     start(async () => {

@@ -7,7 +7,8 @@
  * single source of truth for the whole content-performance UI.
  */
 
-import { useEffect, useMemo, useState, useTransition, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { Lock, RefreshCw, List, LayoutGrid, Sparkles, ChevronUp, ChevronDown, Eye, ThumbsUp, MessageSquare, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LABEL_META, type PerfLabel } from './perf.constants';
@@ -95,7 +96,7 @@ export function PerfView(props: Props) {
   const [scoreFilter, setScoreFilter] = useState<'ALL' | PerfLabel>('ALL');
   const [sortKey, setSortKey] = useState<SortKey>('date');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
-  const [syncing, startSync] = useTransition();
+  const [syncing, startSync] = useActionTransition();
   const [syncMsg, setSyncMsg] = useState<string | null>(null);
 
   // Optimistic per-row overrides (genre + commented state)
@@ -250,7 +251,7 @@ function ScriptModal({ row, initial, onClose, onSave }: {
 }) {
   const [text, setText] = useState(initial);
   const [error, setError] = useState<string | null>(null);
-  const [isPending, start] = useTransition();
+  const [isPending, start] = useActionTransition();
 
   function save() {
     setError(null);

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -23,7 +24,7 @@ const STATUSES: { value: SponsorStatus; label: string }[] = [
 
 export function SponsorFormModal({ open, onClose, sponsor }: Props) {
   const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useActionTransition();
   const [paymentType, setPaymentType] = useState<PaymentType>(sponsor?.payment_type ?? 'LUMP');
 
   if (!open) return null;

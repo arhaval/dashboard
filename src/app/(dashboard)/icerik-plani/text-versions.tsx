@@ -2,7 +2,8 @@
 
 /** Metnin önceki sürümleri: seç, oku, istersen geri dön. Şu anki metin de saklanır. */
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { countWords } from '@/lib/content-board';
@@ -21,7 +22,7 @@ interface TextVersionsProps {
 export function TextVersions({ versions, people, readOnly, onRestore }: TextVersionsProps) {
   const [selectedId, setSelectedId] = useState(versions[0]?.id);
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useActionTransition();
   const selected = versions.find((v) => v.id === selectedId);
 
   return (

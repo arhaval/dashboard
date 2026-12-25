@@ -1,7 +1,8 @@
 'use client';
 
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { useState, useTransition } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CheckCircle2, Circle, Plus, Trash2, ListPlus, Pencil, Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -33,7 +34,7 @@ function formatDate(d: string | null): string {
 
 export function PaymentSchedule({ sponsor, payments }: Props) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useActionTransition();
   const [error, setError] = useState<string | null>(null);
   const [showAdd, setShowAdd] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);

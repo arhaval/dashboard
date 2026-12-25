@@ -2,7 +2,8 @@
 
 /** Yeni içerik: yalnız başlık zorunlu. Metin de yapıştırılırsa kart doğrudan metin havuzuna girer (initialStage). */
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -21,7 +22,7 @@ export function NewContentDialog({ people, onClose, onCreated }: NewContentDialo
   const [text, setText] = useState('');
   const [fields, setFields] = useState<FieldValues>(EMPTY_FIELDS);
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useActionTransition();
 
   const stage = initialStage(text, fields.category);
 

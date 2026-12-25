@@ -44,9 +44,12 @@ const SWIPE_PX = 50;
 /** Bildirim yığını; en fazla üç tane, fazlası ekranı kaplıyor. */
 export function ToastStack({
   items,
+  above = false,
   onDismiss,
 }: {
   items: ToastItem[];
+  /** Açık pencerenin de üstünde: o pencerede yapılan işin hatası. */
+  above?: boolean;
   onDismiss: (id: string) => void;
 }) {
   if (items.length === 0) return null;
@@ -56,7 +59,7 @@ export function ToastStack({
   // z-40: Dialog z-50; bildirim açık pencerenin düğmelerini kapatmamalı.
   return (
     <div
-      className="pointer-events-none fixed right-3 top-[calc(4px+env(safe-area-inset-top))] lg:top-[68px] z-40 flex w-[min(360px,calc(100vw-24px))] flex-col gap-2"
+      className={cn('pointer-events-none fixed right-3 top-[calc(4px+env(safe-area-inset-top))] flex w-[min(360px,calc(100vw-24px))] flex-col gap-2 lg:top-[68px]', above ? 'z-[60]' : 'z-40')}
       role="status"
       aria-live="polite"
     >

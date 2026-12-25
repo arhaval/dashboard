@@ -1,7 +1,8 @@
 'use client';
 
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { useState, useTransition } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -47,7 +48,7 @@ function countFor(idea: IdeaDTO, type: VoteType): number {
 function IdeaFormModal({ idea, onClose }: { idea?: IdeaDTO | null; onClose: () => void }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const [isPending, start] = useTransition();
+  const [isPending, start] = useActionTransition();
   const editing = Boolean(idea);
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -245,7 +246,7 @@ function IdeaDetail({ idea, isAdmin, commentsEnabled, onClose, onEdit }: {
   onEdit: (idea: IdeaDTO) => void;
 }) {
   const router = useRouter();
-  const [isPending, start] = useTransition();
+  const [isPending, start] = useActionTransition();
   const [comment, setComment] = useState<string | null>(idea.ai_comment);
   const [score, setScore] = useState<number | null>(idea.ai_score);
   const [error, setError] = useState<string | null>(null);

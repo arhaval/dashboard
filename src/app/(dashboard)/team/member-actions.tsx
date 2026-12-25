@@ -5,7 +5,8 @@
  * Admin-only controls for role and status management
  */
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { ROLE_OPTIONS } from '@/constants/permissions';
 import { Select } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
@@ -20,7 +21,7 @@ interface RoleControlProps {
 
 
 export function RoleControl({ userId, currentRole, isCurrentUser }: RoleControlProps) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useActionTransition();
   const [error, setError] = useState<string | null>(null);
 
   // Current user cannot change their own role
@@ -81,7 +82,7 @@ interface StatusControlProps {
 }
 
 export function StatusControl({ userId, isActive, isCurrentUser }: StatusControlProps) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useActionTransition();
   const [error, setError] = useState<string | null>(null);
 
   // Current user cannot deactivate themselves

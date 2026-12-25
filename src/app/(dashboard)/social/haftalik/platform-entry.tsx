@@ -6,7 +6,8 @@
  * `streamTotals` hesaplar (süreyle ağırlıklı ortalama, deneme yayını hariç).
  */
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,7 +36,7 @@ export function PlatformEntry({ platform, label, weekStart, url, saved, hint }: 
   );
   const [streamValues, setStreamValues] = useState<WeeklyValues | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useActionTransition();
 
   const missing = WEEKLY_METRICS[platform].filter((m) => m.source === 'tarayici' && !m.optional && typeof saved[m.key] !== 'number').length;
 

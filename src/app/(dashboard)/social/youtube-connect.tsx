@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { Youtube, CheckCircle2, RefreshCw, Link2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { backfillYouTube } from './youtube-actions';
@@ -12,7 +13,7 @@ interface Props {
 
 export function YouTubeConnect({ connected }: Props) {
   const [msg, setMsg] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useActionTransition();
   const [reconcile, setReconcile] = useState<ReconcileResult | null>(null);
 
   function handleBackfill() {

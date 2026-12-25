@@ -17,6 +17,7 @@ import { WORDS_PER_MINUTE, countWords, speechDuration } from '@/lib/content-boar
 import { ForecastPanel } from './forecast-panel';
 import { SaveState } from './save-state';
 import { TextVersions } from './text-versions';
+import { useBackClose } from '@/hooks/use-back-close';
 import { applyMotorText, restoreTextVersion, saveContentText, type ContentDetail } from './queue-actions';
 import type { Person } from './content-queue.constants';
 
@@ -41,6 +42,7 @@ export function ScriptEditor({ detail, people, readOnly, onReload, onSaved }: Sc
   const [full, setFull] = useState(false);
   const [motor, setMotor] = useState(false);
 
+  useBackClose(full, () => setFull(false));
   // Tam ekranda Esc yalnız tam ekranı kapatır; kart penceresine ulaşmaz.
   useEffect(() => {
     if (!full) return;

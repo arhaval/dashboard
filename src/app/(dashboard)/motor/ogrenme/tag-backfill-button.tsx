@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { tagUntaggedFinals } from '../actions';
@@ -11,7 +12,7 @@ import { tagUntaggedFinals } from '../actions';
  */
 export function TagBackfillButton({ untagged }: { untagged: number }) {
   const router = useRouter();
-  const [running, start] = React.useTransition();
+  const [running, start] = useActionTransition();
   const [msg, setMsg] = React.useState<string | null>(null);
   const [err, setErr] = React.useState<string | null>(null);
 

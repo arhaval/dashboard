@@ -7,6 +7,7 @@
  */
 
 import * as React from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowUpRight, Clock, X } from 'lucide-react';
@@ -30,7 +31,7 @@ const dateText = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateStrin
 
 function TaskRow({ task, today, mode, index }: { task: Task; today: string; mode: 'admin' | 'member'; index?: number }) {
   const router = useRouter();
-  const [pending, startTransition] = React.useTransition();
+  const [pending, startTransition] = useActionTransition();
   const [error, setError] = React.useState<string | null>(null);
   const done = task.status === 'DONE';
   const timing = taskTiming(task, today);

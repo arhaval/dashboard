@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  // Açık kalan uygulama yeni sürümü bununla anlar (`/api/surum`).
+  env: { APP_VERSION: process.env.VERCEL_GIT_COMMIT_SHA ?? 'yerel' },
   // Proje kuralları CLAUDE.md'de; Next'in depoya kendi AGENTS.md'sini yazması kapalı.
   agentRules: false,
   // Görsel Stüdyosu sunucu çizimi: başsız Chromium paketlenmeden Node'dan yüklenir.

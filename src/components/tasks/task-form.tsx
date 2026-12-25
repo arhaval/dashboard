@@ -6,6 +6,7 @@
  */
 
 import * as React from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -48,7 +49,7 @@ export function TaskForm({
   const [due, setDue] = React.useState(defaults?.dueDate ?? today);
   const [notes, setNotes] = React.useState('');
   const [error, setError] = React.useState<string | null>(null);
-  const [pending, startTransition] = React.useTransition();
+  const [pending, startTransition] = useActionTransition();
   const id = React.useId();
 
   const submit = (e: React.FormEvent) => {

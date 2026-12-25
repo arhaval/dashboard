@@ -2,7 +2,7 @@
 
 /**
  * Dialog: denetimli pencere. Telefonda ekranın altından açılan sayfa (bottom sheet), geniş ekranda ortada
- * kart. Esc ve arka plana dokunuş kapatır; açıkken sayfa kaymaz; odak pencereye geçer.
+ * kart. Esc, arka plana dokunuş ve telefonun geri hareketi kapatır; açıkken sayfa kaymaz; odak pencereye geçer.
  *
  *   <Dialog open={acik} onClose={() => setAcik(false)} title="3 görsel hazır" description="…">
  *     …
@@ -14,6 +14,7 @@
 
 import { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
+import { useBackClose } from '@/hooks/use-back-close';
 import { cn } from '@/lib/utils';
 
 interface DialogProps {
@@ -29,6 +30,7 @@ interface DialogProps {
 
 export function Dialog({ open, onClose, title, description, children, footer, className }: DialogProps) {
   const baslikId = useId();
+  useBackClose(open, onClose);
   const kutu = useRef<HTMLDivElement>(null);
   // Son kapatma işlevi: her çizimde yenisi gelse de odak yeniden taşınmasın (yazarken imleç kaçardı).
   const kapat = useRef(onClose);

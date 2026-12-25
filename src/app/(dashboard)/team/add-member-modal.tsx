@@ -5,7 +5,8 @@
  * Admin-only form to create new team members
  */
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -22,7 +23,7 @@ interface AddMemberModalProps {
 
 
 export function AddMemberModal({ isOpen, onClose }: AddMemberModalProps) {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useActionTransition();
   const [error, setError] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({

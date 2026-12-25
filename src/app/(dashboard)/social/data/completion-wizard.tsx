@@ -11,7 +11,9 @@
  * entegrasyon sorununu gizler, bir sonraki senkronda da üzerine yazılır.
  */
 
-import { useMemo, useState, useTransition } from 'react';
+import { useMemo, useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
+import { afterLayersClose } from '@/lib/overlay-history';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Check, Plug } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -39,7 +41,7 @@ export function CompletionWizard({
   const [index, setIndex] = useState(0);
   const [values, setValues] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
-  const [isPending, start] = useTransition();
+  const [isPending, start] = useActionTransition();
 
   const step: PlatformCompleteness | undefined = steps[index];
   const done = index >= steps.length;
@@ -141,7 +143,7 @@ function Finished({ month, onClose }: { month: string; onClose: () => void }) {
         type="button"
         onClick={() => {
           onClose();
-          router.push(`/social?month=${month}`);
+          afterLayersClose(() => router.push(`/social?month=${month}`));
         }}
       >
         Aylık Raporu Gör

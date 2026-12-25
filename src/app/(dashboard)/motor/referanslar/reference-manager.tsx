@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -16,7 +17,7 @@ export function ReferenceManager({
   formats: FormatDTO[];
 }) {
   const [showForm, setShowForm] = React.useState(false);
-  const [isPending, startTransition] = React.useTransition();
+  const [isPending, startTransition] = useActionTransition();
   const [err, setErr] = React.useState<string | null>(null);
   const formRef = React.useRef<HTMLFormElement>(null);
 

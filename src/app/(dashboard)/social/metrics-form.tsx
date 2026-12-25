@@ -5,7 +5,8 @@
  * Dynamic form with platform-specific fields and CSV auto-fill drop zone.
  */
 
-import { useState, useTransition, useCallback } from 'react';
+import { useState, useCallback } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { UploadCloud, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -55,7 +56,7 @@ function CsvDropZone({
   const [status, setStatus]   = useState<CsvStatus>('idle');
   const [message, setMessage] = useState('');
   const [isDragging, setIsDragging] = useState(false);
-  const [, startTransition]   = useTransition();
+  const [, startTransition]   = useActionTransition();
 
   const processFile = useCallback((file: File) => {
     if (!file.name.endsWith('.csv') && file.type !== 'text/csv' && !file.type.includes('comma')) {
@@ -161,7 +162,7 @@ function CsvDropZone({
 // ── Ana form ──────────────────────────────────────────────────────────────────
 
 export function MetricsForm() {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useActionTransition();
   const [error, setError]   = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 

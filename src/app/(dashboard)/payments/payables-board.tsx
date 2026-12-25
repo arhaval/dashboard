@@ -6,6 +6,7 @@
  */
 
 import * as React from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { useRouter } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -47,7 +48,7 @@ function PersonBoard({ userId, name, lines, onResult }: PayablesBoardProps & { o
   const [prices, setPrices] = React.useState<Record<string, string>>({});
   const [bulkPrice, setBulkPrice] = React.useState('');
   const [confirming, setConfirming] = React.useState(false);
-  const [pending, start] = React.useTransition();
+  const [pending, start] = useActionTransition();
 
   const costOf = (l: PayableLine) => Number(prices[l.id] ?? l.cost ?? 0);
   const selectable = lines.slice(0, MAX_SETTLE_ITEMS);

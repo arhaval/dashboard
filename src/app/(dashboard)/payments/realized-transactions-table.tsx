@@ -6,7 +6,8 @@
  */
 
 import { EmptyState } from '@/components/ui/empty-state';
-import { useState, useTransition } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { tr } from '@/lib/i18n';
@@ -36,7 +37,7 @@ interface DeleteButtonProps {
 
 function DeleteButton({ transactionId }: DeleteButtonProps) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useActionTransition();
   const [showConfirm, setShowConfirm] = useState(false);
 
   const handleDelete = () => {

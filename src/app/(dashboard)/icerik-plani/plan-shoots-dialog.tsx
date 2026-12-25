@@ -2,7 +2,8 @@
 
 /** Toplu çekim planlama: hazır metinlerden seç, günü ver, hepsi birden "Çekim planlandı"ya geçsin. */
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -19,7 +20,7 @@ export function PlanShootsDialog({ cards, today, onClose }: { cards: BoardCard[]
   const [chosen, setChosen] = useState<string[]>([]);
   const [date, setDate] = useState(() => addDaysISO(today, 1));
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useActionTransition();
   const picked = ready.filter((c) => chosen.includes(c.id));
   const allPicked = ready.length > 0 && picked.length === ready.length;
 

@@ -21,6 +21,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { FilterLink } from '@/components/ui/filter-chip';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { clockTR, dayLabel, parseHeadline } from '@/lib/news-wire';
+import { afterLayersClose } from '@/lib/overlay-history';
 import { cn } from '@/lib/utils';
 import { trDayOf } from '@/lib/utils/dates';
 import type { Benchmark } from '@/lib/x-benchmarks';
@@ -72,7 +73,7 @@ export function NewsDesk({ news: byTime, picks, openNews, counts, filter, today,
 
   function close() {
     setPicked(null);
-    if (openNews) router.replace(hrefOf(filter), { scroll: false });
+    if (openNews) afterLayersClose(() => router.replace(hrefOf(filter), { scroll: false }));
   }
 
   function decided(item: NewsItem, decision: NewsDecision | null) {

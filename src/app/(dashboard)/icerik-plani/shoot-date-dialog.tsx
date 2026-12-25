@@ -2,7 +2,8 @@
 
 /** "Çekim planlandı"ya taşırken çekim gününü sorar. Yayın tarihi etkilenmez. */
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -13,7 +14,7 @@ import type { BoardCard } from './content-queue.constants';
 export function ShootDateDialog({ card, today, onClose }: { card: BoardCard; today: string; onClose: () => void }) {
   const [date, setDate] = useState(today);
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useActionTransition();
 
   function submit(e: React.FormEvent) {
     e.preventDefault();

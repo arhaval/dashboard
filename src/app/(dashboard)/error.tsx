@@ -8,6 +8,8 @@
 import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { AlertTriangle } from 'lucide-react';
+import { kindOfError } from '@/lib/action-error';
+import { reloadApp } from '@/lib/app-update';
 
 export default function DashboardError({
   error,
@@ -16,9 +18,12 @@ export default function DashboardError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const kind = kindOfError(error);
   useEffect(() => {
     console.error('Dashboard error:', error);
-  }, [error]);
+    // Sayfa eski sürümde kalmış: yenilemek çözer, kişiye iş düşmesin.
+    if (kind === 'stale') reloadApp();
+  }, [error, kind]);
 
   return (
     <div className="flex min-h-[60vh] items-center justify-center p-6">
@@ -27,13 +32,12 @@ export default function DashboardError({
           <AlertTriangle className="h-6 w-6 text-[var(--color-error)]" />
         </div>
         <h2 className="mb-2 text-lg font-medium text-[var(--color-text-primary)]">
-          Bir hata oluştu
+          {kind === 'network' ? 'Bağlantı koptu' : kind === 'stale' ? 'Panel güncellendi' : 'Bir hata oluştu'}
         </h2>
         <p className="mb-6 text-sm text-[var(--color-text-muted)]">
-          Sayfa yüklenirken beklenmeyen bir hata meydana geldi.
-          Lütfen tekrar deneyin.
+          {kind === 'network' ? 'İnternet gelince tekrar dene.' : kind === 'stale' ? 'Sayfa yenileniyor.' : 'Sayfa açılamadı, tekrar dene.'}
         </p>
-        <Button onClick={reset}>Tekrar Dene</Button>
+        <Button onClick={kind === 'stale' ? () => window.location.reload() : reset}>Tekrar dene</Button>
       </div>
     </div>
   );

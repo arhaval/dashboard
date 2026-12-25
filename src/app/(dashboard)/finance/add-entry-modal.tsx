@@ -6,6 +6,7 @@
  */
 
 import * as React from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { useRouter } from 'next/navigation';
 import { Plus } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -38,7 +39,7 @@ const TEXT: Record<Kind, { open: string; title: string; hint: string; date: stri
 function EntryForm({ kind, onDone }: { kind: Kind; onDone: () => void }) {
   const router = useRouter();
   const id = React.useId();
-  const [pending, start] = React.useTransition();
+  const [pending, start] = useActionTransition();
   const [error, setError] = React.useState<string | null>(null);
   const t = TEXT[kind];
 

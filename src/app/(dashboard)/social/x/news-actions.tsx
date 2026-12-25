@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { useRouter } from 'next/navigation';
 import { Check, Lightbulb, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -13,7 +14,7 @@ export const DECISION_LABELS: Record<NewsDecision, string> = { take: 'Girdik', s
 /** Ortak: işlemi çalıştır, hatayı göster, bitince listeyi tazele. */
 export function useNewsAction() {
   const router = useRouter();
-  const [pending, start] = useTransition();
+  const [pending, start] = useActionTransition();
   const [error, setError] = useState<string | null>(null);
 
   function run<T extends { error?: string }>(action: () => Promise<T>, onDone?: (r: T) => void) {

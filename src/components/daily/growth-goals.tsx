@@ -9,6 +9,7 @@
  */
 
 import * as React from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { useRouter } from 'next/navigation';
 import { cn, getPlatformLabel } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -64,7 +65,7 @@ function SuggestForm({ month, monthName, suggestions }: { month: string; monthNa
   const router = useRouter();
   const [values, setValues] = React.useState(() => suggestions.map((s) => String(s.target)));
   const [error, setError] = React.useState<string | null>(null);
-  const [pending, startTransition] = React.useTransition();
+  const [pending, startTransition] = useActionTransition();
 
   const save = () => {
     const goals = suggestions.map((s, i) => ({ platform: s.platform, metric_key: s.metricKey, target_value: Number(values[i]) }));

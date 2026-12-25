@@ -2,7 +2,8 @@
 
 /** "Metin hazır"a geçerken içerik türünü sorar; seçilince kart yoluna devam eder. */
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { KIND_OPTIONS, type ContentKind } from '@/lib/content-board';
@@ -20,7 +21,7 @@ interface KindDialogProps {
 export function KindDialog({ card, onClose, onSaved }: KindDialogProps) {
   const [kind, setKind] = useState<ContentKind | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useActionTransition();
 
   function submit(e: React.FormEvent) {
     e.preventDefault();

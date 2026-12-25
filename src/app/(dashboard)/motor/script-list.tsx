@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Plus } from 'lucide-react';
@@ -34,7 +35,7 @@ export function ScriptList({
 }) {
   const router = useRouter();
   const [showForm, setShowForm] = React.useState(scripts.length === 0 || Boolean(prefill));
-  const [isPending, startTransition] = React.useTransition();
+  const [isPending, startTransition] = useActionTransition();
   const [err, setErr] = React.useState<string | null>(null);
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {

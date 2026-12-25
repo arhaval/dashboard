@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { Button } from '@/components/ui/button';
 import { PLAYBOOK_SECTIONS, type FormatDTO, type FormatVersionDTO } from '../engine.constants';
 import { saveFormatPlaybook, getFormatVersions } from '../actions';
@@ -49,7 +50,7 @@ function FormatPlaybookForm({ format }: { format: FormatDTO }) {
     for (const s of PLAYBOOK_SECTIONS) base[s.key] = format.playbook[s.key] ?? '';
     return base;
   });
-  const [isPending, startTransition] = React.useTransition();
+  const [isPending, startTransition] = useActionTransition();
   const [msg, setMsg] = React.useState<string | null>(null);
   const [err, setErr] = React.useState<string | null>(null);
 

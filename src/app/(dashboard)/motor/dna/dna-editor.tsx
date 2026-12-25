@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { Button } from '@/components/ui/button';
 import { DNA_SECTIONS } from '../engine.constants';
 import { saveDna } from '../actions';
@@ -18,7 +19,7 @@ export function DnaEditor({
     for (const s of DNA_SECTIONS) base[s.key] = initialSections[s.key] ?? '';
     return base;
   });
-  const [isPending, startTransition] = React.useTransition();
+  const [isPending, startTransition] = useActionTransition();
   const [msg, setMsg] = React.useState<string | null>(null);
   const [err, setErr] = React.useState<string | null>(null);
 

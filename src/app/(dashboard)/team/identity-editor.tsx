@@ -18,7 +18,8 @@
  * zaten durumu anahtarla tazelemek.
  */
 
-import { useRef, useState, useTransition } from 'react';
+import { useRef, useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { useRouter } from 'next/navigation';
 import { ImageUp, Loader2, Trash2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
@@ -80,8 +81,8 @@ export function IdentityEditor({ user }: { user: User }) {
   const [nameSaved, setNameSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [namePending, startName] = useTransition();
-  const [avatarPending, startAvatar] = useTransition();
+  const [namePending, startName] = useActionTransition();
+  const [avatarPending, startAvatar] = useActionTransition();
 
   const nameChanged = name.trim() !== user.full_name && name.trim().length > 0;
 

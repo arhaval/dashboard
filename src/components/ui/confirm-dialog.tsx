@@ -5,7 +5,8 @@
  * Simple modal for delete confirmations
  */
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { tr } from '@/lib/i18n';
 import { Button } from './button';
 import { Dialog } from './dialog';
@@ -30,7 +31,7 @@ export function ConfirmDialog({
   onSuccess,
 }: ConfirmDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useActionTransition();
   const [error, setError] = useState<string | null>(null);
 
   const handleConfirm = () => {

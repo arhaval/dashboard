@@ -3,6 +3,8 @@
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, CornerDownLeft } from 'lucide-react';
+import { useBackClose } from '@/hooks/use-back-close';
+import { afterLayersClose } from '@/lib/overlay-history';
 import { cn } from '@/lib/utils';
 import { visiblePages } from './nav-config';
 
@@ -26,6 +28,7 @@ export function CommandPalette({ userRole, allowedPages }: CommandPaletteProps) 
   const [query, setQuery] = React.useState('');
   const [index, setIndex] = React.useState(0);
   const inputRef = React.useRef<HTMLInputElement>(null);
+  useBackClose(open, () => setOpen(false));
 
   const items = React.useMemo(
     () => visiblePages(userRole, allowedPages),
@@ -66,7 +69,7 @@ export function CommandPalette({ userRole, allowedPages }: CommandPaletteProps) 
 
   const go = (href: string) => {
     setOpen(false);
-    router.push(href);
+    afterLayersClose(() => router.push(href));
   };
 
   const onInputKey = (e: React.KeyboardEvent) => {

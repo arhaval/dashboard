@@ -2,7 +2,8 @@
 
 /** "Sıra sende": seslendiren sesi, kurgucu videoyu buradan teslim eder. */
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -20,7 +21,7 @@ const COPY = {
 export function DeliveryBar({ kind, currentUrl, onDeliver }: DeliveryBarProps) {
   const [url, setUrl] = useState(currentUrl ?? '');
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useActionTransition();
   const copy = COPY[kind];
   return (
     <form onSubmit={(e) => { e.preventDefault(); start(async () => setError((await onDeliver(url.trim() || null)).error ?? null)); }}

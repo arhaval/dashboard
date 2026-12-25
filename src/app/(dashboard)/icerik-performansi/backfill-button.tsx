@@ -8,7 +8,8 @@
  * Geçmişe veri yazan bir işlemin körlemesine tetiklenmemesi gerekir.
  */
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import { useActionTransition } from '@/hooks/use-action-transition';
 import { History } from 'lucide-react';
 import { backfillYoutubeCheckpoints } from './perf-actions';
 import { Button } from '@/components/ui/button';
@@ -24,7 +25,7 @@ interface Result {
 export function BackfillButton() {
   const [preview, setPreview] = useState<Result | null>(null);
   const [applied, setApplied] = useState<Result | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, startTransition] = useActionTransition();
 
   function run(dryRun: boolean) {
     startTransition(async () => {
