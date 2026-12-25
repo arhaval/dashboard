@@ -5,6 +5,9 @@
  * haber açılır; yanlış karar üstteki çubuktan geri alınır. Telefonda haber
  * tam ekran pencerede açılır.
  *
+ * Geniş ekranda masa ekrana sığar. İki sütun kendi içinde kayar ama tekerleği
+ * tutmaz (`overscroll-contain` yok): sonuna gelince sayfa kaymaya devam eder.
+ *
  * Bildirimden gelen haber (?acik=<id>) listede olmasa da açılır: günler sonra
  * basılmış ya da kararı verilmiş olabilir.
  */
@@ -18,6 +21,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { FilterLink } from '@/components/ui/filter-chip';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { clockTR, dayLabel, parseHeadline } from '@/lib/news-wire';
+import { cn } from '@/lib/utils';
 import { trDayOf } from '@/lib/utils/dates';
 import type { Benchmark } from '@/lib/x-benchmarks';
 import type { NewsCounts, NewsDecision, NewsFilter, NewsItem } from '@/services/x-desk.service';
@@ -90,7 +94,7 @@ export function NewsDesk({ news: byTime, picks, openNews, counts, filter, today,
   const story = (item: NewsItem, showHeadline: boolean) => <NewsStory news={item} today={today} benchmarks={benchmarks} isAdmin={isAdmin} showHeadline={showHeadline} onCompose={() => composed(item)} />;
 
   return (
-    <section aria-labelledby="haber-masasi" className="surface-card overflow-hidden">
+    <section aria-labelledby="haber-masasi" className={cn('surface-card overflow-hidden', shown && 'lg:flex lg:h-[clamp(440px,calc(100dvh-168px),960px)] lg:flex-col')}>
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-[var(--color-border)] px-4 py-4">
         <div>
           <h2 id="haber-masasi" className="text-[22px] font-medium leading-tight text-[var(--color-text-primary)]">Haber masası</h2>
@@ -118,8 +122,8 @@ export function NewsDesk({ news: byTime, picks, openNews, counts, filter, today,
           )}
         </div>
       ) : (
-        <div className="lg:grid lg:h-[clamp(520px,calc(100dvh-250px),860px)] lg:grid-cols-[minmax(300px,2fr)_minmax(0,3fr)]">
-          <div className="pb-2 lg:overflow-y-auto lg:overscroll-contain lg:border-r lg:border-[var(--color-border)]">
+        <div className="lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(300px,2fr)_minmax(0,3fr)]">
+          <div className="pb-2 lg:overflow-y-auto lg:border-r lg:border-[var(--color-border)]">
             <NewsWireList news={news} pickCount={first.length} today={today} selectedId={wide ? shown.id : null} onSelect={setPicked} />
             {nextLimit && (
               <Link href={`${hrefOf(filter)}${filter === 'pending' ? '?' : '&'}adet=${nextLimit}`} scroll={false}
@@ -129,7 +133,7 @@ export function NewsDesk({ news: byTime, picks, openNews, counts, filter, today,
             )}
           </div>
           <div className="hidden min-h-0 flex-col lg:flex">
-            <div key={shown.id} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-6">{story(shown, true)}</div>
+            <div key={shown.id} className="min-h-0 flex-1 overflow-y-auto p-6">{story(shown, true)}</div>
             {isAdmin && <div className="border-t border-[var(--color-border)] px-6 py-3"><NewsStoryActions key={shown.id} news={shown} onDecided={decided} /></div>}
           </div>
         </div>

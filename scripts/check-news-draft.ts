@@ -105,6 +105,14 @@ eq('boş taslak çökmez', bos.summary, '');
 eq('boş taslak ham', bos.raw, '');
 
 // Tire olmadan gelen etiket de tanınır.
+// Tırnaksız gelen tweet (19–21 Aralık haberleri).
+const UZUN = 'FURIA CS\'nin resmî PGL Major Singapore 2026 şampiyonluk vlogunda konuşan FalleN, üç şampiyonluk yılına dikkat çekip espri yaptı ve yayında uzun uzun anlattı.';
+const parca = (metin: string) => { const { summary, tweet } = parseNewsDraft(metin); return { summary, tweet }; };
+eq('tırnaksız: uzun ilk paragraf özet', parca(`- Güven: RESMİ\n\n${UZUN}\n\nFalleN: "2036"\n\nSizce?`), { summary: UZUN, tweet: 'FalleN: "2036"\n\nSizce?' });
+eq('tırnaksız: başlıklı', parca('RAKİP ÖNDE\n- Güven: RESMİ\n\nÖzet: Kısa özet.\n\nHazır X taslağı:\nGiriş 🏆\n\nSizce?'), { summary: 'Kısa özet.', tweet: 'Giriş 🏆\n\nSizce?' });
+eq('tırnaksız: özetsiz tweet', parca('- Güven: RESMİ\n\nGiriş 😳\n\nAyrıntı.'), { summary: '', tweet: 'Giriş 😳\n\nAyrıntı.' });
+eq('tek paragraf tweet değildir', parca('- Güven: RESMİ\n\nTek paragraf.'), { summary: 'Tek paragraf.', tweet: null });
+
 const tiresiz = parseNewsDraft('Güven: SÖYLENTİ\nÖneri: BEKLE — henüz erken');
 eq('tiresiz güven', tiresiz.confidence, 'SÖYLENTİ');
 eq('tiresiz öneri', tiresiz.advice, 'BEKLE');

@@ -57,7 +57,7 @@ function SharedTweetItem({ tweet, newsAt, lead, isAdmin }: { tweet: SharedTweet;
   );
 }
 
-/** Eşleşme her gece kendiliğinden kurulur; beklemek istemeyen ya da kaçan buradan bağlanır. */
+/** Eşleşme her gece kendiliğinden kurulur; kaçan tweet buradan bağlanır. */
 export function LinkTweetForm({ newsId }: { newsId: string }) {
   const { pending, error, run } = useNewsAction();
   const [open, setOpen] = useState(false);
@@ -66,7 +66,7 @@ export function LinkTweetForm({ newsId }: { newsId: string }) {
   if (!open) {
     return (
       <Button size="xs" variant="ghost" className="mt-2" onClick={() => setOpen(true)}>
-        <Link2 className="h-3.5 w-3.5" aria-hidden /> Bunu attım
+        <Link2 className="h-3.5 w-3.5" aria-hidden /> Panel tweet&apos;i bulamadıysa bağla
       </Button>
     );
   }
@@ -77,7 +77,7 @@ export function LinkTweetForm({ newsId }: { newsId: string }) {
       </div>
       <Button type="submit" size="sm" variant="secondary" disabled={pending}>{pending ? 'Bağlanıyor…' : 'Bağla'}</Button>
       <p className="w-full text-xs leading-relaxed text-[var(--color-text-muted)]">
-        Haber &quot;Attıklarımız&quot;a geçer, sonucu orada görünür. Yapmasan da olur: panel her gece attıklarını haberlerle kendisi eşleştirir.
+        Genelde gerekmez: panel her gece attıklarını haberlerle kendisi eşleştirir. Ertesi gün haber hâlâ buradaysa linkini yapıştır.
       </p>
       {error && <p role="alert" className="w-full text-xs text-[var(--color-error)]">{error}</p>}
     </form>

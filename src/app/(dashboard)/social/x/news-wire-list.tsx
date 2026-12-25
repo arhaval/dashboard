@@ -100,7 +100,7 @@ function WireRow({ news, day, selected, onSelect }: { news: NewsItem; day: strin
             {news.advice === 'BEKLE' && news.tweets.length === 0 && <span className="text-[var(--color-warning)]">Bekle</span>}
             {news.tweets[0] && (
               <span className="tabular-nums text-[var(--color-text-primary)]">
-                {compactTR(news.tweets[0].impressions)} görüntülenme{news.tweets[0].ratio != null && ` · ${formatRatio(news.tweets[0].ratio)}`}
+                {news.tweets[0].measured ? `${compactTR(news.tweets[0].impressions)} görüntülenme` : 'Sayılar bu gece gelir'}{news.tweets[0].ratio != null && ` · ${formatRatio(news.tweets[0].ratio)}`}
               </span>
             )}
             {rivalFirst && <span className="text-[var(--color-error)]">Rakip önce</span>}

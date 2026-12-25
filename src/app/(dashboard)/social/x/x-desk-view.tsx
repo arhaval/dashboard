@@ -25,7 +25,9 @@ export function XDeskViewPanel({ view, isAdmin, filter, limit }: {
   const more = view.newsCounts[filter] > view.news.length && limit < NEWS_MAX;
   return (
     <div className="space-y-6">
+      {/* Sekme değişince seçim ve "Geri al" çubuğu sıfırlanır. */}
       <NewsDesk
+        key={filter}
         news={view.news}
         openNews={view.openNews}
         counts={view.newsCounts}

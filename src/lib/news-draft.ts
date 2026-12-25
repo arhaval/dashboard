@@ -63,7 +63,7 @@ export interface ParsedDraft {
   advice: DraftAdvice | null;
   /** Etiketlerden sonraki serbest paragraflar. */
   summary: string;
-  /** ``` içindeki atmaya hazır tweet. */
+  /** Atmaya hazır tweet: ``` içinde ya da "X Taslağı:" altında. */
   tweet: string | null;
   /** Hiç ayrıştırılamadıysa ham metin; ekran ona düşer. */
   raw: string;
@@ -76,6 +76,26 @@ const FENCE_RE = /```[a-zA-Z]*\n([\s\S]*?)```/;
 
 /** Baştaki tür damgası: "🔥 VİRAL KLİP — ", "💡 ŞAŞIRTICI OLGU". Haberin parçası değil. */
 const STAMP_RE = /^\s*\p{Extended_Pictographic}[\p{Extended_Pictographic}\uFE0F\u200D\p{Lu}\s&/+]*(?:[—–-]\s*|$)/u;
+
+/** Tırnaksız gelen tweet'in başlığı: "X Taslağı:", "Hazır X taslağı:", "X Taslağı (devam):". */
+const TWEET_HEADING_RE = /^(?:Hazır )?X Taslağı[^:]*:\s*/i;
+const SUMMARY_HEADING_RE = /^Özet:\s*/;
+/** Başlıkta zaten yazan işaret; özetin parçası değil. */
+const RIVAL_RE = /^RAKİP ÖNDE$/;
+/** Başlıksız metinde bundan kısa ilk paragraf tweet'in girişidir, uzunu özettir (gelenler: 57–90 / 126–391). */
+const HOOK_MAX_CHARS = 110;
+
+/** Serbest paragrafları özet ve tweet'e ayırır; ilk günlerin haberlerinde tweet tırnaksızdı. */
+function splitFree(paragraphs: string[], fenced: string | null): { summary: string; tweet: string | null } {
+  const summaryOf = (list: string[]) => list.join('\n').replace(SUMMARY_HEADING_RE, '').trim();
+  if (fenced) return { summary: summaryOf(paragraphs), tweet: fenced };
+  const heading = paragraphs.findIndex((p) => TWEET_HEADING_RE.test(p));
+  const start = heading >= 0 ? heading : paragraphs[0]?.length > HOOK_MAX_CHARS ? 1 : 0;
+  // Tek paragraf haberin kendisidir; tweet sayılmaz.
+  if (heading < 0 && paragraphs.length < 2) return { summary: summaryOf(paragraphs), tweet: null };
+  const tweet = paragraphs.slice(start).join('\n\n').replace(TWEET_HEADING_RE, '').trim();
+  return { summary: summaryOf(paragraphs.slice(0, start)), tweet: tweet || null };
+}
 
 function normalizeLabel(found: string): DraftLabel | null {
   const lower = found.toLocaleLowerCase('tr');
@@ -91,12 +111,12 @@ export function parseNewsDraft(text: string | null | undefined): ParsedDraft {
 
   // Önce hazır tweet'i ayır: içinde ":" geçen satırlar etiket sanılmasın.
   const fence = raw.match(FENCE_RE);
-  const tweet = fence ? fence[1].trim() : null;
   const kalan = fence ? raw.replace(FENCE_RE, '').trim() : raw;
 
   const fields: DraftField[] = [];
   let confidence: string | null = null;
   const serbest: string[] = [];
+  let yeniParagraf = true;
   // Etiketli satır birden fazla satıra taşabiliyor; devamı aynı alana eklenir.
   let acik: DraftField | null = null;
 
@@ -113,10 +133,16 @@ export function parseNewsDraft(text: string | null | undefined): ParsedDraft {
     }
     if (satir.trim() === '') {
       acik = null;
+      yeniParagraf = true;
       continue;
     }
     if (acik) acik.value = `${acik.value} ${satir.trim()}`.trim();
-    else serbest.push(satir);
+    else if (!RIVAL_RE.test(satir.trim())) {
+      const metin = serbest.length === 0 ? satir.replace(STAMP_RE, '') : satir;
+      if (yeniParagraf || serbest.length === 0) serbest.push(metin);
+      else serbest[serbest.length - 1] += `\n${metin}`;
+      yeniParagraf = false;
+    }
   }
 
   const oneri = fields.find((f) => f.label === 'Öneri');
@@ -128,8 +154,7 @@ export function parseNewsDraft(text: string | null | undefined): ParsedDraft {
     ),
     confidence,
     advice,
-    summary: serbest.map((s, i) => (i === 0 ? s.replace(STAMP_RE, '') : s)).join('\n').trim(),
-    tweet,
+    ...splitFree(serbest.filter((s) => s.trim() !== ''), fence ? fence[1].trim() : null),
     raw,
   };
 }

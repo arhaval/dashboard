@@ -79,7 +79,8 @@ export function NewsStory({ news, today, benchmarks, isAdmin, showHeadline, onCo
         {shared ? <SharedTweets news={news} isAdmin={isAdmin} /> : draft.tweet
           ? <DraftTweet text={draft.tweet} tone={confidence?.tone ?? 'neutral'} onCompose={onCompose} />
           : <p className="rounded-[var(--radius-md)] border border-dashed border-[var(--color-border-hover)] px-4 py-3 text-[13px] text-[var(--color-text-muted)]">Bu haber için hazır tweet gelmedi.</p>}
-        {isAdmin && !shared && <LinkTweetForm key={news.id} newsId={news.id} />}
+        {/* Eşleşme gece kendiliğinden kurulur; yalnız "gireceğiz" denip tweet'i bulunamayanda sorulur. */}
+        {isAdmin && !shared && news.decision === 'take' && <LinkTweetForm key={news.id} newsId={news.id} />}
       </div>
 
       {notes.length > 0 && (

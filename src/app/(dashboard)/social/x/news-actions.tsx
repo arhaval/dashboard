@@ -77,7 +77,7 @@ export function UndoBar({ news, decision, onUndone }: {
 }) {
   const { pending, error, run } = useNewsAction();
   return (
-    <div role="status" className="flex items-center gap-3 border-b border-[var(--color-border)] bg-[var(--color-bg-tertiary)] px-4 py-1.5 text-xs text-[var(--color-text-secondary)]">
+    <div role="status" className="flex flex-shrink-0 items-center gap-3 border-b border-[var(--color-border)] bg-[var(--color-bg-tertiary)] px-4 py-1.5 text-xs text-[var(--color-text-secondary)]">
       <span className="min-w-0 flex-1 truncate">
         {error ?? <>{decision === 'take' ? 'Gireceğiz' : 'Geçtik'}: {parseHeadline(news.title).text}</>}
       </span>
