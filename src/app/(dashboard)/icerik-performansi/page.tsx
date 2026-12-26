@@ -32,13 +32,16 @@ export default async function IcerikPerformansiPage() {
   // İçerik bazlı birleştirme skorlu veriyi yeniden sorgulamaz — yukarıda
   // çekilenleri kullanır. Client'a bütün korpus değil, YALNIZCA ilk sayfa iner;
   // filtre/sayfa değişimini fetchContentImpactPage server action'ı karşılar.
-  const impactPage = await contentImpactService.getPage(undefined, { videos, media });
-  // Bağlantı sağlığı: bir platform sessizce kopmuşsa kullanıcı bunu ekranda görsün.
-  const health = await integrationHealthService.getPlatformHealth();
+  // Üçü birbirinden bağımsız; sırayla beklenince sayfa üç gidiş-dönüş bekliyordu.
+  const [impactPage, health, forecastAccuracy] = await Promise.all([
+    contentImpactService.getPage(undefined, { videos, media }),
+    // Bağlantı sağlığı: bir platform sessizce kopmuşsa kullanıcı bunu ekranda görsün.
+    integrationHealthService.getPlatformHealth(),
+    // "Tutar mı?" isabeti: okunamazsa panel boş görünür, sayfa düşmez.
+    contentForecastService.accuracy().catch(() => null),
+  ]);
   // "Ne tutuyor?": aynı skorlu listelerden, ek sorgu yok.
   const works = whatWorks(toPerfItems(videos, media));
-  // "Tutar mı?" isabeti: okunamazsa panel boş görünür, sayfa düşmez.
-  const forecastAccuracy = await contentForecastService.accuracy().catch(() => null);
 
   return (
     <PageShell

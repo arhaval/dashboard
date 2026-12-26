@@ -217,9 +217,11 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
 
   // Realized Transactions tab
   if (activeTab === 'realized') {
-    const users = await userService.getAll();
-    const transactions = await financeService.getAll();
-    const financeStats = await financeService.getStats();
+    const [users, transactions, financeStats] = await Promise.all([
+      userService.getAll(),
+      financeService.getAll(),
+      financeService.getStats(),
+    ]);
 
     return (
       <PageShell
@@ -250,8 +252,6 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
 
   // Completed Payments tab (PAID only, read-only)
   if (activeTab === 'completed') {
-    const users = await userService.getAll();
-
     const filters: { status: PaymentStatus; user_id?: string } = {
       status: 'PAID',
     };
@@ -260,7 +260,10 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
       filters.user_id = params.user_id;
     }
 
-    const payments = await paymentService.getAll(filters);
+    const [users, payments] = await Promise.all([
+      userService.getAll(),
+      paymentService.getAll(filters),
+    ]);
 
     // Toplamlar TÜM ödemeden hesaplanıyor, tablo sayfalanıyor: kümülatif
     // tutarın görünen sayfaya göre değişmesi yanlış olurdu.
@@ -296,8 +299,6 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
   }
 
   // Planned Payments tab (PENDING only, with bulk select)
-  const users = await userService.getAll();
-
   const filters: { status: PaymentStatus; user_id?: string } = {
     status: 'PENDING',
   };
@@ -306,7 +307,8 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
     filters.user_id = params.user_id;
   }
 
-  const [payments, stats] = await Promise.all([
+  const [users, payments, stats] = await Promise.all([
+    userService.getAll(),
     paymentService.getAll(filters),
     paymentService.getStats(),
   ]);

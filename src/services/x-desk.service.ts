@@ -165,15 +165,6 @@ export interface XLearned {
   lessons: XLesson[];
 }
 
-/** GEÇİCİ: getView'un içindeki adımların süresi (/api/ingest/hiz okur). */
-export const sonOlcum: Record<string, number> = {};
-async function izle<T>(ad: string, is: Promise<T> | (() => T)): Promise<T> {
-  const t0 = performance.now();
-  const sonuc = typeof is === 'function' ? (is as () => T)() : await is;
-  sonOlcum[ad] = Math.round(performance.now() - t0);
-  return sonuc;
-}
-
 export const xDeskService = {
   async getView(
     now: Date = new Date(),
@@ -193,11 +184,11 @@ export const xDeskService = {
       // Gece yüklemesinin anı: hangi günün ölçüldüğünü bu söyler. Eskiden
       // tek başına bekleniyordu (54 ms); artık diğerleriyle birlikte geliyor,
       // haftalık satır da ona bağlı olmasın diye SON İKİ hafta çekiliyor.
-      izle('a updatedAt', tweetsUpdatedAt(db)),
-      izle('b allTweets', allTweets(db, learnStart)),
+      tweetsUpdatedAt(db),
+      allTweets(db, learnStart),
       // Karar verilmiş haberler listeden çıkar ama kaybolmaz: süzgeçle
       // geri gelir. "Nelerden kaçtık" sorusunun cevabı burada duruyor.
-      izle('c newsList', newsList(db, filter, today, limit)),
+      newsList(db, filter, today, limit),
       // Haftanın toplamı X'in kendi rakamı; tweet'lerden toplamak panelde
       // ikinci bir sayı doğuruyordu (Haftalık giriş 73.882 derken masa 74.922).
       // Silinen tweet'ler ve erişemediğimiz gösterimler yüzünden ikisi hiçbir
@@ -209,9 +200,9 @@ export const xDeskService = {
         .lte('week_start', weekStartOf(today))
         .order('week_start', { ascending: false })
         .limit(2),
-      izle('d newsCounts', newsCountsOf(db, today)),
+      newsCountsOf(db, today),
       openId ? newsById(db, openId) : Promise.resolve(null),
-      izle('e recentNewsTexts', recentNewsTexts(db)),
+      recentNewsTexts(db),
     ]);
 
     const latestDay = updatedAt ? measuredDay(updatedAt) : today;
@@ -219,11 +210,11 @@ export const xDeskService = {
     const weekRow = (weekRows.data ?? []).find((r) => r.week_start === weekStartOf(latestDay));
 
     const tweets = tweetRows;
-    const scored = await izle('f scoreTweets', () => scoreTweets(tweets, now.getTime()));
+    const scored = scoreTweets(tweets, now.getTime());
 
-    const shared = await izle('g sharedTweets', () => sharedTweets(tweets, scored));
-    const model = await izle('h learn+ratePosts', () => ogren(tweets, updatedAt, now.getTime()));
-    const forecastOf = await izle('i newsForecaster', () => newsForecaster(model, recentNews));
+    const shared = sharedTweets(tweets, scored);
+    const model = ogren(tweets, updatedAt, now.getTime());
+    const forecastOf = newsForecaster(model, recentNews);
     const toItem = (r: Record<string, unknown>) => toNewsItem(r, shared, forecastOf);
 
     const recentDays = Array.from({ length: RECENT_DAYS }, (_, i) => addDaysISO(latestDay, i - RECENT_DAYS + 1));
@@ -256,20 +247,20 @@ export const xDeskService = {
         best: bestTweet(scored, weekFrom, weekTo),
         mostViewed: mostViewedTweet(scored, weekFrom, weekTo),
       },
-      topics: await izle('j topicSections', () => topicSections(scored)),
-      news: await izle('k news.map', () => ideaRows.map(toItem)),
+      topics: topicSections(scored),
+      news: ideaRows.map(toItem),
       newsCounts,
       openNews: openNews && toItem(openNews),
-      impact: await izle('l linkImpact', () => linkImpact(scored, newsCounts.firstAt)),
+      impact: linkImpact(scored, newsCounts.firstAt),
       learned: model && { sample: model.sample, accuracy: model.accuracy, lessons: lessons(model) },
-      benchmarks: await izle('m benchmarks', () => buildBenchmarks(
+      benchmarks: buildBenchmarks(
         tweets.filter((t) => trDayOf(t.posted_at) >= windowStart).map((t) => ({
           text: t.text,
           impressions: t.impressions,
           has_media: t.has_media,
           post_type: t.post_type,
         }))
-      )),
+      ),
     };
   },
 };
