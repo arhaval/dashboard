@@ -18,7 +18,7 @@ import {
   TOPIC_GROUP_LABELS,
   type TopicGroup,
 } from '@/constants/content-topics';
-import { median, mentionsTopic } from '@/lib/what-works';
+import { median, prepareForTopics, preparedMentionsTopic } from '@/lib/what-works';
 import { trDayOf } from '@/lib/utils/dates';
 
 export type XPostType = 'normal' | 'reply' | 'quote';
@@ -390,8 +390,11 @@ export function xGroups(scored: ScoredTweet[]): XGroupStat[] {
     out.push(statOf(`media:${m}`, MEDIA_TYPE_LABELS[m], 'Medya', scored.filter((t) => t.media_type === m)));
   }
 
+  // Her tweet'in metni BİR KEZ hazırlanır, sonra 25 konuya karşı sınanır.
+  // Konu başına yeniden normalleştirmek 1.065 tweet'te 173 ms ediyordu.
+  const hazir = scored.map((t) => prepareForTopics(t.text));
   for (const konu of CONTENT_TOPICS) {
-    const esleyen = scored.filter((t) => mentionsTopic(t.text, konu));
+    const esleyen = scored.filter((_, i) => preparedMentionsTopic(hazir[i], konu));
     out.push(statOf(`topic:${konu.key}`, konu.label, 'Konu', esleyen, konu.group));
   }
 

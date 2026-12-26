@@ -113,9 +113,26 @@ export function median(values: number[]): number {
 const SHORT_TERM = 4;
 
 /** Metin konuya değiyor mu: terim kelime başından; kısa terim tam kelime. */
+/**
+ * Metni konu aramasına hazırlar. Aynı metin birçok konuya karşı sınanıyor;
+ * normalleştirme pahalı olduğu için bir kez yapılıp saklanır.
+ *
+ * Ölçüm (2026-12-26): 1.065 tweet × 25 konu, her çağrıda yeniden
+ * normalleştirilince 173 ms sürüyordu — X Masası'nın en yavaş ikinci işi.
+ */
+export function prepareForTopics(text: string): string {
+  return ` ${normalize(text).replace(/[^a-z0-9]+/g, ' ')} `;
+}
+
+/** Hazırlanmış metin konuya değiyor mu. */
+export function preparedMentionsTopic(prepared: string, topic: Pick<ContentTopic, 'terms'>): boolean {
+  return topic.terms.some((term) =>
+    term.length <= SHORT_TERM ? prepared.includes(` ${term} `) : prepared.includes(` ${term}`)
+  );
+}
+
 export function mentionsTopic(text: string, topic: Pick<ContentTopic, 'terms'>): boolean {
-  const t = ` ${normalize(text).replace(/[^a-z0-9]+/g, ' ')} `;
-  return topic.terms.some((term) => (term.length <= SHORT_TERM ? t.includes(` ${term} `) : t.includes(` ${term}`)));
+  return preparedMentionsTopic(prepareForTopics(text), topic);
 }
 
 interface Rated extends PerfItem { ratio: number }
