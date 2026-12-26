@@ -87,11 +87,19 @@ export function ratePosts(rows: TweetRow[], now: number = Date.now()): RatedPost
     .map((t) => ({ text: t.text, at: Date.parse(t.posted_at), views: t.impressions as number }))
     .filter((t) => t.at <= now - SETTLE_HOURS * HOUR_MS)
     .sort((a, b) => a.at - b.at);
-  return posts.flatMap((t, i) => {
-    const before = posts.slice(0, i).filter((p) => p.at < t.at - SETTLE_HOURS * HOUR_MS).slice(-LEVEL_WINDOW);
+  // Gönderiler zamana göre sıralı, "sonucu belli olanlar" sınırı da ileri
+  // gidiyor: her gönderi için baştan taramak yerine sınır tek yönde kayar.
+  // (Eskiden her gönderide bütün geçmiş yeniden süzülüyordu.)
+  const out: RatedPost[] = [];
+  let sinir = 0;
+  for (const t of posts) {
+    const once = t.at - SETTLE_HOURS * HOUR_MS;
+    while (sinir < posts.length && posts[sinir].at < once) sinir += 1;
+    const before = posts.slice(Math.max(0, sinir - LEVEL_WINDOW), sinir);
     const level = before.length >= LEVEL_MIN ? median(before.map((p) => p.views)) : 0;
-    return level > 0 ? [{ text: t.text, parts: partsOf(t.text), at: t.at, ratio: t.views / level }] : [];
-  });
+    if (level > 0) out.push({ text: t.text, parts: partsOf(t.text), at: t.at, ratio: t.views / level });
+  }
+  return out;
 }
 
 interface PartEffect {
@@ -172,14 +180,24 @@ const MATCH_DAY = ['mac', 'skor'].map((k) => TRAIT_PREFIX + k);
  */
 export function learn(posts: RatedPost[]): XModel | null {
   if (posts.length < LEARN_MIN) return null;
+  // Sınama yalnız SON tweet'leri gösteriyor (`accuracy` son 100'ü alır), ama
+  // model baştan beri her 15 tweet'te yeniden kuruluyordu: 640 gönderide 43
+  // kurulum, X Masası'nın açılışında 390 ms. Sondan başlanır, yeter sayıya
+  // ulaşınca durulur; gösterilen sonuç aynı.
   const tested: { score: number; ratio: number }[] = [];
-  for (let i = 0; i < posts.length; i += REFIT_EVERY) {
+  const bloklar: number[] = [];
+  for (let i = 0; i < posts.length; i += REFIT_EVERY) bloklar.push(i);
+  for (const i of bloklar.reverse()) {
     const known = posts.filter((p) => p.at < posts[i].at - SETTLE_HOURS * HOUR_MS);
-    if (known.length < LEARN_MIN) continue;
+    // Daha erken blokta geçmiş daha da az; aramaya devam etmenin anlamı yok.
+    if (known.length < LEARN_MIN) break;
     const effects = learnEffects(known);
+    const blok: { score: number; ratio: number }[] = [];
     for (const p of posts.slice(i, i + REFIT_EVERY)) {
-      if (!MATCH_DAY.some((k) => p.parts.includes(k))) tested.push({ score: scoreOf(p.parts, effects), ratio: p.ratio });
+      if (!MATCH_DAY.some((k) => p.parts.includes(k))) blok.push({ score: scoreOf(p.parts, effects), ratio: p.ratio });
     }
+    tested.unshift(...blok);
+    if (tested.length >= ACCURACY_LAST) break;
   }
   return { effects: learnEffects(posts), sample: posts.length, accuracy: tested.length >= ACCURACY_LAST ? accuracyOf(tested.slice(-ACCURACY_LAST)) : [] };
 }
