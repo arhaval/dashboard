@@ -5,7 +5,7 @@
  * 150-750 ms, Vercel'in fra1 bölgesinden çok daha az. Ölçüm bitince bu dosya
  * silinecek.
  *
- *   GET /api/tani/hiz   Authorization: Bearer <INGEST_TOKEN>
+ *   GET /api/ingest/hiz   Authorization: Bearer <INGEST_TOKEN>
  */
 
 import { denyIngest } from '@/lib/ingest-auth';
