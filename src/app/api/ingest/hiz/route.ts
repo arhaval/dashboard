@@ -11,7 +11,7 @@
 import { denyIngest } from '@/lib/ingest-auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { daysAgoTR } from '@/lib/utils/dates';
-import { allTweets, xDeskService } from '@/services/x-desk.service';
+import { allTweets, sonOlcum, xDeskService } from '@/services/x-desk.service';
 import { videoPerformanceService } from '@/services/video-performance.service';
 import { instagramPerformanceService } from '@/services/instagram-performance.service';
 import { workItemService } from '@/services/work-item.service';
@@ -75,5 +75,6 @@ export async function GET(request: Request) {
   return Response.json({
     bolge: process.env.VERCEL_REGION ?? 'yerel',
     olcumler: Object.fromEntries(olcumler),
+    getViewIcinde: sonOlcum,
   });
 }
