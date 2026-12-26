@@ -435,34 +435,23 @@ export async function allTweets(
   windowStart: string
 ): Promise<TweetRow[]> {
   const SAYFA = 1000;
-  const bas = `${windowStart}T00:00:00+03:00`;
-
-  const sayfa = (n: number) =>
-    db
+  const hepsi: TweetRow[] = [];
+  // Sayfalar sırayla. Önce sayıp hepsini birlikte çekmeyi de denedik
+  // (26 Ara 2026): sayma sorgusunun kendisi bir gidiş-dönüş olduğu için
+  // 180 günde iki sayfa eden veride kazanç çıkmadı (1.007 ms / 991 ms).
+  for (let bas = 0; ; bas += SAYFA) {
+    const { data, error } = await db
       .from('x_posts')
       .select(
         'tweet_id, tweet_url, text, posted_at, post_type, is_thread, has_media, media_type, impressions, likes, replies, reposts, quotes, bookmarks, news_id, news_match'
       )
       // Pencere TR gününe göre.
-      .gte('posted_at', bas)
+      .gte('posted_at', `${windowStart}T00:00:00+03:00`)
       .order('posted_at', { ascending: false })
-      .range(n * SAYFA, (n + 1) * SAYFA - 1);
-
-  // Kaç sayfa olduğunu önce say, sonra hepsini BİRLİKTE çek.
-  // Sayfaları sırayla çekmek sayfa başına ~200 ms gidiş-dönüş ekliyordu;
-  // masa 1.100 tweet'le iki sayfa demek ve bu tek başına yarım saniyeydi.
-  const { count } = await db
-    .from('x_posts')
-    .select('tweet_id', { count: 'exact', head: true })
-    .gte('posted_at', bas);
-
-  const sayfaSayisi = Math.max(1, Math.ceil((count ?? 0) / SAYFA));
-  const sonuclar = await Promise.all(Array.from({ length: sayfaSayisi }, (_, i) => sayfa(i)));
-
-  const hepsi: TweetRow[] = [];
-  for (const { data, error } of sonuclar) {
+      .range(bas, bas + SAYFA - 1);
     if (error) break;
     hepsi.push(...((data ?? []) as TweetRow[]));
+    if (!data || data.length < SAYFA) break;
   }
   return hepsi;
 }
