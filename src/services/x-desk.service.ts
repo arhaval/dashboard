@@ -187,11 +187,13 @@ export const xDeskService = {
     const today = todayTR(now);
     const windowStart = daysAgoTR(WINDOW_DAYS, now);
     const learnStart = daysAgoTR(LEARN_DAYS, now);
-    const updatedAt = await izle('a updatedAt', tweetsUpdatedAt(db));
-    const latestDay = updatedAt ? measuredDay(updatedAt) : today;
 
-    const [tweetRows, ideaRows, { data: weekRow }, newsCounts, openNews, recentNews] =
+    const [updatedAt, tweetRows, ideaRows, weekRows, newsCounts, openNews, recentNews] =
       await Promise.all([
+      // Gece yüklemesinin anı: hangi günün ölçüldüğünü bu söyler. Eskiden
+      // tek başına bekleniyordu (54 ms); artık diğerleriyle birlikte geliyor,
+      // haftalık satır da ona bağlı olmasın diye SON İKİ hafta çekiliyor.
+      izle('a updatedAt', tweetsUpdatedAt(db)),
       izle('b allTweets', allTweets(db, learnStart)),
       // Karar verilmiş haberler listeden çıkar ama kaybolmaz: süzgeçle
       // geri gelir. "Nelerden kaçtık" sorusunun cevabı burada duruyor.
@@ -202,20 +204,25 @@ export const xDeskService = {
       // zaman birebir tutmaz; hangisinin doğru sayıldığı tek yerde kalmalı.
       db
         .from('social_weekly_metrics')
-        .select('metrics')
-        .eq('week_start', weekStartOf(latestDay))
+        .select('week_start, metrics')
         .eq('platform', 'X')
-        .maybeSingle(),
+        .lte('week_start', weekStartOf(today))
+        .order('week_start', { ascending: false })
+        .limit(2),
       izle('d newsCounts', newsCountsOf(db, today)),
       openId ? newsById(db, openId) : Promise.resolve(null),
       izle('e recentNewsTexts', recentNewsTexts(db)),
     ]);
 
+    const latestDay = updatedAt ? measuredDay(updatedAt) : today;
+    // Ölçülen gün ya bugün ya dün; haftası da son iki haftadan biri.
+    const weekRow = (weekRows.data ?? []).find((r) => r.week_start === weekStartOf(latestDay));
+
     const tweets = tweetRows;
     const scored = await izle('f scoreTweets', () => scoreTweets(tweets, now.getTime()));
 
     const shared = await izle('g sharedTweets', () => sharedTweets(tweets, scored));
-    const model = await izle('h learn+ratePosts', () => learn(ratePosts(tweets, now.getTime())));
+    const model = await izle('h learn+ratePosts', () => ogren(tweets, updatedAt, now.getTime()));
     const forecastOf = await izle('i newsForecaster', () => newsForecaster(model, recentNews));
     const toItem = (r: Record<string, unknown>) => toNewsItem(r, shared, forecastOf);
 
@@ -266,6 +273,20 @@ export const xDeskService = {
     };
   },
 };
+
+/**
+ * Öğrenilen model sunucuda saklanır: yalnız gece yüklemesiyle değişir
+ * (ölçülmemiş tweet zaten öğrenmeye girmiyor), ama masa açıkken iki dakikada
+ * bir tazelendiği için her seferinde baştan kuruluyordu — açılış başına 168 ms.
+ * Anahtar yükleme anı ve tweet sayısı; ikisi de aynıysa hesap tekrarlanmaz.
+ */
+let ogrenilen: { anahtar: string; model: ReturnType<typeof learn> } | null = null;
+
+function ogren(tweets: TweetRow[], updatedAt: string | null, now: number): ReturnType<typeof learn> {
+  const anahtar = `${updatedAt ?? '-'}:${tweets.length}`;
+  if (ogrenilen?.anahtar !== anahtar) ogrenilen = { anahtar, model: learn(ratePosts(tweets, now)) };
+  return ogrenilen.model;
+}
 
 /** Haberin puanı bu kadar son haberle kıyaslanır. */
 const COMPARE_NEWS = 150;
