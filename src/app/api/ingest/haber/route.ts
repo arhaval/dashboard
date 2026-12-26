@@ -80,14 +80,15 @@ export async function POST(request: Request) {
   // Telefona bildirim. Haber bozulabilir bir şey — sabah panele bakana kadar
   // beklemek çoğu haberi kaçırmak demek.
   //
-  // Yalnız yönetici: Grok saat başı tarıyor ve hacim sınırı yok, günde
-  // 20-30 bildirim çıkabilir. Bu yükü ekibin tamamına dağıtmak bildirimleri
-  // kapattırır; kime gideceği hacim görülünce genişletilir.
+  // Yönetici ve Haber rolü. Ekibin TAMAMINA gitmiyor: Grok saat başı tarıyor
+  // ve hacim sınırı yok, günde 20-30 bildirim çıkabilir — masayla işi olmayan
+  // kişi bu yükte bildirimleri kapatır. Haber rolünün tek işi bu masa.
   //
   // notify kendi hatasını yutar: bildirim gönderilememesi haberin
   // kaydedilmesini geçersiz kılmaz.
   await notificationService.notify({
-    roles: ['ADMIN'],
+    // Haber rolünün tek işi bu masa; haberi ilk duyması gereken o.
+    roles: ['ADMIN', 'NEWS'],
     title: 'Yeni haber',
     body: title,
     // Doğrudan o haberin penceresine açılır: bildirime basan kişi listede
