@@ -185,6 +185,37 @@ export const paymentService = {
   },
 
   /**
+   * İşe bağlı olmayan ödeme: prim, elden kapama, eski borç.
+   *
+   * RPC hem ödeme kaydını (ÖDENDİ) hem defter satırını açar; iş kalemi
+   * bağlanmaz. Yetki, kendine ödeme ve tutar denetimi RPC'nin içinde.
+   */
+  async createDirect(input: {
+    userId: string;
+    adminUserId: string;
+    amount: number;
+    paymentDate: string;
+    notes?: string;
+  }): Promise<{ paymentId: string | null; error?: string }> {
+    const supabase = await createClient();
+
+    const { data, error } = await supabase.rpc('rpc_create_direct_payment', {
+      p_admin_user_id: input.adminUserId,
+      p_target_user_id: input.userId,
+      p_amount: input.amount,
+      p_payment_date: input.paymentDate,
+      p_notes: input.notes || null,
+    });
+
+    if (error) {
+      console.error('Elden ödeme açılamadı:', error.message);
+      return { paymentId: null, error: error.message };
+    }
+
+    return { paymentId: data as string };
+  },
+
+  /**
    * Mark payment as paid and create transaction record
    * Uses atomic RPC - all-or-nothing operation
    */

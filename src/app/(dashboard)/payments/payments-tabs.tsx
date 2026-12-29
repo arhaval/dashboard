@@ -2,15 +2,15 @@
 
 /**
  * Payments Tabs Component
- * Switches between Planned Payments, Completed Payments, and Realized Transactions
+ * Ödenecekler / Planlanan / Yapılan arasında geçer.
  */
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Tabs } from '@/components/ui/tabs';
 import { tr } from '@/lib/i18n';
-import { CreditCard, CheckCircle, ListChecks, Receipt } from 'lucide-react';
+import { CreditCard, CheckCircle, ListChecks } from 'lucide-react';
 
-type TabType = 'due' | 'planned' | 'completed' | 'realized';
+type TabType = 'due' | 'planned' | 'completed';
 
 interface PaymentsTabsProps {
   activeTab: TabType;
@@ -47,11 +47,6 @@ export function PaymentsTabs({ activeTab }: PaymentsTabsProps) {
       id: 'completed' as TabType,
       label: tr.payment.tabs.completed,
       icon: CheckCircle,
-    },
-    {
-      id: 'realized' as TabType,
-      label: tr.payment.tabs.realized,
-      icon: Receipt,
     },
   ];
 

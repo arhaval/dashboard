@@ -1,5 +1,6 @@
 /**
- * 20261219_payment_rpc_guard.sql'in gerçek Postgres'te doğrulaması.
+ * Ödeme işlevlerinin gerçek Postgres'te doğrulaması:
+ * 20261219_payment_rpc_guard.sql + 20261230_odeme_defteri.sql.
  *
  *   pnpm check:payment-sql
  *
@@ -42,9 +43,12 @@ async function main() {
     INSERT INTO work_items VALUES ('${work(1)}','${USER}','APPROVED',100,NULL,NULL), ('${work(2)}','${USER}','APPROVED',250,400,'${work(9)}'),
       ('${work(3)}','${USER}','APPROVED',50,NULL,NULL);
   `);
-  const migration = readFileSync(join(process.cwd(), 'supabase/migrations/20261219_payment_rpc_guard.sql'), 'utf8');
-  await db.exec(migration);
-  await db.exec(migration);
+  // İkisi de iki kez çalıştırılır: migration'lar yeniden çalıştırılabilir olmalı.
+  for (const dosya of ['20261219_payment_rpc_guard.sql', '20261230_odeme_defteri.sql']) {
+    const migration = readFileSync(join(process.cwd(), 'supabase/migrations', dosya), 'utf8');
+    await db.exec(migration);
+    await db.exec(migration);
+  }
 
   const as = (id: string) => db.query(`SELECT set_config('test.uid', $1, false)`, [id]);
   const rows = async <T>(sql: string, params: unknown[] = []) => (await db.query<T>(sql, params)).rows;
@@ -76,12 +80,38 @@ async function main() {
   eq('ödenen işler PAID olur, diğeri kalır', await rows('SELECT status FROM work_items ORDER BY id'), [{ status: 'PAID' }, { status: 'PAID' }, { status: 'APPROVED' }]);
   eq('deftere gider ve dış ortak geliri düşer', await rows('SELECT type, amount::int AS amount FROM transactions ORDER BY type'),
     [{ type: 'EXPENSE', amount: 350 }, { type: 'INCOME', amount: 400 }]);
+  eq('kategoriler Türkçe (kırılımda ayrı satır olmasın)',
+    await rows('SELECT category FROM transactions WHERE payment_id = $1 ORDER BY type', [second]),
+    [{ category: 'Ekip Ödemeleri' }, { category: 'Ekstra İşler' }]);
+  eq('defter satırı ödemenin tarihini alır', await rows(
+    'SELECT (count(*) FILTER (WHERE t.transaction_date = p.payment_date))::int AS n FROM transactions t JOIN payments p ON p.id = t.payment_id WHERE p.id = $1', [second]), [{ n: 2 }]);
   eq('aynı ödeme ikinci kez ödenemez', await fails(() => pay(second)), true);
 
   await as(USER);
   await db.exec('SET ROLE authenticated');
   eq('çalışan yalnız kendisine yapılan ödemeyi görür, geliri görmez', await rows('SELECT type FROM transactions'), [{ type: 'EXPENSE' }]);
   await db.exec('RESET ROLE');
+
+  // ── İşe bağlı olmayan ödeme ──────────────────────────────────────────────
+  const direct = (admin: string, target: string, amount: number, date: string, notes: string | null = null) =>
+    rows<{ id: string }>('SELECT rpc_create_direct_payment($1, $2, $3, $4, $5) AS id', [admin, target, amount, date, notes]);
+
+  await as(USER);
+  eq('çalışan elden ödeme açamaz', await fails(() => direct(ADMIN, USER, 500, '2026-02-02')), true);
+
+  await as(ADMIN);
+  eq('yönetici kendine ödeme yazamaz', await fails(() => direct(ADMIN, ADMIN, 500, '2026-02-02')), true);
+  eq('sıfır ya da eksi tutar reddedilir', await fails(() => direct(ADMIN, USER, 0, '2026-02-02')), true);
+  eq('gelecek tarih reddedilir', await fails(() => direct(ADMIN, USER, 500, '2099-01-01')), true);
+
+  const elden = (await direct(ADMIN, USER, 2500, '2026-06-24', 'Haziran kapanışı'))[0].id;
+  eq('ödeme ÖDENDİ olarak açılır', await rows('SELECT amount::int AS amount, status, payment_date::text AS d FROM payments WHERE id = $1', [elden]),
+    [{ amount: 2500, status: 'PAID', d: '2026-06-24' }]);
+  eq('iş kalemi bağlanmaz', await rows('SELECT count(*)::int AS n FROM payment_items WHERE payment_id = $1', [elden]), [{ n: 0 }]);
+  eq('defter satırı ödemenin tarihiyle ve Türkçe kategoriyle yazılır',
+    await rows('SELECT type, category, amount::int AS amount, description, transaction_date::text AS d FROM transactions WHERE payment_id = $1', [elden]),
+    [{ type: 'EXPENSE', category: 'Ekip Ödemeleri', amount: 2500, description: 'Haziran kapanışı', d: '2026-06-24' }]);
+  eq('iş durumları değişmez', await rows("SELECT count(*)::int AS n FROM work_items WHERE status = 'APPROVED'"), [{ n: 1 }]);
 
   if (failures.length) { console.error(`✗ payment-sql: ${failures.length} hata\n  - ${failures.join('\n  - ')}`); process.exit(1); }
   console.log(`✓ payment-sql: ${passed} kontrol geçti`);

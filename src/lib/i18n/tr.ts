@@ -145,15 +145,6 @@ export const tr = {
       due: 'Ödenecekler',
       planned: 'Planlanan Ödemeler',
       completed: 'Yapılan Ödemeler',
-      realized: 'Gerçekleşen İşlemler',
-    },
-    realized: {
-      title: 'Gerçekleşen İşlemler',
-      subtitle: 'Gelir ve gider işlemlerini kaydedin',
-      addTransaction: 'İşlem Ekle',
-      noTransactions: 'Gerçekleşen işlem bulunamadı',
-      selectUser: 'Kullanıcı Seçin (Opsiyonel)',
-      userOptional: 'İlgili Ekip Üyesi (Opsiyonel)',
     },
   },
 

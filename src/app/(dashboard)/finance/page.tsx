@@ -27,6 +27,8 @@ import { FinanceExportButtons } from './export-buttons';
 import { PnlSection } from './pnl-section';
 import { DebtsSection } from './debts-section';
 import { TransactionsTable } from './transactions-table';
+import { AddTransactionButton } from './add-transaction-modal';
+import { todayTR } from '@/lib/utils/dates';
 
 const TREND_MONTHS = 12;
 
@@ -53,8 +55,6 @@ export default async function FinancePage({ searchParams }: PageProps) {
 
   // Varsayılan: içinde bulunulan ay (Türkiye saatiyle) — "son kayıtlı ay" değil.
   const thisMonth = currentMonthTR();
-  const recorded = await financeService.getAvailableMonths();
-  const months = recorded.includes(thisMonth) ? recorded : [thisMonth, ...recorded];
   const activeMonth = params.month && /^\d{4}-\d{2}$/.test(params.month) ? params.month : thisMonth;
 
   const filters: { type?: TransactionType; category?: string; date_from: string; date_before: string } = {
@@ -66,7 +66,9 @@ export default async function FinancePage({ searchParams }: PageProps) {
   }
   if (params.category) filters.category = params.category;
 
-  const [pnl, payables, receivables, transactions, stats, categories, trend] = await Promise.all([
+  const [recorded, users, pnl, payables, receivables, transactions, stats, categories, trend] = await Promise.all([
+    financeService.getAvailableMonths(),
+    userService.getAll(),
     financeOverviewService.getPnl(activeMonth),
     financeOverviewService.getPayables(),
     financeOverviewService.getReceivables(),
@@ -75,6 +77,9 @@ export default async function FinancePage({ searchParams }: PageProps) {
     financeService.getCategories(),
     financeService.getMonthlyTrend(TREND_MONTHS),
   ]);
+
+  const months = recorded.includes(thisMonth) ? recorded : [thisMonth, ...recorded];
+  const ledgerUsers = users.filter((u) => u.is_active !== false).map((u) => ({ id: u.id, name: u.full_name }));
 
   // Yalnızca tablo sayfalanır; dışa aktarma ayın tüm kayıtlarıyla çalışır.
   const paged = paginate(transactions, parsePage(params.sayfa));
@@ -98,7 +103,9 @@ export default async function FinancePage({ searchParams }: PageProps) {
         <DebtsSection payables={payables} receivables={receivables} />
 
         <section>
-          <SectionHead title="Hareketler" chip={monthLabel(activeMonth)} />
+          <SectionHead title="Hareketler" chip={monthLabel(activeMonth)}>
+            <AddTransactionButton users={ledgerUsers} today={todayTR()} />
+          </SectionHead>
           <FinanceFilters
             currentType={params.type}
             currentCategory={params.category}

@@ -29,7 +29,7 @@ const TEXT: Record<Kind, { open: string; title: string; hint: string; date: stri
     ],
   },
   expense: {
-    open: 'Gider ekle', title: 'Planlanan gider', hint: 'Yaklaşan ama henüz ödenmemiş gider', date: 'Son ödeme tarihi',
+    open: 'Gider planla', title: 'Planlanan gider', hint: 'Yaklaşan ama henüz ödenmemiş gider', date: 'Son ödeme tarihi',
     titlePlaceholder: 'Örn. Sunucu faturası',
     categories: ['Ekipman', 'Sunucu / Altyapı', 'Pazarlama', 'Ödül / Ödeme', 'Etkinlik', 'Lisans / Yazılım', 'Diğer']
       .map((c) => ({ value: c, label: c })),

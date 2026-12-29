@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { paymentService, workItemService } from '@/services';
 import { MAX_SETTLE_ITEMS, planSettlement } from '@/lib/payables';
 import { notificationService } from '@/services/notification.service';
+import { todayTR } from '@/lib/utils/dates';
 
 interface ActionResult {
   success: boolean;
@@ -133,6 +134,41 @@ export async function settleWorkItems(input: z.input<typeof settleSchema>): Prom
     return { success: false, error: 'Ödeme kaydı açıldı ama ödendi işaretlenemedi. "Planlanan Ödemeler" sekmesinden tamamla.' };
   }
   await notifyPaymentPaid(payment.id);
+  return { success: true };
+}
+
+const directSchema = z.object({
+  userId: z.uuid(),
+  amount: z.number().positive().max(1_000_000),
+  // Gelecek tarih RPC'de de reddedilir; burada hata mesajı Türkçe çıksın diye.
+  paymentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  notes: z.string().max(300).optional(),
+});
+
+/**
+ * İşe bağlı olmayan ödeme: prim, elden kapama, eski borç.
+ *
+ * Ödemeyi YAPILMIŞ olarak kaydeder — panel olmuş bir ödemeyi yazıyor, plan
+ * tutmuyor. Defter satırını da RPC açar, bu yüzden tek adım.
+ */
+export async function createDirectPayment(input: z.input<typeof directSchema>): Promise<ActionResult> {
+  const adminCheck = await verifyAdmin();
+  if (!adminCheck.isAdmin || !adminCheck.userId) return { success: false, error: adminCheck.error };
+
+  const parsed = directSchema.safeParse(input);
+  if (!parsed.success) return { success: false, error: 'Tutar ya da tarih geçersiz.' };
+  const { userId, amount, paymentDate, notes } = parsed.data;
+
+  if (paymentDate > todayTR()) return { success: false, error: 'Gelecek tarihli ödeme kaydedilemez.' };
+  if (userId === adminCheck.userId) return { success: false, error: 'Kendine ödeme yazamazsın.' };
+
+  const created = await paymentService.createDirect({ userId, adminUserId: adminCheck.userId, amount, paymentDate, notes });
+  if (!created.paymentId) {
+    return { success: false, error: 'Ödeme kaydedilemedi, hiçbir şey değişmedi. Tekrar dene.' };
+  }
+
+  revalidateMoney();
+  await notifyPaymentPaid(created.paymentId);
   return { success: true };
 }
 

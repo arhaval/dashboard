@@ -11,6 +11,8 @@ import { createClient } from '@/lib/supabase/server';
 import { financeOverviewService } from '@/services/finance-overview.service';
 import { sponsorService } from '@/services/sponsor.service';
 import { cashFlowService } from '@/services/cash-flow.service';
+import { financeService } from '@/services/finance.service';
+import { CATEGORIES_BY_TYPE } from '@/constants';
 import { todayTR } from '@/lib/utils/dates';
 
 interface ActionResult {
@@ -32,6 +34,46 @@ function revalidateFinance() {
   revalidatePath('/finance');
   revalidatePath('/sponsorluklar');
   revalidatePath('/');
+}
+
+const ledgerSchema = z.object({
+  type: z.enum(['INCOME', 'EXPENSE']),
+  category: z.string().min(1).max(60),
+  amount: z.number().positive().max(10_000_000),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  description: z.string().max(300).optional(),
+  userId: z.uuid().optional(),
+});
+
+/**
+ * Gerçekleşen gelir / gider: deftere doğrudan yazılan kayıt.
+ *
+ * Eskiden bu form Ödemeler sayfasının "Gerçekleşen" sekmesindeydi, oysa
+ * yazdığı defter Finans'ta duruyordu: iki yerde bir iş. Kategori listesi tek
+ * kaynaktan (`CATEGORIES_BY_TYPE`) gelir; uymayan kategori yazılamaz.
+ */
+export async function createTransactionAction(input: z.input<typeof ledgerSchema>): Promise<ActionResult> {
+  if (!(await adminId())) return { success: false, error: 'Yetkisiz erişim.' };
+
+  const parsed = ledgerSchema.safeParse(input);
+  if (!parsed.success) return { success: false, error: 'Tutar, tarih ya da kategori geçersiz.' };
+  const { type, category, amount, date, description, userId } = parsed.data;
+
+  if (!CATEGORIES_BY_TYPE[type].includes(category)) {
+    return { success: false, error: 'Kategori bu kayıt türüne uymuyor.' };
+  }
+  if (date > todayTR()) return { success: false, error: 'Gelecek tarihli kayıt deftere yazılmaz; planlanan gider olarak ekle.' };
+
+  const created = await financeService.create({
+    type, category, amount, transaction_date: date,
+    description: description || undefined,
+    user_id: userId || undefined,
+  });
+  if (!created) return { success: false, error: 'Kayıt açılamadı, tekrar dene.' };
+
+  revalidateFinance();
+  revalidatePath('/payments');
+  return { success: true };
 }
 
 const collectSchema = z.object({

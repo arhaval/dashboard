@@ -2,7 +2,8 @@
  * Payments Page
  * Lists all payments (Server Component)
  * Admin-only access (enforced by RLS)
- * Four tabs: Payables (default), Planned Payments (PENDING), Completed Payments (PAID), Realized Transactions
+ * Üç sekme: Ödenecekler (varsayılan), Planlanan Ödemeler (PENDING), Yapılan Ödemeler (PAID).
+ * Defter (gerçekleşen gelir/gider) Finans sayfasındadır.
  */
 
 import { EmptyState } from '@/components/ui/empty-state';
@@ -23,12 +24,22 @@ import { MONEY_TABS } from '@/constants/hub-tabs';
 import { PaymentsTabs } from './payments-tabs';
 import { PayablesView } from './payables-view';
 import { SelectablePaymentsTable } from './selectable-payments-table';
-import { RealizedTransactionForm } from './realized-transaction-form';
-import { RealizedTransactionsTable } from './realized-transactions-table';
 import { UserPaymentsView } from './user-payments-view';
+import { DirectPaymentButton, type PayableUser } from './direct-payment-dialog';
+import { todayTR } from '@/lib/utils/dates';
 import type { Payment, PaymentStatus } from '@/types';
 
-type TabType = 'due' | 'planned' | 'completed' | 'realized';
+type TabType = 'due' | 'planned' | 'completed';
+
+/**
+ * Sayfanın ana düğmesi her sekmede aynı: işe bağlı olmayan ödeme kaydı.
+ * Kendine ödeme yazılamaz (RPC de reddeder), ayrılmış kişi listede olmaz.
+ */
+function payableUsers(users: { id: string; full_name: string; is_active?: boolean }[], adminId: string): PayableUser[] {
+  return users
+    .filter((u) => u.id !== adminId && u.is_active !== false)
+    .map((u) => ({ id: u.id, name: u.full_name }));
+}
 
 function getWorkItemsSummary(payment: Payment): string {
   if (!payment.payment_items || payment.payment_items.length === 0) {
@@ -167,9 +178,13 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
 
   // Determine active tab
   const tabParam = params.tab;
+  // "Gerçekleşen" sekmesi Finans'ın Hareketler'iyle aynı defteri gösteriyordu:
+  // iki yerde bir iş, üstelik oradaki silme ödemeye bağlı satırı da siliyordu.
+  // Eski bağlantı ve yer imleri boşa düşmesin diye Finans'a gider.
+  if (tabParam === 'realized') redirect('/finance');
+
   const activeTab: TabType =
     tabParam === 'completed' ? 'completed' :
-    tabParam === 'realized' ? 'realized' :
     tabParam === 'planned' ? 'planned' :
     'due';
 
@@ -206,46 +221,16 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
 
   // Ödenecekler (varsayılan): kişi kişi toplu onay ve ödeme
   if (activeTab === 'due') {
-    return (
-      <PageShell title={tr.pages.payments.title} description={tr.pages.payments.subtitle}>
-        <LinkTabs items={MONEY_TABS} className="mb-6" />
-        <PaymentsTabs activeTab={activeTab} />
-        <PayablesView adminId={currentUser.id} userId={params.user_id} />
-      </PageShell>
-    );
-  }
-
-  // Realized Transactions tab
-  if (activeTab === 'realized') {
-    const [users, transactions, financeStats] = await Promise.all([
-      userService.getAll(),
-      financeService.getAll(),
-      financeService.getStats(),
-    ]);
-
+    const dueUsers = await userService.getAll();
     return (
       <PageShell
         title={tr.pages.payments.title}
         description={tr.pages.payments.subtitle}
+        actions={<DirectPaymentButton users={payableUsers(dueUsers, currentUser.id)} today={todayTR()} />}
       >
         <LinkTabs items={MONEY_TABS} className="mb-6" />
         <PaymentsTabs activeTab={activeTab} />
-
-        {/* Stats Summary for Realized Transactions */}
-        <div className="mb-6 grid grid-cols-2 gap-2 lg:grid-cols-4">
-          <KpiCard label="Toplam İşlem" info="Defterdeki gelir ve gider kayıtlarının sayısı" value={financeStats.transactionCount.toString()} hint="Kayıtlı işlem" />
-          <KpiCard label="Gelir" info="Defterdeki bütün gelirlerin toplamı" value={formatCurrency(financeStats.totalIncome)} hint="Toplam" />
-          <KpiCard label="Gider" info="Defterdeki bütün giderlerin toplamı" value={formatCurrency(financeStats.totalExpenses)} hint="Toplam" />
-          <KpiCard label="Net Bakiye" info="Toplam gelir eksi toplam gider" value={formatCurrency(financeStats.netBalance)} hint={financeStats.netBalance >= 0 ? 'Kârlı' : 'Zararlı'} />
-        </div>
-
-        {/* Add Transaction Form */}
-        <div className="mb-6">
-          <RealizedTransactionForm users={users} />
-        </div>
-
-        {/* Transactions Table */}
-        <RealizedTransactionsTable transactions={transactions} />
+        <PayablesView adminId={currentUser.id} userId={params.user_id} />
       </PageShell>
     );
   }
@@ -274,6 +259,7 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
       <PageShell
         title={tr.pages.payments.title}
         description={tr.pages.payments.subtitle}
+        actions={<DirectPaymentButton users={payableUsers(users, currentUser.id)} today={todayTR()} />}
       >
         <LinkTabs items={MONEY_TABS} className="mb-6" />
         <PaymentsTabs activeTab={activeTab} />
@@ -317,6 +303,7 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
     <PageShell
       title={tr.pages.payments.title}
       description={tr.pages.payments.subtitle}
+      actions={<DirectPaymentButton users={payableUsers(users, currentUser.id)} today={todayTR()} />}
     >
       <LinkTabs items={MONEY_TABS} className="mb-6" />
       <PaymentsTabs activeTab={activeTab} />
