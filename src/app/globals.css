@@ -151,8 +151,8 @@ html {
   color-scheme: dark;
   /* Smooth scrolling everywhere */
   scroll-behavior: smooth;
-  /* iOS momentum scrolling */
-  -webkit-overflow-scrolling: touch;
+  /* -webkit-overflow-scrolling: touch YAZILMAZ: iOS 13'ten beri gereksiz ve kayan alanı
+     ayrı bir katmana çevirip içindeki fixed öğeleri kesiyor. */
 }
 
 body {

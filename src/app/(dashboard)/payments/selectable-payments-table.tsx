@@ -183,13 +183,13 @@ export function SelectablePaymentsTable({ payments }: SelectablePaymentsTablePro
         </table></div>
       </div>
 
-      {/* Bulk Action Bar */}
+      {/* Bulk Action Bar. Ekrana değil kayan alana yapışır: telefonda alt sekmelerin arkasında kalıyordu. */}
       {someSelected && (
-        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2">
+        <div className="sticky bottom-4 z-20 mt-4 flex justify-center">
           <div className={cn(
             'flex items-center gap-4 rounded-[var(--radius-md)]',
             'border border-[var(--color-border)] bg-[var(--color-bg-secondary)]',
-            'px-6 py-3 '
+            'px-4 py-3 sm:px-6'
           )}>
             <span className="text-sm text-[var(--color-text-primary)]">
               {selectedIds.size} ödeme seçildi
@@ -213,7 +213,7 @@ export function SelectablePaymentsTable({ payments }: SelectablePaymentsTablePro
 
       {/* Bulk Result Feedback */}
       {bulkResult && (
-        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2">
+        <div className="sticky bottom-4 z-20 mt-4 flex justify-center">
           <div className={cn(
             'rounded-[var(--radius-md)] px-6 py-3',
             'border border-[var(--color-border)]',

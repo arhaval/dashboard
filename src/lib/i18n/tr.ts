@@ -252,6 +252,7 @@ export const tr = {
       validation: 'Lütfen tüm alanları doğru doldurun',
       loginRequired: 'Giriş yapmalısınız',
       invalidCredentials: 'Geçersiz e-posta veya şifre',
+      tooManyAttempts: 'Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar dene.',
       unexpected: 'Beklenmeyen bir hata oluştu',
       failedToCreate: 'Oluşturulamadı',
       failedToSave: 'Kaydedilemedi',

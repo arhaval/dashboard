@@ -120,7 +120,7 @@ All pages MUST use the shared dashboard layout. No exceptions.
 - All layout components live in `src/components/layout/`
 - Content area has consistent padding: `p-6` (24px)
 
-**Telefon ve klavye:** Klavye açılınca `KeyboardViewport` (`layout/keyboard-viewport.tsx`) kabuğu ve `Dialog`'u görünen alana sığdırır (`html[data-keyboard]`, `globals.css`). Pencerelere `dvh` ile yükseklik verilmez; telefonda tam boy için `max-sm:h-full`. Form hatası kaydet düğmesinin üstünde yazar, eksik alana kaydırılır.
+**Telefon ve klavye:** Klavye açılınca `KeyboardViewport` (`layout/keyboard-viewport.tsx`) kabuğu ve `Dialog`'u görünen alana sığdırır (`html[data-keyboard]`, `globals.css`). Pencerelere `dvh` ile yükseklik verilmez; telefonda tam boy için `max-sm:h-full`. Tam ekran katman kayan alanın içine çizilmez: `Dialog` bunu kendisi yapar, elle yazılan `LayerPortal` (`ui/layer-portal.tsx`) kullanır; içeride kalan `fixed` öğeyi iOS kesiyor. Form hatası kaydet düğmesinin üstünde yazar, eksik alana kaydırılır.
 
 **Geri hareketi:** Açık pencere, menü ve arama telefonun geri hareketiyle kapanır, sayfadan çıkılmaz. `Dialog` bunu kendisi yapar; elle yazılan tam ekran katman `useBackClose(open, onClose)` kullanır (`src/lib/overlay-history.ts`, dinleyicisi `src/instrumentation-client.ts`'te Next'ten önce kurulur). Pencereyi kapatıp `router.push` / `replace` çağıran kod bunu `afterLayersClose` içinde yapar.
 

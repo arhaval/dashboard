@@ -10,8 +10,8 @@
  *    alandan UZUNDUR. Kabuğun altı ekranın dışında kalıyordu: alt sekme
  *    çubuğu, sayfaların yapışkan eylem şeridi ("Onayla ve öde") ve pencere
  *    düğmeleri görünmüyordu — her şey fixed olduğu için kaydırıp da
- *    getirilemiyordu (31 Ara 2026). Ana ekrana eklenen uygulamada bu sorun
- *    yok; hata o yüzden ara ara ortaya çıkıyordu.
+ *    getirilemiyordu (31 Ara 2026). Ana ekrana eklenen uygulamada
+ *    kesilmenin nedeni başkadır: bkz. ui/layer-portal.tsx.
  *
  * 2. `data-keyboard` — yalnız klavye açıkken. iOS klavye açılınca sayfayı
  *    küçültmez, yukarı iter: kabuğun başlığı ekrandan çıkıyor, formun altı

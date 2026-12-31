@@ -72,12 +72,33 @@ export function EditMemberModal({ isOpen, onClose, user, isSelf = false }: EditM
 
   if (!isOpen || !user) return null;
 
+  /** Yazılmış ama kaydedilmemiş e-posta / şifre; yoksa null. */
+  const changedCredentials = (): { email?: string; password?: string } | null => {
+    const input: { email?: string; password?: string } = {};
+    const email = credEmail.trim();
+    if (email && email !== user.email) input.email = email;
+    if (credPassword) input.password = credPassword;
+    return input.email || input.password ? input : null;
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccess(false);
 
+    const credentials = changedCredentials();
+
     startTransition(async () => {
+      // Önce giriş bilgileri: yeni şifre yazılıp yalnız "Kaydet"e basılınca
+      // "güncellendi" deniyor ama şifre değişmiyordu.
+      if (credentials) {
+        const cred = await updateTeamMemberCredentials(user.id, credentials);
+        if (!cred.success) {
+          setError(cred.error || tr.messages.error.failedToSave);
+          return;
+        }
+        setCredPassword('');
+      }
       const result = await updateTeamMember(user.id, {
         phone: formData.phone || null,
         iban: formData.iban || null,
@@ -109,12 +130,8 @@ export function EditMemberModal({ isOpen, onClose, user, isSelf = false }: EditM
     setCredError(null);
     setCredSuccess(null);
 
-    const input: { email?: string; password?: string } = {};
-    const trimmedEmail = credEmail.trim();
-    if (trimmedEmail && trimmedEmail !== user.email) input.email = trimmedEmail;
-    if (credPassword) input.password = credPassword;
-
-    if (!input.email && !input.password) {
+    const input = changedCredentials();
+    if (!input) {
       setCredError('Yeni bir e-posta veya şifre gir');
       return;
     }
@@ -221,6 +238,10 @@ export function EditMemberModal({ isOpen, onClose, user, isSelf = false }: EditM
                   placeholder="Boş bırakılırsa değişmez · en az 8 karakter"
                   disabled={credPending}
                   autoComplete="new-password"
+                  // Alan düz yazı: telefon ilk harfi büyütüp kelimeyi düzeltiyordu.
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                 />
               </div>
               <div className="flex items-center gap-3">

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Search, CornerDownLeft } from 'lucide-react';
 import { useBackClose } from '@/hooks/use-back-close';
 import { afterLayersClose } from '@/lib/overlay-history';
+import { LayerPortal } from '@/components/ui/layer-portal';
 import { cn } from '@/lib/utils';
 import { visiblePages } from './nav-config';
 
@@ -94,6 +95,7 @@ export function CommandPalette({ userRole, allowedPages }: CommandPaletteProps) 
       </button>
 
       {open && (
+        <LayerPortal>
         <div className="fixed inset-0 z-[60] flex items-start justify-center bg-black/65 backdrop-blur-sm px-4 pt-[15vh]" onClick={() => setOpen(false)}>
           <div
             className="w-full max-w-lg overflow-hidden surface-card"
@@ -139,6 +141,7 @@ export function CommandPalette({ userRole, allowedPages }: CommandPaletteProps) 
             </ul>
           </div>
         </div>
+        </LayerPortal>
       )}
     </>
   );

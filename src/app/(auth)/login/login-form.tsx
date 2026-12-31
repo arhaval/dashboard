@@ -76,7 +76,13 @@ export function LoginForm() {
       });
 
       if (error) {
-        setServerError(tr.messages.error.invalidCredentials);
+        // Yalnız gerçekten yanlış bilgide "şifre yanlış" denir; bağlantı ya da
+        // deneme sınırı da öyle görünüyordu.
+        setServerError(
+          error.code === 'invalid_credentials' ? tr.messages.error.invalidCredentials
+            : error.status === 429 ? tr.messages.error.tooManyAttempts
+              : tr.messages.error.unexpected
+        );
         return;
       }
 

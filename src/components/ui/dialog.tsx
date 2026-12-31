@@ -9,12 +9,14 @@
  *   </Dialog>
  *
  * Üst güvenli alanın (saat, çentik) altına girmez; klavye açılınca görünen alana sığar.
+ * Sayfanın içine değil body'ye çizilir (`LayerPortal`): kayan alanda iOS pencereyi kesiyordu.
  * Gölge yok (tema kuralı): kenar ve zemin tonuyla ayrışır. Uzun içerik pencere içinde kayar.
  */
 
 import { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 import { useBackClose } from '@/hooks/use-back-close';
+import { LayerPortal, useMounted } from '@/components/ui/layer-portal';
 import { cn } from '@/lib/utils';
 
 interface DialogProps {
@@ -30,6 +32,7 @@ interface DialogProps {
 
 export function Dialog({ open, onClose, title, description, children, footer, className }: DialogProps) {
   const baslikId = useId();
+  const mounted = useMounted();
   useBackClose(open, onClose);
   const kutu = useRef<HTMLDivElement>(null);
   // Son kapatma işlevi: her çizimde yenisi gelse de odak yeniden taşınmasın (yazarken imleç kaçardı).
@@ -37,7 +40,7 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
   useEffect(() => { kapat.current = onClose; });
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || !mounted) return;
     const tus = (e: KeyboardEvent) => { if (e.key === 'Escape') kapat.current(); };
     document.addEventListener('keydown', tus);
     const onceki = document.body.style.overflow;
@@ -45,10 +48,11 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
     // Odak: içerikte data-autofocus işaretli öğe (ana eylem), yoksa pencerenin kendisi.
     (kutu.current?.querySelector<HTMLElement>('[data-autofocus]') ?? kutu.current)?.focus();
     return () => { document.removeEventListener('keydown', tus); document.body.style.overflow = onceki; };
-  }, [open]);
+  }, [open, mounted]);
 
   if (!open) return null;
   return (
+    <LayerPortal>
     <div className="dialog-root fixed inset-0 z-50 flex items-end justify-center pt-[max(12px,env(safe-area-inset-top))] sm:items-center sm:p-6">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-md" onClick={onClose} aria-hidden />
       <div
@@ -96,5 +100,6 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
         )}
       </div>
     </div>
+    </LayerPortal>
   );
 }
