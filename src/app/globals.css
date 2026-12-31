@@ -479,9 +479,28 @@ html:has(.app-shell) body {
   }
 }
 
+/* Tarayıcı sekmesinde kabuk GÖRÜNEN alana sığar (data-viewport, bkz.
+   layout/keyboard-viewport.tsx). `fixed inset-0` yerleşim alanını kaplar;
+   iOS'ta adres çubuğu açıkken yerleşim alanı görünenden uzundur ve kabuğun
+   altı ekranın dışında kalır: alt sekme çubuğu, sayfaların yapışkan eylem
+   şeridi ("Onayla ve öde") ve pencere düğmeleri görünmüyordu. Her şey fixed
+   olduğu için kaydırıp getirmek de mümkün değildi (31 Ara 2026).
+
+   Standalone'a GİRMEZ: orada tarayıcı çubuğu yok ve yukarıdaki 100vh kuralı
+   güvenli alan hesabını zaten düzeltiyor; görünen alanı oraya da uygulamak
+   üstteki boşluğu geri getirme riski taşıyor. */
+@media not all and (display-mode: standalone) {
+  html[data-viewport] :is(.app-shell, .dialog-root) {
+    top: var(--viewport-top, 0px);
+    bottom: auto;
+    height: var(--viewport-height, 100%);
+  }
+}
+
 /* Telefonda klavye açıkken (data-keyboard, bkz. layout/keyboard-viewport.tsx)
    kabuk ve pencereler görünen alana sığar: başlık yerinde kalır, yazılan alan
-   ve kaydet düğmesi klavyenin arkasında kalmaz. */
+   ve kaydet düğmesi klavyenin arkasında kalmaz. Bu kural data-viewport'tan
+   SONRA gelir: standalone'da da geçerli olmalı. */
 html[data-keyboard] :is(.app-shell, .dialog-root) {
   top: var(--viewport-top, 0px);
   bottom: auto;

@@ -33,7 +33,10 @@ export interface PayableUser {
 /** Açılır listede "ekipte değil" seçeneğinin değeri. */
 const DISARIDAN = '__disaridan__';
 
-function PaymentForm({ users, today, onDone }: { users: PayableUser[]; today: string; onDone: () => void }) {
+function PaymentForm({ users, today, formId, onDone, onPending }: {
+  users: PayableUser[]; today: string; formId: string;
+  onDone: () => void; onPending: (p: boolean) => void;
+}) {
   const router = useRouter();
   const id = React.useId();
   const [pending, start] = useActionTransition();
@@ -41,6 +44,8 @@ function PaymentForm({ users, today, onDone }: { users: PayableUser[]; today: st
   const [amount, setAmount] = React.useState('');
   const [kime, setKime] = React.useState('');
   const disaridan = kime === DISARIDAN;
+  // Kaydet düğmesi sabit alt çubukta, formun DIŞINDA: durumu dışarı bildir.
+  React.useEffect(() => { onPending(pending); }, [pending, onPending]);
 
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -64,7 +69,7 @@ function PaymentForm({ users, today, onDone }: { users: PayableUser[]; today: st
   const tutar = Number(amount);
 
   return (
-    <form onSubmit={submit} className="space-y-3">
+    <form id={formId} onSubmit={submit} className="space-y-3">
       <div className="space-y-1.5">
         <Label htmlFor={`${id}-u`} required>Kime</Label>
         <Select id={`${id}-u`} name="userId" required value={kime} onChange={(e) => setKime(e.target.value)}>
@@ -103,21 +108,17 @@ function PaymentForm({ users, today, onDone }: { users: PayableUser[]; today: st
       {error && (
         <p role="alert" className="rounded-[var(--radius-md)] bg-[var(--color-error-muted)] px-3 py-2 text-xs text-[var(--color-error)]">{error}</p>
       )}
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-sm text-[var(--color-text-secondary)]">
-          {tutar > 0 ? `${formatCurrency(tutar)} gider yazılacak` : 'Gider olarak deftere düşer'}
-        </span>
-        <div className="flex gap-2">
-          <Button type="button" variant="ghost" onClick={onDone}>Vazgeç</Button>
-          <Button type="submit" disabled={pending}>{pending ? 'Kaydediliyor…' : 'Ödemeyi kaydet'}</Button>
-        </div>
-      </div>
+      <p className="text-sm text-[var(--color-text-secondary)]">
+        {tutar > 0 ? `${formatCurrency(tutar)} gider yazılacak` : 'Gider olarak deftere düşer'}
+      </p>
     </form>
   );
 }
 
 export function DirectPaymentButton({ users, today }: { users: PayableUser[]; today: string }) {
   const [open, setOpen] = React.useState(false);
+  const [pending, setPending] = React.useState(false);
+  const formId = React.useId();
   // Ekip boş olsa da düğme durur: ekip dışı birine ödeme yazılabiliyor.
   return (
     <>
@@ -127,11 +128,22 @@ export function DirectPaymentButton({ users, today }: { users: PayableUser[]; to
       {open && (
         <Dialog
           open
-          onClose={() => setOpen(false)}
+          onClose={() => !pending && setOpen(false)}
           title="Ödeme ekle"
           description="İşe bağlı olmayan ödeme — prim, elden kapama, eski borç. Yapılmış olarak kaydedilir."
+          // Kaydet düğmesi SABİT alt çubukta: formun sonunda dururken telefonda
+          // düğmeyi görmek için kaydırmak gerekiyordu.
+          footer={
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="ghost" disabled={pending} onClick={() => setOpen(false)}>Vazgeç</Button>
+              <Button type="submit" form={formId} disabled={pending}>{pending ? 'Kaydediliyor…' : 'Ödemeyi kaydet'}</Button>
+            </div>
+          }
         >
-          <PaymentForm users={users} today={today} onDone={() => setOpen(false)} />
+          <PaymentForm
+            users={users} today={today} formId={formId}
+            onDone={() => setOpen(false)} onPending={setPending}
+          />
         </Dialog>
       )}
     </>

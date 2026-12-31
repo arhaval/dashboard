@@ -36,12 +36,16 @@ const TEXT: Record<Kind, { open: string; title: string; hint: string; date: stri
   },
 };
 
-function EntryForm({ kind, onDone }: { kind: Kind; onDone: () => void }) {
+function EntryForm({ kind, formId, onDone, onPending }: {
+  kind: Kind; formId: string; onDone: () => void; onPending: (p: boolean) => void;
+}) {
   const router = useRouter();
   const id = React.useId();
   const [pending, start] = useActionTransition();
   const [error, setError] = React.useState<string | null>(null);
   const t = TEXT[kind];
+  // Kaydet düğmesi sabit alt çubukta, formun DIŞINDA: durumu dışarı bildir.
+  React.useEffect(() => { onPending(pending); }, [pending, onPending]);
 
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -59,7 +63,7 @@ function EntryForm({ kind, onDone }: { kind: Kind; onDone: () => void }) {
   };
 
   return (
-    <form onSubmit={submit} className="space-y-3">
+    <form id={formId} onSubmit={submit} className="space-y-3">
       <div className="space-y-1.5">
         <Label htmlFor={`${id}-t`} required>Başlık</Label>
         <Input id={`${id}-t`} name="title" required maxLength={200} placeholder={t.titlePlaceholder} autoFocus />
@@ -85,16 +89,14 @@ function EntryForm({ kind, onDone }: { kind: Kind; onDone: () => void }) {
         <Textarea id={`${id}-n`} name="notes" rows={2} maxLength={1000} placeholder="İsteğe bağlı" />
       </div>
       {error && <p role="alert" className="rounded-[var(--radius-md)] bg-[var(--color-error-muted)] px-3 py-2 text-xs text-[var(--color-error)]">{error}</p>}
-      <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" onClick={onDone}>Vazgeç</Button>
-        <Button type="submit" disabled={pending}>{pending ? 'Kaydediliyor…' : 'Kaydet'}</Button>
-      </div>
     </form>
   );
 }
 
 export function AddEntryButton({ kind }: { kind: Kind }) {
   const [open, setOpen] = React.useState(false);
+  const [pending, setPending] = React.useState(false);
+  const formId = React.useId();
   const t = TEXT[kind];
   return (
     <>
@@ -102,8 +104,20 @@ export function AddEntryButton({ kind }: { kind: Kind }) {
         <Plus className="h-3.5 w-3.5" /> {t.open}
       </Button>
       {open && (
-        <Dialog open onClose={() => setOpen(false)} title={t.title} description={t.hint}>
-          <EntryForm kind={kind} onDone={() => setOpen(false)} />
+        <Dialog
+          open
+          onClose={() => !pending && setOpen(false)}
+          title={t.title}
+          description={t.hint}
+          // Kaydet düğmesi SABİT alt çubukta (telefonda kaydırmadan görünsün).
+          footer={
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="ghost" disabled={pending} onClick={() => setOpen(false)}>Vazgeç</Button>
+              <Button type="submit" form={formId} disabled={pending}>{pending ? 'Kaydediliyor…' : 'Kaydet'}</Button>
+            </div>
+          }
+        >
+          <EntryForm kind={kind} formId={formId} onDone={() => setOpen(false)} onPending={setPending} />
         </Dialog>
       )}
     </>

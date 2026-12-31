@@ -130,15 +130,24 @@ function PersonBoard({ userId, name, lines, onResult }: PayablesBoardProps & { o
         </div>
       </div>
 
-      <Dialog open={confirming} onClose={() => !pending && setConfirming(false)} title={`${formatCurrency(total)} ödendi mi?`} className="sm:max-w-sm">
+      {/* Düğmeler SABİT alt çubukta: gövdenin sonunda dururken telefonda
+          onay düğmesini görmek için kaydırmak gerekiyordu. */}
+      <Dialog
+        open={confirming}
+        onClose={() => !pending && setConfirming(false)}
+        title={`${formatCurrency(total)} ödendi mi?`}
+        className="sm:max-w-sm"
+        footer={
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="ghost" disabled={pending} onClick={() => setConfirming(false)}>Vazgeç</Button>
+            <Button type="button" data-autofocus disabled={pending} isLoading={pending} onClick={() => run(true)}>Ödendi işaretle</Button>
+          </div>
+        }
+      >
         <p className="text-sm text-[var(--color-text-secondary)]">
           {name} için {chosen.length} iş ödendi işaretlenir, gider defterine yazılır ve kendisine bildirim gider.
           Panel para göndermez; havaleyi sen yaparsın.
         </p>
-        <div className="mt-5 flex justify-end gap-2">
-          <Button type="button" variant="ghost" disabled={pending} onClick={() => setConfirming(false)}>Vazgeç</Button>
-          <Button type="button" data-autofocus disabled={pending} isLoading={pending} onClick={() => run(true)}>Ödendi işaretle</Button>
-        </div>
       </Dialog>
     </div>
   );

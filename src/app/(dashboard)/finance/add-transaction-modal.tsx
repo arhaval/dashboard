@@ -26,7 +26,10 @@ export interface LedgerUser {
   name: string;
 }
 
-function LedgerForm({ users, today, onDone }: { users: LedgerUser[]; today: string; onDone: () => void }) {
+function LedgerForm({ users, today, formId, onDone, onPending }: {
+  users: LedgerUser[]; today: string; formId: string;
+  onDone: () => void; onPending: (p: boolean) => void;
+}) {
   const router = useRouter();
   const id = React.useId();
   const [pending, start] = useActionTransition();
@@ -34,6 +37,8 @@ function LedgerForm({ users, today, onDone }: { users: LedgerUser[]; today: stri
   // Kategori listesi türe bağlı; tür değişince seçim sıfırlanmalı.
   const [type, setType] = React.useState<TransactionType>('EXPENSE');
   const [category, setCategory] = React.useState('');
+  // Kaydet düğmesi sabit alt çubukta, formun DIŞINDA: durumu dışarı bildir.
+  React.useEffect(() => { onPending(pending); }, [pending, onPending]);
 
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -56,7 +61,7 @@ function LedgerForm({ users, today, onDone }: { users: LedgerUser[]; today: stri
   };
 
   return (
-    <form onSubmit={submit} className="space-y-3">
+    <form id={formId} onSubmit={submit} className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor={`${id}-t`} required>Tür</Label>
@@ -103,16 +108,14 @@ function LedgerForm({ users, today, onDone }: { users: LedgerUser[]; today: stri
       {error && (
         <p role="alert" className="rounded-[var(--radius-md)] bg-[var(--color-error-muted)] px-3 py-2 text-xs text-[var(--color-error)]">{error}</p>
       )}
-      <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" onClick={onDone}>Vazgeç</Button>
-        <Button type="submit" disabled={pending}>{pending ? 'Kaydediliyor…' : 'Kaydet'}</Button>
-      </div>
     </form>
   );
 }
 
 export function AddTransactionButton({ users, today }: { users: LedgerUser[]; today: string }) {
   const [open, setOpen] = React.useState(false);
+  const [pending, setPending] = React.useState(false);
+  const formId = React.useId();
   return (
     <>
       <Button type="button" variant="secondary" size="xs" onClick={() => setOpen(true)}>
@@ -121,11 +124,22 @@ export function AddTransactionButton({ users, today }: { users: LedgerUser[]; to
       {open && (
         <Dialog
           open
-          onClose={() => setOpen(false)}
+          onClose={() => !pending && setOpen(false)}
           title="Gerçekleşen kayıt"
           description="Olmuş bir gelir ya da gider. Deftere bu ayın hareketlerine düşer."
+          // Kaydet düğmesi SABİT alt çubukta: telefonda formun sonuna kadar
+          // kaydırmadan görünsün.
+          footer={
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="ghost" disabled={pending} onClick={() => setOpen(false)}>Vazgeç</Button>
+              <Button type="submit" form={formId} disabled={pending}>{pending ? 'Kaydediliyor…' : 'Kaydet'}</Button>
+            </div>
+          }
         >
-          <LedgerForm users={users} today={today} onDone={() => setOpen(false)} />
+          <LedgerForm
+            users={users} today={today} formId={formId}
+            onDone={() => setOpen(false)} onPending={setPending}
+          />
         </Dialog>
       )}
     </>
