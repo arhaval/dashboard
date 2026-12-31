@@ -7,6 +7,9 @@
  * bir ödemeyi yazmanın yolu yoktu (deftere elle gider yazılıyor, kişinin
  * ödeme geçmişine girmiyordu). Buradan açılan kayıt ÖDENDİ olarak düşer ve
  * deftere de aynı tarihle yazılır.
+ *
+ * Alıcı ekipten olmak zorunda değil: "Ekipte değil" seçilince isim yazılır.
+ * Tek bir ödeme için o kişiye panel hesabı (ve panele giriş) açmak gerekmesin.
  */
 
 import * as React from 'react';
@@ -27,12 +30,17 @@ export interface PayableUser {
   name: string;
 }
 
+/** Açılır listede "ekipte değil" seçeneğinin değeri. */
+const DISARIDAN = '__disaridan__';
+
 function PaymentForm({ users, today, onDone }: { users: PayableUser[]; today: string; onDone: () => void }) {
   const router = useRouter();
   const id = React.useId();
   const [pending, start] = useActionTransition();
   const [error, setError] = React.useState<string | null>(null);
   const [amount, setAmount] = React.useState('');
+  const [kime, setKime] = React.useState('');
+  const disaridan = kime === DISARIDAN;
 
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -41,7 +49,8 @@ function PaymentForm({ users, today, onDone }: { users: PayableUser[]; today: st
     setError(null);
     start(async () => {
       const res = await createDirectPayment({
-        userId: text('userId'),
+        userId: disaridan ? undefined : text('userId'),
+        payeeName: disaridan ? text('payeeName') : undefined,
         amount: Number(text('amount')),
         paymentDate: text('paymentDate'),
         notes: text('notes') || undefined,
@@ -58,11 +67,21 @@ function PaymentForm({ users, today, onDone }: { users: PayableUser[]; today: st
     <form onSubmit={submit} className="space-y-3">
       <div className="space-y-1.5">
         <Label htmlFor={`${id}-u`} required>Kime</Label>
-        <Select id={`${id}-u`} name="userId" required defaultValue="">
+        <Select id={`${id}-u`} name="userId" required value={kime} onChange={(e) => setKime(e.target.value)}>
           <option value="" disabled>Kişi seç</option>
           {users.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+          <option value={DISARIDAN}>Ekipte değil — isim yazayım</option>
         </Select>
       </div>
+      {disaridan && (
+        <div className="space-y-1.5">
+          <Label htmlFor={`${id}-p`} required>İsim</Label>
+          <Input id={`${id}-p`} name="payeeName" required minLength={2} maxLength={120} placeholder="Örn. Serbest kurgucu — Ahmet" autoFocus />
+          <p className="text-xs text-[var(--color-text-tertiary)]">
+            Panelde hesap açılmaz. Ödeme deftere düşer, kişi listelerinde görünmez.
+          </p>
+        </div>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor={`${id}-a`} required>Tutar (₺)</Label>
@@ -99,7 +118,7 @@ function PaymentForm({ users, today, onDone }: { users: PayableUser[]; today: st
 
 export function DirectPaymentButton({ users, today }: { users: PayableUser[]; today: string }) {
   const [open, setOpen] = React.useState(false);
-  if (users.length === 0) return null;
+  // Ekip boş olsa da düğme durur: ekip dışı birine ödeme yazılabiliyor.
   return (
     <>
       <Button type="button" onClick={() => setOpen(true)}>

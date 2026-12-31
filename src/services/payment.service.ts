@@ -187,11 +187,16 @@ export const paymentService = {
   /**
    * İşe bağlı olmayan ödeme: prim, elden kapama, eski borç.
    *
+   * Alıcı ya bir ekip üyesidir (`userId`) ya da ekipte olmayan bir isimdir
+   * (`payeeName`) — tek bir ödeme için panelde hesap açmaya gerek kalmasın.
+   * İkisi birden verilemez; RPC reddeder.
+   *
    * RPC hem ödeme kaydını (ÖDENDİ) hem defter satırını açar; iş kalemi
    * bağlanmaz. Yetki, kendine ödeme ve tutar denetimi RPC'nin içinde.
    */
   async createDirect(input: {
-    userId: string;
+    userId?: string;
+    payeeName?: string;
     adminUserId: string;
     amount: number;
     paymentDate: string;
@@ -201,10 +206,11 @@ export const paymentService = {
 
     const { data, error } = await supabase.rpc('rpc_create_direct_payment', {
       p_admin_user_id: input.adminUserId,
-      p_target_user_id: input.userId,
+      p_target_user_id: input.userId ?? null,
       p_amount: input.amount,
       p_payment_date: input.paymentDate,
       p_notes: input.notes || null,
+      p_payee_name: input.payeeName ?? null,
     });
 
     if (error) {

@@ -159,7 +159,10 @@ export type PaymentStatus = 'PENDING' | 'PAID' | 'CANCELLED';
 
 export interface Payment {
   id: string;
-  user_id: string;
+  /** Ekip üyesine ödemede dolu; ekip dışı ödemede boş (payee_name dolu). */
+  user_id: string | null;
+  /** Ekipte olmayan kişinin adı. user_id ile aynı anda dolu olmaz. */
+  payee_name: string | null;
   amount: number;
   status: PaymentStatus;
   payment_date: string;

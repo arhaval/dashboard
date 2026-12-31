@@ -1,6 +1,7 @@
 /**
  * Ödeme işlevlerinin gerçek Postgres'te doğrulaması:
- * 20261219_payment_rpc_guard.sql + 20261230_odeme_defteri.sql.
+ * 20261219_payment_rpc_guard.sql + 20261230_odeme_defteri.sql
+ * + 20261231_dis_odeme.sql.
  *
  *   pnpm check:payment-sql
  *
@@ -32,7 +33,7 @@ async function main() {
     CREATE TABLE users (id uuid PRIMARY KEY, full_name text, role text);
     CREATE TABLE clients (id uuid PRIMARY KEY, is_internal boolean);
     CREATE TABLE work_items (id uuid PRIMARY KEY, user_id uuid, status text, cost numeric, bill_amount numeric, client_id uuid);
-    CREATE TABLE payments (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, amount numeric, payment_date date, notes text, status text);
+    CREATE TABLE payments (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, amount numeric, payment_date date, notes text, status text);
     CREATE TABLE payment_items (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), payment_id uuid, work_item_id uuid UNIQUE);
     CREATE TABLE transactions (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), type text, category text, amount numeric, description text,
       transaction_date date, payment_id uuid, user_id uuid);
@@ -44,7 +45,7 @@ async function main() {
       ('${work(3)}','${USER}','APPROVED',50,NULL,NULL);
   `);
   // İkisi de iki kez çalıştırılır: migration'lar yeniden çalıştırılabilir olmalı.
-  for (const dosya of ['20261219_payment_rpc_guard.sql', '20261230_odeme_defteri.sql']) {
+  for (const dosya of ['20261219_payment_rpc_guard.sql', '20261230_odeme_defteri.sql', '20261231_dis_odeme.sql']) {
     const migration = readFileSync(join(process.cwd(), 'supabase/migrations', dosya), 'utf8');
     await db.exec(migration);
     await db.exec(migration);
@@ -112,6 +113,41 @@ async function main() {
     await rows('SELECT type, category, amount::int AS amount, description, transaction_date::text AS d FROM transactions WHERE payment_id = $1', [elden]),
     [{ type: 'EXPENSE', category: 'Ekip Ödemeleri', amount: 2500, description: 'Haziran kapanışı', d: '2026-06-24' }]);
   eq('iş durumları değişmez', await rows("SELECT count(*)::int AS n FROM work_items WHERE status = 'APPROVED'"), [{ n: 1 }]);
+
+  // ── Ekipte olmayan kişiye ödeme ──────────────────────────────────────────
+  const disa = (amount: number, date: string, isim: string | null, kisi: string | null = null, notlar: string | null = null) =>
+    rows<{ id: string }>('SELECT rpc_create_direct_payment($1, $2, $3, $4, $5, $6) AS id', [ADMIN, kisi, amount, date, notlar, isim]);
+
+  await as(ADMIN);
+  eq('ne kişi ne isim verilirse reddedilir', await fails(() => disa(100, '2026-12-01', null)), true);
+  eq('hem kişi hem isim verilirse reddedilir', await fails(() => disa(100, '2026-12-01', 'Ahmet', USER)), true);
+  eq('tek harflik isim reddedilir', await fails(() => disa(100, '2026-12-01', 'A')), true);
+  eq('yalnız boşluktan ibaret isim reddedilir', await fails(() => disa(100, '2026-12-01', '   ')), true);
+
+  const dis = (await disa(1500, '2026-12-01', '  Serbest Kurgucu  ', null, 'Tek seferlik kurgu'))[0].id;
+  eq('isim baştaki sondaki boşluksuz yazılır',
+    await rows('SELECT user_id, payee_name, amount::int AS amount, status FROM payments WHERE id = $1', [dis]),
+    [{ user_id: null, payee_name: 'Serbest Kurgucu', amount: 1500, status: 'PAID' }]);
+  eq('defter satırı kişiye bağlanmaz ama açıklamada ad geçer',
+    await rows('SELECT user_id, category, description FROM transactions WHERE payment_id = $1', [dis]),
+    [{ user_id: null, category: 'Ekip Ödemeleri', description: 'Tek seferlik kurgu' }]);
+  eq('not yoksa açıklamaya ismin kendisi yazılır',
+    await rows('SELECT description FROM transactions WHERE payment_id = $1',
+      [(await disa(300, '2026-12-02', 'Dışarıdan Biri'))[0].id]), [{ description: 'Dışarıdan Biri ödemesi' }]);
+  eq('ekip üyesine ödeme hâlâ isimsiz ve kişiye bağlı',
+    await rows('SELECT user_id = $1 AS kisi, payee_name FROM payments WHERE id = $2',
+      [USER, (await disa(400, '2026-12-03', null, USER))[0].id]), [{ kisi: true, payee_name: null }]);
+  eq('ekip dışı ödeme iş kalemine bağlanmaz',
+    await rows('SELECT count(*)::int AS n FROM payment_items WHERE payment_id = $1', [dis]), [{ n: 0 }]);
+  eq('ödendi sayılan ödeme ikinci kez ödendi işaretlenemez', await fails(() => pay(dis)), true);
+
+  await as(USER);
+  eq('çalışan ekip dışı ödeme açamaz', await fails(() => disa(100, '2026-12-01', 'Ahmet')), true);
+  await db.exec('SET ROLE authenticated');
+  eq('çalışan ekip dışı ödemenin defter satırını görmez',
+    await rows('SELECT count(*)::int AS n FROM transactions WHERE payment_id = $1', [dis]), [{ n: 0 }]);
+  await db.exec('RESET ROLE');
+  await as(ADMIN);
 
   if (failures.length) { console.error(`✗ payment-sql: ${failures.length} hata\n  - ${failures.join('\n  - ')}`); process.exit(1); }
   console.log(`✓ payment-sql: ${passed} kontrol geçti`);

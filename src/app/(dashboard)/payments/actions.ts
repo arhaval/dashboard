@@ -18,10 +18,14 @@ interface ActionResult {
   error?: string;
 }
 
-/** Notify the paid team member that their payment went through. */
+/**
+ * Notify the paid team member that their payment went through.
+ *
+ * Ekip dışı ödemede bildirilecek kimse yok: o kişinin panelde hesabı yok.
+ */
 async function notifyPaymentPaid(paymentId: string): Promise<void> {
   const payment = await paymentService.getById(paymentId);
-  if (!payment) return;
+  if (!payment?.user_id) return;
   await notificationService.notify({
     userIds: [payment.user_id],
     title: '💰 Ödemen yapıldı',
@@ -138,11 +142,16 @@ export async function settleWorkItems(input: z.input<typeof settleSchema>): Prom
 }
 
 const directSchema = z.object({
-  userId: z.uuid(),
+  /** Ekip üyesine ödeme. payeeName ile birlikte verilemez. */
+  userId: z.uuid().optional(),
+  /** Ekipte olmayan kişinin adı: tek ödeme için hesap açmaya gerek kalmasın. */
+  payeeName: z.string().trim().min(2).max(120).optional(),
   amount: z.number().positive().max(1_000_000),
   // Gelecek tarih RPC'de de reddedilir; burada hata mesajı Türkçe çıksın diye.
   paymentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   notes: z.string().max(300).optional(),
+}).refine((v) => Boolean(v.userId) !== Boolean(v.payeeName), {
+  message: 'Ya ekipten bir kişi seç ya da ekip dışı bir isim yaz.',
 });
 
 /**
@@ -156,13 +165,18 @@ export async function createDirectPayment(input: z.input<typeof directSchema>): 
   if (!adminCheck.isAdmin || !adminCheck.userId) return { success: false, error: adminCheck.error };
 
   const parsed = directSchema.safeParse(input);
-  if (!parsed.success) return { success: false, error: 'Tutar ya da tarih geçersiz.' };
-  const { userId, amount, paymentDate, notes } = parsed.data;
+  if (!parsed.success) {
+    const kime = parsed.error.issues.find((i) => i.message.startsWith('Ya ekipten'));
+    return { success: false, error: kime?.message ?? 'Tutar ya da tarih geçersiz.' };
+  }
+  const { userId, payeeName, amount, paymentDate, notes } = parsed.data;
 
   if (paymentDate > todayTR()) return { success: false, error: 'Gelecek tarihli ödeme kaydedilemez.' };
   if (userId === adminCheck.userId) return { success: false, error: 'Kendine ödeme yazamazsın.' };
 
-  const created = await paymentService.createDirect({ userId, adminUserId: adminCheck.userId, amount, paymentDate, notes });
+  const created = await paymentService.createDirect({
+    userId, payeeName, adminUserId: adminCheck.userId, amount, paymentDate, notes,
+  });
   if (!created.paymentId) {
     return { success: false, error: 'Ödeme kaydedilemedi, hiçbir şey değişmedi. Tekrar dene.' };
   }

@@ -31,6 +31,9 @@ import type { Payment, PaymentStatus } from '@/types';
 
 type TabType = 'due' | 'planned' | 'completed';
 
+/** Ödeme kime yapıldı: ekip üyesinin adı ya da ekip dışı isim. */
+const payeeOf = (p: Payment): string => p.user?.full_name ?? p.payee_name ?? '—';
+
 /**
  * Sayfanın ana düğmesi her sekmede aynı: işe bağlı olmayan ödeme kaydı.
  * Kendine ödeme yazılamaz (RPC de reddeder), ayrılmış kişi listede olmaz.
@@ -83,7 +86,7 @@ function CompletedPaymentsTable({ payments }: PaymentsTableProps) {
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-[var(--color-text-primary)]">
-                  {payment.user?.full_name || '—'}
+                  {payeeOf(payment)}
                 </p>
                 <p className="mt-0.5 truncate text-xs text-[var(--color-text-secondary)]">
                   {getWorkItemsSummary(payment)}
@@ -141,7 +144,7 @@ function CompletedPaymentsTable({ payments }: PaymentsTableProps) {
                 {formatDate(payment.payment_date)}
               </td>
               <td className="px-3 py-3 text-xs text-[var(--color-text-primary)] sm:px-4 sm:text-sm">
-                {payment.user?.full_name || '—'}
+                {payeeOf(payment)}
               </td>
               <td className="hidden px-3 py-3 text-xs text-[var(--color-text-secondary)] sm:table-cell sm:px-4 sm:text-sm">
                 {getWorkItemsSummary(payment)}
@@ -336,8 +339,9 @@ export default async function PaymentsPage({ searchParams }: PageProps) {
       {payments.length > 0 && (() => {
         const byUser = new Map<string, { name: string; amount: number; count: number }>();
         for (const p of payments) {
-          const key = p.user_id;
-          const ex = byUser.get(key) ?? { name: p.user?.full_name ?? '—', amount: 0, count: 0 };
+          // Ekip dışı ödemenin kişi kimliği yok; isim anahtar olur.
+          const key = p.user_id ?? `isim:${p.payee_name ?? ''}`;
+          const ex = byUser.get(key) ?? { name: payeeOf(p), amount: 0, count: 0 };
           ex.amount += p.amount || 0;
           ex.count += 1;
           byUser.set(key, ex);
