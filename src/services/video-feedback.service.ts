@@ -61,8 +61,10 @@ export const videoFeedbackService = {
     // genişletmek İçerik Performansı sayfasını da yavaşlatırdı. Burada ayrıca
     // ve yalnız gereken üç kolon çekiliyor.
     const [videos, media, igEk, ytEk, kararlar] = await Promise.all([
-      videoPerformanceService.getAllScored(),
-      instagramPerformanceService.getAllScored(),
+      // Admin istemcisi ŞART: bu uç oturumsuz çağrılıyor, RLS altında
+      // oturumsuz okuma sessizce boş döner.
+      videoPerformanceService.getAllScored(db),
+      instagramPerformanceService.getAllScored(db),
       db.from('instagram_media').select('media_id, duration_seconds, transcript'),
       db.from('video_performance').select('video_id, duration_seconds, subscribers_gained'),
       db

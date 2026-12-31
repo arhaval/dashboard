@@ -7,6 +7,7 @@
  */
 
 import { createClient } from '@/lib/supabase/server';
+import type { ReadClient } from '@/lib/supabase/read-client';
 import {
   MIN_SAMPLE_PER_TYPE,
   scoreToLabel,
@@ -17,8 +18,13 @@ import {
 } from '@/app/(dashboard)/icerik-performansi/perf.constants';
 
 export const videoPerformanceService = {
-  async getAllScored(): Promise<ScoredVideo[]> {
-    const supabase = await createClient();
+  /**
+   * `db` verilmezse oturum istemcisi kullanılır (sayfalar böyle çağırır).
+   * Oturumsuz çalışan uçlar (cron, /api/ingest) admin istemcisini geçmeli:
+   * RLS yüzünden oturumsuz okuma BOŞ döner, hata da vermez.
+   */
+  async getAllScored(db?: ReadClient): Promise<ScoredVideo[]> {
+    const supabase = db ?? (await createClient());
     const { data, error } = await supabase
       .from('video_performance')
       .select('*')

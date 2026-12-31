@@ -5,6 +5,7 @@
  */
 
 import { createClient } from '@/lib/supabase/server';
+import type { ReadClient } from '@/lib/supabase/read-client';
 import { MIN_SAMPLE_PER_TYPE, scoreToLabel } from '@/app/(dashboard)/icerik-performansi/perf.constants';
 import {
   classifyIgGenre,
@@ -14,8 +15,12 @@ import {
 } from '@/app/(dashboard)/icerik-performansi/ig-perf.constants';
 
 export const instagramPerformanceService = {
-  async getAllScored(): Promise<ScoredMedia[]> {
-    const supabase = await createClient();
+  /**
+   * `db` verilmezse oturum istemcisi kullanılır (sayfalar böyle çağırır).
+   * Oturumsuz çalışan uçlar admin istemcisini geçmeli; bkz. `ReadClient`.
+   */
+  async getAllScored(db?: ReadClient): Promise<ScoredMedia[]> {
+    const supabase = db ?? (await createClient());
     const { data, error } = await supabase
       .from('instagram_media')
       .select('*')
